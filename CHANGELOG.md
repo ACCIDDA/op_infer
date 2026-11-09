@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- Add caller-owned per-unit defensive-mixture importance integration with actual
+  mixture densities, explicit target/draw/attempt identities, raw weight counts
+  and ESS, and retained failed/unreadable attempts. Qualify independent Gaussian,
+  multimodal and support/failure references. No Laplace proposal, automatic
+  adequacy gate or exact inference claim is supplied (partial #18).
+
 ## [0.0.1] - 2026-12-08
 
 ### Release compatibility
