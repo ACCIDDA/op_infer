@@ -208,9 +208,9 @@ def three_valued_contrast(  # noqa: PLR0913 - explicit reading rule
     calibrated for similar predictions, under misspecification with outliers
     and for small numbers of units (Sivula, Magnusson, Matamoros and Vehtari
     2025, arXiv:2008.10296). Two consequences are built in. A contrast whose
-    Monte Carlo stability check failed (``stable=False``, for example from
-    `op_infer.audit.stability_label`), or whose scores are non-finite, or that
-    has fewer than two units, is **not assessable**: it is never reported as
+    Monte Carlo stability check failed (``stable=False``, for example
+    ``stability_label(...)["label"] == "stable"`` evaluating false), or whose
+    scores are non-finite, or that has fewer than two units, is **not assessable**: it is never reported as
     tied, because a failed check carries no evidence of equivalence. Tied means
     only that the difference is within the fixed bounds, not that the models
     are equivalent.
@@ -218,20 +218,23 @@ def three_valued_contrast(  # noqa: PLR0913 - explicit reading rule
     Args:
         generator: Held-out unit scores of the generating-model side.
         alternative: Held-out unit scores of the alternative on the same units.
-        floor: Smallest absolute mean difference worth reading, in score units
-            (nonnegative).
+        floor: Smallest absolute per-unit mean score difference worth
+            reading (nonnegative). A floor stated for a summed difference
+            over ``n`` units must be divided by ``n``.
         z_multiplicity: Multiplicity-adjusted standard-error multiple that
             defines the separated bound.
         z_base: Unadjusted standard-error multiple that defines the tied bound.
-        stable: Result of a caller-run Monte Carlo stability check, or ``None``
-            when no audit was run (recorded in ``audited``).
+        stable: Boolean result of a caller-run Monte Carlo stability check, or
+            ``None`` when no audit was run (recorded in ``audited``).
+            Labels and other non-boolean values are refused.
 
     Returns:
         The reading with both bounds and the unit accounting.
 
     Raises:
-        ValueError: Units or targets disagree, or ``floor``, ``z_base`` or
-            ``z_multiplicity`` is invalid.
+        ValueError: Units or targets disagree, ``floor``, ``z_base`` or
+            ``z_multiplicity`` is invalid, or ``stable`` is not a boolean or
+            ``None``.
 
     Examples:
         >>> from op_infer.posterior import ArtifactReference
@@ -270,6 +273,9 @@ def three_valued_contrast(  # noqa: PLR0913 - explicit reading rule
     ):
         msg = "z_multiplicity must be finite and at least z_base"
         raise ValueError(msg)
+    if stable is not None and not isinstance(stable, bool | np.bool_):
+        msg = "stable must be True, False or None"
+        raise ValueError(msg)
     base = paired_predictive_contrast(generator, alternative)
     audited = stable is not None
     if base.outcome == "failed" or base.mean_delta is None or base.se_delta is None:
@@ -285,7 +291,7 @@ def three_valued_contrast(  # noqa: PLR0913 - explicit reading rule
             audited,
             base.reason,
         )
-    if stable is False:
+    if not (stable is None or bool(stable)):
         return ThreeValuedContrast(
             "not_assessable",
             None,

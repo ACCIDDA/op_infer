@@ -45,10 +45,12 @@ and, for paired contrasts, `compare.paired_predictive_contrast`
 
 `compare.three_valued_contrast` reads a paired held-out contrast with a rule
 fixed in advance. With mean paired difference `d`, its standard error `se`, a
-caller-supplied `floor` in score units and a multiplicity quantile `z_K` for the
+caller-supplied `floor` on the per-unit mean scale (divide a
+floor stated for a summed difference by the number of units) and a multiplicity quantile `z_K` for the
 `K` registered contrasts, the contrast is **separated** when
-`|d| > max(floor, z_K * se)`, **tied** when `|d| <= max(floor, 1.96 * se)`, and
-**borderline** in between. Pass the stability label as `stable`: a contrast whose
+`|d| > max(floor, z_K * se)`, **tied** when `|d| <= max(floor, z_base * se)` (`z_base` defaults to 1.96), and
+**borderline** in between. Pass `stable=(label["label"] == "stable")` from
+`audit.stability_label` (non-boolean values are refused): a contrast whose
 audit failed, or whose scores are non-finite or fewer than two, is
 **not assessable**, never tied. Tied means the difference lies within the fixed
 bounds, not that the models are equivalent; the normal approximation to a

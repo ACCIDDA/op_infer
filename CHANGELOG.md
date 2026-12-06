@@ -6,7 +6,7 @@
 
 - Add `compare.three_valued_contrast` and `ThreeValuedContrast`: a paired
   held-out contrast read as separated (`|d| > max(floor, z_K se)`), tied
-  (`|d| <= max(floor, 1.96 se)`), borderline in between, or not assessable when
+  (`|d| <= max(floor, z_base se)`, `z_base` default 1.96), borderline in between, or not assessable when
   the scores are non-finite, fewer than two, or the caller's Monte Carlo
   stability check failed. Tested on simulated exact ties and a point mass (#78).
 

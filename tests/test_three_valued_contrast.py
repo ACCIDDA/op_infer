@@ -5,7 +5,9 @@ from __future__ import annotations
 import math
 
 import numpy as np
+import numpy.typing as npt
 import pytest
+from scipy import stats
 
 from op_infer.compare import UnitPredictiveScores, three_valued_contrast
 from op_infer.posterior import ArtifactReference
@@ -13,7 +15,7 @@ from op_infer.posterior import ArtifactReference
 TARGET = ArtifactReference.from_bytes(b"units", kind="test-v1")
 
 
-def _scores(values: list[float] | np.ndarray) -> UnitPredictiveScores:
+def _scores(values: list[float] | npt.NDArray[np.float64]) -> UnitPredictiveScores:
     ids = tuple(str(i) for i in range(len(values)))
     return UnitPredictiveScores(list(values), ids, TARGET, "independent_unit")
 
@@ -122,8 +124,23 @@ def test_simulated_ties_are_rarely_separated() -> None:
             ).reading
         )
     counts = {r: readings.count(r) for r in ("separated", "borderline", "tied")}
-    nominal = 2 * (1 - 0.5 * math.erfc(-z_k / math.sqrt(2)))
+    # d / se follows Student t with n - 1 degrees of freedom under the tie.
+    nominal = float(2 * stats.t.sf(z_k, n_units - 1))
     rate = counts["separated"] / n_rep
     # Four binomial standard deviations above the nominal rate.
-    assert rate <= nominal + 4 * math.sqrt(nominal * (1 - nominal) / n_rep)
+    assert abs(rate - nominal) <= 4 * math.sqrt(nominal * (1 - nominal) / n_rep)
     assert counts["tied"] / n_rep > 0.9
+
+
+@pytest.mark.parametrize("stable", ["not_assessable", "stable", {"label": "stable"}, 0])
+def test_non_boolean_stability_is_refused(stable: object) -> None:
+    """A label or dict must be converted by the caller, never read as stable."""
+    side = _scores([1.0, 2.0, 3.0])
+    with pytest.raises(ValueError, match="stable"):
+        three_valued_contrast(
+            side,
+            side,
+            floor=0.0,
+            z_multiplicity=2.5,
+            stable=stable,  # type: ignore[arg-type]
+        )
