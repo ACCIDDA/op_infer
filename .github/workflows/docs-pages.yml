@@ -1,55 +1,170 @@
 ---
-name: 'Documentation Pages'
+name: 'GitHub Pages Documentation'
 
 'on':
   push:
     branches:
       - 'main'
+  workflow_call:
+    inputs:
+      deploy-mode:
+        description: 'Deployment mode used to determine docs aliases'
+        required: false
+        default: 'push'
+        type: 'string'
+      release-ref:
+        description: 'Exact v-prefixed tag to deploy in release mode'
+        required: false
+        default: ''
+        type: 'string'
+  workflow_dispatch:
+    inputs:
+      deploy-mode:
+        description: 'Deployment mode used to determine docs aliases'
+        required: false
+        default: 'push'
+        type: 'choice'
+        options:
+          - 'push'
+          - 'release'
+      release-ref:
+        description: 'Exact v-prefixed tag to deploy in release mode'
+        required: false
+        default: ''
+        type: 'string'
 
 concurrency:
-  group: 'pages'
+  group: 'op-infer-pages'
   cancel-in-progress: false
 
 permissions:
   contents: 'read'
 
 jobs:
-  build:
-    name: 'Build reviewed public documentation'
+  deploy:
+    name: 'Deploy Documentation to GitHub Pages'
     runs-on: 'ubuntu-latest'
+    environment:
+      name: 'github-pages'
+      url: '${{ steps.pages.outputs.page_url }}'
+    strategy:
+      matrix:
+        python-version:
+          - '3.12'
+    permissions:
+      contents: 'write'
+      pages: 'write'
+      id-token: 'write'
     steps:
+      - name: 'Resolve deployment inputs'
+        id: deployment
+        run: |
+          set -euo pipefail
+          MODE="${INPUT_MODE:-push}"
+          RELEASE_REF="${INPUT_RELEASE_REF}"
+          if [ "${EVENT_NAME}" = 'push' ]; then
+            MODE='push'
+            RELEASE_REF=''
+          fi
+          CHECKOUT_REF="${EVENT_SHA}"
+          if [ "${MODE}" = 'release' ]; then
+            if [ -z "${RELEASE_REF}" ]; then
+              echo 'Release mode requires an exact v-prefixed release-ref.' >&2
+              exit 1
+            fi
+            CHECKOUT_REF="${RELEASE_REF}"
+          fi
+          echo "deploy-mode=${MODE}" >> "${GITHUB_OUTPUT}"
+          echo "checkout-ref=${CHECKOUT_REF}" >> "${GITHUB_OUTPUT}"
+        env:
+          INPUT_MODE: '${{ inputs.deploy-mode }}'
+          INPUT_RELEASE_REF: '${{ inputs.release-ref }}'
+          EVENT_NAME: '${{ github.event_name }}'
+          EVENT_SHA: '${{ github.sha }}'
+      - name: 'Install just'
+        uses: 'taiki-e/install-action@v2'
+        with:
+          tool: 'just'
       - name: 'Checkout repository'
         uses: 'actions/checkout@v6'
         with:
-          persist-credentials: false
-      - name: 'Setup uv with Python 3.12'
+          fetch-depth: 0
+          ref: '${{ steps.deployment.outputs.checkout-ref }}'
+          persist-credentials: true
+      - name: 'Require authoritative main for development docs'
+        if: "${{ steps.deployment.outputs.deploy-mode == 'push' }}"
+        run: |
+          set -euo pipefail
+          git fetch origin "${DEFAULT_BRANCH}"
+          if [ "$(git rev-parse HEAD)" != "$(git rev-parse "origin/${DEFAULT_BRANCH}")" ]; then
+            echo 'Development docs require the current default-branch head.' >&2
+            exit 1
+          fi
+        env:
+          DEFAULT_BRANCH: '${{ github.event.repository.default_branch }}'
+      - name: 'Fetch gh-pages branch'
+        run: |
+          if git ls-remote --exit-code --heads origin gh-pages > /dev/null; then
+            git fetch origin gh-pages:gh-pages --depth=1
+          fi
+          git config --global user.name "${ACTOR}"
+          git config --global user.email "${ACTOR}@users.noreply.github.com"
+        env:
+          ACTOR: "${{ github.actor }}"
+      - name: 'Setup uv with python ${{ matrix.python-version }}'
         uses: 'astral-sh/setup-uv@v7.2.0'
         with:
           enable-cache: true
           cache-dependency-glob: 'pyproject.toml'
-          python-version: '3.12'
-      - name: 'Install documentation dependencies'
-        run: 'uv sync --dev'
-      - name: 'Build strict documentation'
+          python-version: '${{ matrix.python-version }}'
+      - name: 'Classify op_infer version'
+        id: classify-version
+        run: >-
+          uv run python scripts/release_validate.py --scope core
+          --github-output "${GITHUB_OUTPUT}"
+      - name: 'Build API Reference'
         run: 'uv run mkdocs build --strict'
+      - name: 'Deploy to GitHub Pages'
+        run: |
+          set -euo pipefail
+          if [ "${DEPLOY_MODE}" = 'release' ]; then
+            EXPECTED_TAG="v${PACKAGE_VERSION}"
+            if [ "${CHECKOUT_REF}" != "${EXPECTED_TAG}" ]; then
+              echo "Release ref must equal ${EXPECTED_TAG}." >&2
+              exit 1
+            fi
+            if ! git tag --points-at HEAD --list "${EXPECTED_TAG}" | grep -Fxq "${EXPECTED_TAG}"; then
+              echo "Release documentation must be built from ${EXPECTED_TAG}." >&2
+              exit 1
+            fi
+            if uv run mike list --branch gh-pages | awk '{print $1}' | grep -Fxq "${PACKAGE_VERSION}"; then
+              echo "Documentation version ${PACKAGE_VERSION} already exists; exact versions are immutable." >&2
+              exit 1
+            fi
+          fi
+          uv run python scripts/docs_deploy.py --mode "${DEPLOY_MODE}" --version "${PACKAGE_VERSION}" --alias "${PACKAGE_DOCS_ALIAS}"
+          ROOT_ALIAS=dev
+          if uv run mike list | awk '{print $1}' | grep -Fxq latest; then
+            ROOT_ALIAS=latest
+          elif uv run mike list | awk '{print $1}' | grep -Fxq pre; then
+            ROOT_ALIAS=pre
+          fi
+          uv run mike set-default --push "${ROOT_ALIAS}"
+          mkdir -p versioned-site
+          git archive gh-pages | tar -x -C versioned-site
+        env:
+          CHECKOUT_REF: '${{ steps.deployment.outputs.checkout-ref }}'
+          DEPLOY_MODE: '${{ steps.deployment.outputs.deploy-mode }}'
+          GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
+          PACKAGE_DOCS_ALIAS: '${{ steps.classify-version.outputs.docs-alias }}'
+          PACKAGE_VERSION: '${{ steps.classify-version.outputs.docs-version }}'
+
       - name: 'Configure GitHub Pages'
         uses: 'actions/configure-pages@v5'
-      - name: 'Upload documentation artifact'
+      - name: 'Upload complete versioned site'
         uses: 'actions/upload-pages-artifact@v4'
         with:
-          path: 'site'
-
-  deploy:
-    name: 'Deploy reviewed public documentation'
-    needs: 'build'
-    runs-on: 'ubuntu-latest'
-    environment:
-      name: 'github-pages'
-      url: '${{ steps.deployment.outputs.page_url }}'
-    permissions:
-      pages: 'write'
-      id-token: 'write'
-    steps:
-      - name: 'Deploy to GitHub Pages'
-        id: 'deployment'
+          path: 'versioned-site'
+      - name: 'Deploy complete versioned site'
+        id: pages
         uses: 'actions/deploy-pages@v4'

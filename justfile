@@ -148,3 +148,17 @@ figures-check:
 
 example-sbc directory:
 	uv run --no-sync python examples/normal_sbc.py {{quote(directory)}}
+
+
+# Release units are separate. Both commands validate local installed wheels.
+build-all-core:
+	uv run --with build --with twine python -m scripts.build_release --scope core
+
+build-all-provider:
+	uv run --with build --with twine python -m scripts.build_release --scope provider
+
+citation:
+	uvx --from cffconvert==2.0.0 cffconvert --validate
+	uv run python scripts/check_citation.py
+
+release-validate-core: citation build-all-core

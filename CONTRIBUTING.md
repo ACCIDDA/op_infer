@@ -19,3 +19,10 @@ Keep capability claims, API docstrings and complete examples in sync. Use small
 deterministic doctests and independent reference checks. Run `just doctest` for
 core examples, `just qualify-study` with the study extra, then `just ci`.
 See [implemented capabilities](docs/capabilities.md).
+
+## Release preparation
+
+Core and provider are separate release units. Follow [the release guide](docs/releasing.md)
+for non-publishing validation, exact trusted-publisher configuration, versioned
+documentation and Zenodo activation. Preparing a branch does not publish or
+archive it; optional interfaces retain their own qualification requirements.

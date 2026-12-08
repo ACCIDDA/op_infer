@@ -1,11 +1,12 @@
 # op_infer
 
 `op_infer` connects scientific simulators to inference libraries and calibration
-checks. It is unreleased pre-alpha software; PyPI publication is on hold. Start with the
+checks. Initial core and provider 0.0.1 releases are prepared but unpublished.
+See the [release process](releasing.md), and start with the
 [implemented capabilities and executable examples](capabilities.md); the
 [architecture note](design/proposal.md) also describes planned interfaces. The
-site follows reviewed public `main`; it is documentation for a development
-checkout, not a package-release channel.
+`dev` site follows reviewed public `main`; exact release versions have their
+own documentation and source tags.
 
 Current workflows include [native posterior containers](posteriors.md),
 [guarded numerical provenance](design/numerical-provenance.md),

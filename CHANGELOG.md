@@ -1,6 +1,15 @@
 # Changelog
 
-## 0.0.1 (unreleased)
+## [Unreleased]
+
+## [0.0.1] - 2026-12-08
+
+### Release compatibility
+
+- Pin the optional sbi adapter to qualified sbi 0.27.0. The 0.28 trainer removes
+  the summary-writer interface and changes serialization; its migration needs
+  separate fitting, masking and checkpoint qualification. CPU CI exercises the
+  declared extra with minimum and current Torch.
 
 ### Added
 

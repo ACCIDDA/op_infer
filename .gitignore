@@ -176,3 +176,6 @@ examples/output/
 !docs/assets/normal-sbc/figure.svg
 !docs/assets/coverage/figure.pdf
 !docs/assets/coverage/figure.svg
+
+/release-dist/
+/versioned-site/

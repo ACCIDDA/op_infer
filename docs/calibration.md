@@ -60,6 +60,11 @@ or select a scientific threshold.
    ranks cannot see an uninformative fit. Store `contraction` (posterior SD over
    prior SD, `posterior_contraction(draws, prior_sd)`) and per-replicate fit
    diagnostics (`_fit_diag`: R-hat, ESS, divergences) with each replicate.
+   This SD ratio is distinct from variance reduction,
+   `1 - Var(posterior) / Var(prior)`: for each replicate, variance reduction is
+   one minus the squared SD ratio. Transforming an averaged SD ratio does not
+   give average variance reduction. Existing artifact fields retain their SD-ratio
+   meaning; any future variance-reduction field needs a distinct name.
 7. **Test the gate on a posterior that is calibrated by construction**, and on a
    biased or overconfident one, and size the replicate count so
    the false-fail rate under calibration is small.
