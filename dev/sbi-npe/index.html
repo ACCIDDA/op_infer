@@ -1,0 +1,1426 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+        <link rel="canonical" href="https://accidda.github.io/op_infer/dev/sbi-npe/">
+      
+      
+        <link rel="prev" href="../mcmc-diagnostics/">
+      
+      
+        <link rel="next" href="../npe-performance/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Native masked NPE - op_infer Documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/_mkdocstrings.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#native-masked-cohort-npe" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="op_infer Documentation" class="md-header__button md-logo" aria-label="op_infer Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            op_infer Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Native masked NPE
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/ACCIDDA/op_infer" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    ACCIDDA/op_infer
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="op_infer Documentation" class="md-nav__button md-logo" aria-label="op_infer Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    op_infer Documentation
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/ACCIDDA/op_infer" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    ACCIDDA/op_infer
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../capabilities/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Capabilities and example checks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design/execution-roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Execution roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design-studies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design studies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design/likelihood-targets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Likelihood targets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design/numerical-provenance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Numerical provenance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../forward-models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Forward models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pipeline-performance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pipeline performance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cuda-qualification/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CUDA qualification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../statistical-models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Priors and statistical observations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sensor-calibration-study/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sensor calibration study
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../identifiability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Structural and local information
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../posteriors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Posteriors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../random-streams/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Random streams
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../numpyro/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Native NumPyro NUTS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mcmc-diagnostics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Named MCMC diagnostics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Native masked NPE
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Native masked NPE
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#large-banks-and-training-checkpoints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Large banks and training checkpoints
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../npe-performance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fixed-work NPE performance pilot
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../npe-performance-results-2026-10-23/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fixed-work NPE pilot result (2026-10-23)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../calibration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rank-based calibration (SBC)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../coverage-planning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Coverage planning and TARP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gates/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Saved gate records
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../calibration-readings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Calibration reading policies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sbc-runner/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SBC execution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../masked-sbc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Masked-unit SBC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../stability-audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Monte Carlo stability audit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ensemble-calibration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Per-member ensemble calibration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../op-stack-workflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OP stack workflow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../releasing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Releases and archiving
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design/proposal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture and planned interfaces
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#large-banks-and-training-checkpoints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Large banks and training checkpoints
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="native-masked-cohort-npe">Native masked-cohort NPE</h1>
+<p>Install <code>op_infer[sbi]</code> and use <code>op_infer.adapters.sbi</code>. The initial release pins
+sbi 0.27.0, the qualified fitting and checkpoint boundary. sbi 0.28 changes the
+trainer API and serialization interfaces; it requires a separately qualified
+adapter migration before this dependency can be widened. This bounded adapter wraps
+sbi's single-round NPE/MAF training in float32 on CPU or one explicitly indexed
+CUDA device. It does not implement flows, calibration gates, automatic
+gate-driven retraining or multi-round proposals.</p>
+<p><code>NpeSettings</code> records the complete scalar parameter names, feature dimension,
+maximum design unit count, architecture, training controls, <code>RandomKey</code> and
+execution device. Use <code>device="cpu"</code> or an explicit target such as
+<code>device="cuda:0"</code>; unindexed CUDA and unavailable devices are errors.
+<code>fit_npe(theta, observations, prior=..., settings=..., provenance=...)</code> consumes
+aligned <code>(simulation, parameter)</code> and <code>(simulation, design_unit, feature)</code> native
+Torch tensors. Training banks remain CPU-resident; the native prior's parameter
+tensors must be on the declared training device. Record the same prior,
+observation support and acceptance rule used to create the simulation bank; the
+adapter applies no plausibility filter.
+Exact installed versions come from
+<code>sbi_backend_versions(device=settings.device)</code>. CUDA records additionally bind
+the Torch CUDA runtime, device name and compute capability. The canonical
+settings reference from <code>npe_settings_reference(settings)</code> must match the
+supplied complete <code>Provenance</code>.</p>
+<p>An absent unit has an all-NaN feature row. Partially missing rows and infinities
+are errors; encode within-unit missing features explicitly in the observation
+design rather than confusing them with absent units. Each cohort computes its own
+count, pools the present unit embeddings by their mean and appends count divided
+by the declared design size. With <code>mask_probability &gt; 0</code>, training mode removes
+one present unit per selected cohort, retaining at least one when possible.
+Evaluation and sampling do not apply removal. The embedding handles an empty
+cohort numerically, but that does not establish that its posterior equals the
+prior; calibration must cover any count/design regime used for reporting.</p>
+<p>Training explicitly sets <code>exclude_invalid_x=False</code> and <code>z_score_x="none"</code>.
+Missing units pass to the custom embedding, and a runtime count check refuses any
+unexpected exclusion of simulation rows. Native sbi may log its generic NaN
+warning; the all-NaN absence convention is intentional here. <code>NpeFit</code> retains the
+native density estimator, settings, provenance, simulation count and native epoch
+counter. A small fit reaching its epoch limit is not calibration evidence.</p>
+<p><code>NpeEnsemble((fit_a, fit_b, ...)).sample(observation, per_seed=..., key=...)</code>
+draws the same count from every seed and returns native named <code>Posterior</code> values
+with separate seed/draw coordinates. Seeds are not MCMC chains. Include latent
+state components in <code>parameter_names</code> and training targets when a subsequent
+forecast must start from an inferred end-of-window state. Members must agree on
+the full model/prior/design/code/target and controls apart from their training
+keys; effective Torch CPU seed collisions are refused. Reporting records include
+member weights/settings, conditioning content and the sampling address.</p>
+<p>At the qualified sbi 0.27.0 boundary, sampling calls the native density estimator
+directly because <code>DirectPosterior</code>
+rejects the NaN-conditioned cohort. This also bypasses its bounded-prior leakage
+correction. The adapter therefore requires a supplied prior with full real-vector
+support. Transform bounded parameters first, for example with declared logit
+coordinates, and record the transformation in prior/parameter provenance. No
+bounded-support correction is silently approximated.</p>
+<p>Native Torch training/sampling use scoped addressed CPU and, when selected, CUDA
+RNG states plus a float32 default dtype, restoring the caller's states and dtype
+afterwards. CPU and CUDA replay are each qualified within a fixed runtime; draws
+are not promised to agree across devices. These native global contexts require
+serialized calls within a process; use separate worker processes for concurrent
+fitting and one process per CUDA device. The data model does not eagerly import
+Torch/sbi. Seed ensembles can be retrained and independently re-gated after an
+initial gate failure; a changed ensemble needs new provenance and a new
+calibration record.</p>
+<p><code>save_npe</code> atomically writes native state tensors and primitive metadata;
+<code>load_npe(path, expected=independently_supplied_provenance)</code> uses weights-only
+loading and reconstructs the declared architecture. Schema, exact runtime,
+settings, scientific provenance and tensor-state digests must agree. This is an
+integrity/compatibility check, not authenticated publication or cross-version
+migration. Native estimator Python objects are never serialized.</p>
+<p>Required optional CI runs real CPU fits with qualified sbi and minimum/current
+Torch, analytically specified
+mean/count embeddings and gradients, training/evaluation masking, fixed seed
+contributions, RNG restoration, provenance refusal and exact snapshot replay.
+The separate CUDA qualification test runs real native fitting, CPU-bank transfer,
+device-resident sampling, addressed replay, RNG restoration and guarded snapshot
+reconstruction:</p>
+<pre><code class="language-bash">python -c &quot;import sbi, torch; assert torch.cuda.is_available(), 'CUDA unavailable'; print(torch.cuda.get_device_name(0))&quot;
+pytest -q tests/test_sbi_npe_cuda.py
+</code></pre>
+<p>A skip is not CUDA qualification. The command requires a CUDA Torch build, sbi
+and an available <code>cuda:0</code> device. Training checkpoint/resume remains explicitly
+CPU-only; inference snapshots support the declared CPU or CUDA device.
+Scientific use additionally needs powered calibration on the intended design,
+including missing-unit strata, before using its design/recovery estimates.</p>
+<h2 id="large-banks-and-training-checkpoints">Large banks and training checkpoints</h2>
+<p>With sbi 0.27.0, <code>fit_npe(..., borrow_bank=True)</code> keeps the original observation
+storage instead of materializing sbi's filtering, concatenation and initialization
+copies. Inputs must be contiguous CPU float32 Torch tensors without gradients.
+For a NumPy <code>.npy</code> bank, use <code>torch.from_numpy(np.load(path, mmap_mode="c"))</code>.
+The copy-on-write mapping gives Torch a writable view without permitting writes
+to change the file. Keep both tensors and their backing files immutable while
+fitting. Validation and checkpoint bank hashing read the entire bank in bounded
+chunks; a memory map does not make those reads free.</p>
+<p>Native sbi still owns the loss, split, batch sampling, optimizer, standardization
+and early stopping. Parameter standardization materializes the training <strong>theta</strong>
+subset, and index/sampler storage grows with the number of simulations. Batch
+activations, model/optimizer state and file-backed resident pages also use memory.
+This option removes full <strong>observation</strong> copies; it does not promise constant
+resident memory, arbitrary iterators, multi-round inference or a one-copy bound
+for large parameter matrices. A borrowed bank remains on CPU while native sbi
+moves training batches to the declared CUDA device. Inputs requiring bank
+dtype/device/layout conversion are refused rather than silently copied.</p>
+<p>One separate-process synthetic run on Linux, Python 3.13, sbi 0.27.0 and
+Torch 2.14.1 CPU used an 8,192-row, 256-unit, eight-feature bank (64.06 MiB),
+one thread and four completed epochs:</p>
+<table>
+<thead>
+<tr>
+<th>Observation storage</th>
+<th style="text-align: right;">Peak process RSS (MiB)</th>
+<th style="text-align: right;">Fit elapsed time (seconds)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Native sbi copies</td>
+<td style="text-align: right;">710.03</td>
+<td style="text-align: right;">12.41</td>
+</tr>
+<tr>
+<td>Borrowed memory map</td>
+<td style="text-align: right;">538.38</td>
+<td style="text-align: right;">11.59</td>
+</tr>
+</tbody>
+</table>
+<p>The final tensor-state digests agreed exactly. These are individual descriptive
+measurements, including imports and mapped resident pages, rather than a scaling
+law or a production-bank qualification. The full records retain source/runtime
+identities: <a href="../assets/npe-training/result-native.json">native</a> and
+<a href="../assets/npe-training/result-borrowed.json">borrowed</a>. To repeat in fresh processes:</p>
+<pre><code class="language-bash">python examples/npe_training.py /tmp/npe-memory --rows 8192 --units 256 --features 8 --prepare
+python examples/npe_training.py /tmp/npe-memory --rows 8192 --units 256 --features 8 --mode native
+python examples/npe_training.py /tmp/npe-memory --rows 8192 --units 256 --features 8 --mode borrowed
+</code></pre>
+<p>To train in chunks, hold <code>settings</code> and its provenance fixed for the entire run:</p>
+<pre><code class="language-python">fit = fit_npe(
+    theta,
+    observations,
+    prior=prior,
+    settings=settings,
+    provenance=provenance,
+    borrow_bank=True,
+    checkpoint_path=&quot;training.pt&quot;,
+    until_epoch=60,
+)
+# A later process uses the same ordered bank and independently supplied contract.
+fit = fit_npe(
+    theta,
+    observations,
+    prior=prior,
+    settings=settings,
+    provenance=provenance,
+    borrow_bank=True,
+    resume_from=&quot;training.pt&quot;,
+    checkpoint_path=&quot;training.pt&quot;,
+    until_epoch=120,
+)
+</code></pre>
+<p>Here the full budget must allow at least 120 completed epochs. <code>until_epoch</code> is
+cumulative and must be an integer from 2 through <code>settings.max_epochs + 1</code>.
+The upper limit preserves the existing adapter's native sbi convention:
+<code>max_epochs</code> is passed as an inclusive, zero-based native epoch limit. Omitting
+<code>until_epoch</code> uses that full budget. Early stopping can finish sooner; a chunk
+does not reset its patience or authorize additional training past the full budget.</p>
+<p>CPU training checkpoints contain primitive metadata and state tensors for the
+last completed optimizer step, Adam moments, best validation weights/loss,
+patience counter, train/validation indices, loss history and Torch CPU RNG. They
+are captured before native sbi may restore best validation weights at an epoch
+limit. Saving only the returned estimator and optimizer after that restoration
+would pair different training states. Checkpoints are separate from <code>save_npe</code>
+inference snapshots.</p>
+<p>The default saves after every completed epoch. <code>checkpoint_interval=k</code> saves
+the first epoch, every kth epoch and the requested chunk limit. Early stopping
+or preemption can leave an older complete boundary; an incomplete epoch never
+replaces it. Saving uses an atomic file replacement. A failed write preserves
+the preceding checkpoint, though durable storage across machine/power failures
+still depends on the filesystem.</p>
+<p>CPU resume refuses changed scientific provenance, settings, exact runtime versions,
+ordered effective float32 bank content or checkpoint integrity. Paths and file
+names alone are not bank identities. No simulation bank, prior object, trainer
+or estimator Python object is pickled. This is a compatibility/integrity boundary,
+not authentication of an untrusted publisher. The private native training hooks
+are qualified only for sbi 0.27.0; other versions are refused for these options.</p>
+<p>Run the complete small example in separate processes:</p>
+<pre><code class="language-bash">python examples/npe_training.py /tmp/npe-demo --until-epoch 2
+python examples/npe_training.py /tmp/npe-demo --resume
+</code></pre>
+<p>It writes inference snapshots and JSON records with source/runtime provenance,
+completed epochs, elapsed time and peak process RSS. Required native CI compares
+the result with an uninterrupted process at current and minimum Torch versions.
+Tests also compare native and borrowed storage, optimizer moments, splits,
+losses and RNG, including interruption and native early stopping. These checks
+establish execution replay on the stated boundary, not scientific calibration.</p>
+<p>For fresh-process CPU/CUDA phase timing, storage comparisons, phase-local memory
+records and the retained limitations, use the separate
+<a href="../npe-performance/">fixed-work NPE performance pilot</a>. It does not change this
+adapter's scientific qualification or checkpoint boundary.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": [], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

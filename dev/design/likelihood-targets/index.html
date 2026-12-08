@@ -1,0 +1,1603 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+        <link rel="canonical" href="https://accidda.github.io/op_infer/dev/design/likelihood-targets/">
+      
+      
+        <link rel="prev" href="../../design-studies/">
+      
+      
+        <link rel="next" href="../numerical-provenance/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Likelihood targets - op_infer Documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#likelihood-targets-and-adequacy" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="op_infer Documentation" class="md-header__button md-logo" aria-label="op_infer Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            op_infer Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Likelihood targets
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/ACCIDDA/op_infer" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    ACCIDDA/op_infer
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="op_infer Documentation" class="md-nav__button md-logo" aria-label="op_infer Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    op_infer Documentation
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/ACCIDDA/op_infer" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    ACCIDDA/op_infer
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../capabilities/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Capabilities and example checks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../execution-roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Execution roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design-studies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design studies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Likelihood targets
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Likelihood targets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#target-identity-comes-before-the-adapter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Target identity comes before the adapter
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Target identity comes before the adapter">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#augmented-target-requirements" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Augmented-target requirements
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#integration-support" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Integration support
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#importance-estimates-evidence-and-outcomes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Importance estimates: evidence and outcomes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#posterior-and-comparison-provenance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Posterior and comparison provenance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#unit-population-and-paired-contrasts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Unit population and paired contrasts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#executable-qualification" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Executable qualification
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../numerical-provenance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Numerical provenance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../forward-models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Forward models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pipeline-performance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pipeline performance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cuda-qualification/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CUDA qualification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../statistical-models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Priors and statistical observations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sensor-calibration-study/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sensor calibration study
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../identifiability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Structural and local information
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../posteriors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Posteriors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../random-streams/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Random streams
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../numpyro/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Native NumPyro NUTS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../mcmc-diagnostics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Named MCMC diagnostics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sbi-npe/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Native masked NPE
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../npe-performance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fixed-work NPE performance pilot
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../npe-performance-results-2026-10-23/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fixed-work NPE pilot result (2026-10-23)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../calibration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rank-based calibration (SBC)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../coverage-planning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Coverage planning and TARP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../gates/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Saved gate records
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../calibration-readings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Calibration reading policies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sbc-runner/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SBC execution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../masked-sbc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Masked-unit SBC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../stability-audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Monte Carlo stability audit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ensemble-calibration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Per-member ensemble calibration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../op-stack-workflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OP stack workflow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../releasing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Releases and archiving
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../proposal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture and planned interfaces
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#target-identity-comes-before-the-adapter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Target identity comes before the adapter
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Target identity comes before the adapter">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#augmented-target-requirements" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Augmented-target requirements
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#integration-support" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Integration support
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#importance-estimates-evidence-and-outcomes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Importance estimates: evidence and outcomes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#posterior-and-comparison-provenance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Posterior and comparison provenance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#unit-population-and-paired-contrasts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Unit population and paired contrasts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#executable-qualification" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Executable qualification
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="likelihood-targets-and-adequacy">Likelihood targets and adequacy</h1>
+<p><strong>Contract, 2026-10-15.</strong>
+This contract specifies requirements for inference adapters, per-unit integrals
+and unit-level predictive comparisons. It includes planned interfaces; consult
+the <a href="../../capabilities/">capability guide</a> for implemented support.
+It supplies the target requirements for the <a href="../proposal/">package architecture</a>.
+The target obligations below govern future inference implementations. Shared provenance/target/numerical
+metadata and a guarded provenance JSON loader are now implemented as described in
+<a href="../numerical-provenance/">numerical provenance</a>. Native posterior containers,
+NumPyro NUTS and bounded diagnostics are also implemented; their qualification
+scopes are listed in the <a href="../../capabilities/">capability guide</a>. General per-unit
+integrated likelihoods, unit-level predictive comparisons and augmented-target
+adapters remain planned. Metadata declarations alone do not qualify an inference
+implementation.</p>
+<h2 id="target-identity-comes-before-the-adapter">Target identity comes before the adapter</h2>
+<p>Write the intended posterior as <code>π(θ | y) ∝ p(θ) L(θ)</code>. For conditionally independent units,
+<code>L(θ) = ∏ᵢ ∫ p(yᵢ | zᵢ, θ) p(zᵢ | θ) dzᵢ</code>.
+Record which of these targets an adapter actually uses:</p>
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Evaluated target</th>
+<th>Claim allowed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>analytic</code></td>
+<td><code>p(θ) L(θ)</code>, with an analytic likelihood</td>
+<td>Analytic likelihood for the declared model; floating-point evaluation and sampler convergence still need qualification.</td>
+</tr>
+<tr>
+<td><code>deterministic_approximation</code></td>
+<td><code>p(θ) L̃(θ; a)</code> for fixed approximation settings <code>a</code></td>
+<td>Inference for that approximation, with its error evidence. Quadrature, Laplace and numerical forward-model error belong here when they alter the intended likelihood.</td>
+</tr>
+<tr>
+<td><code>frozen_random_approximation</code></td>
+<td><code>p(θ) L̂(θ, u₀; a)</code>, holding one draw set fixed</td>
+<td>Inference conditional on the recorded realization. Common random numbers can improve reproducibility and smoothness; they do not integrate out <code>u₀</code>.</td>
+</tr>
+<tr>
+<td><code>augmented_pseudo_marginal</code></td>
+<td><code>p(θ) L̂(θ, u; a) mθ(u)</code> on <code>(θ, u)</code></td>
+<td>The intended marginal only under the conditions below and a qualified invariant transition kernel.</td>
+</tr>
+</tbody>
+</table>
+<p>Exactness is relative to the declared statistical model, likelihood and prior. An unbiased estimator
+of a discretized or truncated likelihood does not establish exactness for a different, ideal model.
+Do not infer a target kind from an adapter name such as <code>NUTS</code> or from a finite diagnostic value.</p>
+<h3 id="augmented-target-requirements">Augmented-target requirements</h3>
+<p>For every supported <code>θ</code>, <code>mθ</code> must be a normalized auxiliary law and the likelihood estimator must
+be nonnegative, with <code>E[mθ][L̂(θ, U)] = L(θ)</code> and a proper posterior normalizer. Unbiased <strong>log</strong>
+likelihood is insufficient. The transition must preserve the joint target; rejected proposals retain
+the current auxiliary state and its estimate. Refreshing the current estimate arbitrarily is a
+different algorithm. Record the law, proposal/update kernel, initialization and rejection behavior.
+These conditions follow the extended-target construction of
+<a href="https://arxiv.org/abs/0903.5480">Andrieu and Roberts (2009)</a>.</p>
+<p>Each unit estimate being unbiased does not by itself make their product unbiased. Conditional
+independence of the units' auxiliary draws is one sufficient construction; a correlated construction
+needs its own joint-unbiasedness argument. Sharing draws across parameter evaluations and sharing
+them across units are different choices. Raw full-support importance estimates can qualify;
+self-normalization, weight smoothing/clipping, adaptive stopping and data-dependent selection need
+separate arguments. Diagnostics cannot supply those arguments.</p>
+<p>Before using a mature HMC/NUTS implementation, specify a continuous auxiliary parameterization and
+the differentiable joint log density, including the auxiliary density, transforms and Jacobians.
+Gradients must cover both parameters and auxiliary variables. The published pseudo-marginal HMC
+construction uses standard-normal auxiliary variables and differentiable likelihood estimates;
+discrete resampling and zeros need additional treatment. Nonnegativity sufficient for some MH
+constructions does not automatically make the log target usable by HMC.
+<a href="https://arxiv.org/abs/1607.02516">Alenlöv, Doucet and Lindsten</a> provide the reference construction.</p>
+<p>An augmented-target inference adapter must wrap and qualify a suitable optional library kernel. Merely supplying frozen or freshly
+randomized per-unit log estimates to ordinary parameter-only NUTS does not implement this joint target.
+Until that qualification exists, report the actual approximation and leave the augmented claim unset.
+No sampler is implemented by this contract.</p>
+<h3 id="integration-support">Integration support</h3>
+<p>Importance proposals must cover the nonzero integrand, with evaluable densities and the correct
+normalization. A finite integration box usually computes <code>L_B(θ)</code>, not <code>L(θ)</code>. Record its coordinates,
+bounds, transformations and omitted-mass treatment. Renormalizing the latent prior inside a box
+defines yet another likelihood; it does not restore omitted likelihood mass. A tail bound is error
+evidence for an approximation, not an exact correction. An exact claim requires a valid correction
+or a proof that the integrand vanishes outside the box. Pilot adaptation must preserve the stated
+estimator law and proposal support, including any pilot randomness used by the joint construction.</p>
+<h2 id="importance-estimates-evidence-and-outcomes">Importance estimates: evidence and outcomes</h2>
+<p>A per-unit integration implementation must retain a record per unit, parameter evaluation and attempt. Store the method and proposal
+identity, mode-search settings/outcome, draw count, finite and zero-weight counts, invalid-weight counts,
+estimate, ESS definition/value, tail-fit status and Pareto <code>k̂</code>, uncertainty estimate when available,
+diagnostic library/version, and policy identity. For dependent draws include the dependence correction.
+Store missing diagnostics as missing with a reason, never as zero.</p>
+<p>The policy is declared before inspecting results: required diagnostics, minimum effective sample size,
+tail threshold and its sample-size convention, uncertainty tolerance and allowed recovery actions.
+For PSIS, the documented sample-size threshold is <code>min(1 - 1/log10(S), 0.7)</code>; insufficient sample sizes
+and failed fits need explicit outcomes. ESS alone cannot establish reliability of heavy-tailed weights.
+Use mature implementations rather than implementing PSIS here.
+<a href="https://www.jmlr.org/papers/v25/19-556.html">Vehtari et al. (2024)</a> and the
+<a href="https://mc-stan.org/loo/reference/pareto-k-diagnostic.html">loo diagnostic documentation</a> motivate
+these diagnostics. Their thresholds are diagnostics, not exactness certificates.</p>
+<table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Meaning</th>
+<th>Reporting</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>readable=true, passed=true</code></td>
+<td>All required, interpretable diagnostics meet the declared policy.</td>
+<td>Eligible for the declared use, subject to target and provenance qualification.</td>
+</tr>
+<tr>
+<td><code>readable=true, passed=false</code></td>
+<td>Diagnostics are interpretable and show inadequacy, such as excessive <code>k̂</code>, low ESS or excessive MC error.</td>
+<td>Retain the estimate for diagnosis; do not use it as an adequate reported unit score.</td>
+</tr>
+<tr>
+<td><code>readable=false, passed=null</code></td>
+<td>The estimate or a required diagnostic cannot be interpreted, such as invalid weights, all-zero sampled weights, an insufficient tail sample or a failed tail fit.</td>
+<td>Retain counts and reason; no pass or adequate score.</td>
+</tr>
+</tbody>
+</table>
+<p><code>-∞</code> log weights represent valid zero weights; they are counted. NaN and <code>+∞</code> log weights are invalid for
+ordinary normalized IS. All-zero sampled weights cannot distinguish a true zero integral from a missed
+mode. An independently established zero likelihood can legitimately have log likelihood <code>-∞</code>; record
+that support result separately and count it as a non-finite unit score in comparisons.</p>
+<p>A failed/unreadable PSIS attempt followed by raw IS remains failed/unreadable for reporting. Raw IS may
+provide a diagnostic number, with a failed-tail marker (historically <code>k̂=∞</code>), but cannot supply the missing
+reliability evidence. A new proposal, additional qualified sampling or a direct LOUO refit may create a
+new attempt with its own evidence. Preserve the original attempt, recovery reason, settings and cost;
+never overwrite it with a successful-looking fallback. MCMC recoveries require their own per-replicate
+R-hat/ESS assessment. A valid augmented target may mix poorly even if its unbiasedness argument holds;
+target validity and computational adequacy are separate requirements.</p>
+<h2 id="posterior-and-comparison-provenance">Posterior and comparison provenance</h2>
+<p>The <a href="../../posteriors/">posterior containers</a> and <a href="../numerical-provenance/">numerical provenance records</a>
+preserve these identities. Artifact loaders must retain their semantics,
+independently of any configuration language:</p>
+<table>
+<thead>
+<tr>
+<th>Required identity</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Intended target</td>
+<td>Prior, model/observation definition, data/design and ordered unit identities, latent integration measure/support, normalization conventions.</td>
+</tr>
+<tr>
+<td>Evaluated target</td>
+<td>One of the four kinds above; content identity of approximation algorithm/settings, numerical forward contract and any truncation/correction.</td>
+</tr>
+<tr>
+<td>Randomness</td>
+<td>Auxiliary law and joint update/retention contract for augmented targets; actual frozen draw-set content identity, generator/version, backend/dtype and stream identity for frozen approximations. A seed alone is insufficient.</td>
+</tr>
+<tr>
+<td>Qualification</td>
+<td>Referenced unbiasedness/support/differentiability argument where applicable, independent reference tests, diagnostic policy and all attempt outcomes. A declaration is not proof.</td>
+</tr>
+<tr>
+<td>Execution</td>
+<td>Estimator stage/settings, code commit, backend/library versions, precision and immutable artifact identities.</td>
+</tr>
+</tbody>
+</table>
+<p>Loaders and shard merges must refuse missing or mismatched required identity against the caller's
+expected identity. Legacy unknown identity stays unknown and cannot inherit an exactness claim.
+Content identities cover canonicalized settings and referenced immutable artifacts, not just display
+names. The <a href="../numerical-provenance/">numerical provenance guide</a> describes
+the current formats, versioning and numerical derivative records.</p>
+<p>Comparison artifacts retain <strong>both</strong> sides' target and approximation identities. Different models can
+be compared deliberately; a loader must not require those two model identities to be equal. It must
+require each to match its declared expected identity and verify a shared unit/population, observation
+measure and evaluation protocol. Record deliberate differences, compatibility evidence and amendments.
+Do not silently merge approximate and intended-target likelihoods or incompatible densities.</p>
+<h2 id="unit-population-and-paired-contrasts">Unit population and paired contrasts</h2>
+<p>The unit manifest and exclusions are declared before scores are inspected. Keep unit IDs, exclusion
+reasons, stratum, per-side scores, support results and adequacy outcomes. Count raw non-finite scores
+even for excluded units in the audit ledger. For the pre-included population report:</p>
+<ul>
+<li><code>N_total</code>, <code>N_excluded</code> and <code>N_eligible = N_total - N_excluded</code>;</li>
+<li>counts non-finite on A, on B and on both (NaN and either infinity count);</li>
+<li>inadequate/unreadable attempts on each side, including failures with finite numeric scores;</li>
+<li><code>N_paired_finite</code> and <code>N_paired_usable</code> (both finite and adequate), with retained unit IDs.</li>
+</ul>
+<p>For example, five eligible units with A scores <code>[1, -∞, 3, NaN, 5]</code> and B scores
+<code>[0, 2, -∞, NaN, 4]</code> have two non-finite scores on A, two on B and one on both.
+Thus <code>N_paired_finite = 5 - 2 - 2 + 1 = 2</code> (units 1 and 5).
+If both pairs are adequate, their mean A-minus-B contrast is 1 with denominator 2. If unit 5 is
+inadequate despite finite scores, the usable denominator is 1 and the adequacy failure remains counted.</p>
+<p>In general, <code>N_paired_finite = N_eligible - N_bad_A - N_bad_B + N_bad_both</code>.
+The estimand of a finite-only contrast is conditional on both scores being finite; an adequacy-filtered
+contrast is additionally conditional on both estimates being adequate. Report that conditional
+estimand, the exact denominator and the eligible population denominator used for failure fractions.
+Neither contrast recovers the full-population mean without further assumptions. Zero usable pairs
+produce an unreadable contrast, not a zero difference. Post-result exclusions require a recorded
+amendment and a new analysis identity; they cannot silently redefine the original population.
+Scoring, uncertainty intervals and paired bootstrap execution belong in trade-study.
+A unit-level comparison implementation must supply its ledger and qualified
+inputs, including strata, to that reporting layer.</p>
+<h2 id="executable-qualification">Executable qualification</h2>
+<p><code>tests/test_likelihood_contract.py</code> uses a synthetic Gaussian random-effects model:
+<code>zᵢ | θ ~ Normal(θ, τ²)</code>, <code>yᵢ | zᵢ ~ Normal(zᵢ, σ²)</code>.
+Completing the square gives the independent analytic marginal
+<code>Lᵢ(θ) = NormalPDF(yᵢ; θ, τ² + σ²)</code>.
+Gauss-Hermite quadrature of the original latent integral at two resolutions agrees with that result
+and with the joint product across units. A bounded latent integral is independently checked by
+Gauss-Legendre quadrature against the analytic marginal times the conditional latent probability
+inside the box. Dividing by the prior box probability does not recover the full marginal.
+No prior Monte Carlo is used for reported scores.</p>
+<p>For a controlled auxiliary example let <code>s(θ) = 0.25 + θ²</code> and
+<code>L̂(θ, u) = L(θ) exp(s(θ)u - s(θ)²/2)</code>, <code>u ~ Normal(0, 1)</code>.
+The normal moment-generating identity gives <code>E[L̂] = L</code>, whereas
+<code>E[log L̂] = log L - s(θ)²/2</code>. Quadrature independently verifies both.
+Fixing <code>u</code> changes likelihood ratios because <code>s</code> depends on <code>θ</code>.
+Conversely, <code>log L + s(θ)u</code> has an unbiased log estimate but its exponent has expectation
+<code>L exp(s(θ)²/2)</code>, which distorts the target.</p>
+<p>For a finite auxiliary box <code>[-T,T]</code>, integration of this augmented density yields
+<code>L(θ) [Φ(T - s(θ)) - Φ(-T - s(θ))]</code>, not <code>L(θ)</code>. Gauss-Legendre quadrature confirms the
+omitted mass and its parameter dependence; conditional-law renormalization does not remove it.
+For two units sharing the same auxiliary draw, multiplying the positive unbiased estimates instead
+gives expectation <code>L₁ L₂ exp(s₁ s₂)</code>. Tests compare this with independently integrated auxiliary draws.
+These are mathematical qualification fixtures, not implemented distribution families, calibration gates
+or evidence that an unimplemented inference kernel is correct. Future adapters must add their own
+invariance, derivative, numerical and sampler-adequacy qualification under this contract.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": [], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

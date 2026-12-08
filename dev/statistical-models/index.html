@@ -1,0 +1,1486 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+        <link rel="canonical" href="https://accidda.github.io/op_infer/dev/statistical-models/">
+      
+      
+        <link rel="prev" href="../cuda-qualification/">
+      
+      
+        <link rel="next" href="../sensor-calibration-study/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Priors and statistical observations - op_infer Documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/_mkdocstrings.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#shared-priors-and-statistical-observations" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="op_infer Documentation" class="md-header__button md-logo" aria-label="op_infer Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            op_infer Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Priors and statistical observations
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/ACCIDDA/op_infer" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    ACCIDDA/op_infer
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="op_infer Documentation" class="md-nav__button md-logo" aria-label="op_infer Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    op_infer Documentation
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/ACCIDDA/op_infer" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    ACCIDDA/op_infer
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../capabilities/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Capabilities and example checks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design/execution-roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Execution roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design-studies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design studies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design/likelihood-targets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Likelihood targets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design/numerical-provenance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Numerical provenance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../forward-models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Forward models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pipeline-performance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pipeline performance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cuda-qualification/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CUDA qualification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Priors and statistical observations
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Priors and statistical observations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#observation-parameterizations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Observation parameterizations
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Observation parameterizations">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#quantized-normal-measurements" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quantized Normal measurements
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compose-with-an-identified-forward" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compose with an identified forward
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sensor-calibration-study/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sensor calibration study
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../identifiability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Structural and local information
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../posteriors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Posteriors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../random-streams/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Random streams
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../numpyro/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Native NumPyro NUTS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mcmc-diagnostics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Named MCMC diagnostics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sbi-npe/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Native masked NPE
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../npe-performance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fixed-work NPE performance pilot
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../npe-performance-results-2026-10-23/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fixed-work NPE pilot result (2026-10-23)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../calibration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rank-based calibration (SBC)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../coverage-planning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Coverage planning and TARP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gates/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Saved gate records
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../calibration-readings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Calibration reading policies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sbc-runner/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SBC execution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../masked-sbc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Masked-unit SBC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../stability-audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Monte Carlo stability audit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ensemble-calibration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Per-member ensemble calibration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../op-stack-workflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OP stack workflow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../releasing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Releases and archiving
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design/proposal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture and planned interfaces
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#observation-parameterizations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Observation parameterizations
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Observation parameterizations">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#quantized-normal-measurements" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quantized Normal measurements
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compose-with-an-identified-forward" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compose with an identified forward
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="shared-priors-and-statistical-observations">Shared priors and statistical observations</h1>
+<p><code>JointPrior</code> declares ordered, named independent coordinates. Each coordinate is
+scalar or a fixed-shaped iid event. The initial families are <code>Normal(loc, scale)</code>,
+<code>LogNormal(loc, scale)</code> on log coordinates, <code>Uniform(low, high)</code>,
+<code>Gamma(concentration, rate)</code> and <code>Beta(concentration1, concentration0)</code>. Positive
+scales/shapes/rates, finite parameters, unique names and event layouts are checked
+before sampling. Frozen declarations serialize to versioned content references;
+changing order, shape or family changes the prior identity.</p>
+<pre><code class="language-python">import numpy as np
+from op_infer.priors import JointPrior, LogNormal, PriorParameter
+from op_infer.rng import RandomKey
+
+prior = JointPrior(
+    parameters=(
+        PriorParameter(name=&quot;rate&quot;, distribution=LogNormal(loc=-0.5, scale=0.3)),
+    )
+)
+parameters = prior.sample(RandomKey(seed=2026, stream=&quot;parameters&quot;), sample_shape=(16,))
+assert prior.log_prob(parameters).shape == (16,)
+</code></pre>
+<p>The NumPy sampler delegates to SciPy with fresh local generators addressed by
+parameter name. Adding/reordering another parameter preserves a name's draws;
+changing its shape, parameters or dependency versions need not. There is no
+implicit rejection, retry or truncation. Proper bounded priors remain explicit
+probability laws, rather than unrecorded filters on a training bank.</p>
+<p><code>numpyro_sites()</code> and <code>torch_sites(dtype=..., device=...)</code> return native named
+laws, with declared coordinate shapes marked as event axes. Native libraries own
+fitting and sampling. <code>log_prob</code> supplies shared support-aware scoring on native
+NumPy, JAX or Torch arrays, summing event axes while retaining matching batch
+axes and gradients. Uniform scoring uses <code>low &lt;= x &lt; high</code>. Raw native laws can
+have different validation/endpoint conventions; use the shared scorer when those
+conventions matter. In particular, native NumPyro validation is not a substitute
+for support checks on arbitrary evaluation points.</p>
+<p>The optional JAX scorer requires NumPyro. All native factories are lazy imports.
+<code>torch_normal_vector()</code> lowers scalar Normal coordinates in their declared order
+to the full-real vector law expected by the existing sbi adapter. Other supports
+are refused by that convenience: there is no automatic Jacobian, coordinate
+change or altered training prior. Correlated/hierarchical priors, fixed-coordinate
+and general transform catalogs remain separate planned interfaces.</p>
+<h2 id="observation-parameterizations">Observation parameterizations</h2>
+<p><code>IIDObservation</code> uses the same model for <code>sample</code> and per-cell <code>log_prob</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Family</th>
+<th>Meaning of affine latent value <code>offset + slope * latent</code></th>
+<th>Other parameters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>normal</code></td>
+<td>Physical mean</td>
+<td><code>scale</code> is standard deviation</td>
+</tr>
+<tr>
+<td><code>lognormal</code></td>
+<td>Log-location</td>
+<td><code>scale</code> is log-standard deviation</td>
+</tr>
+<tr>
+<td><code>poisson</code></td>
+<td>Nonnegative mean</td>
+<td>Variance equals mean</td>
+</tr>
+<tr>
+<td><code>nb2</code></td>
+<td>Nonnegative mean <code>mu</code></td>
+<td>Positive <code>concentration=k</code>; variance <code>mu + mu**2/k</code></td>
+</tr>
+<tr>
+<td><code>binomial</code></td>
+<td>Probability</td>
+<td>Integer <code>trials</code></td>
+</tr>
+<tr>
+<td><code>beta_binomial</code></td>
+<td>Probability strictly between zero and one</td>
+<td>Integer <code>trials</code>; positive concentration; shapes <code>p*k</code>, <code>(1-p)*k</code></td>
+</tr>
+<tr>
+<td><code>bernoulli</code></td>
+<td>True-positive probability</td>
+<td>Positive-test probability <code>(1-specificity) + (sensitivity+specificity-1)*p</code></td>
+</tr>
+</tbody>
+</table>
+<p>Bernoulli/binomial endpoints and NB2 zero mean receive their exact degenerate
+probabilities, avoiding finite clamped-logit values for impossible events.
+Count support excludes fractional and negative observations. Invalid latent
+parameters score as impossible; native sampling may fail on invalid inputs.
+Keep failures visible instead of dropping attempts. Returned counts use the
+latent floating dtype; choose precision appropriate to the count range.</p>
+<p><code>mask=True</code> means observed. Masks must be native boolean arrays with the broadcast
+observation shape. Missing values are replaced before density evaluation and
+contribute zero; observed zeros remain observations. No reduction across units
+or batches is implicit. Statistical missingness assumptions remain caller-owned.</p>
+<p>Normal observations optionally declare <code>lower_limit</code> and/or <code>upper_limit</code>.
+Sampling clips to those limits. Scoring a limit uses the corresponding tail
+probability, while interior values use density and values beyond a limit are
+impossible. This is a censored probability law, not a truncated/rejection-sampled
+Normal. Stable native log-CDF kernels retain tail derivatives. AR(1) dependence
+and non-Normal censoring remain planned; unsupported censoring declarations fail
+rather than silently switching likelihood.</p>
+<pre><code class="language-python">from op_infer.observe import IIDObservation
+
+sensor = IIDObservation(family=&quot;normal&quot;, scale=0.2, lower_limit=0.0)
+latent = np.array([0.4, 0.8])
+measurements = sensor.sample(latent, RandomKey(seed=2026, stream=&quot;sensor&quot;))
+terms = sensor.log_prob(latent, measurements, mask=np.array([True, True]))
+assert terms.shape == latent.shape
+</code></pre>
+<h3 id="quantized-normal-measurements">Quantized Normal measurements</h3>
+<p><code>BinnedNormalObservation</code> records which interval contains an underlying Normal
+measurement. Declare at least one finite, strictly increasing <code>cutpoints</code> tuple.
+For <code>K</code> cutpoints, the observation is a zero-based code in <code>0, ..., K</code>:
+<code>0</code> means <code>(-inf, c[0])</code>, an interior code <code>j</code> means <code>[c[j-1], c[j])</code>,
+and <code>K</code> means <code>[c[K-1], inf)</code>. An exact boundary draw belongs to the higher bin.
+Codes label intervals; they are neither physical measurements nor midpoints.
+The affine mean and standard deviation have the same meanings as in the
+continuous Normal law. Cutpoints use those measurement coordinates, so callers
+must explicitly transform an instrument's reporting scale when necessary.</p>
+<p>Sampling draws through the existing Normal implementation and records the bin.
+Scoring returns the Normal probability of that same interval, with open-ended
+limits receiving tail probability. Finite intervals use native log-CDF kernels
+and stable log differences, reflecting right-tail intervals to avoid subtracting
+probabilities rounded to one. Tests compare extreme and narrow intervals with
+independent scaled quadrature and latent gradients with truncated-Normal moments.
+For intervals crossing the mean, lower tails below -40 standard deviations have
+unrepresentable float64 mass and are excluded before native differentiation;
+this prevents an inactive tail from contaminating a saturated bin's gradient.
+NumPy, JAX and Torch CPU float32/64 values and sampling are qualified; float64
+gradient and JAX JIT/vmap checks cover the declared scope. This new law has not
+been separately qualified on CUDA. Precision must resolve cutpoints, their
+standardized separation and the log-CDF difference; very narrow intervals can
+lose relative accuracy, and differences that round to zero have zero computed
+probability. Use sufficient precision for the declared instrument partition.</p>
+<pre><code class="language-python">from op_infer.observe import BinnedNormalObservation
+
+quantized = BinnedNormalObservation(cutpoints=(-0.5, 0.25, 1.0), scale=0.2)
+codes = quantized.sample(latent, RandomKey(seed=2026, stream=&quot;quantized-sensor&quot;))
+log_mass = quantized.log_prob(latent, codes)
+assert np.isfinite(log_mass).all()
+</code></pre>
+<p>Integer or real floating arrays may hold codes; samples retain the latent
+floating dtype. Fractional, negative, nonfinite or out-of-range codes score as
+impossible. Missing masks follow the existing native boolean convention and
+allow missing NaNs to contribute zero. The content reference records the entire
+partition, boundary convention, affine parameters and noise scale. A partition
+is fixed for the whole observation channel; distinct instruments can use distinct
+named channels. Arbitrary per-cell interval bounds, mixed exact and interval
+reports, correlated errors and a dedicated curvature API remain outside this
+interface. The implementation partially addresses
+<a href="https://github.com/ACCIDDA/op_infer/issues/6">observation issue #6</a>.</p>
+<p>Run the independent quantized-sensor frequency example with
+<code>uv run python examples/quantized_sensor.py</code>. This is the fixed-cutpoint Normal
+interval law also used by
+<a href="https://www.pymc.io/projects/docs/en/stable/api/distributions/generated/pymc.OrderedProbit.html">PyMC OrderedProbit</a>
+and <a href="https://mc-stan.org/docs/functions-reference/bounded_discrete_distributions.html#ordered-probit-distribution">Stan ordered probit</a>,
+after adjusting for their respective scale and code conventions.
+Tail evaluation uses the native equivalent of
+<a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.special.log_ndtr.html">SciPy log_ndtr</a>.</p>
+<p>NumPy uses SciPy laws, JAX uses NumPyro and native JAX keys, and Torch uses local
+CPU or device-matched CUDA generators. Gamma-Poisson/beta-binomial Torch draws use Torch's native Gamma
+primitive with an explicit generator; that private primitive is covered at the
+required Torch dependency floor and current version. No global RNG state is
+seeded or consumed. JAX keys can be dynamic inputs to jitted/vmapped sampling;
+<code>RandomKey</code> lowering is host setup. Cross-backend bitwise draw equality is not a
+promise. Beta-binomial scoring uses native log-gamma identities on JAX/Torch:
+the qualified JAX beta-log implementation showed about 1e-6 error on a small
+float64 reference, so scoring does not use that approximation.</p>
+<h2 id="compose-with-an-identified-forward">Compose with an identified forward</h2>
+<p><code>StatisticalModel</code> binds the existing <code>ForwardModel</code>, <code>JointPrior</code> and named
+<code>ObservationChannel</code>s. Construction checks prior identity/order against forward
+provenance and checks channel-to-latent bindings. <code>simulate</code> takes explicit native
+parameters; <code>sample_numpy</code> separately draws NumPy parameters on the parameter
+stream. Each channel receives independent, name-addressed observation noise.
+<code>SimulationResult</code> keeps parameters, latent outputs, measurements, stream
+addresses and the complete pipeline reference separate.</p>
+<p><code>log_prob</code> evaluates those same observation objects and returns named per-cell
+terms, with explicit optional masks. The pipeline identity includes observation
+laws, channel bindings, prior and complete forward provenance. It does not
+silently replace a saved bank's prior/target or upgrade old artifacts. Keep the
+pipeline reference in the caller's immutable artifact manifest and supply its
+expected identity independently on reuse. Borrowed arrays remain mutable native
+objects until an explicit snapshot boundary.</p>
+<p>This composition works with callable or qualified compiled forwards. No second
+ODE, sampler or trade-study runner is introduced. Optional CPU qualification
+covers independent distribution references, support, moments, event/batch shapes,
+JAX JIT/vmap, native gradients, channel streams and the analytic decay pipeline:</p>
+<pre><code class="language-shell">uv sync --dev --extra numpyro
+uv pip install --index-url https://download.pytorch.org/whl/cpu 'torch&gt;=2.6'
+just qualify-statistics
+</code></pre>
+<p>The <a href="../cuda-qualification/">separate A100 qualification</a> covers scoped JAX/Torch
+CUDA densities, sampling and gradients at float32/64. CuPy statistical lowering
+remains explicitly unsupported. <a href="../pipeline-performance/">CPU pipeline timing and memory</a>
+and application performance have separate evidence requirements.</p>
+<p>References: <a href="https://docs.scipy.org/doc/scipy/reference/stats.html">SciPy distributions</a>,
+<a href="https://num.pyro.ai/en/latest/distributions.html">NumPyro distributions</a>,
+<a href="https://docs.pytorch.org/docs/stable/distributions.html">PyTorch distributions</a>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": [], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
