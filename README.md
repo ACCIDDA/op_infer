@@ -83,9 +83,10 @@ just ci                  # format check, lint, mypy, tests, docs
 Optional extras: `jax`, `torch`, `numpyro`, `blackjax`, `sbi`, `pyabc`, `diagnostics`, `tarp`, `arviz`, `study`
 (trade-study), `op` (op_system + op_engine), `julia`, `pypesto`.
 
-This public repository is source-only pre-alpha software. Both distributions
-retain `Private :: Do Not Upload`; no PyPI package, GitHub release or archive
-deposit is implied. Report suspected vulnerabilities through the
+This public repository contains pre-alpha software. Initial core and provider
+0.0.1 releases are prepared but unpublished; see the [release guide](docs/releasing.md).
+Preparation does not imply a PyPI package, GitHub release or archive deposit.
+Report suspected vulnerabilities through the
 [security policy](SECURITY.md).
 
 ## Licence

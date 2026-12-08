@@ -7,8 +7,12 @@ the [capability guide](../capabilities.md) for implemented support.
 It supplies the target requirements for the [package architecture](proposal.md).
 The target obligations below govern future inference implementations. Shared provenance/target/numerical
 metadata and a guarded provenance JSON loader are now implemented as described in
-[numerical provenance](numerical-provenance.md). Posterior draws, diagnostics and sampler APIs remain
-planned; metadata declarations do not qualify those implementations.
+[numerical provenance](numerical-provenance.md). Native posterior containers,
+NumPyro NUTS and bounded diagnostics are also implemented; their qualification
+scopes are listed in the [capability guide](../capabilities.md). General per-unit
+integrated likelihoods, unit-level predictive comparisons and augmented-target
+adapters remain planned. Metadata declarations alone do not qualify an inference
+implementation.
 
 ## Target identity comes before the adapter
 
