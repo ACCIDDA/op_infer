@@ -1,5 +1,8 @@
 site_name: op_infer Documentation
 site_url: https://accidda.github.io/op_infer/
+extra:
+  version:
+    provider: mike
 repo_name: ACCIDDA/op_infer
 repo_url: https://github.com/ACCIDDA/op_infer
 edit_uri: ''
@@ -49,5 +52,7 @@ nav:
   - Masked-unit SBC: masked-sbc.md
   - Monte Carlo stability audit: stability-audit.md
   - Per-member ensemble calibration: ensemble-calibration.md
+  - OP stack workflow: op-stack-workflow.md
+  - Releases and archiving: releasing.md
   - API: api.md
   - Architecture and planned interfaces: design/proposal.md

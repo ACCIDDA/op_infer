@@ -20,7 +20,9 @@ The implementation includes:
 - Prespecified, seeded scalar gate records with adequacy checks and amendment disclosures.
 - A separate GPL flepimop2 process provider.
 
-The package is pre-alpha (0.0.1) and unreleased. PyPI publication is on hold. The
+The package is pre-alpha. The initial 0.0.1 core and provider releases are
+prepared separately; publication is pending the release checks in the
+[release guide](docs/releasing.md). The
 [documentation](https://accidda.github.io/op_infer/) distinguishes implemented
 interfaces and executable examples from the planned architecture. The implemented
 surface includes a deliberately bounded catalog of five independent scalar or

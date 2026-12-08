@@ -1,6 +1,6 @@
 # Implemented capabilities and executable examples
 
-`op_infer` is pre-alpha and unreleased, with PyPI publication on hold. The architecture note describes the
+`op_infer` is pre-alpha; the initial 0.0.1 release is being prepared. The architecture note describes the
 intended statistical layer; the table below describes the implementation.
 Adapters wrap native libraries and the `study` extra delegates orchestration to
 trade-study. No sampler, scoring-rule library or executor is reimplemented here.

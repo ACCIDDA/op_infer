@@ -1,8 +1,7 @@
 cff-version: "1.2.0"
 message: >-
-  If you use op_infer or its flepimop2 provider, please cite this software
-  as an unreleased development checkout and record the exact commit and any
-  local changes used in your methods.
+  Cite the exact op_infer core release and record its version in your methods.
+  Record the separately released flepimop2 provider version when used.
 type: software
 title: "op_infer: the statistical layer of the op stack"
 abstract: >-
@@ -16,9 +15,9 @@ authors:
     given-names: Joshua
     email: jmacdo16@jh.edu
 version: "0.0.1"
-license:
-  - MIT
-  - GPL-3.0-or-later
+date-released: "2026-12-08"
+license: MIT
+repository-artifact: "https://github.com/ACCIDDA/op_infer/releases/tag/v0.0.1"
 repository-code: "https://github.com/ACCIDDA/op_infer"
 keywords:
   - Bayesian inference

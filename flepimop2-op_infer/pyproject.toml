@@ -17,7 +17,6 @@ dependencies = [
   "click>=8.3",
 ]
 classifiers = [
-    "Private :: Do Not Upload",
   "Development Status :: 2 - Pre-Alpha",
   "Intended Audience :: Science/Research",
   "Topic :: Scientific/Engineering",

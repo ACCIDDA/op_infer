@@ -68,6 +68,7 @@ full language ports and new sampler implementations are outside this plan.
 
 ## Distribution
 
-The project is pre-alpha and unreleased. Development installation uses the source
-checkout. Both distributions carry a `Private :: Do Not Upload` classifier while
-PyPI publication is on hold. Publishing requires a separate maintainer decision.
+The project remains pre-alpha. Initial core and provider releases are prepared
+under separate workflows; publication requires current-head checks and the
+maintainer steps in the [release guide](../releasing.md). Development installation
+remains available from source.
