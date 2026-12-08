@@ -1,6 +1,9 @@
 # Native masked-cohort NPE
 
-Install `op_infer[sbi]` and use `op_infer.adapters.sbi`. This bounded adapter wraps
+Install `op_infer[sbi]` and use `op_infer.adapters.sbi`. The initial release pins
+sbi 0.27.0, the qualified fitting and checkpoint boundary. sbi 0.28 changes the
+trainer API and serialization interfaces; it requires a separately qualified
+adapter migration before this dependency can be widened. This bounded adapter wraps
 sbi's single-round NPE/MAF training in float32 on CPU or one explicitly indexed
 CUDA device. It does not implement flows, calibration gates, automatic
 gate-driven retraining or multi-round proposals.
@@ -72,7 +75,8 @@ settings, scientific provenance and tensor-state digests must agree. This is an
 integrity/compatibility check, not authenticated publication or cross-version
 migration. Native estimator Python objects are never serialized.
 
-Required optional CI runs real minimum/current CPU fits, analytically specified
+Required optional CI runs real CPU fits with qualified sbi and minimum/current
+Torch, analytically specified
 mean/count embeddings and gradients, training/evaluation masking, fixed seed
 contributions, RNG restoration, provenance refusal and exact snapshot replay.
 The separate CUDA qualification test runs real native fitting, CPU-bank transfer,

@@ -43,3 +43,15 @@ def test_pages_workflow_deploys_docs_without_package_publication() -> None:
     assert "id-token: 'write'" in workflow
     forbidden = ("pypi", "uv publish", "twine", "gh release")
     assert not any(command in workflow.lower() for command in forbidden)
+
+
+def test_sbi_extra_stays_at_the_qualified_checkpoint_boundary() -> None:
+    """Installing the extra must not select the incompatible 0.28 trainer API."""
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
+    assert project["optional-dependencies"]["sbi"] == ["torch>=2.6", "sbi==0.27.0"]
+    workflow = (ROOT / ".github/workflows/ci.yaml").read_text()
+    native = workflow.split("  native-npe:", 1)[1].split("  sbc-execution:", 1)[0]
+    assert "qualified sbi" in native
+    assert "current-torch" in native
+    assert "minimum-torch" in native
+    assert native.count("uv pip install '.[sbi]'") == 2
