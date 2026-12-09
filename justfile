@@ -167,3 +167,8 @@ release-validate-core: citation build-all-core
 qualify-unit-integration:
 	uv run --no-sync python -c 'from arviz_stats.base import array_stats; import op_infer.integration'
 	uv run --no-sync pytest tests/test_integration.py tests/test_unit_integration_example.py
+
+# Native predictive scoring and paired resampling are required, not skipped.
+qualify-unit-refits:
+	uv run --no-sync python -c 'import trade_study, scoringrules'
+	uv run --no-sync pytest tests/test_loo.py

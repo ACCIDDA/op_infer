@@ -96,3 +96,11 @@ planning and actual curves, and checks the generated table/figure inputs and exp
 Keep examples executable and check an independent mathematical result. Retain
 provenance, failed attempts, masks, independent units and stage names in examples
 as in production workflows. Run `just ci` before a PR.
+
+### Unit predictive refits
+
+[Caller-owned unit refits](unit-refits.md) retain plans, outcomes and failed
+attempts for each complete training complement. Paired summaries delegate
+resampling to trade-study and report their conditional denominator. PSIS and
+automatic recovery remain planned. `just qualify-unit-refits` checks the
+synthetic analytic Gaussian example with native predictive CRPS scoring.

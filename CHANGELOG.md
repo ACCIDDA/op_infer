@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Add caller-owned leave-one-unit-out refits with immutable attempt manifests,
+  retained failure outcomes and conditional paired summaries delegated to
+  trade-study (partial #19).
+
 - Add caller-owned per-unit defensive-mixture importance integration with actual
   mixture densities, explicit target/draw/attempt identities, raw weight counts
   and ESS, and retained failed/unreadable attempts. Qualify independent Gaussian,

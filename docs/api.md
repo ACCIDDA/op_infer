@@ -88,3 +88,7 @@ See [implemented capabilities](capabilities.md) for the current scope and extras
 ## Shared statistical models
 
 ::: op_infer.simulation
+
+## Unit refits
+
+::: op_infer.loo
