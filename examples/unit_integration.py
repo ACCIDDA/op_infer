@@ -21,6 +21,7 @@ from scipy.integrate import quad
 from scipy.special import logsumexp
 from scipy.stats import multivariate_normal, norm, t
 
+from op_infer.adapters.arviz import importance_pareto_k
 from op_infer.integration import ImportanceProposal, integrate_unit_importance
 from op_infer.posterior import ArtifactReference
 from op_infer.rng import RandomKey
@@ -109,12 +110,12 @@ def run_example(  # noqa: C901, PLR0912, PLR0915 -- explicit bounded reference/a
         msg = "Use a new output directory; retain previous integration evidence"
         raise ValueError(msg)
     directory.mkdir(parents=True)
-    stats = importlib.import_module("arviz_stats.base").array_stats
+    importlib.import_module("arviz_stats.base")
     source = ArtifactReference.from_bytes(
         Path(__file__).read_bytes(), kind="unit-control-source-v1"
     )
     runtime_sources = {}
-    for name in ("op_infer.integration", "op_infer.rng"):
+    for name in ("op_infer.integration", "op_infer.rng", "op_infer.adapters.arviz"):
         location = importlib.import_module(name).__file__
         if location is None:
             msg = f"Missing runtime source for {name}"
@@ -262,8 +263,7 @@ def run_example(  # noqa: C901, PLR0912, PLR0915 -- explicit bounded reference/a
                                 raw_log_weights=logw,
                             )
                             row["max_normalized_weight"] = float(normalized.max())
-                            _, khat = stats.psislw(logw, r_eff=1, axis=-1)
-                            k = float(khat)
+                            k = importance_pareto_k(logw)
                             row.update(
                                 {
                                     "pareto_k": k if np.isfinite(k) else None,

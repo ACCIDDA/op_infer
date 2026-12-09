@@ -40,6 +40,7 @@ __all__ = [
     "MCMCDiagnostics",
     "diagnose_mcmc",
     "from_arviz",
+    "importance_pareto_k",
     "load_netcdf",
     "to_arviz",
 ]
@@ -755,3 +756,39 @@ def diagnose_mcmc[ArrayT](
             for name, value in sorted(versions.items())
         ),
     )
+
+
+def importance_pareto_k(
+    log_weights: NDArray[np.float64], *, relative_efficiency: float = 1.0
+) -> float:
+    """Diagnose the upper importance-weight tail with native arviz-stats 1.x.
+
+    This host boundary accepts at least 25 real floating log weights, including
+    negative infinity for zero weights. It never filters samples or smooths the
+    estimate. The native 1.x psislw kernel negates its input (a log-likelihood
+    convention), so pass negative log weights to inspect the intended tail.
+    The returned k may be nonfinite; the caller must retain an undefined outcome,
+    not treat it as adequate. No threshold or automatic recovery is applied.
+
+    Raises:
+        ValueError: Weights, work count or efficiency controls are invalid.
+        TypeError: Input does not have real floating dtype.
+        ImportError: The diagnostics extra is unavailable.
+    """
+    values = np.asarray(log_weights)
+    if values.dtype.kind != "f":
+        msg = "Importance log weights must have real floating dtype"
+        raise TypeError(msg)
+    if (
+        values.ndim != 1
+        or values.size < 25
+        or not np.all(np.isfinite(values) | np.isneginf(values))
+        or not np.any(np.isfinite(values))
+        or not np.isfinite(relative_efficiency)
+        or relative_efficiency <= 0
+    ):
+        msg = "Provide at least25 valid log weights and positive relative efficiency"
+        raise ValueError(msg)
+    stats = importlib.import_module("arviz_stats.base").array_stats
+    _, k = stats.psislw(-values.astype(np.float64), r_eff=relative_efficiency, axis=-1)
+    return float(k)
