@@ -207,3 +207,61 @@ native local Laplace construction, a retained Hessian refusal, development-only
 weight fitting and an independent-bank boxed-mixture integral control. The exact
 reference integral and all local/development/evaluation artifacts are retained.
 This manufactured control does not qualify an applied biological target.
+
+## Paired precision and cost
+
+`integration_study.assess_integration_pair` compares complete evaluations using
+native trade-study paired mean-difference intervals. Supply every planned
+replicate on both sides, including failed, unreadable and not-run attempts.
+Unsuccessful attempts have no usable value; their receipts and measured costs
+remain in the report. The interval's actual finite-pair IDs and conditional
+status are explicit. Side-specific spread uses each side's own successful IDs,
+which can differ from the paired subset. No automatic precision verdict or ESS
+threshold is supplied: `precision_requirement` retains the consumer's rule for
+its registered reader.
+
+Declare raw integral estimates, log estimates or reference errors as separate
+observables. The mean of log estimates is not an unbiased estimate of the log
+integral. Sample SD uses `ddof=1`; estimated MCSE assumes independent,
+finite-variance complete evaluations and is conditional on successful attempts
+and the fixed fitted proposal/development bank. It does not include variation
+from proposal training. Fewer than two successful replicates leave spread/MCSE
+unavailable. Zero empirical spread establishes no precision guarantee. Heavy-tail
+coverage and applied-model adequacy need their own evidence.
+
+Keep iid evaluations and independent randomized-QMC **whole scrambles** in
+separate panels; never treat nodes within a scramble as independent replicates.
+Deterministic comparisons have descriptive differences and no Monte Carlo
+interval or MCSE. Each side must bind one frozen proposal/development identity.
+Declare common physical nodes, shared base addresses with explicit transforms,
+or independently addressed sides. Physical-node digests must match for completed
+pairs; distinct replicate addresses are required within each side. These checks
+do not authenticate statistical independence or the validity of the supplied
+proposal/node construction. Common physical nodes naturally compare numerical
+settings under the same sampling law; transformed proposal comparisons need
+their actual sampling measures and transforms.
+
+`CostLedger` records disjoint measured fitting, setup, compilation and evaluation
+seconds. Include unsuccessful work. Charge one-time fitting/setup once per side;
+charge repeated work in its actual trial. Declare shared-cost allocation
+explicitly. Unknown phases remain `None`; the observed subtotal is separate from
+a complete total, which is unavailable while any phase is unmeasured. Summed
+task seconds are distinct from whole-study wall time and hardware utilization.
+All raw ledgers and allocation declarations remain visible.
+
+A fresh artifact directory retains the complete input plan and runtime/source
+receipt before numerical summaries or native resampling. Nonrepresentable side
+spread, paired differences or native endpoints become unavailable with reasons;
+a failed paired subtraction does not silently delete that pair. Native interval
+outputs are retained as arrays, including nonfinite values. Unexpected faults
+propagate with available artifacts retained. Without a directory, the required
+caller-owned receipt identity supplies the persistence boundary.
+
+Run `python examples/integration_precision_cost.py --directory /path/to/new-study`
+for separate iid and native scrambled-Sobol Gaussian controls, common nodes,
+an intentional one-sided numerical refusal and measured task costs. No proposal
+fitting or solver compilation occurs in this example, so those phases are
+explicit zero work. Bank setup is shared equally per pair, and proposal setup
+is allocated equally across the two sides and two panels. Timings include the
+recorded evaluation/artifact boundary; they do not establish biological-model
+throughput or total assessment/reporting cost.

@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Assess paired complete-evaluation precision and charged costs through native
+  trade-study, retaining planned failures, conditional denominators and separate
+  iid/RQMC/deterministic panels (#102).
+
 - Compose frozen defensive mixtures with declared support/normalization, retained
   construction failures and native development-only cross-entropy weight fitting (#101).
 
