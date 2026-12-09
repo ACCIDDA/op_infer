@@ -136,6 +136,15 @@ def directional_summary(
     if not np.all(np.isfinite(factors)):
         msg = "Magnitude ratios are not finite at the supplied scales"
         raise ValueError(msg)
+    # Scale before averaging/squaring: finite factors can overflow naive mean/SD.
+    scale = float(factors.max()) if factors.size else 0.0
+    scaled = factors / scale if scale else factors
+    magnitude = None if not factors.size else float(scaled.mean() * scale)
+    mcse = (
+        None
+        if factors.size < 2
+        else float((scaled.std(ddof=1) / np.sqrt(factors.size)) * scale)
+    )
     null = [r for r in records if r.truth == 0 and r.status == "succeeded"]
     return {
         "planned": len(records),
@@ -150,10 +159,8 @@ def directional_summary(
         else (len(selected) / len(nonnull), (len(selected) + failed) / len(nonnull)),
         "wrong_sign_selected": wrong,
         "type_s_given_selected": rate(wrong, len(selected)),
-        "type_m_given_selected": None if factors.size == 0 else float(factors.mean()),
-        "type_m_mcse": None
-        if factors.size < 2
-        else float(factors.std(ddof=1) / np.sqrt(factors.size)),
+        "type_m_given_selected": magnitude,
+        "type_m_mcse": mcse,
         "null_planned": len(records) - len(nonnull),
         "null_failed": len(records) - len(nonnull) - len(null),
         "null_successful": len(null),

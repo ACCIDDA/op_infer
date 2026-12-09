@@ -126,3 +126,24 @@ def test_ecdf_refuses_invalid_support_and_work() -> None:
         simultaneous_ecdf_band([0, 1], key=key, max_work=1)
     with pytest.raises(ValueError, match="nondegenerate"):
         simultaneous_ecdf_band([0, 1], key=key, grid=(0, 1))
+
+
+@pytest.mark.parametrize(
+    ("values", "expected_mean", "expected_se"),
+    [
+        ((1e200, 2e200), 1.5e200, 5e199),
+        ((1e308, 1e308), 1e308, 0.0),
+    ],
+)
+def test_type_m_avoids_finite_factor_overflow(
+    values: tuple[float, float], expected_mean: float, expected_se: float
+) -> None:
+    """Finite factor averages and standard errors must remain representable."""
+    pytest.importorskip("trade_study")
+    rows = [
+        DirectionalRecord(str(i), 1, x, selected=True) for i, x in enumerate(values)
+    ]
+    with np.errstate(over="raise", invalid="raise"):
+        result = directional_summary(rows)
+    assert result["type_m_given_selected"] == pytest.approx(expected_mean)
+    assert result["type_m_mcse"] == pytest.approx(expected_se)
