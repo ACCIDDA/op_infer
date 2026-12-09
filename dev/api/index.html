@@ -2234,6 +2234,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#op_infer.adapters.arviz.importance_pareto_k" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        importance_pareto_k
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#op_infer.adapters.arviz.load_netcdf" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5622,6 +5633,17 @@
     <span class="md-ellipsis">
       
         from_arviz
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#op_infer.adapters.arviz.importance_pareto_k" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        importance_pareto_k
       
     </span>
   </a>
@@ -17459,14 +17481,14 @@ artifact loading, publication and shard merging remain planned.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/op_infer/adapters/arviz.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">372</span>
-<span class="normal">373</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">373</span>
 <span class="normal">374</span>
 <span class="normal">375</span>
 <span class="normal">376</span>
 <span class="normal">377</span>
 <span class="normal">378</span>
-<span class="normal">379</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">DiagnosticComponent</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
+<span class="normal">379</span>
+<span class="normal">380</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">DiagnosticComponent</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""One event element, indexed in its original named event dimensions."""</span>
 
     <span class="n">index</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
@@ -17529,8 +17551,7 @@ The caller's definition reference identifies reported/aligned transformations.</
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/op_infer/adapters/arviz.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">382</span>
-<span class="normal">383</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">383</span>
 <span class="normal">384</span>
 <span class="normal">385</span>
 <span class="normal">386</span>
@@ -17542,7 +17563,8 @@ The caller's definition reference identifies reported/aligned transformations.</
 <span class="normal">392</span>
 <span class="normal">393</span>
 <span class="normal">394</span>
-<span class="normal">395</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">DiagnosticQuantity</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
+<span class="normal">395</span>
+<span class="normal">396</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">DiagnosticQuantity</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""A selected variable with every event element retained, including failures.</span>
 
 <span class="sd">    ``content`` hashes the copied host input in its original host dtype before</span>
@@ -17622,8 +17644,7 @@ number of draws for antithetic samples. No adequacy threshold is applied.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/op_infer/adapters/arviz.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">340</span>
-<span class="normal">341</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">341</span>
 <span class="normal">342</span>
 <span class="normal">343</span>
 <span class="normal">344</span>
@@ -17651,7 +17672,8 @@ number of draws for antithetic samples. No adequacy threshold is applied.</p>
 <span class="normal">366</span>
 <span class="normal">367</span>
 <span class="normal">368</span>
-<span class="normal">369</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">DiagnosticValue</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
+<span class="normal">369</span>
+<span class="normal">370</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">DiagnosticValue</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""A named ArviZ method result or an explicit unavailable/undefined outcome.</span>
 
 <span class="sd">    Available values are finite and positive; ESS is absolute and can exceed the</span>
@@ -17736,8 +17758,7 @@ thresholds, divergences and combined-gate qualification remain separate.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/op_infer/adapters/arviz.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">398</span>
-<span class="normal">399</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">399</span>
 <span class="normal">400</span>
 <span class="normal">401</span>
 <span class="normal">402</span>
@@ -17863,7 +17884,8 @@ thresholds, divergences and combined-gate qualification remain separate.</p>
 <span class="normal">522</span>
 <span class="normal">523</span>
 <span class="normal">524</span>
-<span class="normal">525</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">MCMCDiagnostics</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
+<span class="normal">525</span>
+<span class="normal">526</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">MCMCDiagnostics</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Versioned named diagnostic values, with original axes and provenance.</span>
 
 <span class="sd">    Rank R-hat is ArviZ's maximum of rank-normalized split and folded R-hat.</span>
@@ -18139,8 +18161,7 @@ thresholds, divergences and combined-gate qualification remain separate.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/adapters/arviz.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">508</span>
-<span class="normal">509</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">509</span>
 <span class="normal">510</span>
 <span class="normal">511</span>
 <span class="normal">512</span>
@@ -18156,7 +18177,8 @@ thresholds, divergences and combined-gate qualification remain separate.</p>
 <span class="normal">522</span>
 <span class="normal">523</span>
 <span class="normal">524</span>
-<span class="normal">525</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@classmethod</span>
+<span class="normal">525</span>
+<span class="normal">526</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@classmethod</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">load_json</span><span class="p">(</span>
     <span class="bp">cls</span><span class="p">,</span> <span class="n">payload</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">expected</span><span class="p">:</span> <span class="n">Provenance</span><span class="p">,</span> <span class="n">definition</span><span class="p">:</span> <span class="n">ArtifactReference</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
@@ -18384,8 +18406,7 @@ must preserve shape/order; it does not authorize a new transformation.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/adapters/arviz.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">649</span>
-<span class="normal">650</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">650</span>
 <span class="normal">651</span>
 <span class="normal">652</span>
 <span class="normal">653</span>
@@ -18492,7 +18513,8 @@ must preserve shape/order; it does not authorize a new transformation.</p>
 <span class="normal">754</span>
 <span class="normal">755</span>
 <span class="normal">756</span>
-<span class="normal">757</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">diagnose_mcmc</span><span class="p">[</span><span class="n">ArrayT</span><span class="p">](</span>
+<span class="normal">757</span>
+<span class="normal">758</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">diagnose_mcmc</span><span class="p">[</span><span class="n">ArrayT</span><span class="p">](</span>
     <span class="n">posterior</span><span class="p">:</span> <span class="n">Posterior</span><span class="p">[</span><span class="n">ArrayT</span><span class="p">],</span>
     <span class="o">*</span><span class="p">,</span>
     <span class="n">quantities</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
@@ -18723,8 +18745,7 @@ they do not authenticate a header or verify referenced scientific claims.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/adapters/arviz.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">266</span>
-<span class="normal">267</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">267</span>
 <span class="normal">268</span>
 <span class="normal">269</span>
 <span class="normal">270</span>
@@ -18769,7 +18790,8 @@ they do not authenticate a header or verify referenced scientific claims.</p>
 <span class="normal">309</span>
 <span class="normal">310</span>
 <span class="normal">311</span>
-<span class="normal">312</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">from_arviz</span><span class="p">(</span>
+<span class="normal">312</span>
+<span class="normal">313</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">from_arviz</span><span class="p">(</span>
     <span class="n">tree</span><span class="p">:</span> <span class="n">DataTree</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">expected</span><span class="p">:</span> <span class="n">Provenance</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Posterior</span><span class="p">[</span><span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">generic</span><span class="p">]]:</span>
 <span class="w">    </span><span class="sd">"""Restore an op_infer-authored snapshot, checking expected provenance first.</span>
@@ -18816,6 +18838,144 @@ they do not authenticate a header or verify referenced scientific claims.</p>
         <span class="n">sample_stats</span><span class="o">=</span><span class="n">groups</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"sample_stats"</span><span class="p">,</span> <span class="p">()),</span>
         <span class="n">log_likelihood</span><span class="o">=</span><span class="n">groups</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"log_likelihood"</span><span class="p">,</span> <span class="p">()),</span>
     <span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="op_infer.adapters.arviz.importance_pareto_k" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">importance_pareto_k</span><span class="p">(</span><span class="n">log_weights</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">relative_efficiency</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span></code>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Diagnose the upper importance-weight tail with native arviz-stats 1.x.</p>
+<p>This host boundary accepts at least 25 real floating log weights, including
+negative infinity for zero weights. It never filters samples or smooths the
+estimate. The native 1.x psislw kernel negates its input (a log-likelihood
+convention), so pass negative log weights to inspect the intended tail.
+The returned k may be nonfinite; the caller must retain an undefined outcome,
+not treat it as adequate. No threshold or automatic recovery is applied.</p>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Weights, work count or efficiency controls are invalid.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="TypeError">TypeError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Input does not have real floating dtype.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ImportError">ImportError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The diagnostics extra is unavailable.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/op_infer/adapters/arviz.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">761</span>
+<span class="normal">762</span>
+<span class="normal">763</span>
+<span class="normal">764</span>
+<span class="normal">765</span>
+<span class="normal">766</span>
+<span class="normal">767</span>
+<span class="normal">768</span>
+<span class="normal">769</span>
+<span class="normal">770</span>
+<span class="normal">771</span>
+<span class="normal">772</span>
+<span class="normal">773</span>
+<span class="normal">774</span>
+<span class="normal">775</span>
+<span class="normal">776</span>
+<span class="normal">777</span>
+<span class="normal">778</span>
+<span class="normal">779</span>
+<span class="normal">780</span>
+<span class="normal">781</span>
+<span class="normal">782</span>
+<span class="normal">783</span>
+<span class="normal">784</span>
+<span class="normal">785</span>
+<span class="normal">786</span>
+<span class="normal">787</span>
+<span class="normal">788</span>
+<span class="normal">789</span>
+<span class="normal">790</span>
+<span class="normal">791</span>
+<span class="normal">792</span>
+<span class="normal">793</span>
+<span class="normal">794</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">importance_pareto_k</span><span class="p">(</span>
+    <span class="n">log_weights</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">relative_efficiency</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Diagnose the upper importance-weight tail with native arviz-stats 1.x.</span>
+
+<span class="sd">    This host boundary accepts at least 25 real floating log weights, including</span>
+<span class="sd">    negative infinity for zero weights. It never filters samples or smooths the</span>
+<span class="sd">    estimate. The native 1.x psislw kernel negates its input (a log-likelihood</span>
+<span class="sd">    convention), so pass negative log weights to inspect the intended tail.</span>
+<span class="sd">    The returned k may be nonfinite; the caller must retain an undefined outcome,</span>
+<span class="sd">    not treat it as adequate. No threshold or automatic recovery is applied.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        ValueError: Weights, work count or efficiency controls are invalid.</span>
+<span class="sd">        TypeError: Input does not have real floating dtype.</span>
+<span class="sd">        ImportError: The diagnostics extra is unavailable.</span>
+<span class="sd">    """</span>
+    <span class="n">values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">log_weights</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">values</span><span class="o">.</span><span class="n">dtype</span><span class="o">.</span><span class="n">kind</span> <span class="o">!=</span> <span class="s2">"f"</span><span class="p">:</span>
+        <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Importance log weights must have real floating dtype"</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="n">values</span><span class="o">.</span><span class="n">ndim</span> <span class="o">!=</span> <span class="mi">1</span>
+        <span class="ow">or</span> <span class="n">values</span><span class="o">.</span><span class="n">size</span> <span class="o">&lt;</span> <span class="mi">25</span>
+        <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">values</span><span class="p">)</span> <span class="o">|</span> <span class="n">np</span><span class="o">.</span><span class="n">isneginf</span><span class="p">(</span><span class="n">values</span><span class="p">))</span>
+        <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">values</span><span class="p">))</span>
+        <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">relative_efficiency</span><span class="p">)</span>
+        <span class="ow">or</span> <span class="n">relative_efficiency</span> <span class="o">&lt;=</span> <span class="mi">0</span>
+    <span class="p">):</span>
+        <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Provide at least25 valid log weights and positive relative efficiency"</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+    <span class="n">stats</span> <span class="o">=</span> <span class="n">importlib</span><span class="o">.</span><span class="n">import_module</span><span class="p">(</span><span class="s2">"arviz_stats.base"</span><span class="p">)</span><span class="o">.</span><span class="n">array_stats</span>
+    <span class="n">_</span><span class="p">,</span> <span class="n">k</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">psislw</span><span class="p">(</span><span class="o">-</span><span class="n">values</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">),</span> <span class="n">r_eff</span><span class="o">=</span><span class="n">relative_efficiency</span><span class="p">,</span> <span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -18956,8 +19116,7 @@ they do not authenticate a header or verify referenced scientific claims.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/adapters/arviz.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">315</span>
-<span class="normal">316</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">316</span>
 <span class="normal">317</span>
 <span class="normal">318</span>
 <span class="normal">319</span>
@@ -18978,7 +19137,8 @@ they do not authenticate a header or verify referenced scientific claims.</p>
 <span class="normal">334</span>
 <span class="normal">335</span>
 <span class="normal">336</span>
-<span class="normal">337</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">load_netcdf</span><span class="p">(</span>
+<span class="normal">337</span>
+<span class="normal">338</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">load_netcdf</span><span class="p">(</span>
     <span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">expected</span><span class="p">:</span> <span class="n">Provenance</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Posterior</span><span class="p">[</span><span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">generic</span><span class="p">]]:</span>
 <span class="w">    </span><span class="sd">"""Guard a netCDF snapshot before eagerly copying its sample arrays.</span>
@@ -19136,8 +19296,7 @@ to NumPy. Live arrays are copied; later mutations do not change the tree.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/adapters/arviz.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">118</span>
-<span class="normal">119</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">119</span>
 <span class="normal">120</span>
 <span class="normal">121</span>
 <span class="normal">122</span>
@@ -19218,7 +19377,8 @@ to NumPy. Live arrays are copied; later mutations do not change the tree.</p>
 <span class="normal">197</span>
 <span class="normal">198</span>
 <span class="normal">199</span>
-<span class="normal">200</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">to_arviz</span><span class="p">[</span><span class="n">ArrayT</span><span class="p">](</span><span class="n">posterior</span><span class="p">:</span> <span class="n">Posterior</span><span class="p">[</span><span class="n">ArrayT</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">DataTree</span><span class="p">:</span>
+<span class="normal">200</span>
+<span class="normal">201</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">to_arviz</span><span class="p">[</span><span class="n">ArrayT</span><span class="p">](</span><span class="n">posterior</span><span class="p">:</span> <span class="n">Posterior</span><span class="p">[</span><span class="n">ArrayT</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">DataTree</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Take an independent host snapshot using ArviZ 1.x's DataTree conventions.</span>
 
 <span class="sd">    Args:</span>

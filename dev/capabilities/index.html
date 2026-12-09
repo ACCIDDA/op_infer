@@ -1408,7 +1408,7 @@ trade-study. No sampler, scoring-rule library or executor is reimplemented here.
 <tr>
 <td>Raw per-unit importance integration</td>
 <td><code>integration.integrate_unit_importance</code>, caller-owned proposals and retained results</td>
-<td><a href="../unit-integration/">Unit control</a>; NumPy CPU raw mixture weights, explicit failures and independent multimodal references. No automatic Laplace/mode search, adequacy verdict or exact inference.</td>
+<td><a href="../unit-integration/">Unit control</a>; NumPy CPU raw mixture weights, explicit failures and independent multimodal references. Explicit bounded native Laplace construction is separate; no automatic adequacy verdict or exact inference.</td>
 </tr>
 <tr>
 <td>Native NUTS</td>
@@ -1513,7 +1513,7 @@ trade-study. No sampler, scoring-rule library or executor is reimplemented here.
 </tbody>
 </table>
 <p>General parameter/transform catalogs, correlated or hierarchical priors,
-AR(1)/per-cell or mixed exact-and-interval observations, general Laplace unit-integration
+AR(1)/per-cell or mixed exact-and-interval observations, general/global mode-search unit-integration
 algorithms, LOO/PSIS scoring, automatic general gate qualification, general Fisher/profile
 or general structural identifiability, other estimator adapters and EVSI remain planned.
 The presence of an extra or a placeholder module is not an implemented interface.</p>
