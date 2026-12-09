@@ -19,6 +19,7 @@ from op_infer.integration import (
     NumericalIntegrationError,
     SamplingScheme,
     evaluate_importance_nodes,
+    integrate_unit_importance,
 )
 
 
@@ -339,4 +340,29 @@ def test_wider_float_nodes_require_float64_representability() -> None:
             normal("q").logpdf,
             (normal("q"),),
             cast("NDArray[np.float64]", cast("object", nodes)),
+        )
+
+
+def test_iid_sampler_cannot_silently_discard_masks() -> None:
+    """The preserved iid entry point obeys the same host array contract."""
+    p = ImportanceProposal(
+        "masked-sampler",
+        lambda _rng, n: masked(np.zeros((n, 1)), np.ones((n, 1), dtype=bool)),
+        normal("q").logpdf,
+    )
+    with pytest.raises(TypeError, match="Masked"):
+        integrate_unit_importance(
+            p.logpdf,
+            (p,),
+            (1.0,),
+            defensive_component=p.identity,
+            dimension=1,
+            draw_count=3,
+            rng=np.random.default_rng(0),
+            unit_id="unit",
+            parameter_id="theta",
+            attempt_id="attempt",
+            draw_identity="bank",
+            target_identity="target",
+            proposal_identity="proposal",
         )

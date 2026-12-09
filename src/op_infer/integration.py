@@ -108,7 +108,7 @@ def _sample_component(
     count: int,
     dimension: int,
 ) -> Points:
-    values = np.asarray(proposal.sample(rng, count))
+    values = _real_values(proposal.sample(rng, count))
     if (
         values.shape != (count, dimension)
         or values.dtype.kind != "f"
