@@ -138,6 +138,7 @@ jobs:
       - run: 'just qualify-process-provider'
   native-npe:
     name: 'Native sbi NPE (qualified sbi ${{ matrix.sbi-version }}, ${{ matrix.dependencies }}, CPU)'
+    timeout-minutes: 30
     runs-on: 'ubuntu-latest'
     strategy:
       matrix:

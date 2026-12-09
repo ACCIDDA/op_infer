@@ -32,7 +32,78 @@ def gaussian_posterior(
     return covariance @ (a * observations.sum()), covariance
 
 
-def main(directory: Path) -> None:  # noqa: PLR0915 -- fixed retained qualification bank
+def conditional_cases(ensemble: NpeEnsemble, directory: Path) -> list[dict[str, Any]]:
+    """Retain every conditional attempt, including expected sampling failures."""
+    cases: list[dict[str, Any]] = []
+    for i, (n, y) in enumerate((n, y) for n in (1, 2, 3) for y in (-1.0, 0.0, 1.0)):
+        condition = torch.full((3, 1), torch.nan)
+        condition[:n] = y
+        mean, covariance = gaussian_posterior(np.full(n, y))
+        np.savez(
+            directory / f"conditional-{i}.input.npz",
+            observations=condition.numpy(),
+            exact_mean=mean,
+            exact_covariance=covariance,
+        )
+        row: dict[str, Any] = {
+            "case": i,
+            "n": n,
+            "y": y,
+            "status": "planned",
+            "passed": False,
+        }
+        cases.append(row)
+        (directory / "conditional-results.json").write_text(
+            json.dumps(cases, indent=2, allow_nan=False)
+        )
+        try:
+            posterior = ensemble.sample(
+                condition,
+                per_seed=4096,
+                key=RandomKey(seed=991, stream="gaussian-conditional", index=i),
+            )
+            values = np.column_stack(
+                [
+                    cast("Any", v.values).detach().cpu().numpy().ravel()
+                    for v in posterior.draws
+                ]
+            )
+            np.savez(
+                directory / f"conditional-{i}.npz",
+                draws=values,
+                exact_mean=mean,
+                exact_covariance=covariance,
+                observations=condition.numpy(),
+            )
+            standardized_error = np.abs(values.mean(0) - mean) / np.sqrt(
+                np.diag(covariance)
+            )
+            ratios = values.var(0, ddof=1) / np.diag(covariance)
+            passed = bool(
+                np.all(standardized_error <= 0.35)
+                and np.all((ratios >= 0.5) & (ratios <= 1.8))
+            )
+            if not np.all(np.isfinite(standardized_error)) or not np.all(
+                np.isfinite(ratios)
+            ):
+                msg = "Nonfinite conditional moment diagnostics"
+                raise FloatingPointError(msg)  # noqa: TRY301 -- retain expected diagnostic failure
+            row.update(
+                status="sampled",
+                mean_error_in_exact_sd=standardized_error.tolist(),
+                variance_ratios=ratios.tolist(),
+                passed=passed,
+            )
+        except (ValueError, FloatingPointError) as error:
+            row.update(status="failed", reason=str(error))
+        (directory / "conditional-results.json").write_text(
+            json.dumps(cases, indent=2, allow_nan=False)
+        )
+        print(f"Conditional case {i}: {row['passed']}", flush=True)  # noqa: T201
+    return cases
+
+
+def main(directory: Path) -> None:
     """Retain fixed-work fitting, conditional draws and all calibration attempts."""
     if directory.exists() and any(directory.iterdir()):
         msg = "Use a new empty directory; prior qualification evidence must be retained"
@@ -130,54 +201,8 @@ def main(directory: Path) -> None:  # noqa: PLR0915 -- fixed retained qualificat
     )
     save_npe(fitted, directory / "fit.pt")
     ensemble = NpeEnsemble((fitted,))
-    failures = []
-    cases = []
-    for i, (n, y) in enumerate((n, y) for n in (1, 2, 3) for y in (-1.0, 0.0, 1.0)):
-        condition = torch.full((3, 1), torch.nan)
-        condition[:n] = y
-        posterior = ensemble.sample(
-            condition,
-            per_seed=4096,
-            key=RandomKey(seed=991, stream="gaussian-conditional", index=i),
-        )
-        values = np.column_stack(
-            [
-                cast("Any", v.values).detach().cpu().numpy().ravel()
-                for v in posterior.draws
-            ]
-        )
-        mean, covariance = gaussian_posterior(np.full(n, y))
-        np.savez(
-            directory / f"conditional-{i}.npz",
-            draws=values,
-            exact_mean=mean,
-            exact_covariance=covariance,
-            observations=condition.numpy(),
-        )
-        standardized_error = np.abs(values.mean(0) - mean) / np.sqrt(
-            np.diag(covariance)
-        )
-        ratios = values.var(0, ddof=1) / np.diag(covariance)
-        passed = bool(
-            np.all(standardized_error <= 0.35)
-            and np.all((ratios >= 0.5) & (ratios <= 1.8))
-        )
-        cases.append(
-            {
-                "case": i,
-                "n": n,
-                "y": y,
-                "mean_error_in_exact_sd": standardized_error.tolist(),
-                "variance_ratios": ratios.tolist(),
-                "passed": passed,
-            }
-        )
-        if not passed:
-            failures.append(i)
-        (directory / "conditional-results.json").write_text(
-            json.dumps(cases, indent=2, allow_nan=False)
-        )
-        print(f"Conditional case {i}: {passed}", flush=True)  # noqa: T201
+    cases = conditional_cases(ensemble, directory)
+    failures = [row["case"] for row in cases if not row["passed"]]
     rng = RandomKey(seed=517, stream="heldout-gaussian").numpy_generator()
     ledger = []
     for i in range(32):
