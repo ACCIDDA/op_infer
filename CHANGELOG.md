@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Add caller-owned leave-one-unit-out refits with immutable attempt manifests,
+  retained failure outcomes and conditional paired summaries delegated to
+  trade-study (partial #19).
+
 - Add explicitly labelled variance reduction, failure-aware Type S/M summaries, and simulated simultaneous ECDF-difference envelopes with finite-rank null support.
 
 - Add caller-owned per-unit defensive-mixture importance integration with actual

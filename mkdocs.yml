@@ -28,6 +28,7 @@ nav:
   - Home: index.md
   - Capabilities and example checks: capabilities.md
   - Execution roadmap: design/execution-roadmap.md
+  - Unit predictive refits: unit-refits.md
   - Design studies: design-studies.md
   - Likelihood targets: design/likelihood-targets.md
   - Unit integration control: unit-integration.md
