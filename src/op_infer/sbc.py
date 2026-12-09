@@ -57,6 +57,27 @@ class SBCEstimand:
 
 
 @dataclass(frozen=True)
+class SBCDataQuantity:
+    """Rank a scalar function of parameters and the exact same simulated data.
+
+    ``value(parameters, simulated)`` accepts scalar truth or posterior arrays
+    and returns a scalar or one value per draw, respectively. The same dataset
+    is used on both sides. The caller owns masks, factorization and likelihood
+    evaluation. There is no fixed prior SD for a data-dependent quantity, so no
+    parameter-contraction number is fabricated for it. Callback source belongs
+    in the run's existing provenance identity.
+
+    Examples:
+        >>> quantity = SBCDataQuantity(lambda p, y: -((p["theta"] - y) ** 2))
+        >>> quantity.value({"theta": np.array([0.0, 1.0])}, 1.0).tolist()
+        [-1.0, -0.0]
+    """
+
+    value: Callable[[Mapping[str, ArrayLike], ArrayLike], ArrayLike]
+    atoms: bool = False
+
+
+@dataclass(frozen=True)
 class SBCFit:
     """Reporting-estimator draws and retained per-fit adequacy evidence.
 
@@ -166,7 +187,7 @@ class _SBCWorld:
     prior_sampler: Callable[[RandomKey], Mapping[str, ArrayLike]]
     simulator: Callable[[Mapping[str, ArrayLike], RandomKey], ArrayLike]
     estimator: Callable[[ArrayLike, RandomKey], SBCFit]
-    estimands: Mapping[str, SBCEstimand]
+    estimands: Mapping[str, SBCEstimand | SBCDataQuantity]
     observed: ArrayLike
     mask: ArrayLike | None
     directory: Path
@@ -229,9 +250,15 @@ class _SBCWorld:
             draws = _fit_draws(fit)
             pits, contraction = {}, {}
             for name, estimand in self.estimands.items():
-                true_value = float(np.asarray(estimand.value(truth)).item())
-                samples = np.asarray(estimand.value(draws))
-                if samples.ndim != 1:
+                if isinstance(estimand, SBCDataQuantity):
+                    true_value = float(
+                        np.asarray(estimand.value(truth, simulated)).item()
+                    )
+                    samples = np.asarray(estimand.value(draws, simulated))
+                else:
+                    true_value = float(np.asarray(estimand.value(truth)).item())
+                    samples = np.asarray(estimand.value(draws))
+                if samples.shape != (len(next(iter(draws.values()))),):
                     msg = f"Estimand {name!r} must return one value per posterior draw"
                     raise ValueError(msg)  # noqa: TRY301 - preserve this replicate failure
                 key = RandomKey(
@@ -240,7 +267,10 @@ class _SBCWorld:
                 pits[name] = pit(
                     samples, true_value, atoms=estimand.atoms, rng=key.numpy_generator()
                 )
-                contraction[name] = posterior_contraction(samples, estimand.prior_sd)
+                if isinstance(estimand, SBCEstimand):
+                    contraction[name] = posterior_contraction(
+                        samples, estimand.prior_sd
+                    )
             diagnostics = {
                 **fit.diagnostics,
                 "equal_observed_cells": equal,
@@ -276,7 +306,7 @@ def run_sbc(  # noqa: PLR0913 - explicit scientific callbacks and artifact contr
     simulator: Callable[[Mapping[str, ArrayLike], RandomKey], ArrayLike],
     estimator: Callable[[ArrayLike, RandomKey], SBCFit],
     *,
-    estimands: Mapping[str, SBCEstimand],
+    estimands: Mapping[str, SBCEstimand | SBCDataQuantity],
     observed: ArrayLike,
     directory: str | Path,
     replicate_ids: Sequence[int],
@@ -302,6 +332,7 @@ def run_sbc(  # noqa: PLR0913 - explicit scientific callbacks and artifact contr
 
     Raises:
         ImportError: The optional study extra is not installed.
+        TypeError: A quantity is neither SBCEstimand nor SBCDataQuantity.
         ValueError: The contract is invalid or existing artifacts disagree.
     """
     try:
@@ -324,7 +355,16 @@ def run_sbc(  # noqa: PLR0913 - explicit scientific callbacks and artifact contr
     ):
         msg = "Estimands require nonempty portable names"
         raise ValueError(msg)
-    if any(not np.isfinite(e.prior_sd) or e.prior_sd <= 0 for e in estimands.values()):
+    if any(
+        not isinstance(e, (SBCEstimand, SBCDataQuantity)) for e in estimands.values()
+    ):
+        msg = "Quantities must be SBCEstimand or SBCDataQuantity declarations"
+        raise TypeError(msg)
+    if any(
+        not np.isfinite(e.prior_sd) or e.prior_sd <= 0
+        for e in estimands.values()
+        if isinstance(e, SBCEstimand)
+    ):
         msg = "Each estimand requires a finite positive prior_sd"
         raise ValueError(msg)
     observed_array = np.asarray(observed)
@@ -342,7 +382,11 @@ def run_sbc(  # noqa: PLR0913 - explicit scientific callbacks and artifact contr
         "provenance": provenance.model_dump(mode="json"),
         "seed": seed,
         "estimands": {
-            name: {"atoms": e.atoms, "prior_sd": e.prior_sd}
+            name: (
+                {"atoms": e.atoms, "data_dependent": True}
+                if isinstance(e, SBCDataQuantity)
+                else {"atoms": e.atoms, "prior_sd": e.prior_sd}
+            )
             for name, e in sorted(estimands.items())
         },
         "observed": _digest_array(observed),
