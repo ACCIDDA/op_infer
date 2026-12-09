@@ -191,3 +191,8 @@ qualify-hierarchy:
 qualify-sensitivity:
 	uv run --no-sync python -c 'import arviz_stats, trade_study'
 	uv run --no-sync pytest tests/test_power_sensitivity.py tests/test_data_sbc.py
+
+# Require the released physical-measure and native derivative stack.
+qualify-static-field:
+	uv run --no-sync python -c 'import op_system, op_engine, jax, numpyro'
+	uv run --no-sync pytest tests/test_static_field_refinement.py
