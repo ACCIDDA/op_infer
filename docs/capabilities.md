@@ -37,7 +37,7 @@ trade-study. No sampler, scoring-rule library or executor is reimplemented here.
 | flepimop2 workflows | Separate GPL `flepimop2-op_infer` process provider | Executes calibration/SBC/design plans; the MIT core never imports flepimop2. |
 
 General parameter/transform catalogs, correlated or hierarchical priors,
-AR(1)/per-cell or mixed exact-and-interval observations, general/global mode-search unit-integration
+Per-cell or mixed exact-and-interval observations, general/global mode-search unit-integration
 algorithms, LOO/PSIS scoring, automatic general gate qualification, general Fisher/profile
 or general structural identifiability, other estimator adapters and EVSI remain planned.
 The presence of an extra or a placeholder module is not an implemented interface.
@@ -116,3 +116,8 @@ Existing SD-ratio contraction, BH tests and gate artifacts retain their meanings
 Portable non-centred random effects and iid population-indicator estimates are
 described in [hierarchical priors](hierarchical-priors.md). These declarations do
 not establish hierarchical posterior calibration.
+
+[Normal AR(1) observations](ar1-observations.md) use stationary residuals on a
+fixed time grid, exact missing-gap marginals and the existing native Normal RNG
+policy. Other correlated laws and explicit censoring-curvature interfaces remain
+planned.

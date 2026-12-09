@@ -1,8 +1,8 @@
-"""Native iid observation laws shared by simulation and likelihood evaluation.
+"""Native observation laws shared by simulation and likelihood evaluation.
 
 Latent means/log-locations/probabilities remain separate from random measurements.
 Array operations preserve NumPy, JAX or Torch execution; native distributions own
-sampling and density kernels. Correlated observations are not silently iid.
+sampling and density kernels. Dependence and missingness follow each declared law.
 """
 
 from __future__ import annotations
@@ -10,6 +10,7 @@ from __future__ import annotations
 import importlib
 import itertools
 import json
+import math
 from typing import Annotated, Any, Literal, Protocol, Self
 
 from array_api_compat import array_namespace
@@ -19,7 +20,12 @@ from op_infer.posterior import ArtifactReference
 from op_infer.priors import _backend, _Record, _validate_sample_shape
 from op_infer.rng import RandomKey
 
-__all__ = ["BinnedNormalObservation", "IIDObservation", "ObservationModel"]
+__all__ = [
+    "AR1NormalObservation",
+    "BinnedNormalObservation",
+    "IIDObservation",
+    "ObservationModel",
+]
 
 type _Positive = Annotated[float, Field(gt=0, allow_inf_nan=False)]
 type _Finite = Annotated[float, Field(allow_inf_nan=False)]
@@ -38,7 +44,7 @@ class ObservationModel(Protocol):
         ...
 
     def log_prob(self, latent: Any, observed: Any, *, mask: Any = None) -> Any:  # noqa: ANN401
-        """Return per-cell density/mass with True meaning observed."""
+        """Return per-cell joint-law factors; True means observed."""
         ...
 
     def sample(
@@ -578,3 +584,161 @@ class IIDObservation(_Record):
             probability,
             generator=generator,
         )
+
+
+class AR1NormalObservation(_Record):
+    """Stationary Normal residuals on a fixed equally spaced last-axis time grid.
+
+    ``scale`` is marginal SD; innovation SD is scale*sqrt(1-rho²). The mean is
+    offset+slope*latent. Missing cells are marginalized across their original
+    index gaps, never conditioned to zero or removed from the time grid. The
+    missingness process itself is not modeled. Correlation is a fixed setting.
+
+    ``log_prob`` returns conditional factors at observed cells and zero at
+    missing cells. Only their time-axis sum is the joint marginal log density;
+    the factors are not independent per-time scores for unit-level LOO. Censoring
+    and correlated count/log-normal laws are outside this declaration.
+    """
+
+    rho: Annotated[float, Field(gt=-1, lt=1, allow_inf_nan=False)]
+    scale: _Positive = 1.0
+    offset: _Finite = 0.0
+    slope: _Finite = 1.0
+
+    @property
+    def reference(self) -> ArtifactReference:
+        """Identify stationary covariance, fixed time grid, affine map and mask law."""
+        data = {
+            "schema_version": 1,
+            "family": "normal",
+            "dependence": "stationary-ar1",
+            "scale": "marginal-standard-deviation",
+            "time_axis": "last; unit-grid-step",
+            "mask": "true-is-observed; marginalize-values; missingness-unmodeled",
+            "parameters": self.model_dump(mode="json"),
+        }
+        return ArtifactReference.from_bytes(
+            json.dumps(data, sort_keys=True, allow_nan=False).encode(),
+            kind="ar1-normal-observation-v1",
+        )
+
+    @staticmethod
+    def _namespace(latent: Any) -> Any:  # noqa: ANN401 -- native namespace boundary
+        xp = array_namespace(latent)
+        if latent.dtype not in (xp.float32, xp.float64):
+            msg = "AR1 observations require float32 or float64 latent arrays"
+            raise TypeError(msg)
+        if latent.ndim < 1 or latent.shape[-1] < 1:
+            msg = "AR1 latent arrays require a nonempty final time axis"
+            raise ValueError(msg)
+        return xp
+
+    @staticmethod
+    def _density(mean: Any, scale: Any, value: Any, backend: str) -> Any:  # noqa: ANN401 -- native kernel boundary
+        if backend == "numpy":
+            return importlib.import_module("scipy.stats").norm.logpdf(
+                value, loc=mean, scale=scale
+            )
+        module = "numpyro.distributions" if backend == "jax" else "torch.distributions"
+        return (
+            importlib.import_module(module)
+            .Normal(mean, scale, validate_args=False)
+            .log_prob(value)
+        )
+
+    def log_prob(self, latent: Any, observed: Any, *, mask: Any = None) -> Any:  # noqa: ANN401
+        """Score exact Gaussian marginal factors across arbitrary fixed missing gaps.
+
+        Leading batches may broadcast, but the latent's time axis cannot expand.
+        The mask must be native boolean with the full broadcast shape. Selected
+        nonfinite observations/means score as impossible; masked NaNs are ignored.
+        Native derivatives concern the latent mean, with rho/scale fixed. Choose
+        precision that resolves the configured covariance; no flooring is applied.
+        """
+        self._namespace(latent)
+        xp = array_namespace(latent, observed)
+        backend = _backend(xp)
+        if not xp.isdtype(observed.dtype, ("integral", "real floating")):
+            msg = "AR1 observations must be integer or real floating arrays"
+            raise TypeError(msg)
+        mean, values = xp.broadcast_arrays(self.offset + self.slope * latent, observed)
+        if mean.shape[-1] != latent.shape[-1]:
+            msg = "Broadcasting cannot expand the declared AR1 time axis"
+            raise ValueError(msg)
+        selected = xp.ones_like(mean, dtype=xp.bool) if mask is None else mask
+        if (
+            array_namespace(selected).__name__ != xp.__name__
+            or selected.dtype != xp.bool
+            or tuple(selected.shape) != tuple(mean.shape)
+        ):
+            msg = "AR1 mask must be native boolean with the broadcast shape"
+            raise ValueError(msg)
+        if self.rho == 0:
+            return IIDObservation(
+                family="normal", scale=self.scale, offset=self.offset, slope=self.slope
+            ).log_prob(latent, observed, mask=mask)
+        valid = xp.isfinite(mean) & xp.isfinite(values)
+        residual = xp.where(
+            selected & xp.isfinite(values), values, xp.zeros_like(mean)
+        ) - xp.where(selected & xp.isfinite(mean), mean, xp.zeros_like(mean))
+        previous = xp.zeros_like(mean[..., 0])
+        last = xp.zeros_like(previous, dtype=xp.int32)
+        has_previous = xp.zeros_like(previous, dtype=xp.bool)
+        terms = []
+        log_abs_rho = math.log(abs(self.rho))
+        for index in range(mean.shape[-1]):
+            gap = xp.where(has_previous, index - last, xp.ones_like(last))
+            exponent = xp.astype(gap, mean.dtype) * log_abs_rho
+            decay = xp.exp(exponent)
+            if self.rho < 0:
+                decay = decay * xp.where(
+                    gap % 2 == 0, xp.ones_like(previous), -xp.ones_like(previous)
+                )
+            center = xp.where(has_previous, decay * previous, xp.zeros_like(previous))
+            spread = xp.where(
+                has_previous,
+                self.scale * xp.sqrt(-xp.expm1(2 * exponent)),
+                xp.full_like(previous, self.scale),
+            )
+            density = self._density(center, spread, residual[..., index], backend)
+            active = selected[..., index]
+            terms.append(
+                xp.where(
+                    active,
+                    xp.where(valid[..., index], density, -xp.inf),
+                    xp.zeros_like(previous),
+                )
+            )
+            previous = xp.where(active, residual[..., index], previous)
+            last = xp.where(active, xp.full_like(last, index), last)
+            has_previous = has_previous | active
+        return xp.stack(terms, axis=-1)
+
+    def sample(
+        self,
+        latent: Any,  # noqa: ANN401
+        key: Any,  # noqa: ANN401
+        *,
+        sample_shape: tuple[int, ...] = (),
+    ) -> Any:  # noqa: ANN401
+        """Compose native independent Normal draws with the exact stationary AR1 map.
+
+        This delegates random generation to the existing native Normal law and
+        its addressed RNG policy. All positions are generated before missingness;
+        apply a separately declared mask afterwards. No inference sampler is added.
+        """
+        xp = self._namespace(latent)
+        if self.rho == 0:
+            return IIDObservation(
+                family="normal", scale=self.scale, offset=self.offset, slope=self.slope
+            ).sample(latent, key, sample_shape=sample_shape)
+        noise = IIDObservation(family="normal").sample(
+            xp.zeros_like(latent), key, sample_shape=sample_shape
+        )
+        innovation = self.scale * math.sqrt(-math.expm1(2 * math.log(abs(self.rho))))
+        state = self.scale * noise[..., 0]
+        values = [state]
+        for index in range(1, latent.shape[-1]):
+            state = self.rho * state + innovation * noise[..., index]
+            values.append(state)
+        return self.offset + self.slope * latent + xp.stack(values, axis=-1)
