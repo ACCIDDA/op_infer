@@ -108,3 +108,51 @@ separate from the raw estimator. General support assurance, summed-likelihood/
 curvature/refit stability, backend AD, automatic recovery and posterior calibration
 require their own qualification. The active scope is
 [integration issue #18](https://github.com/ACCIDDA/op_infer/issues/18).
+
+## Supplied nodes and retained raw stages
+
+`evaluate_importance_nodes` separates evaluation from sampling. It returns owned,
+read-only nodes, target log values, each component's log density, the actual
+whole-mixture log density, raw log weights and per-node outcomes, alongside
+`UnitIntegrationResult`. A partial numerical refusal leaves unavailable stages
+as `None` and labels the batch unresolved; it does not invent an individual
+failure location. Planned, evaluated, invalid and unresolved counts remain
+separate. Zero target values outside a bounded target retain their place in the
+full denominator. An all-zero bank remains unreadable under the existing
+contract.
+
+The evaluator computes an equal-weight importance mean under the caller's
+proposal/node construction. It is not arbitrary weighted quadrature. Declare
+`iid`, `randomized_qmc`, `deterministic` or `dependent` explicitly; these labels
+and replicate identities do not authenticate independence, normalization or
+support. RQMC uncertainty belongs to independently randomized complete
+scrambles, never the dependent nodes within one scramble. No uncertainty
+interval or ESS adequacy threshold is inferred here.
+
+Supply a fresh `directory` to retain the plan, integration-module hash and tool
+versions, then nodes **before any callback**, target values, each returned
+component density before the next callback, mixture density and raw weights.
+Arrays retain nonfinite values in `.npy`; JSON contains finite values or null.
+An existing directory is refused. Programming faults retain a `fault.json` and
+propagate without a successful result record. Expected numerical refusals retain
+a failed result and the available raw stages. Storage faults propagate. This is
+single-writer process-failure retention, not a transactional database or a
+power-loss durability guarantee. Without a directory the caller owns persistence.
+Callback and target identities remain caller declarations.
+
+### Exception migration
+
+Only `NumericalIntegrationError` is converted into a numerical failed attempt.
+This also applies to `integrate_unit_importance`, which retains its summary
+return and iid sampling interface and delegates evaluation to the same core.
+Callbacks that previously relied on broad `ValueError`, `TypeError`,
+`ArithmeticError` or `RuntimeError` conversion must catch the specific expected
+native solver refusal and raise `NumericalIntegrationError` explicitly. Do not
+wrap all native exceptions: shape errors and programming faults must propagate.
+The iid wrapper does not persist partial sampler state; use the supplied-node
+interface with a retained node bank when raw evaluation artifacts are required.
+
+Run `python examples/supplied_importance_nodes.py --directory /path/to/new-bank`
+for a retained common-node bounded-target control. The nodes are deterministic
+controls, so the example claims arithmetic equivalence and no Monte Carlo
+uncertainty or applied-model qualification.

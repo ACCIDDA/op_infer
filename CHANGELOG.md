@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Add supplied-node whole-mixture importance evaluation with raw read-only arrays,
+  staged artifact retention and explicit sampling declarations (#99). Only an
+  explicit `NumericalIntegrationError` becomes a failed numerical attempt; ordinary
+  callback faults now propagate from the iid wrapper as well.
+
 ## [0.0.1] - 2026-12-09
 
 Initial pre-alpha core and separately licensed provider candidates. Publication
