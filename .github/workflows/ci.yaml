@@ -61,9 +61,13 @@ jobs:
       - run: 'just qualify-reporting'
 
   unit-integration:
-    name: 'Raw unit integration references (CPU, 3.12)'
+    name: 'Unit integration references (${{ matrix.dependencies }}, CPU, 3.12)'
     runs-on: 'ubuntu-latest'
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        dependencies: [current, minimum-diagnostics]
     steps:
       - uses: 'actions/checkout@v6'
         with:
@@ -75,13 +79,18 @@ jobs:
         with:
           tool: 'just'
       - run: 'uv sync --dev --extra diagnostics'
+      - if: matrix.dependencies == 'minimum-diagnostics'
+        run: "uv pip install 'arviz-stats==1.0.0' 'numpy==2.0.0'"
       - run: 'just qualify-unit-integration'
       - run: 'uv run --no-sync python examples/unit_integration.py "$RUNNER_TEMP/unit-integration"'
+      - run: 'uv run --no-sync python examples/laplace_unit_integration.py "$RUNNER_TEMP/laplace-integration"'
       - uses: 'actions/upload-artifact@v4'
         if: 'always()'
         with:
-          name: 'unit-integration-references'
-          path: '${{ runner.temp }}/unit-integration'
+          name: 'unit-integration-references-${{ matrix.dependencies }}'
+          path: |
+            ${{ runner.temp }}/unit-integration
+            ${{ runner.temp }}/laplace-integration
 
   compiled-inference:
     name: 'Compiled inference analytic control (CPU, 3.12)'

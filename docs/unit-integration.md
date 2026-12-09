@@ -9,8 +9,9 @@ digest, planned/completed counts, raw Kish ESS and zero/invalid weight counts.
 
 The caller owns the integration measure, latent prior, coordinate Jacobian,
 bounds, normalized proposals and support qualification. Include each prior and
-Jacobian exactly once. There is no automatic mode search, Laplace proposal,
-adequacy gate or exact pseudo-marginal inference claim. Expected numerical
+Jacobian exactly once. The integration kernel does not search or construct proposals; the separate
+bounded Laplace interface below is explicit. Neither interface supplies an
+automatic adequacy gate or an exact pseudo-marginal inference claim. Expected numerical
 callback failures produce retained failed attempts; unexpected programming
 faults propagate to the enclosing attempt ledger. Invalid weights are never
 silently discarded. A finite estimate is labelled `estimated`, not adequate.
@@ -48,7 +49,13 @@ budgets need not improve every individual estimate.
 
 The optional diagnostic uses the native
 [ArviZ statistics PSIS interface](https://python.arviz.org/projects/stats/en/stable/api/generated/arviz_stats.base.array_stats.psislw.html)
-to report Pareto k. Smoothed weights are **not** used to replace the raw integral.
+through `adapters.arviz.importance_pareto_k` to report the upper importance-weight
+tail. ArviZ Stats 1.x negates its PSIS input, so this boundary passes negative
+log importance weights. Fixed-quantile Pareto and bounded-uniform references
+check the intended tail at the minimum and current dependency boundaries.
+Earlier example tail diagnostics that passed log weights directly are superseded;
+that diagnostic error did not change raw weights, estimates or ESS. Smoothed
+weights are **not** used to replace the raw integral.
 Undefined k remains explicitly undefined. Core outcomes and raw nodes are saved
 before this diagnostic runs, so a diagnostic fault cannot erase the attempt.
 A diagnostic fault is retained separately and remaining attempts continue. The
@@ -62,8 +69,42 @@ proposal construction and separate construction/reference/integration/diagnostic
 timings. These timings are descriptive and run alongside other host work; they
 are not benchmark comparisons. Reruns require a new output directory.
 
-This bounded NumPy CPU implementation does not supply general Laplace mode
-search, automatic support assurance, summed-likelihood/curvature/refit stability,
-unit predictive scoring, backend AD or posterior calibration. The broader
-[integration issue](https://github.com/ACCIDDA/op_infer/issues/18) remains open for
-those qualification and interface extensions.
+## Bounded native Laplace construction
+
+`laplace.fit_laplace_proposal` delegates bounded optimization to SciPy L-BFGS-B
+and normalized Gaussian sampling/densities to SciPy. Supply the negative log
+integration target and its gradient/Hessian in the same coordinates, with
+explicit target, coordinate and derivative identities. The finite search box
+constrains optimization; the Gaussian proposal remains normalized over all real
+coordinates. Search bounds never silently truncate the integration domain.
+
+Each fresh attempt directory receives its plan before callbacks, native optimizer
+outcomes before post-fit callbacks, and raw mode/gradient/Hessian geometry before
+curvature diagnostics. Construction requires optimizer success, full-gradient
+infinity norm at most the declared tolerance, positive curvature and a bounded
+condition number. Projected boundary convergence is insufficient. Only
+roundoff-scale Hessian asymmetry is averaged, with raw and used matrices saved;
+there is no jitter, clipping or automatic retry. Failed attempts retain their
+reason and available evidence. Unexpected faults propagate with the plan saved.
+
+```shell
+uv run --no-sync python examples/laplace_unit_integration.py new-laplace-control
+```
+
+This example uses the same sparse/dense target and independent marginal/quadrature
+references. Starts at -2 and +2 are selected before evaluation. An additional
+prespecified zero start is diagnostic: its dense-unit saddle is refused and kept
+in the complete search history. It is never retrospectively selected or hidden.
+A failed selected start yields failed integration attempts rather than an invented
+proposal. Both one-local-plus-defensive and two-local-plus-defensive mixtures use
+their actual normalized whole-mixture densities, at 256 and 4096 draws with twenty
+independently addressed repetitions: 160 planned integrations. Nodes are saved
+before target evaluation and diagnostics; raw weights and results remain retained.
+
+Local construction does not demonstrate global mode discovery or tail coverage.
+The finite synthetic bank compares local proposals against independent references;
+it is not a general adequacy certificate. Native right-tail diagnostics remain
+separate from the raw estimator. General support assurance, summed-likelihood/
+curvature/refit stability, backend AD, automatic recovery and posterior calibration
+require their own qualification. The active scope is
+[integration issue #18](https://github.com/ACCIDDA/op_infer/issues/18).
