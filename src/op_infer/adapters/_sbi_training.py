@@ -2,7 +2,7 @@
 
 Consumer: OP Infer's large-bank training request. The adapter observes sbi's
 epoch-summary hook; native sbi owns optimization, losses and early stopping.
-The private hook/state layout is qualified for sbi 0.27.0 only.
+The private hook/state layout is qualified for sbi 0.27.0 and 0.28.0.
 """
 
 from __future__ import annotations
@@ -101,15 +101,15 @@ def require_checkpoint_runtime() -> None:
     Raises:
         ValueError: The installed sbi version has not been qualified for resume.
     """
-    if importlib.metadata.version("sbi") != "0.27.0":
-        msg = "Training checkpoints currently require qualified sbi 0.27.0"
+    if importlib.metadata.version("sbi") not in {"0.27.0", "0.28.0"}:
+        msg = "Training checkpoints require an explicitly qualified sbi runtime"
         raise ValueError(msg)
 
 
 def borrow_simulations(native: Any, theta: Tensor, observations: Tensor) -> None:  # noqa: ANN401
     """Register one validated prior bank without sbi's filtering/concatenation copies.
 
-    This uses the qualified single-round sbi 0.27.0 storage layout. Native
+    This uses the qualified single-round sbi 0.27.0/0.28.0 storage layout. Native
     dataloaders still choose the split and batches; only observations used to
     infer network dimensions are sliced before initialization. Native parameter
     standardization still uses all training theta rows and allocates that subset.

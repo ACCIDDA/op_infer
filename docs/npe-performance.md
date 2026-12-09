@@ -21,7 +21,7 @@ completed native epochs and one requested CPU thread. The matrix requires the sp
 every device, stage and storage path and across all repetitions. It also
 requires the final CPU state to agree across ordinary training, full checkpoint
 training and resume, in addition to detailed replay-state equality.
-At the pinned sbi 0.27.0 boundary, the harness installs these indices before
+At the qualified sbi 0.27.0/0.28.0 CPU boundaries, the harness installs these indices before
 native loader construction; sbi still owns batching, optimization, validation
 and estimator construction.
 

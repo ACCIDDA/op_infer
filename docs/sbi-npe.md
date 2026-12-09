@@ -1,12 +1,13 @@
 # Native masked-cohort NPE
 
-Install `op_infer[sbi]` and use `op_infer.adapters.sbi`. The initial release pins
-sbi 0.27.0, the qualified fitting and checkpoint boundary. sbi 0.28 changes the
-trainer API and serialization interfaces; it requires a separately qualified
-adapter migration before this dependency can be widened. This bounded adapter wraps
-sbi's single-round NPE/MAF training in float32 on CPU or one explicitly indexed
-CUDA device. It does not implement flows, calibration gates, automatic
-gate-driven retraining or multi-round proposals.
+Install `op_infer[sbi]` and use `op_infer.adapters.sbi`. The qualified CPU
+fitting/checkpoint boundaries are sbi 0.27.0 and 0.28.0, with minimum and current
+Torch checked separately. Both use the native TensorBoard tracker interface.
+The dependency range stops at 0.28.0; private checkpoint layouts reject other
+versions. This bounded adapter wraps single-round NPE/MAF training in float32.
+It does not implement flows, calibration gates, automatic gate-driven retraining
+or multi-round proposals. Existing indexed-CUDA interfaces retain their separate
+device qualification; the new 0.28 controls described below are CPU evidence.
 
 `NpeSettings` records the complete scalar parameter names, feature dimension,
 maximum design unit count, architecture, training controls, `RandomKey` and
@@ -50,7 +51,7 @@ the full model/prior/design/code/target and controls apart from their training
 keys; effective Torch CPU seed collisions are refused. Reporting records include
 member weights/settings, conditioning content and the sampling address.
 
-At the qualified sbi 0.27.0 boundary, sampling calls the native density estimator
+At the qualified sbi 0.27.0/0.28.0 CPU boundaries, sampling calls the native density estimator
 directly because `DirectPosterior`
 rejects the NaN-conditioned cohort. This also bypasses its bounded-prior leakage
 correction. The adapter therefore requires a supplied prior with full real-vector
@@ -96,7 +97,7 @@ including missing-unit strata, before using its design/recovery estimates.
 
 ## Large banks and training checkpoints
 
-With sbi 0.27.0, `fit_npe(..., borrow_bank=True)` keeps the original observation
+With qualified sbi 0.27.0/0.28.0, `fit_npe(..., borrow_bank=True)` keeps the original observation
 storage instead of materializing sbi's filtering, concatenation and initialization
 copies. Inputs must be contiguous CPU float32 Torch tensors without gradients.
 For a NumPy `.npy` bank, use `torch.from_numpy(np.load(path, mmap_mode="c"))`.
@@ -190,7 +191,7 @@ ordered effective float32 bank content or checkpoint integrity. Paths and file
 names alone are not bank identities. No simulation bank, prior object, trainer
 or estimator Python object is pickled. This is a compatibility/integrity boundary,
 not authentication of an untrusted publisher. The private native training hooks
-are qualified only for sbi 0.27.0; other versions are refused for these options.
+are qualified only for sbi 0.27.0 and 0.28.0; other versions are refused for these options.
 
 Run the complete small example in separate processes:
 
@@ -210,3 +211,52 @@ For fresh-process CPU/CUDA phase timing, storage comparisons, phase-local memory
 records and the retained limitations, use the separate
 [fixed-work NPE performance pilot](npe-performance.md). It does not change this
 adapter's scientific qualification or checkpoint boundary.
+
+## Version migration and independent Gaussian control
+
+The [sbi 0.28 release](https://github.com/sbi-dev/sbi/releases/tag/v0.28.0)
+replaces `summary_writer` with a tracker and changes native training/snapshot
+behavior. The adapter uses `TensorBoardTracker` on both qualified versions and
+retains its primitive/tensor checkpoint and weights-only inference schemas.
+The upstream native trainer `load()` unpickles a trainer object; it does not
+provide this adapter's independently expected provenance, bank/settings/runtime
+checks or weights-only reconstruction boundary. Native full-object save/load is
+therefore not substituted for the existing guarded formats.
+
+Exact runtime provenance remains required. A 0.27 artifact is not automatically
+migrated into a 0.28 run: changed versions fail existing runtime/provenance checks.
+Retain the old environment/artifacts to reproduce an old run, or refit and
+qualify a new execution explicitly. Cross-version equality of fitted weights or
+scientific results is not promised.
+
+Run the fixed synthetic reference into a new empty directory:
+
+```sh
+python examples/npe_gaussian_reference.py /tmp/npe-gaussian-reference
+```
+
+The model has two independent standard-Normal parameters and iid unit readings
+with mean `theta[0] + 0.3*theta[1]` and variance one. The fixture uses 4,096
+training rows, a fixed 121-epoch native budget, and nine prespecified conditional
+cases (one/two/three observed units, each at -1/0/1). Independent Gaussian
+conditioning supplies exact posterior means/covariances. Admission requires
+absolute mean errors at most 0.35 exact marginal SD and marginal variance ratios
+between 0.5 and 1.8. These are bounded synthetic accuracy controls, not a general
+calibration tolerance.
+
+It also retains 32 independent held-out SBC inputs, draws, ranks, interval
+coverage and failures. That bank is explicitly underpowered and descriptive;
+zero sampling failures is not a calibration certificate. Checkpoints, native
+fit, input hashes, source/runtime provenance, all conditional draws/results and
+per-attempt records remain on disk. Intermediate native checkpoints are saved
+every ten epochs; the command exits unsuccessfully on failed conditional gates
+or sampling attempts. Existing nonempty output directories are refused to
+preserve earlier evidence.
+
+`just qualify-sbi` requires actual native dependencies and checks fitting,
+masking, memory-map/borrowed banks, safe snapshots, corruption/provenance refusal,
+interrupted-epoch recovery, early stopping and exact continuation. Required CI
+runs both sbi versions against minimum/current Torch, compares separate-process
+resumed and uninterrupted fits, executes the Gaussian control and retains its
+artifacts even when a job fails. CPU qualification does not replace GPU or
+applied-model qualification.
