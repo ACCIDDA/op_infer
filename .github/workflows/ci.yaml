@@ -141,6 +141,7 @@ jobs:
     timeout-minutes: 30
     runs-on: 'ubuntu-latest'
     strategy:
+      fail-fast: false
       matrix:
         dependencies: ['current-torch', 'minimum-torch']
         sbi-version: ['0.27.0', '0.28.0']

@@ -185,8 +185,9 @@ def main(directory: Path) -> None:
             indent=2,
         )
     )
-    prior = torch.distributions.Independent(
-        torch.distributions.Normal(torch.zeros(2), torch.ones(2)), 1
+    distributions = cast("Any", torch.distributions)
+    prior = distributions.Independent(
+        distributions.Normal(torch.zeros(2), torch.ones(2)), 1
     )
     print("Starting fixed 121-epoch native Gaussian control", flush=True)  # noqa: T201
     fitted = fit_npe(
