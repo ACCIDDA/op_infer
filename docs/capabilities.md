@@ -104,3 +104,11 @@ attempts for each complete training complement. Paired summaries delegate
 resampling to trade-study and report their conditional denominator. PSIS and
 automatic recovery remain planned. `just qualify-unit-refits` checks the
 synthetic analytic Gaussian example with native predictive CRPS scoring.
+
+### Learning and directional reports
+
+[Scoped reporting](calibration-reporting.md) adds sample-variance reduction,
+failure-aware selected-trial Type S/M summaries, and fixed-grid simulated
+simultaneous ECDF differences for continuous PITs or finite uniform rank support.
+Existing SD-ratio contraction, BH tests and gate artifacts retain their meanings.
+`just qualify-reporting` checks independent analytic and ArviZ references.

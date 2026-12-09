@@ -92,3 +92,7 @@ See [implemented capabilities](capabilities.md) for the current scope and extras
 ## Unit refits
 
 ::: op_infer.loo
+
+## Learning and directional reporting
+
+::: op_infer.reporting

@@ -42,6 +42,24 @@ jobs:
           name: 'unit-refits'
           path: '${{ runner.temp }}/unit-refits'
 
+  reporting:
+    name: 'Calibration reporting references (CPU, 3.12)'
+    runs-on: 'ubuntu-latest'
+    timeout-minutes: 10
+    steps:
+      - uses: 'actions/checkout@v6'
+        with:
+          persist-credentials: false
+      - uses: 'taiki-e/install-action@v2'
+        with:
+          tool: 'just'
+      - uses: 'astral-sh/setup-uv@v7.2.0'
+        with:
+          python-version: '3.12'
+      - run: 'uv sync --dev --extra study --extra diagnostics'
+      - run: "uv pip install 'arviz-base>=1,<2' xarray"
+      - run: 'just qualify-reporting'
+
   unit-integration:
     name: 'Raw unit integration references (CPU, 3.12)'
     runs-on: 'ubuntu-latest'
