@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Add portable non-centred Normal/log-normal random-effect declarations and retained iid population-indicator estimates; hierarchical fit qualification remains separate.
+
 - Add caller-owned leave-one-unit-out refits with immutable attempt manifests,
   retained failure outcomes and conditional paired summaries delegated to
   trade-study (partial #19).
