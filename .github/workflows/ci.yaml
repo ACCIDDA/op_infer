@@ -35,6 +35,29 @@ jobs:
       - run: "uv pip install 'arviz-base>=1,<2' xarray"
       - run: 'just qualify-reporting'
 
+  unit-integration:
+    name: 'Raw unit integration references (CPU, 3.12)'
+    runs-on: 'ubuntu-latest'
+    timeout-minutes: 10
+    steps:
+      - uses: 'actions/checkout@v6'
+        with:
+          persist-credentials: false
+      - uses: 'astral-sh/setup-uv@v7.2.0'
+        with:
+          python-version: '3.12'
+      - uses: 'taiki-e/install-action@v2'
+        with:
+          tool: 'just'
+      - run: 'uv sync --dev --extra diagnostics'
+      - run: 'just qualify-unit-integration'
+      - run: 'uv run --no-sync python examples/unit_integration.py "$RUNNER_TEMP/unit-integration"'
+      - uses: 'actions/upload-artifact@v4'
+        if: 'always()'
+        with:
+          name: 'unit-integration-references'
+          path: '${{ runner.temp }}/unit-integration'
+
   compiled-inference:
     name: 'Compiled inference analytic control (CPU, 3.12)'
     runs-on: 'ubuntu-latest'

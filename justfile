@@ -167,3 +167,8 @@ release-validate-core: citation build-all-core
 qualify-reporting:
 	uv run --no-sync python -c 'import trade_study, arviz_stats.ecdf_utils'
 	uv run --no-sync pytest tests/test_reporting.py
+
+# Raw weights and optional native tail diagnostics; no missing-extra skips accepted.
+qualify-unit-integration:
+	uv run --no-sync python -c 'from arviz_stats.base import array_stats; import op_infer.integration'
+	uv run --no-sync pytest tests/test_integration.py tests/test_unit_integration_example.py
