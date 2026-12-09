@@ -471,6 +471,34 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#supplied-nodes-and-retained-raw-stages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Supplied nodes and retained raw stages
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Supplied nodes and retained raw stages">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#exception-migration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exception migration
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1283,6 +1311,34 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#supplied-nodes-and-retained-raw-stages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Supplied nodes and retained raw stages
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Supplied nodes and retained raw stages">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#exception-migration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exception migration
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1393,6 +1449,49 @@ separate from the raw estimator. General support assurance, summed-likelihood/
 curvature/refit stability, backend AD, automatic recovery and posterior calibration
 require their own qualification. The active scope is
 <a href="https://github.com/ACCIDDA/op_infer/issues/18">integration issue #18</a>.</p>
+<h2 id="supplied-nodes-and-retained-raw-stages">Supplied nodes and retained raw stages</h2>
+<p><code>evaluate_importance_nodes</code> separates evaluation from sampling. It returns owned,
+read-only nodes, target log values, each component's log density, the actual
+whole-mixture log density, raw log weights and per-node outcomes, alongside
+<code>UnitIntegrationResult</code>. A partial numerical refusal leaves unavailable stages
+as <code>None</code> and labels the batch unresolved; it does not invent an individual
+failure location. Planned, evaluated, invalid and unresolved counts remain
+separate. Zero target values outside a bounded target retain their place in the
+full denominator. An all-zero bank remains unreadable under the existing
+contract.</p>
+<p>The evaluator computes an equal-weight importance mean under the caller's
+proposal/node construction. It is not arbitrary weighted quadrature. Declare
+<code>iid</code>, <code>randomized_qmc</code>, <code>deterministic</code> or <code>dependent</code> explicitly; these labels
+and replicate identities do not authenticate independence, normalization or
+support. RQMC uncertainty belongs to independently randomized complete
+scrambles, never the dependent nodes within one scramble. No uncertainty
+interval or ESS adequacy threshold is inferred here.</p>
+<p>Supply a fresh <code>directory</code> to retain the plan, integration-module hash and tool
+versions, then nodes <strong>before any callback</strong>, target values, each returned
+component density before the next callback, mixture density and raw weights.
+Arrays retain nonfinite values in <code>.npy</code>; JSON contains finite values or null.
+An existing directory is refused. Programming faults retain a <code>fault.json</code> and
+propagate without a successful result record. Expected numerical refusals retain
+a failed result and the available raw stages. Storage faults propagate. This is
+single-writer process-failure retention, not a transactional database or a
+power-loss durability guarantee. Without a directory the caller owns persistence.
+Callback and target identities remain caller declarations. Masked arrays and
+non-real or non-floating callback arrays are refused before conversion; malformed
+callback values are retained as faults. Finite nodes must remain finite in float64.</p>
+<h3 id="exception-migration">Exception migration</h3>
+<p>Only <code>NumericalIntegrationError</code> is converted into a numerical failed attempt.
+This also applies to <code>integrate_unit_importance</code>, which retains its summary
+return and iid sampling interface and delegates evaluation to the same core.
+Callbacks that previously relied on broad <code>ValueError</code>, <code>TypeError</code>,
+<code>ArithmeticError</code> or <code>RuntimeError</code> conversion must catch the specific expected
+native solver refusal and raise <code>NumericalIntegrationError</code> explicitly. Do not
+wrap all native exceptions: shape errors and programming faults must propagate.
+The iid wrapper does not persist partial sampler state; use the supplied-node
+interface with a retained node bank when raw evaluation artifacts are required.</p>
+<p>Run <code>python examples/supplied_importance_nodes.py --directory /path/to/new-bank</code>
+for a retained common-node bounded-target control. The nodes are deterministic
+controls, so the example claims arithmetic equivalence and no Monte Carlo
+uncertainty or applied-model qualification.</p>
 
 
 
