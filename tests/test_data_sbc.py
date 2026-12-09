@@ -143,14 +143,17 @@ def test_joint_likelihood_detects_ignored_data_when_parameter_ranks_do_not(
     assert diag["n_failed"] == 0
 
 
-def test_callback_shape_failures_keep_complete_denominator(tmp_path: Path) -> None:
+@pytest.mark.parametrize("shape", [(2, 2), (7,)])
+def test_callback_shape_failures_keep_complete_denominator(
+    tmp_path: Path, shape: tuple[int, ...]
+) -> None:
     """A bad data-dependent transform cannot disappear or become a finite rank."""
     base = provenance()
     result = run_sbc(
         prior,
         simulator,
         correct,
-        estimands={"bad": SBCDataQuantity(lambda _p, _y: np.ones((2, 2)))},
+        estimands={"bad": SBCDataQuantity(lambda _p, _y: np.ones(shape))},
         observed=np.asarray([1000.0]),
         directory=tmp_path,
         replicate_ids=list(range(3)),
@@ -165,7 +168,7 @@ def test_callback_shape_failures_keep_complete_denominator(tmp_path: Path) -> No
         prior,
         simulator,
         correct,
-        estimands={"bad": SBCDataQuantity(lambda _p, _y: np.ones((2, 2)))},
+        estimands={"bad": SBCDataQuantity(lambda _p, _y: np.ones(shape))},
         observed=np.asarray([1000.0]),
         directory=tmp_path,
         replicate_ids=list(range(3)),
@@ -189,7 +192,7 @@ def test_quantity_kind_change_cannot_reuse_a_parameter_bank(tmp_path: Path) -> N
         seed=71,
         provenance=provenance(),
     )
-    with pytest.raises(ValueError, match="(?i)contract|manifest"):
+    with pytest.raises(ValueError, match="provenance/settings mismatch"):
         run_sbc(
             prior,
             simulator,

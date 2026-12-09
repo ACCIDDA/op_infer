@@ -132,6 +132,25 @@ def _validate_inputs(
         raise ValueError(msg)
 
 
+def _implementation_source() -> bytes:
+    """Bind wrapper, raw-tail adapter and all native ArviZ Python kernels."""
+    package_file = importlib.import_module("arviz_stats").__file__
+    tail_file = importlib.import_module("op_infer.adapters.arviz").__file__
+    if package_file is None or tail_file is None:
+        msg = "Native sensitivity implementation source is unavailable"
+        raise RuntimeError(msg)
+    package_root = Path(package_file).parent
+    source_parts = [Path(__file__).read_bytes(), Path(tail_file).read_bytes()]
+    for source_file in sorted(package_root.rglob("*.py")):
+        source_parts.extend(
+            (
+                str(source_file.relative_to(package_root)).encode(),
+                source_file.read_bytes(),
+            )
+        )
+    return b"\0".join(source_parts)
+
+
 def power_scaling_sensitivity(
     quantity: NDArray[np.generic],
     log_component: NDArray[np.generic],
@@ -234,10 +253,6 @@ def power_scaling_sensitivity(
             value=None,
             reason="Native smoothed weights are nonfinite or empty",
         )
-    native_file = importlib.import_module(type(stats).__module__).__file__
-    if native_file is None:
-        msg = "Native sensitivity implementation source is unavailable"
-        raise RuntimeError(msg)
     controls = {
         "alphas": alphas,
         "relative_efficiency": relative_efficiency,
@@ -259,7 +274,7 @@ def power_scaling_sensitivity(
                 json.dumps(controls, sort_keys=True).encode(), kind="power-controls-v1"
             ),
             implementation=ArtifactReference.from_bytes(
-                Path(__file__).read_bytes() + Path(native_file).read_bytes(),
+                _implementation_source(),
                 kind="power-native-source-v1",
             ),
             backend_versions=(

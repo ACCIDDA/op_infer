@@ -258,7 +258,7 @@ class _SBCWorld:
                 else:
                     true_value = float(np.asarray(estimand.value(truth)).item())
                     samples = np.asarray(estimand.value(draws))
-                if samples.ndim != 1:
+                if samples.shape != (len(next(iter(draws.values()))),):
                     msg = f"Estimand {name!r} must return one value per posterior draw"
                     raise ValueError(msg)  # noqa: TRY301 - preserve this replicate failure
                 key = RandomKey(

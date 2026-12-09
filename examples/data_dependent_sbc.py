@@ -117,7 +117,6 @@ def run(directory: Path, *, broken: bool = False, count: int = 1000) -> None:
         update={
             "prior": reference("theta~Normal(0,1)"),
             "design": reference("one scalar observation"),
-            "simulator": reference("Normal(theta,1)"),
             "target": LikelihoodTargetReference(
                 kind="analytic",
                 intended=target,
@@ -130,7 +129,6 @@ def run(directory: Path, *, broken: bool = False, count: int = 1000) -> None:
                 ),
             ),
             "numerical": None,
-            "commit": reference("data-SBC Gaussian/constant/fault fixture-v1"),
             "estimator_settings": reference(
                 "1000 iid conjugate-posterior draws; seed71; broken=" + str(broken)
             ),
