@@ -41,8 +41,9 @@ The optional JAX scorer requires NumPyro. All native factories are lazy imports.
 `torch_normal_vector()` lowers scalar Normal coordinates in their declared order
 to the full-real vector law expected by the existing sbi adapter. Other supports
 are refused by that convenience: there is no automatic Jacobian, coordinate
-change or altered training prior. Correlated/hierarchical priors, fixed-coordinate
-and general transform catalogs remain separate planned interfaces.
+change or altered training prior. [Bounded non-centred Normal/log-normal hierarchies](hierarchical-priors.md)
+provide a separate latent-coordinate interface. Arbitrary correlated priors,
+fixed-coordinate and general transform catalogs remain planned.
 
 ## Observation parameterizations
 
