@@ -30,6 +30,7 @@ nav:
   - Execution roadmap: design/execution-roadmap.md
   - Design studies: design-studies.md
   - Likelihood targets: design/likelihood-targets.md
+  - Unit integration control: unit-integration.md
   - Numerical provenance: design/numerical-provenance.md
   - Forward models: forward-models.md
   - Compiled inference control: compiled-inference.md
