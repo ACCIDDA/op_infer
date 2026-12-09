@@ -15,7 +15,7 @@ authors:
     given-names: Joshua
     email: jmacdo16@jh.edu
 version: "0.0.1"
-date-released: "2026-12-08"
+date-released: "2026-12-09"
 license: MIT
 repository-artifact: "https://github.com/ACCIDDA/op_infer/releases/tag/v0.0.1"
 repository-code: "https://github.com/ACCIDDA/op_infer"
