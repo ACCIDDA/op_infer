@@ -11,7 +11,7 @@
         <link rel="canonical" href="https://accidda.github.io/op_infer/dev/design/numerical-provenance/">
       
       
-        <link rel="prev" href="../likelihood-targets/">
+        <link rel="prev" href="../../unit-integration/">
       
       
         <link rel="next" href="../../forward-models/">
@@ -344,6 +344,33 @@
     
   
     Likelihood targets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../unit-integration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Unit integration control
   
 
     
@@ -1271,6 +1298,13 @@ records. Shard ranges/merging, authenticated artifact loading, general numerical
 adaptive/spatial inference remain planned. A bounded <a href="../../forward-models/">fixed compiled forward adapter</a>
 now consumes these records. Current fitting adapters reuse
 these same references.</p>
+<p>The bounded per-unit raw defensive importance primitive in
+<a href="../likelihood-targets/#implemented-bounded-increment"><code>op_infer.integration</code></a> returns an
+attempt-level record with target, proposal, unit, parameter, attempt and draw identities; sampled
+draw digest; counts; estimate; ESS; and failure/readability outcome. Link canonical target,
+proposal, draw-generation and bounds/settings artifacts into the existing <code>unit_integration</code>
+<code>ErrorComponent</code>. The primitive's self-reported identities do not authenticate artifact bytes,
+establish proposal support, turn <code>estimated</code> into an adequacy verdict, or qualify exactness.</p>
 <h2 id="the-implemented-records">The implemented records</h2>
 <p>Import the metadata API from <code>op_infer.posterior</code>; <code>op_infer.forward.ForwardRunReference</code> associates
 output bytes with that same <code>Provenance</code>. Core imports do not import op_engine, op_system, JAX, Torch,

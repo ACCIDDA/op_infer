@@ -432,6 +432,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../unit-integration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Unit integration control
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../design/numerical-provenance/" class="md-nav__link">
         
   
@@ -1269,6 +1296,11 @@ trade-study. No sampler, scoring-rule library or executor is reimplemented here.
 <td><a href="../random-streams/">Streams</a>; task addresses separate parameter and simulation randomness.</td>
 </tr>
 <tr>
+<td>Raw per-unit importance integration</td>
+<td><code>integration.integrate_unit_importance</code>, caller-owned proposals and retained results</td>
+<td><a href="../unit-integration/">Unit control</a>; NumPy CPU raw mixture weights, explicit failures and independent multimodal references. No automatic Laplace/mode search, adequacy verdict or exact inference.</td>
+</tr>
+<tr>
 <td>Native NUTS</td>
 <td><code>adapters.numpyro.fit_nuts</code>, <code>NutsSettings</code></td>
 <td><code>numpyro</code> extra; bounded CPU scope and raw diagnostics, not automatic adequacy certification.</td>
@@ -1371,8 +1403,8 @@ trade-study. No sampler, scoring-rule library or executor is reimplemented here.
 </tbody>
 </table>
 <p>General parameter/transform catalogs, correlated or hierarchical priors,
-AR(1)/per-cell or mixed exact-and-interval observations, integrated unit likelihood
-algorithms, LOO/PSIS, automatic general gate qualification, general Fisher/profile
+AR(1)/per-cell or mixed exact-and-interval observations, general Laplace unit-integration
+algorithms, LOO/PSIS scoring, automatic general gate qualification, general Fisher/profile
 or general structural identifiability, other estimator adapters and EVSI remain planned.
 The presence of an extra or a placeholder module is not an implemented interface.</p>
 <h2 id="run-an-analytic-sbc-bank">Run an analytic SBC bank</h2>

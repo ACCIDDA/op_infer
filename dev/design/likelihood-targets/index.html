@@ -14,7 +14,7 @@
         <link rel="prev" href="../../design-studies/">
       
       
-        <link rel="next" href="../numerical-provenance/">
+        <link rel="next" href="../../unit-integration/">
       
       
         
@@ -429,6 +429,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#implemented-bounded-increment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Implemented bounded increment
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -482,6 +493,33 @@
   
 </nav>
       
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../unit-integration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Unit integration control
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -1275,6 +1313,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#implemented-bounded-increment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Implemented bounded increment
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1426,6 +1475,32 @@ defines yet another likelihood; it does not restore omitted likelihood mass. A t
 evidence for an approximation, not an exact correction. An exact claim requires a valid correction
 or a proof that the integrand vanishes outside the box. Pilot adaptation must preserve the stated
 estimator law and proposal support, including any pilot randomness used by the joint construction.</p>
+<h3 id="implemented-bounded-increment">Implemented bounded increment</h3>
+<p><code>op_infer.integration.integrate_unit_importance</code> implements raw defensive-mixture importance
+integration for one unit at one parameter point. The caller supplies the vectorized log integrand,
+normalized proposal samplers and their actual vectorized log densities, strictly positive mixture
+weights, a named defensive component, an explicit <code>numpy.random.Generator</code>, and nonempty unit,
+parameter, attempt, draw-set, target and proposal identities. Each point is sampled independently
+from the mixture and weighted by the density of the <strong>whole mixture</strong>. The result retains planned
+and completed draws, component weights and mode labels, target/proposal/draw identities, a digest
+of the generated float64 points, finite/zero/invalid weight counts, raw Kish ESS and a readable,
+unreadable or failed attempt outcome. Invalid weights are never discarded.
+Expected numerical callback exceptions (<code>ValueError</code>, <code>TypeError</code>, <code>ArithmeticError</code>,
+<code>RuntimeError</code>) retain failed attempts with stage and reason. Unexpected exceptions propagate;
+the enclosing execution ledger must retain those planned attempts rather than dropping them.</p>
+<p>This is a numerical primitive, not an adequacy policy: <code>estimated</code> does not mean reliable, and no
+tail-fit, Pareto <code>k̂</code>, MC error threshold, automatic recovery, or exactness verdict is implemented.
+The component called defensive is caller-declared; its support and tails are not verified. Mode
+search and proposal construction are also caller-owned and are recorded only as supplied metadata.
+No Laplace proposal is implemented or qualified. Persist the actual generated points and canonical
+settings needed for replay; the draw digest and identity alone cannot reconstruct them.</p>
+<p>The caller also owns the target measure, latent-prior inclusion, coordinate transforms and
+Jacobians, integration bounds/truncation, normalization, proposal support proof, and proposal
+identity. The supplied log integrand must state whether it includes the latent prior and Jacobian;
+do not add either implicitly. See the <a href="../numerical-provenance/">numerical provenance contract</a> for
+linking per-unit settings and outcomes to the <code>unit_integration</code> error component. This increment
+does not implement joint-unit likelihood accumulation, mode search, deterministic quadrature,
+fitting/sampling, exact pseudo-marginal inference or a solved-multimodality claim.</p>
 <h2 id="importance-estimates-evidence-and-outcomes">Importance estimates: evidence and outcomes</h2>
 <p>A per-unit integration implementation must retain a record per unit, parameter evaluation and attempt. Store the method and proposal
 identity, mode-search settings/outcome, draw count, finite and zero-weight counts, invalid-weight counts,
