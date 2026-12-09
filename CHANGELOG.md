@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Compose frozen defensive mixtures with declared support/normalization, retained
+  construction failures and native development-only cross-entropy weight fitting (#101).
+
 - Add supplied-node whole-mixture importance evaluation with raw read-only arrays,
   staged artifact retention and explicit sampling declarations (#99). Only an
   explicit `NumericalIntegrationError` becomes a failed numerical attempt; ordinary
