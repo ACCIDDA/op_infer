@@ -55,7 +55,7 @@ def derivatives(
     return gradient, hessian
 
 
-def run(directory: Path, *, repeats: int = 20) -> dict[str, Any]:  # noqa: C901, PLR0915 -- explicit retained bank
+def run(directory: Path, *, repeats: int = 20) -> dict[str, Any]:  # noqa: C901, PLR0912, PLR0915 -- explicit retained bank
     """Keep every planned search, integration result, raw node and diagnostic."""
     if type(repeats) is not int or repeats < 1:
         msg = "repeats must be positive"
@@ -76,6 +76,7 @@ def run(directory: Path, *, repeats: int = 20) -> dict[str, Any]:  # noqa: C901,
         "op_infer.laplace",
         "op_infer.integration",
         "op_infer.adapters.arviz",
+        "op_infer.rng",
         helper.__name__,
     ):
         location = importlib.import_module(name).__file__
@@ -111,6 +112,22 @@ def run(directory: Path, *, repeats: int = 20) -> dict[str, Any]:  # noqa: C901,
         target, exact, component_mean, component_sd = helper.case(count)
         target = cast("Callable[[Points], Points]", target)
         gradient, hessian = derivatives(count)
+        target_contract = json.dumps(
+            {
+                "source": source.model_dump(mode="json"),
+                "runtime_sources": sources,
+                "versions": manifest["versions"],
+                "unit": unit,
+                "count": count,
+                "domain": "R; identity coordinates; mixture prior included once",
+                "observations": np.resize(np.asarray([-0.2, 0.2]), count).tolist(),
+            },
+            sort_keys=True,
+        ).encode()
+        (directory / f"{unit}.target.json").write_bytes(target_contract)
+        target_identity = ArtifactReference.from_bytes(
+            target_contract, kind="unit-target-contract-v1"
+        ).digest
 
         def objective(x: Points, target: Callable[[Points], Points] = target) -> float:
             return -float(target(x[None, :])[0])
@@ -123,9 +140,9 @@ def run(directory: Path, *, repeats: int = 20) -> dict[str, Any]:  # noqa: C901,
                 hessian,
                 start=(start,),
                 bounds=((-6.0, 6.0),),
-                target_identity=f"{source.digest}:{unit}:mixture-prior-and-measurements",
+                target_identity=target_identity,
                 coordinate_identity="z:R:identity:prior-included-once",
-                derivative_identity=f"{source.digest}:{unit}:analytic-gradient-hessian",
+                derivative_identity=f"{target_identity}:analytic-gradient-hessian",
                 attempt_id=f"{unit}-start-{index}",
                 directory=directory / f"{unit}-search-{index}",
             )
@@ -161,19 +178,54 @@ def run(directory: Path, *, repeats: int = 20) -> dict[str, Any]:  # noqa: C901,
         refined, refined_error = quad(
             integrand, -np.inf, np.inf, epsabs=1e-12, epsrel=1e-12
         )
+        np.savez(
+            directory / f"{unit}.reference.npz",
+            analytic=exact,
+            coarse=coarse,
+            refined=refined,
+            shift=shift,
+            coarse_error=coarse_error,
+            refined_error=refined_error,
+        )
+        quadrature = (
+            float(np.log(refined) + shift)
+            if refined > 0 and np.isfinite(refined)
+            else None
+        )
+        analytic = float(exact) if np.isfinite(exact) else None
+        refinement = (
+            float(np.log(refined / coarse))
+            if coarse > 0
+            and refined > 0
+            and np.isfinite(coarse)
+            and np.isfinite(refined)
+            else None
+        )
         references.append(
             {
                 "unit": unit,
-                "analytic_log_integral": exact,
-                "quadrature_log_integral": float(np.log(refined) + shift),
-                "quadrature_refinement": float(np.log(refined / coarse)),
-                "normalized_quad_error": refined_error,
-                "coarse_error": coarse_error,
+                "analytic_log_integral": analytic,
+                "quadrature_log_integral": quadrature,
+                "quadrature_refinement": refinement,
+                "normalized_quad_error": float(refined_error)
+                if np.isfinite(refined_error)
+                else None,
+                "coarse_error": float(coarse_error)
+                if np.isfinite(coarse_error)
+                else None,
             }
         )
         (directory / "references.json").write_text(
             json.dumps(references, indent=2, allow_nan=False)
         )
+        if (
+            analytic is None
+            or quadrature is None
+            or not np.isfinite(quadrature)
+            or abs(analytic - quadrature) > 1e-9
+        ):
+            msg = "Independent reference disagreement; raw reference evidence retained"
+            raise RuntimeError(msg)
         for scheme in ("one-local-defensive", "two-local-defensive"):
             components: tuple[ImportanceProposal, ...] = (defensive,)
             weights: tuple[float, ...] = (1.0,)
@@ -229,7 +281,7 @@ def run(directory: Path, *, repeats: int = 20) -> dict[str, Any]:  # noqa: C901,
                         parameter_id="fixed-synthetic-mixture-model",
                         attempt_id=attempt,
                         draw_identity=key.model_dump_json(),
-                        target_identity=f"{source.digest}:{unit}",
+                        target_identity=target_identity,
                         proposal_identity=f"{source.digest}:{unit}:{scheme}",
                         mode_search_identity=search_identity,
                         mode_search_status="succeeded" if selected_ok else "failed",
@@ -246,23 +298,25 @@ def run(directory: Path, *, repeats: int = 20) -> dict[str, Any]:  # noqa: C901,
                     receipt = directory / f"{attempt}.result.json"
                     receipt.write_text(json.dumps(row, indent=2, allow_nan=False))
                     if estimate.status == "estimated":
-                        points = np.load(nodes_path)
-                        logq = logsumexp(
-                            np.stack(
-                                [
-                                    np.log(w) + p.logpdf(points)
-                                    for w, p in zip(weights, components, strict=True)
-                                ]
-                            ),
-                            axis=0,
-                        )
-                        logw = target(points) - logq
-                        np.savez(
-                            directory / f"{attempt}.weights.npz",
-                            nodes=points,
-                            raw_log_weights=logw,
-                        )
                         try:
+                            points = np.load(nodes_path)
+                            logq = logsumexp(
+                                np.stack(
+                                    [
+                                        np.log(w) + p.logpdf(points)
+                                        for w, p in zip(
+                                            weights, components, strict=True
+                                        )
+                                    ]
+                                ),
+                                axis=0,
+                            )
+                            logw = target(points) - logq
+                            np.savez(
+                                directory / f"{attempt}.weights.npz",
+                                nodes=points,
+                                raw_log_weights=logw,
+                            )
                             k = importance_pareto_k(logw)
                             row.update(
                                 diagnostic_status="finite"
@@ -270,9 +324,10 @@ def run(directory: Path, *, repeats: int = 20) -> dict[str, Any]:  # noqa: C901,
                                 else "undefined",
                                 pareto_k=k if np.isfinite(k) else None,
                             )
-                        except (ValueError, FloatingPointError) as error:
+                        except Exception as error:  # noqa: BLE001 -- retain fault and fail CLI after completed bank
                             row.update(
-                                diagnostic_status="failed", diagnostic_error=str(error)
+                                diagnostic_status="failed",
+                                diagnostic_error=f"{type(error).__name__}: {error}",
                             )
                         receipt.write_text(json.dumps(row, indent=2, allow_nan=False))
                     rows.append(row)

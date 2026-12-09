@@ -1,12 +1,23 @@
 """Independent derivatives, marginal references and frozen Laplace-bank inputs."""
 
+from __future__ import annotations
+
 import importlib
 import json
-from pathlib import Path
+from typing import TYPE_CHECKING, cast
 
 import numpy as np
 import pytest
 from scipy.special import logsumexp
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+    from pathlib import Path
+
+    from numpy.typing import NDArray
+
+    type Points = NDArray[np.float64]
+    type Case = tuple[Callable[[Points], Points], float, float, float]
 
 pytest.importorskip("arviz_stats.base")
 
@@ -59,3 +70,57 @@ def test_laplace_bank_retains_failed_search_and_every_estimate(tmp_path: Path) -
             np.testing.assert_array_equal(nodes, weights["nodes"])
             reconstructed = logsumexp(weights["raw_log_weights"]) - np.log(len(nodes))
         assert abs(reconstructed - result["log_estimate"]) < 1e-12
+
+
+def test_postprocessing_fault_retains_all_core_attempts(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A fault after core estimation cannot erase attempts or stop the fixed bank."""
+    example = importlib.import_module("examples.laplace_unit_integration")
+    helper = importlib.import_module("examples.unit_integration")
+    original = helper.case
+
+    def injected(count: int) -> Case:
+        target, exact, mean, sd = cast("Case", original(count))
+        calls = 0
+
+        def fail_second(points: Points) -> Points:
+            nonlocal calls
+            if len(points) > 1:
+                calls += 1
+                if calls % 2 == 0:
+                    msg = "injected postprocessing fault"
+                    raise RuntimeError(msg)
+            return target(points)
+
+        return fail_second, exact, mean, sd
+
+    monkeypatch.setattr(helper, "case", injected)
+    report = example.run(tmp_path / "faults", repeats=1)
+    assert report["completed"] == report["planned"] == 8
+    assert report["failed_integrations"] == 0
+    assert report["failed_diagnostics"] == 8
+    for path in (tmp_path / "faults").glob("*.result.json"):
+        row = json.loads(path.read_text())
+        assert row["status"] == "estimated"
+        assert "injected postprocessing fault" in row["diagnostic_error"]
+        assert path.with_name(path.name.replace(".result.json", ".nodes.npy")).is_file()
+
+
+def test_standalone_reference_disagreement_fails_with_receipt(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A reference mismatch cannot become a successful standalone bank."""
+    example = importlib.import_module("examples.laplace_unit_integration")
+    helper = importlib.import_module("examples.unit_integration")
+    original = helper.case
+
+    def wrong(count: int) -> Case:
+        target, exact, mean, sd = cast("Case", original(count))
+        return target, exact + 0.1, mean, sd
+
+    monkeypatch.setattr(helper, "case", wrong)
+    with pytest.raises(RuntimeError, match="Independent reference disagreement"):
+        example.run(tmp_path / "mismatch", repeats=1)
+    assert (tmp_path / "mismatch" / "references.json").is_file()
+    assert (tmp_path / "mismatch" / "sparse.reference.npz").is_file()
