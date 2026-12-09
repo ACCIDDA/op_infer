@@ -7,6 +7,9 @@
 - Qualify a frozen continuous field across nonuniform meshes with physical
   measures, common priors/observations and analytic likelihood/gradient references.
 
+- Add native unit PSIS attempts and evidence-bound refit recovery that preserves
+  failed diagnostics, with independent Gaussian complement references.
+
 - Add native two-level hierarchical NUTS/SBC and population-marginal survey
   examples with independent references, retained failures and current/minimum
   inference dependency checks.

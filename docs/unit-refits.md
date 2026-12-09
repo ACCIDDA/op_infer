@@ -63,7 +63,7 @@ Gaussian CRPS formula, verifies exclusion of held-out units, and exercises
 failed, inadequate, nonfinite and resumed attempts. This small synthetic example
 is not calibration evidence for an applied model.
 
-PSIS, tail diagnostics and independently qualified recovery from a failed
-importance approximation remain outstanding. A plain importance number cannot
-erase failed diagnostics. This executor does not implement population-marginal
-observables or portable hierarchical prior declarations.
+Optional [native PSIS and independent recovery](psis-recovery.md) retain failed
+importance diagnostics alongside separately qualified complement fits. A plain
+importance number cannot erase a failed attempt. Population-marginal observables
+and portable hierarchical declarations have their own qualification scopes.

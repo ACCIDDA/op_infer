@@ -196,3 +196,8 @@ qualify-sensitivity:
 qualify-static-field:
 	uv run --no-sync python -c 'import op_system, op_engine, jax, numpyro'
 	uv run --no-sync pytest tests/test_static_field_refinement.py
+
+# Native PSIS sign/predictive references and retained failed-attempt recovery.
+qualify-psis:
+	uv run --no-sync python -c 'import arviz_stats'
+	uv run --no-sync pytest tests/test_psis_recovery.py
