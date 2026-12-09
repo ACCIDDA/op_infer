@@ -162,7 +162,7 @@ def test_invalid_inputs_are_refused_without_filtering(case: str) -> None:
     elif case == "mask":
         with pytest.raises(TypeError):
             power_scaling_sensitivity(
-                np.ma.array(values, mask=False), factor, definition=DEFINITION
+                values.view(np.ma.MaskedArray), factor, definition=DEFINITION
             )
     elif case == "nonfinite":
         values[0, 0] = np.nan
