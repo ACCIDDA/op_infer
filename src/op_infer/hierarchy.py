@@ -67,8 +67,8 @@ class NormalHierarchy(BaseModel):
         """Return batch-by-individual effects, preserving native array graphs.
 
         Coordinates must contain exactly this declaration's sites, with equal
-        batch shapes and real floating dtypes. Extreme log-scales can overflow;
-        the caller must retain that numerical failure in its inference ledger.
+        batch shapes and real floating dtypes. Extreme values can overflow or
+        underflow to zero; retain that numerical failure in the inference ledger.
         """
         if set(coordinates) != set(self.latent_prior.parameter_names):
             msg = "Coordinates must contain exactly the hierarchy's latent sites"

@@ -1,5 +1,7 @@
 """Independent density, differentiation and population-observable references."""
 
+import importlib
+from contextlib import ExitStack
 from typing import Any
 
 import numpy as np
@@ -32,32 +34,38 @@ def test_noncentred_density_and_decode(family: str, backend: str) -> None:
     samples = declaration.latent_prior.sample(
         RandomKey(seed=51, stream="hierarchy-test"), sample_shape=(4,)
     )
-    native: dict[str, Any] = samples
-    if backend == "jax":
-        jax = pytest.importorskip("jax")
-        jax.config.update("jax_enable_x64", True)  # noqa: FBT003 -- native configuration
-        native = {k: jax.numpy.asarray(v) for k, v in samples.items()}
-    elif backend == "torch":
-        torch = pytest.importorskip("torch")
-        native = {
-            k: torch.as_tensor(v, dtype=torch.float64) for k, v in samples.items()
-        }
-    effects = np.asarray(declaration.decode(native))
-    mu, log_scale = samples["waning_location"], samples["waning_log_scale"]
-    scale = np.exp(log_scale)
-    conditional = (
-        stats.norm.logpdf(effects, mu[:, None], scale[:, None])
-        if family == "normal"
-        else stats.lognorm.logpdf(effects, scale[:, None], scale=np.exp(mu[:, None]))
-    ).sum(axis=1)
-    jacobian = 3 * log_scale
-    if family == "lognormal":
-        jacobian += np.log(effects).sum(axis=1)
-    expected = conditional + jacobian + stats.norm.logpdf(mu)
-    expected += stats.norm.logpdf(log_scale, loc=-1.0, scale=0.5)
-    np.testing.assert_allclose(
-        declaration.latent_prior.log_prob(native), expected, atol=1e-12
-    )
+    with ExitStack() as stack:
+        native: dict[str, Any] = samples
+        if backend == "jax":
+            jax = pytest.importorskip("jax")
+            enable_x64 = getattr(jax, "enable_x64", None)
+            if enable_x64 is None:
+                enable_x64 = importlib.import_module("jax.experimental").enable_x64
+            stack.enter_context(enable_x64())
+            native = {k: jax.numpy.asarray(v) for k, v in samples.items()}
+        elif backend == "torch":
+            torch = pytest.importorskip("torch")
+            native = {
+                k: torch.as_tensor(v, dtype=torch.float64) for k, v in samples.items()
+            }
+        effects = np.asarray(declaration.decode(native))
+        mu, log_scale = samples["waning_location"], samples["waning_log_scale"]
+        scale = np.exp(log_scale)
+        conditional = (
+            stats.norm.logpdf(effects, mu[:, None], scale[:, None])
+            if family == "normal"
+            else stats.lognorm.logpdf(
+                effects, scale[:, None], scale=np.exp(mu[:, None])
+            )
+        ).sum(axis=1)
+        jacobian = 3 * log_scale
+        if family == "lognormal":
+            jacobian += np.log(effects).sum(axis=1)
+        expected = conditional + jacobian + stats.norm.logpdf(mu)
+        expected += stats.norm.logpdf(log_scale, loc=-1.0, scale=0.5)
+        np.testing.assert_allclose(
+            declaration.latent_prior.log_prob(native), expected, atol=1e-12
+        )
 
 
 def test_native_lowerings_and_gradients() -> None:
@@ -81,7 +89,24 @@ def test_native_lowerings_and_gradients() -> None:
         dict(zip(declaration.latent_prior.parameter_names, x, strict=True))
     )
     decoded.sum().backward()
+    log_scale_derivative = np.exp(values["waning_log_scale"]) * sum(
+        values[f"waning_z_{i}"] for i in range(3)
+    )
+    jax_gradient = jax.jit(
+        jax.grad(
+            lambda v: jax.numpy.sum(
+                declaration.decode(
+                    dict(zip(declaration.latent_prior.parameter_names, v, strict=True))
+                )
+            )
+        )
+    )(jax.numpy.asarray(np.stack(list(values.values()))))
+    expected_gradient = np.r_[
+        3.0, log_scale_derivative, np.full(3, np.exp(values["waning_log_scale"]))
+    ]
+    np.testing.assert_allclose(jax_gradient, expected_gradient, rtol=1e-6)
     assert x.grad is not None
+    np.testing.assert_allclose(x.grad.numpy(), expected_gradient, rtol=1e-12)
     assert float(x.grad[0]) == 3.0
     np.testing.assert_allclose(
         x.grad[2:].numpy(), np.full(3, np.exp(values["waning_log_scale"]))

@@ -14,13 +14,13 @@ from op_infer.priors import Normal
 from op_infer.rng import RandomKey
 
 hierarchy = NormalHierarchy(
-    name="waning", size=20, family="lognormal",
+    name="waning",
+    size=20,
+    family="lognormal",
     location=Normal(loc=-1.0, scale=0.5),
     log_scale=Normal(loc=-1.0, scale=0.5),
 )
-coordinates = hierarchy.latent_prior.sample(
-    RandomKey(seed=52, stream="population")
-)
+coordinates = hierarchy.latent_prior.sample(RandomKey(seed=52, stream="population"))
 rates = hierarchy.decode(coordinates)
 ```
 
@@ -30,7 +30,10 @@ JAX or Torch arrays and their native graphs. It returns an individual event axis
 after any batch axes. It does not evaluate a physical-coordinate density. A caller
 that changes the inference coordinates must account for the corresponding
 Jacobian itself. The declaration's reference includes the physical transform and
-population size; the latent-prior reference alone does not identify them.
+population size; the latent-prior reference alone does not identify them. Extreme
+coordinates can overflow or underflow: a scale or log-normal effect can become
+zero numerically. No flooring or degenerate-law interpretation is supplied; the
+caller must retain and handle such numerical failures.
 
 For independent population draws, an indicator such as
 `initial_titer * exp(-rate * time) > cutoff` can be averaged with
