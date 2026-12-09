@@ -1383,7 +1383,7 @@ trade-study. No sampler, scoring-rule library or executor is reimplemented here.
 <tr>
 <td>Statistical priors and observations</td>
 <td><code>JointPrior</code>, five scalar prior families, <code>IIDObservation</code>, <code>BinnedNormalObservation</code>, <code>StatisticalModel</code></td>
-<td><a href="../statistical-models/">Shared statistical models</a>; independent fixed-shaped priors, seven iid observation laws, Normal clipping/censoring and fixed-partition Normal interval codes with NumPy/JAX/Torch CPU scoring. <a href="../cuda-qualification/">Scoped CUDA qualification</a> covers the earlier families, not the new binned law. General transforms/hierarchy/dependence remain planned.</td>
+<td><a href="../statistical-models/">Shared statistical models</a>; independent fixed-shaped priors, seven iid observation laws, Normal clipping/censoring and fixed-partition Normal interval codes with NumPy/JAX/Torch CPU scoring. <a href="../cuda-qualification/">Scoped CUDA qualification</a> covers the earlier families, not the new binned law. Arbitrary dependence and transform catalogs remain planned; the bounded hierarchy and Normal AR1 interfaces are listed separately below.</td>
 </tr>
 <tr>
 <td>Structural/local information interoperability</td>
@@ -1409,6 +1409,31 @@ trade-study. No sampler, scoring-rule library or executor is reimplemented here.
 <td>Raw per-unit importance integration</td>
 <td><code>integration.integrate_unit_importance</code>, caller-owned proposals and retained results</td>
 <td><a href="../unit-integration/">Unit control</a>; NumPy CPU raw mixture weights, explicit failures and independent multimodal references. Explicit bounded native Laplace construction is separate; no automatic adequacy verdict or exact inference.</td>
+</tr>
+<tr>
+<td>Bounded hierarchical declarations</td>
+<td><code>hierarchy.NormalHierarchy</code>, <code>population_indicator_mean</code></td>
+<td><a href="../hierarchical-priors/">Non-centred Normal/log-normal effects</a>, native two-level fit/SBC controls and population observables; caller-owned likelihoods and explicit coordinate measures. <a href="../hierarchical-qualification/">Synthetic qualification</a> does not certify an applied model.</td>
+</tr>
+<tr>
+<td>Stationary Normal dependence</td>
+<td><code>AR1NormalObservation</code></td>
+<td><a href="../ar1-observations/">Exact missing-gap marginals</a> on a fixed time grid; other correlated and count laws are separate.</td>
+</tr>
+<tr>
+<td>Unit predictive comparison</td>
+<td><code>loo.run_unit_refits</code>, <code>paired_refit_summary</code></td>
+<td><a href="../unit-refits/">Complete-complement refits</a>, retained failures and actual paired finite denominators; caller-owned fitting and adequacy.</td>
+</tr>
+<tr>
+<td>Native PSIS and explicit recovery</td>
+<td><code>adapters.psis.psis_unit</code>, <code>PSISRefitRecovery</code></td>
+<td><a href="../psis-recovery/">Native importance diagnostics</a>; unsuccessful values remain diagnostic, and independently qualified matching refits preserve the original failure. No automatic general recovery.</td>
+</tr>
+<tr>
+<td>Power-scaling sensitivity</td>
+<td><code>adapters.sensitivity.power_scaling_sensitivity</code></td>
+<td><a href="../data-sensitivity/">Native ArviZ factor perturbations</a>, source-bound host arrays and independent Gaussian references; no automatic adequacy or refit rule.</td>
 </tr>
 <tr>
 <td>Native NUTS</td>
@@ -1467,8 +1492,8 @@ trade-study. No sampler, scoring-rule library or executor is reimplemented here.
 </tr>
 <tr>
 <td>Fixed-bank SBC execution</td>
-<td><code>sbc.run_sbc</code>, <code>SBCEstimand</code>, <code>SBCFit</code></td>
-<td><code>study</code> extra; <a href="../sbc-runner/">runner</a>, stable IDs, guarded resume and retained failures.</td>
+<td><code>sbc.run_sbc</code>, <code>SBCEstimand</code>, <code>SBCDataQuantity</code>, <code>SBCFit</code></td>
+<td><code>study</code> extra; <a href="../sbc-runner/">runner</a>, stable IDs, guarded resume, retained failures and <a href="../data-sensitivity/">data-dependent quantities</a>.</td>
 </tr>
 <tr>
 <td>Robustness under a perturbed generator</td>
@@ -1512,9 +1537,9 @@ trade-study. No sampler, scoring-rule library or executor is reimplemented here.
 </tr>
 </tbody>
 </table>
-<p>General parameter/transform catalogs, correlated or hierarchical priors,
-Per-cell or mixed exact-and-interval observations, general/global mode-search unit-integration
-algorithms, LOO/PSIS scoring, automatic general gate qualification, general Fisher/profile
+<p>General parameter/transform catalogs, arbitrary correlated random effects,
+per-cell or mixed exact-and-interval observations, general/global mode-search
+unit-integration algorithms, automatic general recovery or gate qualification, general Fisher/profile
 or general structural identifiability, other estimator adapters and EVSI remain planned.
 The presence of an extra or a placeholder module is not an implemented interface.</p>
 <h2 id="run-an-analytic-sbc-bank">Run an analytic SBC bank</h2>
@@ -1563,8 +1588,10 @@ as in production workflows. Run <code>just ci</code> before a PR.</p>
 <h3 id="unit-predictive-refits">Unit predictive refits</h3>
 <p><a href="../unit-refits/">Caller-owned unit refits</a> retain plans, outcomes and failed
 attempts for each complete training complement. Paired summaries delegate
-resampling to trade-study and report their conditional denominator. PSIS and
-automatic recovery remain planned. <code>just qualify-unit-refits</code> checks the
+resampling to trade-study and report their conditional denominator.
+<a href="../psis-recovery/">Native PSIS and explicit recovery</a> retain unsuccessful attempts
+beside independently qualified complement fits. General automatic recovery remains
+separate. <code>just qualify-unit-refits</code> checks the
 synthetic analytic Gaussian example with native predictive CRPS scoring.</p>
 <h3 id="learning-and-directional-reports">Learning and directional reports</h3>
 <p><a href="../calibration-reporting/">Scoped reporting</a> adds sample-variance reduction,
@@ -1573,8 +1600,9 @@ simultaneous ECDF differences for continuous PITs or finite uniform rank support
 Existing SD-ratio contraction, BH tests and gate artifacts retain their meanings.
 <code>just qualify-reporting</code> checks independent analytic and ArviZ references.</p>
 <p>Portable non-centred random effects and iid population-indicator estimates are
-described in <a href="../hierarchical-priors/">hierarchical priors</a>. These declarations do
-not establish hierarchical posterior calibration.</p>
+described in <a href="../hierarchical-priors/">hierarchical priors</a>. Their <a href="../hierarchical-qualification/">native two-level qualification</a> includes
+independent references and a fixed synthetic SBC bank; declarations alone do
+not establish posterior calibration for an applied model.</p>
 <p><a href="../ar1-observations/">Normal AR(1) observations</a> use stationary residuals on a
 fixed time grid, exact missing-gap marginals and the existing native Normal RNG
 policy. Native censoring scores and curvature have independent

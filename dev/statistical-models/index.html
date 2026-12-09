@@ -1371,8 +1371,9 @@ for support checks on arbitrary evaluation points.</p>
 <code>torch_normal_vector()</code> lowers scalar Normal coordinates in their declared order
 to the full-real vector law expected by the existing sbi adapter. Other supports
 are refused by that convenience: there is no automatic Jacobian, coordinate
-change or altered training prior. Correlated/hierarchical priors, fixed-coordinate
-and general transform catalogs remain separate planned interfaces.</p>
+change or altered training prior. <a href="../hierarchical-priors/">Bounded non-centred Normal/log-normal hierarchies</a>
+provide a separate latent-coordinate interface. Arbitrary correlated priors,
+fixed-coordinate and general transform catalogs remain planned.</p>
 <h2 id="observation-parameterizations">Observation parameterizations</h2>
 <p><code>IIDObservation</code> uses the same model for <code>sample</code> and per-cell <code>log_prob</code>:</p>
 <table>
