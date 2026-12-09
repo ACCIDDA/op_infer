@@ -37867,11 +37867,7 @@ provenance; it never turns a failed calibration result into a pass by itself.</p
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/op_infer/adapters/sbi.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">577</span>
-<span class="normal">578</span>
-<span class="normal">579</span>
-<span class="normal">580</span>
-<span class="normal">581</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">581</span>
 <span class="normal">582</span>
 <span class="normal">583</span>
 <span class="normal">584</span>
@@ -37979,7 +37975,11 @@ provenance; it never turns a failed calibration result into a pass by itself.</p
 <span class="normal">686</span>
 <span class="normal">687</span>
 <span class="normal">688</span>
-<span class="normal">689</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="normal">689</span>
+<span class="normal">690</span>
+<span class="normal">691</span>
+<span class="normal">692</span>
+<span class="normal">693</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">NpeEnsemble</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Equal-weight native seed members, distinct from MCMC chains.</span>
 
@@ -38147,11 +38147,7 @@ provenance; it never turns a failed calibration result into a pass by itself.</p
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/adapters/sbi.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">588</span>
-<span class="normal">589</span>
-<span class="normal">590</span>
-<span class="normal">591</span>
-<span class="normal">592</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">592</span>
 <span class="normal">593</span>
 <span class="normal">594</span>
 <span class="normal">595</span>
@@ -38170,7 +38166,11 @@ provenance; it never turns a failed calibration result into a pass by itself.</p
 <span class="normal">608</span>
 <span class="normal">609</span>
 <span class="normal">610</span>
-<span class="normal">611</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="normal">611</span>
+<span class="normal">612</span>
+<span class="normal">613</span>
+<span class="normal">614</span>
+<span class="normal">615</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Validate the complete common scientific and training contract.</span>
 
 <span class="sd">    Raises:</span>
@@ -38297,11 +38297,7 @@ provenance; it never turns a failed calibration result into a pass by itself.</p
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/adapters/sbi.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">613</span>
-<span class="normal">614</span>
-<span class="normal">615</span>
-<span class="normal">616</span>
-<span class="normal">617</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">617</span>
 <span class="normal">618</span>
 <span class="normal">619</span>
 <span class="normal">620</span>
@@ -38373,7 +38369,11 @@ provenance; it never turns a failed calibration result into a pass by itself.</p
 <span class="normal">686</span>
 <span class="normal">687</span>
 <span class="normal">688</span>
-<span class="normal">689</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">sample</span><span class="p">(</span>
+<span class="normal">689</span>
+<span class="normal">690</span>
+<span class="normal">691</span>
+<span class="normal">692</span>
+<span class="normal">693</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">sample</span><span class="p">(</span>
     <span class="bp">self</span><span class="p">,</span>
     <span class="n">observation</span><span class="p">:</span> <span class="n">Tensor</span><span class="p">,</span>
     <span class="o">*</span><span class="p">,</span>
@@ -38912,7 +38912,8 @@ effective training bank, complete provenance, settings and runtime. The
 optional <code>until_epoch</code> is a cumulative completed-epoch limit for this call;
 the original native budget permits <code>settings.max_epochs + 1</code> epochs.
 Chunk boundaries do not change the declared full budget or early-stop rule.
-Checkpoints require sbi 0.27.0 and serialized CPU calls, like native fitting.
+Checkpoints require qualified sbi 0.27.0/0.28.0 and serialized CPU calls,
+like native fitting.
 <code>borrow_bank=True</code> retains contiguous CPU float32 tensors (including native
 tensors backed by copy-on-write NumPy memory maps) without full observation
 copies. Keep their storage immutable for the duration of fitting. Native
@@ -39086,7 +39087,7 @@ the first epoch and requested chunk limit are also saved.</p>
             <td>
               <div class="doc-md-description">
                 <p>Retain original CPU float32 observation storage without full
-bank copies; requires contiguous tensors and qualified sbi 0.27.0.</p>
+bank copies; requires contiguous tensors and qualified sbi 0.27.0/0.28.0.</p>
               </div>
             </td>
             <td>
@@ -39310,7 +39311,11 @@ bank copies; requires contiguous tensors and qualified sbi 0.27.0.</p>
 <span class="normal">556</span>
 <span class="normal">557</span>
 <span class="normal">558</span>
-<span class="normal">559</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">fit_npe</span><span class="p">(</span>  <span class="c1"># noqa: PLR0913</span>
+<span class="normal">559</span>
+<span class="normal">560</span>
+<span class="normal">561</span>
+<span class="normal">562</span>
+<span class="normal">563</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">fit_npe</span><span class="p">(</span>  <span class="c1"># noqa: PLR0913</span>
     <span class="n">theta</span><span class="p">:</span> <span class="n">Tensor</span><span class="p">,</span>
     <span class="n">observations</span><span class="p">:</span> <span class="n">Tensor</span><span class="p">,</span>
     <span class="o">*</span><span class="p">,</span>
@@ -39337,7 +39342,8 @@ bank copies; requires contiguous tensors and qualified sbi 0.27.0.</p>
 <span class="sd">    optional ``until_epoch`` is a cumulative completed-epoch limit for this call;</span>
 <span class="sd">    the original native budget permits ``settings.max_epochs + 1`` epochs.</span>
 <span class="sd">    Chunk boundaries do not change the declared full budget or early-stop rule.</span>
-<span class="sd">    Checkpoints require sbi 0.27.0 and serialized CPU calls, like native fitting.</span>
+<span class="sd">    Checkpoints require qualified sbi 0.27.0/0.28.0 and serialized CPU calls,</span>
+<span class="sd">    like native fitting.</span>
 <span class="sd">    ``borrow_bank=True`` retains contiguous CPU float32 tensors (including native</span>
 <span class="sd">    tensors backed by copy-on-write NumPy memory maps) without full observation</span>
 <span class="sd">    copies. Keep their storage immutable for the duration of fitting. Native</span>
@@ -39356,7 +39362,7 @@ bank copies; requires contiguous tensors and qualified sbi 0.27.0.</p>
 <span class="sd">        checkpoint_interval: Positive interval between checkpointed complete epochs;</span>
 <span class="sd">            the first epoch and requested chunk limit are also saved.</span>
 <span class="sd">        borrow_bank: Retain original CPU float32 observation storage without full</span>
-<span class="sd">            bank copies; requires contiguous tensors and qualified sbi 0.27.0.</span>
+<span class="sd">            bank copies; requires contiguous tensors and qualified sbi 0.27.0/0.28.0.</span>
 
 <span class="sd">    Returns:</span>
 <span class="sd">        Native float32 fit on the declared device, retaining named variables and</span>
@@ -39407,12 +39413,15 @@ bank copies; requires contiguous tensors and qualified sbi 0.27.0.</p>
             <span class="n">z_score_theta</span><span class="o">=</span><span class="s2">"independent"</span><span class="p">,</span>
             <span class="n">z_score_x</span><span class="o">=</span><span class="s2">"none"</span><span class="p">,</span>
         <span class="p">)</span>
+        <span class="n">tracker</span> <span class="o">=</span> <span class="n">importlib</span><span class="o">.</span><span class="n">import_module</span><span class="p">(</span><span class="s2">"sbi.utils.tracking"</span><span class="p">)</span><span class="o">.</span><span class="n">TensorBoardTracker</span><span class="p">(</span>
+            <span class="n">writer</span>
+        <span class="p">)</span>
         <span class="n">native</span> <span class="o">=</span> <span class="n">inference</span><span class="o">.</span><span class="n">NPE</span><span class="p">(</span>
             <span class="n">prior</span><span class="o">=</span><span class="n">prior</span><span class="p">,</span>
             <span class="n">density_estimator</span><span class="o">=</span><span class="n">builder</span><span class="p">,</span>
             <span class="n">device</span><span class="o">=</span><span class="n">settings</span><span class="o">.</span><span class="n">device</span><span class="p">,</span>
             <span class="n">show_progress_bars</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-            <span class="n">summary_writer</span><span class="o">=</span><span class="n">writer</span><span class="p">,</span>
+            <span class="n">tracker</span><span class="o">=</span><span class="n">tracker</span><span class="p">,</span>
         <span class="p">)</span>
         <span class="k">if</span> <span class="n">borrow_bank</span><span class="p">:</span>
             <span class="n">borrow_simulations</span><span class="p">(</span><span class="n">native</span><span class="p">,</span> <span class="n">theta</span><span class="p">,</span> <span class="n">observations</span><span class="p">)</span>
@@ -39529,11 +39538,7 @@ bank copies; requires contiguous tensors and qualified sbi 0.27.0.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/adapters/sbi.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">718</span>
-<span class="normal">719</span>
-<span class="normal">720</span>
-<span class="normal">721</span>
-<span class="normal">722</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">722</span>
 <span class="normal">723</span>
 <span class="normal">724</span>
 <span class="normal">725</span>
@@ -39582,7 +39587,11 @@ bank copies; requires contiguous tensors and qualified sbi 0.27.0.</p>
 <span class="normal">768</span>
 <span class="normal">769</span>
 <span class="normal">770</span>
-<span class="normal">771</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">load_npe</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">expected</span><span class="p">:</span> <span class="n">Provenance</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NpeFit</span><span class="p">:</span>
+<span class="normal">771</span>
+<span class="normal">772</span>
+<span class="normal">773</span>
+<span class="normal">774</span>
+<span class="normal">775</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">load_npe</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">expected</span><span class="p">:</span> <span class="n">Provenance</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NpeFit</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Load tensor-only weights after independently supplied provenance matches.</span>
 
 <span class="sd">    Returns:</span>
@@ -39689,11 +39698,7 @@ bank copies; requires contiguous tensors and qualified sbi 0.27.0.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/adapters/sbi.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">692</span>
-<span class="normal">693</span>
-<span class="normal">694</span>
-<span class="normal">695</span>
-<span class="normal">696</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">696</span>
 <span class="normal">697</span>
 <span class="normal">698</span>
 <span class="normal">699</span>
@@ -39712,7 +39717,11 @@ bank copies; requires contiguous tensors and qualified sbi 0.27.0.</p>
 <span class="normal">712</span>
 <span class="normal">713</span>
 <span class="normal">714</span>
-<span class="normal">715</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">save_npe</span><span class="p">(</span><span class="n">fit</span><span class="p">:</span> <span class="n">NpeFit</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="normal">715</span>
+<span class="normal">716</span>
+<span class="normal">717</span>
+<span class="normal">718</span>
+<span class="normal">719</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">save_npe</span><span class="p">(</span><span class="n">fit</span><span class="p">:</span> <span class="n">NpeFit</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Save state tensors and primitive metadata, never a native estimator object."""</span>
     <span class="n">torch</span><span class="p">,</span> <span class="n">_inference</span><span class="p">,</span> <span class="n">_nets</span> <span class="o">=</span> <span class="n">_native</span><span class="p">()</span>
     <span class="n">_require_provenance</span><span class="p">(</span><span class="n">fit</span><span class="o">.</span><span class="n">settings</span><span class="p">,</span> <span class="n">fit</span><span class="o">.</span><span class="n">provenance</span><span class="p">)</span>
