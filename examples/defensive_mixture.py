@@ -3,7 +3,11 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
+import sys
 from dataclasses import asdict
+from importlib.metadata import version
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -11,6 +15,7 @@ import numpy as np
 from scipy.special import logsumexp
 from scipy.stats import norm
 
+import op_infer.laplace as laplace_module
 from op_infer.integration import (
     ImportanceEvaluation,
     ImportanceProposal,
@@ -45,6 +50,25 @@ def geometry(
 def main(directory: Path) -> None:
     """Retain local attempts, development fitting and independent evaluation."""
     directory.mkdir(parents=True, exist_ok=False)
+    source_hash = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+    if laplace_module.__file__ is None:
+        msg = "Native Laplace helper source file is unavailable"
+        raise RuntimeError(msg)
+    (directory / "source.json").write_text(
+        json.dumps(
+            {
+                "script_sha256": source_hash,
+                "laplace_module_sha256": hashlib.sha256(
+                    Path(laplace_module.__file__).read_bytes()
+                ).hexdigest(),
+                "python": sys.version,
+                "versions": {
+                    name: version(name) for name in ("op-infer", "numpy", "scipy")
+                },
+            },
+            indent=2,
+        )
+    )
     constructions = []
     components = []
     for index, start in enumerate((-3.0, 3.0, -3.0)):
@@ -56,9 +80,9 @@ def main(directory: Path) -> None:
             else (lambda x: geometry(x)[2]),
             start=(start,),
             bounds=((-5.9, 5.9),),
-            target_identity="boxed-bimodal-normal",
+            target_identity=f"boxed-bimodal-normal:{source_hash}",
             coordinate_identity="Lebesgue-x",
-            derivative_identity="analytic-mixture-geometry",
+            derivative_identity=f"analytic-mixture-geometry:{source_hash}",
             attempt_id=f"local-{index}",
             directory=directory / f"local-{index}",
         )
@@ -137,7 +161,7 @@ def main(directory: Path) -> None:
             parameter_id="theta",
             attempt_id=name,
             draw_identity=f"iid-seed-{seed}",
-            target_identity="boxed-bimodal-normal",
+            target_identity=f"boxed-bimodal-normal:{source_hash}",
             proposal_identity=mixture.identity,
             sampling_scheme="iid",
             replicate_identity=name,
@@ -167,7 +191,6 @@ def main(directory: Path) -> None:
         msg = "Independent-bank integral control failed; raw evidence retained"
         raise RuntimeError(msg)
     # Reporting uses only finite JSON fields. No one-bank uncertainty/coverage claim.
-    import json  # noqa: PLC0415 - example report boundary
 
     (directory / "report.json").write_text(
         json.dumps(

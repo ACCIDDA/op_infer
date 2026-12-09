@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import sys
 from dataclasses import asdict, dataclass, replace
+from importlib.metadata import version
 from pathlib import Path
 from typing import Literal
 
@@ -87,6 +89,7 @@ class DevelopmentBinding:
     sampling_scheme: str
     replicate_identity: str
     draw_count: int
+    runtime: tuple[tuple[str, str], ...]
 
 
 @dataclass(frozen=True)
@@ -152,7 +155,7 @@ class FrozenImportanceMixture:
             raise ValueError(msg)
         if self.development is not None:
             for name, value in asdict(self.development).items():
-                if name != "draw_count":
+                if name not in {"draw_count", "runtime"}:
                     _text(value, name)
             if self.development.identity == self.development.fitting_identity:
                 msg = "Development and fitting operations need distinct identities"
@@ -223,6 +226,11 @@ def _binding(
         development.sampling_scheme,
         development.replicate_identity,
         development.summary.draw_count,
+        (
+            ("module_sha256", hashlib.sha256(Path(__file__).read_bytes()).hexdigest()),
+            ("python", sys.version),
+            *((name, version(name)) for name in ("op-infer", "numpy", "scipy")),
+        ),
     )
 
 
@@ -298,6 +306,7 @@ def fit_defensive_mixture(  # noqa: C901, PLR0912, PLR0913, PLR0915 - ordered fi
                 "ftol": ftol,
             },
         )
+        _save_json(directory / "source.json", dict(binding.runtime))
         _save_array(directory, "nodes", development.nodes)
         for index, values in enumerate(development.component_log_densities):
             _save_array(directory, f"component-{index}", values)

@@ -187,7 +187,9 @@ clips, renormalizes or deletes a returned component to make a result acceptable.
 An unsuccessful or invalid native output yields no replacement mixture and keeps
 its native weights and diagnostics. A fresh directory retains initialization,
 floors and optimizer controls before fitting, then raw bank arrays, normalized
-fitting contributions and the native outcome. Without a directory, the required
+fitting contributions and the native outcome. The binding and fitting receipt
+retain the helper source hash and Python/package versions; the public example
+also binds its own source and native Laplace helper. Without a directory, the required
 `receipt_identity` declares the caller-owned persistence record. Unexpected
 optimizer faults propagate with available artifacts retained.
 

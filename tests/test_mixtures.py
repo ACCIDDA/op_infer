@@ -1,8 +1,11 @@
 """Manufactured mixture fitting, frozen provenance and adverse controls."""
 
+import hashlib
+import json
 import subprocess
 import sys
 from dataclasses import replace
+from importlib.metadata import version
 from pathlib import Path
 
 import numpy as np
@@ -138,6 +141,13 @@ def test_native_fitting_recovers_known_weights_and_freezes_provenance(
     assert fitted.development.original_proposal_identity == initial.identity
     assert fitted.development.sampling_scheme == "iid"
     assert (tmp_path / "fit/plan.json").exists()
+    source = json.loads((tmp_path / "fit/source.json").read_text())
+    assert (
+        source["module_sha256"]
+        == hashlib.sha256(Path("src/op_infer/mixtures.py").read_bytes()).hexdigest()
+    )
+    assert source["scipy"] == version("scipy")
+    assert source["numpy"] == version("numpy")
     np.testing.assert_allclose(
         np.load(tmp_path / "fit/native-weights.npy"), fitted.weights
     )
@@ -367,6 +377,17 @@ def test_example_uses_native_laplace_and_retains_independent_bank(
     assert (tmp_path / "example/local-2/result.json").exists()
     assert (tmp_path / "example/evaluation/result.json").exists()
     assert (tmp_path / "example/report.json").exists()
+    source = json.loads((tmp_path / "example/source.json").read_text())
+    assert (
+        source["script_sha256"]
+        == hashlib.sha256(
+            Path("examples/defensive_mixture.py").read_bytes()
+        ).hexdigest()
+    )
+    assert (
+        source["laplace_module_sha256"]
+        == hashlib.sha256(Path("src/op_infer/laplace.py").read_bytes()).hexdigest()
+    )
 
 
 def test_nonzero_mass_underflow_is_unreadable_not_silent_exclusion() -> None:
