@@ -121,3 +121,7 @@ not establish hierarchical posterior calibration.
 fixed time grid, exact missing-gap marginals and the existing native Normal RNG
 policy. Other correlated laws and explicit censoring-curvature interfaces remain
 planned.
+
+See [synthetic hierarchical qualification](hierarchical-qualification.md) for
+native two-level fitting/SBC, independent references and one-versus-two survey
+examples with retained numerical and Monte Carlo diagnostics.

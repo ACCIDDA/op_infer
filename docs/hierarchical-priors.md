@@ -58,3 +58,7 @@ closed-form CDF within a fixed empirical Monte Carlo error threshold. They do no
 qualify hierarchical posterior calibration, attack-rate/waning identification,
 or the one-survey versus two-survey fitting example. Those acceptance criteria
 remain tracked in [#62](https://github.com/ACCIDDA/op_infer/issues/62).
+
+[Native fitting, SBC and survey-identification examples](hierarchical-qualification.md)
+provide separate synthetic qualification; declaration conformance alone is not
+inference qualification.

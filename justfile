@@ -182,3 +182,8 @@ qualify-unit-refits:
 qualify-sbi:
 	uv run --no-sync python -c 'import torch, sbi; from op_infer.adapters._sbi_training import require_checkpoint_runtime; require_checkpoint_runtime()'
 	uv run --no-sync pytest tests/test_sbi_npe.py tests/test_sbi_training.py tests/test_structural_sbi.py tests/test_npe_gaussian_reference.py
+
+# Qualify hierarchical declaration/native-fit/reference examples explicitly.
+qualify-hierarchy:
+	uv run --no-sync python -c 'import jax, numpyro, arviz_stats, trade_study'
+	uv run --no-sync pytest tests/test_hierarchy.py tests/test_hierarchical_examples.py
