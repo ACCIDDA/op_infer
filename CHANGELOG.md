@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Add native two-level hierarchical NUTS/SBC and population-marginal survey
+  examples with independent references, retained failures and current/minimum
+  inference dependency checks.
+
 - Add stationary Normal AR(1) observations with exact missing-gap marginal factors, native sampling composition and three-backend Gaussian conformance/gradient controls.
 
 - Add retained bounded native Laplace mode/proposal construction with independent multimodal references; correct the optional importance-tail diagnostic sign without changing raw estimates.

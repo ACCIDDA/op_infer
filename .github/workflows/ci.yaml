@@ -510,3 +510,41 @@ jobs:
           PY
       - name: 'Qualify snapshots with minimum I/O dependencies'
         run: 'uv run --no-sync pytest tests/test_posterior_arviz.py'
+
+  hierarchical-qualification:
+    name: 'Hierarchical examples (${{ matrix.environment }})'
+    runs-on: 'ubuntu-latest'
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        environment: ['current', 'minimum']
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: 'actions/checkout@v6'
+        with:
+          persist-credentials: false
+      - uses: 'taiki-e/install-action@v2'
+        with:
+          tool: 'just'
+      - uses: 'astral-sh/setup-uv@v7.2.0'
+        with:
+          python-version: '3.12'
+      - run: 'uv sync --dev --extra numpyro --extra diagnostics --extra study'
+      - if: "matrix.environment == 'minimum'"
+        run: "uv pip install 'numpy==2.0.0' 'scipy==1.13.0' 'jax==0.4.36' 'numpyro==0.15.0' 'arviz-stats==1.0.0'"
+      - run: 'just qualify-hierarchy'
+      - name: 'Small native hierarchical SBC smoke bank (underpowered)'
+        run: 'uv run --no-sync python examples/hierarchical_inference.py "$RUNNER_TEMP/hierarchy-bank" --replicates 8'
+      - name: 'One versus two synthetic cross-sectional surveys'
+        run: 'uv run --no-sync python examples/survey_identification.py "$RUNNER_TEMP/survey-design"'
+      - uses: 'actions/upload-artifact@v4'
+        if: 'always()'
+        with:
+          name: 'hierarchical-qualification-${{ matrix.environment }}'
+          path: |
+            ${{ runner.temp }}/hierarchy-bank
+            ${{ runner.temp }}/survey-design
