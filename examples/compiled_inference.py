@@ -446,7 +446,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     args = parser.parse_args()
-    with jax.enable_x64():
+    enable_x64 = getattr(jax, "enable_x64", None)
+    if enable_x64 is None:
+        enable_x64 = importlib.import_module("jax.experimental").enable_x64
+    with enable_x64():
         report = run_example(args.directory)
     print(json.dumps({"requested": report["requested"], "failed": report["failed"]}))  # noqa: T201
     if report["failed"]:
