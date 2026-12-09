@@ -177,3 +177,8 @@ qualify-unit-integration:
 qualify-unit-refits:
 	uv run --no-sync python -c 'import trade_study, scoringrules'
 	uv run --no-sync pytest tests/test_loo.py
+
+# Native versions, masking and guarded training/snapshot APIs must really execute.
+qualify-sbi:
+	uv run --no-sync python -c 'import torch, sbi; from op_infer.adapters._sbi_training import require_checkpoint_runtime; require_checkpoint_runtime()'
+	uv run --no-sync pytest tests/test_sbi_npe.py tests/test_sbi_training.py tests/test_structural_sbi.py tests/test_npe_gaussian_reference.py

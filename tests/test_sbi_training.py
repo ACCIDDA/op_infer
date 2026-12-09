@@ -140,7 +140,11 @@ def test_borrowed_memory_map_matches_native_storage(
     from sbi.inference import NPE  # noqa: PLC0415
 
     writer = torch.utils.tensorboard.SummaryWriter(str(tmp_path / "logs"))
-    owner = NPE(prior=prior, show_progress_bars=False, summary_writer=writer)
+    from sbi.utils.tracking import TensorBoardTracker  # noqa: PLC0415
+
+    owner = NPE(
+        prior=prior, show_progress_bars=False, tracker=TensorBoardTracker(writer)
+    )
     borrow_simulations(owner, theta, borrowed)
     assert owner.get_simulations()[1].data_ptr() == borrowed.data_ptr()
     train, validation = owner.get_dataloaders(training_batch_size=32)

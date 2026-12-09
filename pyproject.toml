@@ -42,7 +42,7 @@ torch = ["torch>=2.6"]
 # Estimator adapters (each optional; samplers are never reimplemented here)
 numpyro = ["jax>=0.4.36", "numpyro>=0.15"]
 blackjax = ["jax>=0.4.36", "blackjax>=1.2"]
-sbi = ["torch>=2.6", "sbi==0.27.0"]
+sbi = ["torch>=2.6", "sbi>=0.27.0,<=0.28.0"]
 pyabc = ["pyabc>=0.12"]
 # Results, orchestration and model stack
 diagnostics = ["arviz-stats>=1.0,<2"]

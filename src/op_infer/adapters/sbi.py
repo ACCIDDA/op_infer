@@ -438,7 +438,8 @@ def fit_npe(  # noqa: PLR0913
     optional ``until_epoch`` is a cumulative completed-epoch limit for this call;
     the original native budget permits ``settings.max_epochs + 1`` epochs.
     Chunk boundaries do not change the declared full budget or early-stop rule.
-    Checkpoints require sbi 0.27.0 and serialized CPU calls, like native fitting.
+    Checkpoints require qualified sbi 0.27.0/0.28.0 and serialized CPU calls,
+    like native fitting.
     ``borrow_bank=True`` retains contiguous CPU float32 tensors (including native
     tensors backed by copy-on-write NumPy memory maps) without full observation
     copies. Keep their storage immutable for the duration of fitting. Native
@@ -457,7 +458,7 @@ def fit_npe(  # noqa: PLR0913
         checkpoint_interval: Positive interval between checkpointed complete epochs;
             the first epoch and requested chunk limit are also saved.
         borrow_bank: Retain original CPU float32 observation storage without full
-            bank copies; requires contiguous tensors and qualified sbi 0.27.0.
+            bank copies; requires contiguous tensors and qualified sbi 0.27.0/0.28.0.
 
     Returns:
         Native float32 fit on the declared device, retaining named variables and
@@ -508,12 +509,15 @@ def fit_npe(  # noqa: PLR0913
             z_score_theta="independent",
             z_score_x="none",
         )
+        tracker = importlib.import_module("sbi.utils.tracking").TensorBoardTracker(
+            writer
+        )
         native = inference.NPE(
             prior=prior,
             density_estimator=builder,
             device=settings.device,
             show_progress_bars=False,
-            summary_writer=writer,
+            tracker=tracker,
         )
         if borrow_bank:
             borrow_simulations(native, theta, observations)

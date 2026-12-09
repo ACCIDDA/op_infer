@@ -46,9 +46,12 @@ def test_pages_workflow_deploys_docs_without_package_publication() -> None:
 
 
 def test_sbi_extra_stays_at_the_qualified_checkpoint_boundary() -> None:
-    """Installing the extra must not select the incompatible 0.28 trainer API."""
+    """Installing the extra stays within the qualified old/new native boundaries."""
     project = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
-    assert project["optional-dependencies"]["sbi"] == ["torch>=2.6", "sbi==0.27.0"]
+    assert project["optional-dependencies"]["sbi"] == [
+        "torch>=2.6",
+        "sbi>=0.27.0,<=0.28.0",
+    ]
     workflow = (ROOT / ".github/workflows/ci.yaml").read_text()
     native = workflow.split("  native-npe:", 1)[1].split("  sbc-execution:", 1)[0]
     assert "qualified sbi" in native

@@ -4,6 +4,10 @@
 
 - Add portable non-centred Normal/log-normal random-effect declarations and retained iid population-indicator estimates; hierarchical fit qualification remains separate.
 
+- Qualify sbi 0.27.0 and 0.28.0 CPU fitting, tracker logging, retained guarded
+  snapshots/checkpoints and matched continuation; add independent Gaussian
+  conditional accuracy controls and retained underpowered SBC records (#81).
+
 - Add caller-owned leave-one-unit-out refits with immutable attempt manifests,
   retained failure outcomes and conditional paired summaries delegated to
   trade-study (partial #19).
