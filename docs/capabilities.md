@@ -127,3 +127,6 @@ native two-level fitting/SBC, independent references and one-versus-two survey
 examples with retained numerical and Monte Carlo diagnostics.
 See [data-dependent calibration and power sensitivity](data-sensitivity.md) for
 likelihood-based rank controls and native power-scaling diagnostics.
+
+See the [static physical-field qualification](static-field-qualification.md) for
+frozen nonuniform meshes, common physical priors and likelihood/gradient refinement.

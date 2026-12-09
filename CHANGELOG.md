@@ -4,6 +4,8 @@
 
 - Qualify native censored/interval Normal scores and curvature against independent
   truncated moments and compare sampled IID observations with reference scores.
+- Qualify a frozen continuous field across nonuniform meshes with physical
+  measures, common priors/observations and analytic likelihood/gradient references.
 
 - Add native two-level hierarchical NUTS/SBC and population-marginal survey
   examples with independent references, retained failures and current/minimum

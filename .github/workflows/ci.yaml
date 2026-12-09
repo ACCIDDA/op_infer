@@ -18,6 +18,39 @@ permissions:
   contents: 'read'
 
 jobs:
+  static-field:
+    name: 'Static physical field (${{ matrix.dependencies }}, CPU, 3.12)'
+    runs-on: 'ubuntu-latest'
+    timeout-minutes: 15
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    strategy:
+      fail-fast: false
+      matrix:
+        dependencies: [current, released-floor]
+    steps:
+      - uses: 'actions/checkout@v6'
+        with:
+          persist-credentials: false
+      - uses: 'astral-sh/setup-uv@v7.2.0'
+        with:
+          python-version: '3.12'
+      - uses: 'taiki-e/install-action@v2'
+        with:
+          tool: 'just'
+      - run: 'uv sync --dev --extra op --extra numpyro --extra jax'
+      - if: matrix.dependencies == 'released-floor'
+        run: "uv pip install 'op-system==0.11.0' 'op-engine==0.10.0' 'jax==0.4.36' 'jaxlib==0.4.36' 'numpyro==0.15.0' 'numpy==2.0.0' 'scipy==1.13.0'"
+      - run: 'just qualify-static-field'
+      - run: 'uv run --no-sync python examples/static_field_refinement.py "$RUNNER_TEMP/static-field"'
+      - uses: 'actions/upload-artifact@v4'
+        if: 'always()'
+        with:
+          name: 'static-field-${{ matrix.dependencies }}'
+          path: '${{ runner.temp }}/static-field'
+
   sensitivity:
     name: 'Power sensitivity (${{ matrix.dependencies }}, CPU, 3.12)'
     runs-on: 'ubuntu-latest'
