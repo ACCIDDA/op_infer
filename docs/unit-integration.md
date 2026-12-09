@@ -158,3 +158,52 @@ Run `python examples/supplied_importance_nodes.py --directory /path/to/new-bank`
 for a retained common-node bounded-target control. The nodes are deterministic
 controls, so the example claims arithmetic equivalence and no Monte Carlo
 uncertainty or applied-model qualification.
+
+## Frozen defensive mixtures
+
+`mixtures.FrozenImportanceMixture` binds ordered native proposal callbacks, exact
+weights, strictly positive component floors, coordinate/base-measure identity,
+and normalized-law/support declarations. Construction records retain unsuccessful
+local attempts and excluded candidates. Every active component needs one retained
+construction record. Excluded candidates cannot remain active. The fingerprint
+binds these declarations; it does not authenticate callbacks or freeze their
+external mutable state. The caller retains responsibility for normalized laws,
+support and unchanged callback behavior.
+
+`fit_defensive_mixture` uses native SciPy SLSQP to minimize the weighted negative
+log whole-mixture density on a **development** bank. The bank must come from the
+initial frozen mixture and retain its original target, proposal, node digest,
+sampling declaration and complete planned count. Raw importance weights are
+normalized stably for this finite-bank cross-entropy objective. Valid zero-weight
+rows remain in the bank with zero contribution. Invalid/all-zero banks and
+underflow of positive normalized mass are unreadable; no rows are dropped.
+This objective does not minimize the importance estimator's second moment or
+establish coverage of unseen modes. The missing-mode control retains a successful
+fit with high raw ESS and a wrong integral.
+
+All retained components have declared positive floors, including a defensive
+floor. The optimizer may change weights within those controls; the adapter never
+clips, renormalizes or deletes a returned component to make a result acceptable.
+An unsuccessful or invalid native output yields no replacement mixture and keeps
+its native weights and diagnostics. A fresh directory retains initialization,
+floors and optimizer controls before fitting, then raw bank arrays, normalized
+fitting contributions and the native outcome. The binding and fitting receipt
+retain the helper source hash and Python/package versions; the public example
+also binds its own source and native Laplace helper. Without a directory, the required
+`receipt_identity` declares the caller-owned persistence record. Unexpected
+optimizer faults propagate with available artifacts retained.
+
+The successful frozen mixture binds the development target, original mixture,
+bank and fitting identities. Evaluation passes its components and weights to
+`evaluate_importance_nodes` without refitting. Use a separately addressed,
+independent evaluation design; distinct identity strings alone do not establish
+statistical independence. Neither native local construction nor development-bank
+fitting searches globally for modes. A full-space Gaussian remains full-space
+when its mode search used finite bounds; outside-box target zeros stay in the
+importance denominator.
+
+Run `python examples/defensive_mixture.py --directory /path/to/new-control` for
+native local Laplace construction, a retained Hessian refusal, development-only
+weight fitting and an independent-bank boxed-mixture integral control. The exact
+reference integral and all local/development/evaluation artifacts are retained.
+This manufactured control does not qualify an applied biological target.
