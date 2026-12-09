@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import hashlib
+import json
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
+from importlib.metadata import version
+from pathlib import Path
 from typing import Literal
 
 import numpy as np
@@ -14,7 +17,14 @@ from scipy.special import logsumexp
 type Points = NDArray[np.float64]
 type LogTarget = Callable[[Points], Points]
 
-__all__ = ["ImportanceProposal", "UnitIntegrationResult", "integrate_unit_importance"]
+__all__ = [
+    "ImportanceEvaluation",
+    "ImportanceProposal",
+    "NumericalIntegrationError",
+    "UnitIntegrationResult",
+    "evaluate_importance_nodes",
+    "integrate_unit_importance",
+]
 
 
 @dataclass(frozen=True)
@@ -98,7 +108,7 @@ def _sample_component(
     count: int,
     dimension: int,
 ) -> Points:
-    values = np.asarray(proposal.sample(rng, count))
+    values = _real_values(proposal.sample(rng, count))
     if (
         values.shape != (count, dimension)
         or values.dtype.kind != "f"
@@ -107,26 +117,6 @@ def _sample_component(
         msg = f"Invalid sampled points from component {proposal.identity}"
         raise ValueError(msg)
     return np.asarray(values, dtype=np.float64)
-
-
-def _log_weights(
-    target: LogTarget,
-    components: tuple[ImportanceProposal, ...],
-    probability: Points,
-    points: Points,
-) -> tuple[Points, NDArray[np.bool_]]:
-    logp = np.asarray(target(points), dtype=np.float64)
-    densities = [np.asarray(p.logpdf(points), dtype=np.float64) for p in components]
-    if logp.shape != (len(points),) or any(d.shape != logp.shape for d in densities):
-        msg = "Log target and component densities require one value per draw"
-        raise ValueError(msg)
-    stack = np.stack(densities)
-    bad_density = np.any(np.isnan(stack) | np.isposinf(stack), axis=0)
-    logq = logsumexp(np.log(probability)[:, None] + stack, axis=0)
-    with np.errstate(invalid="ignore"):
-        logw = logp - logq
-    invalid = bad_density | np.isnan(logw) | np.isposinf(logw) | ~np.isfinite(logq)
-    return logw, invalid
 
 
 def _validate_metadata(
@@ -262,51 +252,24 @@ def integrate_unit_importance(  # noqa: PLR0913 - explicit target/attempt identi
         digest = hashlib.sha256(
             f"{points.shape}:float64:little".encode() + points.astype("<f8").tobytes()
         ).hexdigest()
-        stage = "log-density evaluation"
-        logw, invalid_mask = _log_weights(target, components, probability, points)
-        finite = int((np.isfinite(logw) & ~invalid_mask).sum())
-        zero = int((np.isneginf(logw) & ~invalid_mask).sum())
-        invalid = int(invalid_mask.sum())
-        if invalid:
-            return result(
-                "unreadable",
-                completed,
-                digest,
-                None,
-                None,
-                finite,
-                zero,
-                invalid,
-                "Invalid weights; no weights were dropped",
-            )
-        if not finite:
-            return result(
-                "unreadable",
-                completed,
-                digest,
-                None,
-                0.0,
-                0,
-                zero,
-                0,
-                "All weights zero: proposal may have missed mode or support",
-            )
-        shift = float(np.max(logw))
-        shifted = np.exp(logw - shift)
-        normalized = shifted / shifted.sum()
-        ess = float(1.0 / np.square(normalized).sum())
-        return result(
-            "estimated",
-            completed,
-            digest,
-            shift + float(np.log(shifted.sum() / draw_count)),
-            ess,
-            finite,
-            zero,
-            0,
-            None,
-        )
-    except (ValueError, TypeError, ArithmeticError, RuntimeError) as error:
+        return evaluate_importance_nodes(
+            target,
+            components,
+            weights,
+            points,
+            defensive_component=defensive_component,
+            unit_id=unit_id,
+            parameter_id=parameter_id,
+            attempt_id=attempt_id,
+            draw_identity=draw_identity,
+            target_identity=target_identity,
+            proposal_identity=proposal_identity,
+            sampling_scheme="iid",
+            replicate_identity=draw_identity,
+            mode_search_identity=mode_search_identity,
+            mode_search_status=mode_search_status,
+        ).summary
+    except NumericalIntegrationError as error:
         return result(
             "failed",
             completed,
@@ -318,3 +281,341 @@ def integrate_unit_importance(  # noqa: PLR0913 - explicit target/attempt identi
             0,
             f"{stage}: {type(error).__name__}: {error}",
         )
+
+
+class NumericalIntegrationError(Exception):
+    """Explicit expected numerical refusal; ordinary programming faults propagate."""
+
+
+type SamplingScheme = Literal["iid", "randomized_qmc", "deterministic", "dependent"]
+
+
+@dataclass(frozen=True)
+class ImportanceEvaluation:
+    """Raw equal-weight evaluation; declared sampling does not certify independence.
+
+    Arrays are owned read-only copies, including partial/nonfinite outputs.
+    Unavailable stages are None. No confidence interval or adequacy is inferred.
+    """
+
+    summary: UnitIntegrationResult
+    sampling_scheme: SamplingScheme
+    replicate_identity: str
+    nodes: Points
+    target_log_values: Points | None
+    component_log_densities: tuple[Points, ...]
+    mixture_log_density: Points | None
+    log_weights: Points | None
+    outcomes: tuple[str, ...]
+    evaluated_node_count: int
+    unresolved_node_count: int
+
+
+def _owned(values: Points) -> Points:
+    result = np.array(values, dtype=np.float64, copy=True)
+    result.setflags(write=False)
+    return result
+
+
+def _save_json(path: Path, value: object) -> None:
+    temporary = path.with_suffix(".tmp")
+    temporary.write_text(json.dumps(value, indent=2, allow_nan=False))
+    temporary.replace(path)
+
+
+def _save_array(directory: Path | None, name: str, values: Points) -> None:
+    if directory is not None:
+        temporary = directory / f"{name}.tmp"
+        with temporary.open("wb") as stream:
+            np.save(stream, values, allow_pickle=False)
+        temporary.replace(directory / f"{name}.npy")
+
+
+def _summarize_weights(
+    logw: Points, invalid: NDArray[np.bool_]
+) -> tuple[
+    Literal["estimated", "unreadable"],
+    float | None,
+    float | None,
+    int,
+    int,
+    int,
+    str | None,
+]:
+    finite = int((np.isfinite(logw) & ~invalid).sum())
+    zero = int((np.isneginf(logw) & ~invalid).sum())
+    bad = int(invalid.sum())
+    if bad:
+        return (
+            "unreadable",
+            None,
+            None,
+            finite,
+            zero,
+            bad,
+            "Invalid weights; no weights were dropped",
+        )
+    if not finite:
+        return (
+            "unreadable",
+            None,
+            0.0,
+            0,
+            zero,
+            0,
+            "All weights zero: proposal may have missed mode or support",
+        )
+    shift = float(np.max(logw))
+    shifted = np.exp(logw - shift)
+    normalized = shifted / shifted.sum()
+    return (
+        "estimated",
+        shift + float(np.log(shifted.sum() / len(logw))),
+        float(1.0 / np.square(normalized).sum()),
+        finite,
+        zero,
+        0,
+        None,
+    )
+
+
+def _real_values(value: object) -> Points:
+    if isinstance(value, np.ma.MaskedArray):
+        msg = "Masked arrays are not an integration input"
+        raise TypeError(msg)
+    raw = np.asarray(value)
+    if raw.dtype.kind != "f":
+        msg = "Integration arrays must be real floating arrays"
+        raise TypeError(msg)
+    with np.errstate(over="ignore", invalid="ignore"):
+        result = _owned(raw)
+    if np.any(np.isfinite(raw) & ~np.isfinite(result)):
+        msg = "Finite integration values must be representable as float64"
+        raise ValueError(msg)
+    return result
+
+
+def _density_values(
+    callback: LogTarget, points: Points, directory: Path | None, name: str
+) -> Points:
+    raw = callback(points)
+    if isinstance(raw, np.ma.MaskedArray):
+        _save_array(
+            directory,
+            f"{name}-mask",
+            np.asarray(np.broadcast_to(raw.mask, raw.shape), dtype=np.float64),
+        )
+    _save_array(directory, name, np.asarray(raw))
+    result = _real_values(raw)
+    _require_count(result, len(points))
+    return result
+
+
+def _require_mode(status: str) -> None:
+    if status == "failed":
+        msg = "Caller reported failed mode search"
+        raise NumericalIntegrationError(msg)
+
+
+def _require_count(values: Points, count: int) -> None:
+    if values.shape != (count,):
+        msg = "Log target and component densities require one value per draw"
+        raise ValueError(msg)
+
+
+def evaluate_importance_nodes(  # noqa: C901, PLR0913, PLR0915 - ordered artifact lifecycle
+    target: LogTarget,
+    proposals: tuple[ImportanceProposal, ...],
+    weights: tuple[float, ...],
+    nodes: Points,
+    *,
+    defensive_component: str,
+    unit_id: str,
+    parameter_id: str,
+    attempt_id: str,
+    draw_identity: str,
+    target_identity: str,
+    proposal_identity: str,
+    sampling_scheme: SamplingScheme,
+    replicate_identity: str,
+    directory: Path | None = None,
+    mode_search_identity: str | None = None,
+    mode_search_status: Literal["not_used", "succeeded", "failed"] = "not_used",
+) -> ImportanceEvaluation:
+    """Evaluate supplied nodes with the actual normalized whole-mixture density.
+
+    The caller owns the target/base measure and construction of nodes under the
+    proposal. This equal-weight mean is not general weighted quadrature. IID and
+    independent-scramble uncertainty require separate caller-qualified replication.
+    Positive proposal weights, including defensive mass, do not certify support.
+
+    A fresh directory retains nodes before callbacks and every completed stage.
+    Without a directory the caller owns persistence. Only NumericalIntegrationError
+    becomes a failed result; programming and disk faults propagate. Array artifacts
+    retain nonfinite values, while JSON summaries contain finite numbers or null.
+
+    Returns:
+        Raw stages, per-node outcomes and the complete planned-denominator summary.
+
+    Raises:
+        ValueError: Invalid declarations, nodes or callback shapes.
+        TypeError: A target or proposal does not satisfy its interface.
+        FileExistsError: The artifact directory already exists.
+    """
+    for name, value in (
+        ("unit_id", unit_id),
+        ("parameter_id", parameter_id),
+        ("attempt_id", attempt_id),
+        ("draw_identity", draw_identity),
+        ("target_identity", target_identity),
+        ("proposal_identity", proposal_identity),
+        ("replicate_identity", replicate_identity),
+    ):
+        _text(value, name)
+    _validate_metadata((), (), mode_search_identity, mode_search_status)
+    if sampling_scheme not in {"iid", "randomized_qmc", "deterministic", "dependent"}:
+        msg = "Unknown sampling scheme"
+        raise ValueError(msg)
+    if not callable(target):
+        msg = "Callable target required"
+        raise TypeError(msg)
+    points = _real_values(nodes)
+    if points.ndim != 2 or min(points.shape) < 1 or not np.all(np.isfinite(points)):
+        msg = "Nodes must be a finite floating (count, dimension) array"
+        raise ValueError(msg)
+    components = tuple(proposals)
+    probability = _validate_proposals(components, weights, defensive_component)
+    digest = hashlib.sha256(
+        f"{points.shape}:float64:little".encode() + points.astype("<f8").tobytes()
+    ).hexdigest()
+    count = len(points)
+    plan = {
+        "unit_id": unit_id,
+        "parameter_id": parameter_id,
+        "attempt_id": attempt_id,
+        "draw_identity": draw_identity,
+        "target_identity": target_identity,
+        "proposal_identity": proposal_identity,
+        "sampling_scheme": sampling_scheme,
+        "replicate_identity": replicate_identity,
+        "draw_count": count,
+        "draw_digest": digest,
+        "components": [p.identity for p in components],
+        "weights": probability.tolist(),
+        "defensive_component": defensive_component,
+        "mode_search_identity": mode_search_identity,
+        "mode_search_status": mode_search_status,
+        "mode_identities": [p.mode_identity for p in components],
+    }
+    if directory is not None:
+        directory = Path(directory)
+        directory.mkdir(parents=True, exist_ok=False)
+        _save_json(directory / "plan.json", plan)
+        _save_json(
+            directory / "source.json",
+            {
+                "module_sha256": hashlib.sha256(
+                    Path(__file__).read_bytes()
+                ).hexdigest(),
+                "versions": {
+                    name: version(name) for name in ("op-infer", "numpy", "scipy")
+                },
+            },
+        )
+        _save_array(directory, "nodes", points)
+    logp: Points | None = None
+    densities: list[Points] = []
+    logq: Points | None = None
+    logw: Points | None = None
+    outcomes = ("unresolved",) * count
+    stage = "target"
+    status: Literal["estimated", "unreadable", "failed"] = "failed"
+    estimate = ess = None
+    finite = zero = invalid_count = 0
+    reason = None
+    try:
+        _require_mode(mode_search_status)
+        logp = _density_values(target, points, directory, "target")
+        for index, proposal in enumerate(components):
+            stage = f"component-{index}"
+            values = _density_values(proposal.logpdf, points, directory, stage)
+            densities.append(values)
+        stage = "weights"
+        stack = np.stack(densities)
+        bad_density = np.any(np.isnan(stack) | np.isposinf(stack), axis=0)
+        logq = _owned(logsumexp(np.log(probability)[:, None] + stack, axis=0))
+        _save_array(directory, "mixture", logq)
+        with np.errstate(invalid="ignore", over="ignore"):
+            logw = _owned(logp - logq)
+        _save_array(directory, "log-weights", logw)
+        invalid = (
+            bad_density
+            | np.isnan(logw)
+            | np.isposinf(logw)
+            | ~np.isfinite(logq)
+            | (np.isfinite(logp) & np.isneginf(logw))
+        )
+        outcomes = tuple(
+            "invalid" if bad else "zero" if np.isneginf(w) else "finite"
+            for w, bad in zip(logw, invalid, strict=True)
+        )
+        status, estimate, ess, finite, zero, invalid_count, reason = _summarize_weights(
+            logw, invalid
+        )
+    except NumericalIntegrationError as error:
+        reason = f"{stage}: {type(error).__name__}: {error}"
+    except Exception as error:
+        if directory is not None:
+            _save_json(
+                directory / "fault.json",
+                {"stage": stage, "type": type(error).__name__, "message": str(error)},
+            )
+        raise
+    summary = UnitIntegrationResult(
+        status,
+        unit_id,
+        parameter_id,
+        attempt_id,
+        draw_identity,
+        target_identity,
+        proposal_identity,
+        defensive_component,
+        tuple(p.identity for p in components),
+        tuple(float(w) for w in probability),
+        tuple(p.mode_identity for p in components),
+        mode_search_identity,
+        mode_search_status,
+        count,
+        count,
+        digest,
+        estimate,
+        ess,
+        finite,
+        zero,
+        invalid_count,
+        reason,
+    )
+    result = ImportanceEvaluation(
+        summary,
+        sampling_scheme,
+        replicate_identity,
+        points,
+        logp,
+        tuple(densities),
+        logq,
+        logw,
+        outcomes,
+        count if logw is not None else 0,
+        count if logw is None else 0,
+    )
+    if directory is not None:
+        _save_json(
+            directory / "result.json",
+            {
+                "summary": asdict(summary),
+                "outcomes": outcomes,
+                "evaluated_node_count": result.evaluated_node_count,
+                "unresolved_node_count": result.unresolved_node_count,
+            },
+        )
+    return result

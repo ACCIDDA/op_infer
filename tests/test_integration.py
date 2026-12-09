@@ -10,6 +10,7 @@ from scipy.special import logsumexp
 
 from op_infer.integration import (
     ImportanceProposal,
+    NumericalIntegrationError,
     UnitIntegrationResult,
     integrate_unit_importance,
 )
@@ -169,7 +170,7 @@ def test_callback_failure_is_a_retained_failed_attempt() -> None:
 
     def fail(_rng: np.random.Generator, _count: int) -> NDArray[np.float64]:
         msg = "synthetic proposal failure"
-        raise RuntimeError(msg)
+        raise NumericalIntegrationError(msg)
 
     proposal = ImportanceProposal("failing-proposal", fail, lambda points: points[:, 0])
     result = _integrate(lambda points: points[:, 0], (proposal,), draws=32)
@@ -241,14 +242,11 @@ def test_invalid_mixture_density_makes_all_weights_unreadable(density: float) ->
     assert result.log_estimate is result.ess is None
 
 
-def test_malformed_callback_shape_is_explicit_failed_attempt() -> None:
+def test_malformed_callback_shape_propagates() -> None:
     """A scalar instead of per-draw density is not silently broadcast."""
     normal = _normal_proposal("normal", 0.0, 1.0)
-    result = _integrate(lambda _points: np.asarray(0.0), (normal,))
-    assert result.status == "failed"
-    assert result.completed_draw_count == result.draw_count
-    assert result.draw_digest is not None
-    assert "one value per draw" in (result.reason or "")
+    with pytest.raises(ValueError, match="one value per draw"):
+        _integrate(lambda _points: np.asarray(0.0), (normal,))
 
 
 def test_unexpected_callback_error_propagates_to_execution_ledger() -> None:
