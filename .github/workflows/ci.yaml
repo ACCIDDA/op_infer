@@ -18,6 +18,38 @@ permissions:
   contents: 'read'
 
 jobs:
+  sensitivity:
+    name: 'Power sensitivity (${{ matrix.dependencies }}, CPU, 3.12)'
+    runs-on: 'ubuntu-latest'
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        dependencies: [current, minimum-diagnostics]
+    steps:
+      - uses: 'actions/checkout@v6'
+        with:
+          persist-credentials: false
+      - uses: 'astral-sh/setup-uv@v7.2.0'
+        with:
+          python-version: '3.12'
+      - uses: 'taiki-e/install-action@v2'
+        with:
+          tool: 'just'
+      - run: 'uv sync --dev --extra study --extra diagnostics'
+      - if: matrix.dependencies == 'minimum-diagnostics'
+        run: "uv pip install 'arviz-stats==1.0.0' 'numpy==2.0.0' 'scipy==1.13.0'"
+      - run: 'just qualify-sensitivity'
+      - run: 'uv run --no-sync python examples/power_sensitivity.py "$RUNNER_TEMP/power-sensitivity"'
+      - run: 'uv run --no-sync python examples/data_dependent_sbc.py "$RUNNER_TEMP/data-sbc"'
+      - uses: 'actions/upload-artifact@v4'
+        if: 'always()'
+        with:
+          name: 'sensitivity-${{ matrix.dependencies }}'
+          path: |
+            ${{ runner.temp }}/power-sensitivity
+            ${{ runner.temp }}/data-sbc
+
   unit-refits:
     name: 'Unit complement refits (CPU, 3.12)'
     runs-on: 'ubuntu-latest'

@@ -125,7 +125,7 @@ doctest:
 # Requires the study extra; do not accept a skipped example as qualification.
 qualify-study:
 	uv run --no-sync python -c 'import trade_study'
-	uv run --no-sync pytest tests/test_documentation.py tests/test_sbc_runner.py tests/test_design_study.py tests/test_coverage.py
+	uv run --no-sync pytest tests/test_documentation.py tests/test_sbc_runner.py tests/test_design_study.py tests/test_coverage.py tests/test_data_sbc.py
 	just figures-check
 	just qualify-masked
 
@@ -187,3 +187,7 @@ qualify-sbi:
 qualify-hierarchy:
 	uv run --no-sync python -c 'import jax, numpyro, arviz_stats, trade_study'
 	uv run --no-sync pytest tests/test_hierarchy.py tests/test_hierarchical_examples.py
+# Native power-scaling kernels and independent analytic Gaussian references.
+qualify-sensitivity:
+	uv run --no-sync python -c 'import arviz_stats, trade_study'
+	uv run --no-sync pytest tests/test_power_sensitivity.py tests/test_data_sbc.py

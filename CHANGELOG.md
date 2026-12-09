@@ -5,6 +5,7 @@
 - Add native two-level hierarchical NUTS/SBC and population-marginal survey
   examples with independent references, retained failures and current/minimum
   inference dependency checks.
+- Add data-dependent SBC quantities and native power-scaling diagnostics with independent Gaussian references (#57).
 
 - Add stationary Normal AR(1) observations with exact missing-gap marginal factors, native sampling composition and three-backend Gaussian conformance/gradient controls.
 

@@ -125,3 +125,5 @@ planned.
 See [synthetic hierarchical qualification](hierarchical-qualification.md) for
 native two-level fitting/SBC, independent references and one-versus-two survey
 examples with retained numerical and Monte Carlo diagnostics.
+See [data-dependent calibration and power sensitivity](data-sensitivity.md) for
+likelihood-based rank controls and native power-scaling diagnostics.
