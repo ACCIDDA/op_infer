@@ -162,3 +162,8 @@ citation:
 	uv run python scripts/check_citation.py
 
 release-validate-core: citation build-all-core
+
+# Actual optional reporting references are required rather than successful skips.
+qualify-reporting:
+	uv run --no-sync python -c 'import trade_study, arviz_stats.ecdf_utils'
+	uv run --no-sync pytest tests/test_reporting.py

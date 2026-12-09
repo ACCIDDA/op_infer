@@ -84,3 +84,7 @@ See [implemented capabilities](capabilities.md) for the current scope and extras
 ## Shared statistical models
 
 ::: op_infer.simulation
+
+## Learning and directional reporting
+
+::: op_infer.reporting

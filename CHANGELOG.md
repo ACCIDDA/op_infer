@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Add explicitly labelled variance reduction, failure-aware Type S/M summaries, and simulated simultaneous ECDF-difference envelopes with finite-rank null support.
+
 - Add an executable compiler/engine/NumPyro analytic control with fixed-mesh
   likelihood and first-gradient refinement, physical-target provenance and an
   explicitly underpowered native-fit calibration bank (#35).
