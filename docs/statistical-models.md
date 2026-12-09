@@ -74,8 +74,8 @@ Normal observations optionally declare `lower_limit` and/or `upper_limit`.
 Sampling clips to those limits. Scoring a limit uses the corresponding tail
 probability, while interior values use density and values beyond a limit are
 impossible. This is a censored probability law, not a truncated/rejection-sampled
-Normal. Stable native log-CDF kernels retain tail derivatives. AR(1) dependence
-and non-Normal censoring remain planned; unsupported censoring declarations fail
+Normal. Stable native log-CDF kernels retain tail derivatives. Stationary Normal [AR(1) dependence](ar1-observations.md) is qualified.
+Non-Normal censoring remains planned; unsupported censoring declarations fail
 rather than silently switching likelihood.
 
 ```python
@@ -192,3 +192,6 @@ and application performance have separate evidence requirements.
 References: [SciPy distributions](https://docs.scipy.org/doc/scipy/reference/stats.html),
 [NumPyro distributions](https://num.pyro.ai/en/latest/distributions.html),
 [PyTorch distributions](https://docs.pytorch.org/docs/stable/distributions.html).
+
+See [Normal censoring scores and curvature](censoring-curvature.md) for the
+native differentiation contract and independent moment references.

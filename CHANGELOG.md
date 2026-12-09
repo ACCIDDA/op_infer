@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Qualify native censored/interval Normal scores and curvature against independent
+  truncated moments and compare sampled IID observations with reference scores.
+
 - Add native two-level hierarchical NUTS/SBC and population-marginal survey
   examples with independent references, retained failures and current/minimum
   inference dependency checks.

@@ -88,6 +88,17 @@ def test_native_density_support_moments_and_replay(
     np.testing.assert_array_equal(
         host(draws), host(model.sample(latent, key, sample_shape=(12000,)))
     )
+    reference_scores = (
+        law.logpdf(host(draws))
+        if family in {"normal", "lognormal"}
+        else law.logpmf(host(draws))
+    )
+    np.testing.assert_allclose(
+        host(model.log_prob(latent, draws)),
+        reference_scores,
+        rtol=3e-5 if dtype == "float32" else 1e-12,
+        atol=3e-5 if dtype == "float32" else 1e-12,
+    )
     mean, variance = law.stats(moments="mv")
     assert abs(host(draws).mean() - mean) < 7 * np.sqrt(variance / 12000)
     assert abs(host(draws).var() - variance) < 0.12 * variance
@@ -385,3 +396,109 @@ def test_binned_normal_negligible_tail_cannot_poison_gradient(
     np.testing.assert_allclose(
         host(gradient), expected_gradient, rtol=1e-12, atol=1e-12
     )
+
+
+@pytest.mark.parametrize(
+    "bounds",
+    [(-np.inf, -12.0), (12.0, np.inf), (-2.0, 0.3), (10.0, 10.001), (-40.0, 0.0)],
+)
+def test_interval_score_and_curvature_against_truncated_moments(
+    native: Any,  # noqa: ANN401
+    bounds: tuple[float, float],
+) -> None:
+    """Native AD agrees with independent truncated-Normal score and information."""
+    lower, upper = bounds
+    scale, offset, slope, location = 0.7, 0.2, -1.3, 0.4
+    mean = offset + slope * location
+    finite = tuple(mean + scale * x for x in bounds if np.isfinite(x))
+    model = BinnedNormalObservation(
+        cutpoints=finite, scale=scale, offset=offset, slope=slope
+    )
+    code = 0 if not np.isfinite(lower) else 1
+    # For finite narrow intervals integrate around their midpoint, avoiding the
+    # cancellation in E[Z^2]-E[Z]^2 and inverse-Mills differences.
+    if np.isfinite(lower) and np.isfinite(upper):
+        center = (lower + upper) / 2
+
+        def moment(order: int) -> float:
+            return float(
+                integrate.quad(
+                    lambda z: (
+                        (z - center) ** order * np.exp(-(z * z - center * center) / 2)
+                    ),
+                    lower,
+                    upper,
+                    epsabs=1e-13,
+                    epsrel=1e-11,
+                )[0]
+            )
+
+        mass = moment(0)
+        ez = center + moment(1) / mass
+        variance = moment(2) / mass - (moment(1) / mass) ** 2
+    else:
+        ez, variance = stats.truncnorm.stats(lower, upper, moments="mv")
+    expected_score = slope * ez / scale
+    expected_curvature = slope**2 * (1 - variance) / scale**2
+    x = native.asarray(location, dtype=native.float64)
+    y = native.asarray(float(code), dtype=native.float64)
+    if native.__name__.startswith("jax"):
+        import jax  # noqa: PLC0415
+
+        score = jax.jit(jax.grad(lambda value: model.log_prob(value, y)))(x)
+        curvature = -jax.jit(jax.hessian(lambda value: model.log_prob(value, y)))(x)
+    else:
+        x.requires_grad_()
+        score = native.autograd.grad(model.log_prob(x, y), x, create_graph=True)[0]
+        curvature = -native.autograd.grad(score, x)[0]
+    np.testing.assert_allclose(host(score), expected_score, rtol=2e-7, atol=2e-7)
+    np.testing.assert_allclose(
+        host(curvature), expected_curvature, rtol=2e-5, atol=2e-5
+    )
+
+
+@pytest.mark.parametrize("side", ["left", "right", "exact", "masked"])
+def test_clipped_normal_score_curvature_and_missing_nan(native: Any, side: str) -> None:  # noqa: ANN401
+    """Clipped mass and exact readings retain distinct native Hessians."""
+    model = IIDObservation(
+        family="normal",
+        scale=0.8,
+        offset=0.2,
+        slope=-1.3,
+        lower_limit=-1.0,
+        upper_limit=1.0,
+    )
+    location = 0.4
+    mean = model.offset + model.slope * location
+    value = {"left": -1.0, "right": 1.0, "exact": 0.3, "masked": np.nan}[side]
+    if side in {"left", "right"}:
+        z = (value - mean) / model.scale
+        bounds = (-np.inf, z) if side == "left" else (z, np.inf)
+        ez, variance = stats.truncnorm.stats(*bounds, moments="mv")
+        expected = (
+            model.slope * ez / model.scale,
+            model.slope**2 * (1 - variance) / model.scale**2,
+        )
+    elif side == "exact":
+        expected = (
+            model.slope * (value - mean) / model.scale**2,
+            model.slope**2 / model.scale**2,
+        )
+    else:
+        expected = (0.0, 0.0)
+    x = native.asarray(location, dtype=native.float64)
+    y = native.asarray(value, dtype=native.float64)
+    mask = native.asarray(side != "masked", dtype=native.bool)
+    if native.__name__.startswith("jax"):
+        import jax  # noqa: PLC0415
+
+        score = jax.jit(jax.grad(lambda v: model.log_prob(v, y, mask=mask)))(x)
+        curvature = -jax.jit(jax.hessian(lambda v: model.log_prob(v, y, mask=mask)))(x)
+    else:
+        x.requires_grad_()
+        score = native.autograd.grad(
+            model.log_prob(x, y, mask=mask), x, create_graph=True
+        )[0]
+        curvature = -native.autograd.grad(score, x)[0]
+    np.testing.assert_allclose(host(score), expected[0], rtol=1e-9, atol=1e-9)
+    np.testing.assert_allclose(host(curvature), expected[1], rtol=1e-8, atol=1e-8)
