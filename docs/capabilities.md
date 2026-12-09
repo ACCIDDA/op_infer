@@ -96,3 +96,11 @@ planning and actual curves, and checks the generated table/figure inputs and exp
 Keep examples executable and check an independent mathematical result. Retain
 provenance, failed attempts, masks, independent units and stage names in examples
 as in production workflows. Run `just ci` before a PR.
+
+### Learning and directional reports
+
+[Scoped reporting](calibration-reporting.md) adds sample-variance reduction,
+failure-aware selected-trial Type S/M summaries, and fixed-grid simulated
+simultaneous ECDF differences for continuous PITs or finite uniform rank support.
+Existing SD-ratio contraction, BH tests and gate artifacts retain their meanings.
+`just qualify-reporting` checks independent analytic and ArviZ references.

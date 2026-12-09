@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Add explicitly labelled variance reduction, failure-aware Type S/M summaries, and simulated simultaneous ECDF-difference envelopes with finite-rank null support.
+
 - Add caller-owned per-unit defensive-mixture importance integration with actual
   mixture densities, explicit target/draw/attempt identities, raw weight counts
   and ESS, and retained failed/unreadable attempts. Qualify independent Gaussian,

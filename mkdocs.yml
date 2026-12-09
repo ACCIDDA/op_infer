@@ -47,6 +47,7 @@ nav:
   - Fixed-work NPE performance pilot: npe-performance.md
   - Fixed-work NPE pilot result (2026-10-23): npe-performance-results-2026-10-23.md
   - Rank-based calibration (SBC): calibration.md
+  - Learning and directional reports: calibration-reporting.md
   - Coverage planning and TARP: coverage-planning.md
   - Saved gate records: gates.md
   - Calibration reading policies: calibration-readings.md
