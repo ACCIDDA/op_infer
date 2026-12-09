@@ -80,3 +80,22 @@ def test_field_outputs_and_analytic_score_use_same_physical_basis(
         integral = np.trapezoid(1 + nodes**2, nodes)
         expected = 1.2 * np.exp(-0.6 * times)[:, None] * np.array([integral, 1.0625])
         np.testing.assert_allclose(outputs, expected, rtol=1e-8, atol=1e-8)
+
+
+@pytest.mark.parametrize("value", [float("inf"), float("-inf"), float("nan")])
+def test_nonfinite_errors_cannot_pass_successive_ratio_gate(
+    monkeypatch: pytest.MonkeyPatch,
+    value: float,
+) -> None:
+    """Infinite comparisons never admit a nonfinite numerical qualification."""
+    examples = Path(__file__).resolve().parents[1] / "examples"
+    monkeypatch.syspath_prepend(str(examples))
+    module = runpy.run_path(str(examples / "static_field_refinement.py"))
+    rows = [
+        {"finite": True, "log_likelihood_error": value, "gradient_error": value}
+    ] * 3
+    assert not module["_refinement_passed"](rows, refused=True, limit=0.3)
+    missing_rows = [
+        {"finite": False, "log_likelihood_error": None, "gradient_error": None}
+    ] * 3
+    assert not module["_refinement_passed"](missing_rows, refused=True, limit=0.3)

@@ -264,6 +264,25 @@ def log_likelihood(
     return score
 
 
+def _refinement_passed(
+    rows: list[dict[str, Any]], *, refused: bool, limit: float
+) -> bool:
+    """Require complete finite outcomes before comparing successive errors."""
+    keys = ("log_likelihood_error", "gradient_error")
+    return (
+        refused
+        and len(rows) == 3
+        and all(
+            row["finite"] and all(np.isfinite(row[key]) for key in keys) for row in rows
+        )
+        and all(
+            rows[index][key] <= limit * rows[index - 1][key]
+            for index in (1, 2)
+            for key in keys
+        )
+    )
+
+
 def main() -> None:
     """Retain a fixed three-level refinement and incompatible-loader refusal."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -309,11 +328,31 @@ def main() -> None:
             (directory / f"level-{level}-provenance.json").write_text(
                 context.model_dump_json(indent=2)
             )
+            ll_error = abs(float(ll - exact_ll))
+            gradient_error = float(jnp.max(jnp.abs(grad - exact_grad)))
+            finite = bool(
+                all(
+                    np.all(np.isfinite(value))
+                    for value in (
+                        outputs,
+                        parameters,
+                        DATA,
+                        ll,
+                        grad,
+                        analytic(parameters),
+                        exact_ll,
+                        exact_grad,
+                        ll_error,
+                        gradient_error,
+                    )
+                )
+            )
             rows.append(
                 {
                     "level": level,
-                    "log_likelihood_error": abs(float(ll - exact_ll)),
-                    "gradient_error": float(jnp.max(jnp.abs(grad - exact_grad))),
+                    "finite": finite,
+                    "log_likelihood_error": ll_error if finite else None,
+                    "gradient_error": gradient_error if finite else None,
                 }
             )
             contexts.append(context)
@@ -337,10 +376,8 @@ def main() -> None:
         Provenance.load_json(contexts[0].model_dump_json(), expected=contexts[-1])
     except ValueError:
         refused = True
-    passed = refused and all(
-        rows[i][key] <= plan["maximum_successive_error_ratio"] * rows[i - 1][key]
-        for i in (1, 2)
-        for key in ("log_likelihood_error", "gradient_error")
+    passed = _refinement_passed(
+        rows, refused=refused, limit=plan["maximum_successive_error_ratio"]
     )
     (directory / "report.json").write_text(
         json.dumps(
@@ -351,6 +388,7 @@ def main() -> None:
                 "passed": passed,
             },
             indent=2,
+            allow_nan=False,
         )
     )
     if not passed:
