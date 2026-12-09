@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [0.0.1] - 2026-12-09
+
+Initial pre-alpha core and separately licensed provider candidates. Publication
+and archival ingestion remain subject to the release prerequisites.
+
+### Qualification followups
+
 - Qualify native censored/interval Normal scores and curvature against independent
   truncated moments and compare sampled IID observations with reference scores.
 - Qualify a frozen continuous field across nonuniform meshes with physical
@@ -19,7 +26,8 @@
 
 - Add retained bounded native Laplace mode/proposal construction with independent multimodal references; correct the optional importance-tail diagnostic sign without changing raw estimates.
 
-- Add portable non-centred Normal/log-normal random-effect declarations and retained iid population-indicator estimates; hierarchical fit qualification remains separate.
+- Add portable non-centred Normal/log-normal random-effect declarations and retained iid population-indicator estimates, complemented by the native
+  hierarchical qualification above.
 
 - Qualify sbi 0.27.0 and 0.28.0 CPU fitting, tracker logging, retained guarded
   snapshots/checkpoints and matched continuation; add independent Gaussian
@@ -27,30 +35,32 @@
 
 - Add caller-owned leave-one-unit-out refits with immutable attempt manifests,
   retained failure outcomes and conditional paired summaries delegated to
-  trade-study (partial #19).
+  trade-study, complemented by native PSIS and qualified recovery above (#19).
 
 - Add explicitly labelled variance reduction, failure-aware Type S/M summaries, and simulated simultaneous ECDF-difference envelopes with finite-rank null support.
 
 - Add caller-owned per-unit defensive-mixture importance integration with actual
   mixture densities, explicit target/draw/attempt identities, raw weight counts
   and ESS, and retained failed/unreadable attempts. Qualify independent Gaussian,
-  multimodal and support/failure references. No Laplace proposal, automatic
-  adequacy gate or exact inference claim is supplied (partial #18).
+  multimodal and support/failure references. Native bounded Laplace proposal
+  construction is supplied separately above; no universal adequacy claim (#18).
 
 - Add an executable compiler/engine/NumPyro analytic control with fixed-mesh
   likelihood and first-gradient refinement, physical-target provenance and an
   explicitly underpowered native-fit calibration bank (#35).
 
-## [0.0.1] - 2026-12-08
-
 ### Release compatibility
 
-- Pin the optional sbi adapter to qualified sbi 0.27.0. The 0.28 trainer removes
-  the summary-writer interface and changes serialization; its migration needs
-  separate fitting, masking and checkpoint qualification. CPU CI exercises the
-  declared extra with minimum and current Torch.
+- Support the qualified optional sbi range `>=0.27.0,<=0.28.0`. Native CPU
+  fitting, tracker logging, snapshots and checkpoint continuation are exercised
+  for both versions; neither small calibration bank certifies general adequacy.
 
-### Added
+### Earlier development increments
+
+The entries below retain the development sequence. Statements about work
+remaining at an increment describe that increment; use the current capability
+guide and qualification followups above for the release contract.
+
 
 - Add `compare.three_valued_contrast` and `ThreeValuedContrast`: a paired
   held-out contrast read as separated (`|d| > max(floor, z_K se)`), tied
