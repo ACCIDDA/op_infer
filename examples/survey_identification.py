@@ -75,8 +75,14 @@ def model(times: Any, sizes: Any, positives: Any) -> None:  # noqa: ANN401 -- na
         (jnp.log(jnp.log(10.0) / times) - location) / WANING_SD
     )
     logits = log_probability - jnp.log(-jnp.expm1(log_probability))
+    # Exact integer counts represented in the likelihood's floating dtype avoid
+    # the older JAX/NumPyro integer-tangent (float0) boundary during autodiff.
+    native_sizes = jnp.asarray(sizes, dtype=logits.dtype)
+    native_observed = jnp.asarray(positives, dtype=logits.dtype)
     numpyro.sample(
-        "observed", law.Binomial(total_count=sizes, logits=logits), obs=positives
+        "observed",
+        law.Binomial(total_count=native_sizes, logits=logits),
+        obs=native_observed,
     )
 
 

@@ -70,7 +70,8 @@ python examples/survey_identification.py NEW_DIRECTORY
 The same first survey is used in both fits. The second sample is independent,
 not a second measurement on the same participants. Priors, synthetic truth,
 counts, addressed generation/fitting keys, native samples and diagnostics are
-retained. Refined and enlarged two-dimensional quadrature grids independently
+retained. The same exact integer counts use the floating likelihood dtype during
+native evaluation, avoiding the older JAX/NumPyro integer-tangent boundary. Refined and enlarged two-dimensional quadrature grids independently
 check posterior moments. The fixed demonstration requires a positive one-survey
 attack/waning correlation above 0.7 and two-survey posterior variances at most
 half their one-survey values, alongside the inference/reference checks.
