@@ -8,6 +8,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+from scipy.integrate import trapezoid
 
 from op_infer.posterior import Provenance
 
@@ -77,7 +78,7 @@ def test_field_outputs_and_analytic_score_use_same_physical_basis(
         np.testing.assert_allclose(actual, expected_score, atol=1e-12)
         outputs, _ = module["evaluate"](1, parameters)
         nodes = np.array([0.0, 0.125, 0.25, 0.625, 1.0])
-        integral = np.trapezoid(1 + nodes**2, nodes)
+        integral = trapezoid(1 + nodes**2, nodes)
         expected = 1.2 * np.exp(-0.6 * times)[:, None] * np.array([integral, 1.0625])
         np.testing.assert_allclose(outputs, expected, rtol=1e-8, atol=1e-8)
 
