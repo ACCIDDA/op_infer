@@ -119,8 +119,8 @@ not establish hierarchical posterior calibration.
 
 [Normal AR(1) observations](ar1-observations.md) use stationary residuals on a
 fixed time grid, exact missing-gap marginals and the existing native Normal RNG
-policy. Other correlated laws and explicit censoring-curvature interfaces remain
-planned.
+policy. Native censoring scores and curvature have independent
+[moment references](censoring-curvature.md). Other correlated laws remain planned.
 
 See [synthetic hierarchical qualification](hierarchical-qualification.md) for
 native two-level fitting/SBC, independent references and one-versus-two survey

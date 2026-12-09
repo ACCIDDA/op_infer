@@ -71,8 +71,9 @@ class BinnedNormalObservation(_Record):
     interval probability mass, including both open tails. Invalid codes or
     nonfinite means score as impossible; masked cells contribute zero even
     when missing values are NaN. A common partition applies to every cell.
-    Per-cell partitions, correlated errors and explicit curvature interfaces
-    are outside this law.
+    Per-cell partitions and correlated errors are outside this law. Native
+    differentiation supplies latent scores and negative Hessians with fixed
+    scale, cutpoints and affine coefficients; see the curvature qualification.
 
     Examples:
         >>> import numpy as np
