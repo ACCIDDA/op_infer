@@ -258,3 +258,21 @@ def test_unexpected_callback_error_propagates_to_execution_ledger() -> None:
 
     with pytest.raises(KeyError, match="programmer-owned"):
         _integrate(target, (normal,))
+
+
+@pytest.mark.parametrize("offset", [0.0, 1e16, -1e16])
+def test_weight_concentration_is_invariant_to_large_common_log_offset(
+    offset: float,
+) -> None:
+    """Equal weights retain ESS=N even when adding log(N) loses precision."""
+
+    def density(points: np.ndarray) -> np.ndarray:
+        return np.where((points[:, 0] >= 0) & (points[:, 0] <= 1), 0.0, -np.inf)
+
+    proposal = ImportanceProposal(
+        "unit-uniform", lambda rng, n: rng.uniform(size=(n, 1)), density
+    )
+    result = _integrate(lambda points: density(points) + offset, (proposal,), draws=257)
+    assert result.status == "estimated"
+    assert result.ess == pytest.approx(257.0)
+    assert result.log_estimate == pytest.approx(offset)

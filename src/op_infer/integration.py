@@ -291,14 +291,15 @@ def integrate_unit_importance(  # noqa: PLR0913 - explicit target/attempt identi
                 0,
                 "All weights zero: proposal may have missed mode or support",
             )
-        total = float(logsumexp(logw))
-        normalized = np.exp(logw - total)
+        shift = float(np.max(logw))
+        shifted = np.exp(logw - shift)
+        normalized = shifted / shifted.sum()
         ess = float(1.0 / np.square(normalized).sum())
         return result(
             "estimated",
             completed,
             digest,
-            total - np.log(draw_count),
+            shift + float(np.log(shifted.sum() / draw_count)),
             ess,
             finite,
             zero,

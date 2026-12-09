@@ -14,6 +14,7 @@ trade-study. No sampler, scoring-rule library or executor is reimplemented here.
 | Fixed-forward execution baseline | Grouped observation-interval scans and a fresh-process CPU pipeline harness | [Pipeline measurements](pipeline-performance.md); 60 successful grouped workers, separate compilation/warm/process/XLA memory, retained baseline censoring; no training/GPU claim. |
 | Native posterior containers | Named dimensions/coordinates, separate chain/seed semantics | [Posteriors](posteriors.md); optional `arviz` adds guarded ArviZ 1.x/netCDF snapshots. |
 | Random streams | `RandomKey`, `SimulationStreams`, native NumPy and optional JAX/Torch lowering | [Streams](random-streams.md); task addresses separate parameter and simulation randomness. |
+| Raw per-unit importance integration | `integration.integrate_unit_importance`, caller-owned proposals and retained results | [Unit control](unit-integration.md); NumPy CPU raw mixture weights, explicit failures and independent multimodal references. No automatic Laplace/mode search, adequacy verdict or exact inference. |
 | Native NUTS | `adapters.numpyro.fit_nuts`, `NutsSettings` | `numpyro` extra; bounded CPU scope and raw diagnostics, not automatic adequacy certification. |
 | Named MCMC diagnostics | `adapters.arviz.diagnose_mcmc`, `MCMCDiagnostics` | `diagnostics` extra; [rank R-hat and absolute bulk/tail ESS](mcmc-diagnostics.md), original axes and unavailable elements retained; no adequacy thresholds. |
 | Masked-cohort NPE | `adapters.sbi`, `NpeSettings`, `NpeEnsemble`, guarded native save/load | `sbi` extra; CPU or one explicit CUDA device, declared masks/counts, full real-vector support; see [NPE](sbi-npe.md). |
@@ -36,8 +37,8 @@ trade-study. No sampler, scoring-rule library or executor is reimplemented here.
 | flepimop2 workflows | Separate GPL `flepimop2-op_infer` process provider | Executes calibration/SBC/design plans; the MIT core never imports flepimop2. |
 
 General parameter/transform catalogs, correlated or hierarchical priors,
-AR(1)/per-cell or mixed exact-and-interval observations, integrated unit likelihood
-algorithms, LOO/PSIS, automatic general gate qualification, general Fisher/profile
+AR(1)/per-cell or mixed exact-and-interval observations, general Laplace unit-integration
+algorithms, LOO/PSIS scoring, automatic general gate qualification, general Fisher/profile
 or general structural identifiability, other estimator adapters and EVSI remain planned.
 The presence of an extra or a placeholder module is not an implemented interface.
 
