@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import importlib
 from dataclasses import replace
+from typing import TYPE_CHECKING
 
 import numpy as np
 import pytest
@@ -12,6 +14,9 @@ from op_infer.adapters.psis import PSISContext, PSISRefitRecovery, psis_unit
 from op_infer.loo import LOORecord
 from op_infer.posterior import ArtifactReference, Qualification
 from op_infer.rng import RandomKey
+
+if TYPE_CHECKING:
+    from numpy.typing import NDArray
 
 pytest.importorskip("arviz_stats")
 
@@ -45,7 +50,7 @@ def context() -> PSISContext:
     )
 
 
-def bank() -> tuple[np.ndarray, np.ndarray]:
+def bank() -> tuple[NDArray[np.float64], NDArray[np.float64]]:
     """Return exact full-posterior quantiles and the last unit's native likelihood."""
     y = np.array([0.2, -0.1, 0.4, 3.0])
     draws = norm.ppf(
@@ -161,3 +166,29 @@ def test_constant_likelihood_has_an_undefined_tail_without_plain_is_fallback() -
     assert result.record.usable_log_predictive is None
     assert result.record.raw_log_predictive.value == pytest.approx(-2.0)
     result.record.model_dump_json()
+
+
+@pytest.mark.parametrize("error_type", [ValueError, RuntimeError])
+def test_native_refusal_is_retained_but_unexpected_fault_propagates(
+    monkeypatch: pytest.MonkeyPatch, error_type: type[Exception]
+) -> None:
+    """Keep declared numerical refusals without swallowing programming faults."""
+    array_stats = importlib.import_module("arviz_stats.base").array_stats
+
+    def fail(*_args: object, **_kwargs: object) -> None:
+        message = "injected native failure"
+        raise error_type(message)
+
+    monkeypatch.setattr(array_stats, "psislw", fail)
+    _, likelihood = bank()
+    if error_type is RuntimeError:
+        with pytest.raises(RuntimeError, match="injected native failure"):
+            psis_unit(likelihood, context=context(), max_pareto_k=0.7)
+    else:
+        result = psis_unit(likelihood, context=context(), max_pareto_k=0.7)
+        assert result.record.status == "failed"
+        assert result.record.usable_log_predictive is None
+        assert result.record.raw_log_predictive.status == "available"
+        assert result.weights is None
+        assert "injected native failure" in str(result.record.reason)
+        result.record.model_dump_json()

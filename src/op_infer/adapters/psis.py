@@ -246,7 +246,7 @@ def psis_unit(
             BackendVersion(name=name, version=importlib.metadata.version(name))
             for name in ("arviz-stats", "numpy", "scipy")
         ),
-        sample_shape=original.shape,
+        sample_shape=(original.shape[0], original.shape[1]),
         n_nonfinite=nonfinite,
         status=status,
         reason=reason,
