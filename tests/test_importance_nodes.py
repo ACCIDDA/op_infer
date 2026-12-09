@@ -5,6 +5,7 @@ import subprocess
 import sys
 from collections.abc import Callable
 from pathlib import Path
+from typing import cast
 
 import numpy as np
 import pytest
@@ -19,6 +20,12 @@ from op_infer.integration import (
     SamplingScheme,
     evaluate_importance_nodes,
 )
+
+
+def masked(values: object, mask: object) -> NDArray[np.float64]:
+    """Exercise masked inputs across NumPy's typed and older untyped constructors."""
+    constructor = cast("Callable[..., NDArray[np.float64]]", np.ma.MaskedArray)
+    return constructor(values, mask=mask)
 
 
 def normal(identity: str, mean: float = 0.0) -> ImportanceProposal:
@@ -275,3 +282,61 @@ def test_nonrepresentable_log_weight_is_invalid(
     assert result.summary.invalid_weight_count == 2
     assert result.summary.zero_weight_count == 0
     assert result.summary.log_estimate is None
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        np.array([1 + 2j, 1 + 2j]),
+        np.array(["1", "2"]),
+        np.array([1, 2]),
+        masked([0.0, 9.0], [False, True]),
+    ],
+)
+@pytest.mark.parametrize("stage", ["target", "component"])
+def test_non_real_or_masked_callback_is_retained_fault(
+    tmp_path: Path, value: NDArray[np.float64], stage: str
+) -> None:
+    """Casting must not alter the numerical meaning of a callback output."""
+    p = normal("q")
+
+    def supplied(_x: NDArray[np.float64]) -> NDArray[np.float64]:
+        return value
+
+    target = supplied if stage == "target" else p.logpdf
+    if stage != "target":
+        p = ImportanceProposal("q", p.sample, supplied)
+    directory = tmp_path / "attempt"
+    with pytest.raises(TypeError, match=r"Masked|real floating"):
+        evaluate(target, (p,), np.zeros((2, 1)), directory=directory)
+    assert (directory / "fault.json").exists()
+    assert not (directory / "result.json").exists()
+    name = "target" if stage == "target" else "component-0"
+    np.testing.assert_array_equal(np.load(directory / f"{name}.npy"), np.asarray(value))
+    if isinstance(value, np.ma.MaskedArray):
+        np.testing.assert_array_equal(
+            np.load(directory / f"{name}-mask.npy"), [0.0, 1.0]
+        )
+
+
+def test_masked_nodes_refused_before_callbacks(tmp_path: Path) -> None:
+    """No mask can disappear before target evaluation."""
+    nodes = masked([[0.0], [9.0]], [[False], [True]])
+    with pytest.raises(TypeError, match="Masked"):
+        evaluate(
+            normal("q").logpdf, (normal("q"),), nodes, directory=tmp_path / "attempt"
+        )
+    assert not (tmp_path / "attempt").exists()
+
+
+def test_wider_float_nodes_require_float64_representability() -> None:
+    """A finite wider value cannot become an infinite callback node."""
+    if np.finfo(np.longdouble).max <= np.finfo(np.float64).max:
+        pytest.skip("No wider floating dtype on this host")
+    nodes = np.array([[np.finfo(np.longdouble).max]], dtype=np.longdouble)
+    with pytest.raises(ValueError, match="representable"):
+        evaluate(
+            normal("q").logpdf,
+            (normal("q"),),
+            cast("NDArray[np.float64]", cast("object", nodes)),
+        )

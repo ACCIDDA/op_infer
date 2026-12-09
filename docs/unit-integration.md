@@ -138,7 +138,9 @@ propagate without a successful result record. Expected numerical refusals retain
 a failed result and the available raw stages. Storage faults propagate. This is
 single-writer process-failure retention, not a transactional database or a
 power-loss durability guarantee. Without a directory the caller owns persistence.
-Callback and target identities remain caller declarations.
+Callback and target identities remain caller declarations. Masked arrays and
+non-real or non-floating callback arrays are refused before conversion; malformed
+callback values are retained as faults. Finite nodes must remain finite in float64.
 
 ### Exception migration
 

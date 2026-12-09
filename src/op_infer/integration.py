@@ -379,6 +379,38 @@ def _summarize_weights(
     )
 
 
+def _real_values(value: object) -> Points:
+    if isinstance(value, np.ma.MaskedArray):
+        msg = "Masked arrays are not an integration input"
+        raise TypeError(msg)
+    raw = np.asarray(value)
+    if raw.dtype.kind != "f":
+        msg = "Integration arrays must be real floating arrays"
+        raise TypeError(msg)
+    with np.errstate(over="ignore", invalid="ignore"):
+        result = _owned(raw)
+    if np.any(np.isfinite(raw) & ~np.isfinite(result)):
+        msg = "Finite integration values must be representable as float64"
+        raise ValueError(msg)
+    return result
+
+
+def _density_values(
+    callback: LogTarget, points: Points, directory: Path | None, name: str
+) -> Points:
+    raw = callback(points)
+    if isinstance(raw, np.ma.MaskedArray):
+        _save_array(
+            directory,
+            f"{name}-mask",
+            np.asarray(np.broadcast_to(raw.mask, raw.shape), dtype=np.float64),
+        )
+    _save_array(directory, name, np.asarray(raw))
+    result = _real_values(raw)
+    _require_count(result, len(points))
+    return result
+
+
 def _require_mode(status: str) -> None:
     if status == "failed":
         msg = "Caller reported failed mode search"
@@ -447,16 +479,10 @@ def evaluate_importance_nodes(  # noqa: C901, PLR0913, PLR0915 - ordered artifac
     if not callable(target):
         msg = "Callable target required"
         raise TypeError(msg)
-    raw = np.asarray(nodes)
-    if (
-        raw.ndim != 2
-        or min(raw.shape) < 1
-        or raw.dtype.kind != "f"
-        or not np.all(np.isfinite(raw))
-    ):
+    points = _real_values(nodes)
+    if points.ndim != 2 or min(points.shape) < 1 or not np.all(np.isfinite(points)):
         msg = "Nodes must be a finite floating (count, dimension) array"
         raise ValueError(msg)
-    points = _owned(raw)
     components = tuple(proposals)
     probability = _validate_proposals(components, weights, defensive_component)
     digest = hashlib.sha256(
@@ -509,15 +535,11 @@ def evaluate_importance_nodes(  # noqa: C901, PLR0913, PLR0915 - ordered artifac
     reason = None
     try:
         _require_mode(mode_search_status)
-        logp = _owned(np.asarray(target(points), dtype=np.float64))
-        _save_array(directory, "target", logp)
-        _require_count(logp, count)
+        logp = _density_values(target, points, directory, "target")
         for index, proposal in enumerate(components):
             stage = f"component-{index}"
-            values = _owned(np.asarray(proposal.logpdf(points), dtype=np.float64))
+            values = _density_values(proposal.logpdf, points, directory, stage)
             densities.append(values)
-            _save_array(directory, stage, values)
-            _require_count(values, count)
         stage = "weights"
         stack = np.stack(densities)
         bad_density = np.any(np.isnan(stack) | np.isposinf(stack), axis=0)
