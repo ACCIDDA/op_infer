@@ -76,8 +76,9 @@ def fit_laplace_proposal(  # noqa: C901, PLR0911, PLR0912, PLR0913, PLR0915 -- r
 
     L-BFGS-B search uses a finite box and fixed work limit. Construction requires
     optimizer success, a small full gradient in the infinity norm, and a
-    positive-definite Hessian with bounded condition number. Roundoff-scale asymmetry is averaged and both
-    raw and used matrices are retained. No jitter, eigenvalue clipping, retry or
+    positive-definite Hessian with bounded condition number. Roundoff-scale
+    asymmetry is averaged; raw and used matrices are retained.
+    No jitter, eigenvalue clipping, retry or
     claim of global mode coverage is supplied. The resulting Gaussian is on all
     real coordinates; use a separately qualified defensive component and actual
     whole-mixture density with ``integrate_unit_importance``.
