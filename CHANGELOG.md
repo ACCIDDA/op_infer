@@ -136,6 +136,9 @@ guide and qualification followups above for the release contract.
 
 ### Documentation
 
+- Reconcile the capability map with bounded hierarchies, Normal AR1, native PSIS,
+  explicit refit recovery and data-dependent calibration/sensitivity.
+
 - Add a fresh-process fixed-work NPE performance harness with explicit CPU/CUDA
   and bank-storage conditions, instrumented phase and epoch timing,
   process/device/cgroup memory records, immutable source/data identities, CPU

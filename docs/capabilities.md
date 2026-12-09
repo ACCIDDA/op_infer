@@ -9,12 +9,17 @@ trade-study. No sampler, scoring-rule library or executor is reimplemented here.
 | --- | --- | --- |
 | Provenance and forward artifacts | `ArtifactReference`, `Provenance`, target/numerical references, `ForwardRunReference` | Content identity and guarded loading; metadata alone is not numerical qualification. |
 | Identified forward models | `ForwardModel`, `CallableForward`, `ForwardDesign`, optional `adapters.op.compiled_forward` | [Forward models](forward-models.md); schema-2 structural provenance, qualified fixed explicit CPU subset and observation-only retention. Legacy schema-1 identities remain unchanged. |
-| Statistical priors and observations | `JointPrior`, five scalar prior families, `IIDObservation`, `BinnedNormalObservation`, `StatisticalModel` | [Shared statistical models](statistical-models.md); independent fixed-shaped priors, seven iid observation laws, Normal clipping/censoring and fixed-partition Normal interval codes with NumPy/JAX/Torch CPU scoring. [Scoped CUDA qualification](cuda-qualification.md) covers the earlier families, not the new binned law. General transforms/hierarchy/dependence remain planned. |
+| Statistical priors and observations | `JointPrior`, five scalar prior families, `IIDObservation`, `BinnedNormalObservation`, `StatisticalModel` | [Shared statistical models](statistical-models.md); independent fixed-shaped priors, seven iid observation laws, Normal clipping/censoring and fixed-partition Normal interval codes with NumPy/JAX/Torch CPU scoring. [Scoped CUDA qualification](cuda-qualification.md) covers the earlier families, not the new binned law. Arbitrary dependence and transform catalogs remain planned; the bounded hierarchy and Normal AR1 interfaces are listed separately below. |
 | Structural/local information interoperability | `ScalingAssessment`, `InformationContext`, native Gaussian mean information and optional engine adapters | [Scoped reports](identifiability.md); physical coordinates, fixed independent Gaussian variance, explicit initial/measurement derivatives and local spectra. General structural identification and posterior geometry remain separate. |
 | Fixed-forward execution baseline | Grouped observation-interval scans and a fresh-process CPU pipeline harness | [Pipeline measurements](pipeline-performance.md); 60 successful grouped workers, separate compilation/warm/process/XLA memory, retained baseline censoring; no training/GPU claim. |
 | Native posterior containers | Named dimensions/coordinates, separate chain/seed semantics | [Posteriors](posteriors.md); optional `arviz` adds guarded ArviZ 1.x/netCDF snapshots. |
 | Random streams | `RandomKey`, `SimulationStreams`, native NumPy and optional JAX/Torch lowering | [Streams](random-streams.md); task addresses separate parameter and simulation randomness. |
 | Raw per-unit importance integration | `integration.integrate_unit_importance`, caller-owned proposals and retained results | [Unit control](unit-integration.md); NumPy CPU raw mixture weights, explicit failures and independent multimodal references. Explicit bounded native Laplace construction is separate; no automatic adequacy verdict or exact inference. |
+| Bounded hierarchical declarations | `hierarchy.NormalHierarchy`, `population_indicator_mean` | [Non-centred Normal/log-normal effects](hierarchical-priors.md), native two-level fit/SBC controls and population observables; caller-owned likelihoods and explicit coordinate measures. [Synthetic qualification](hierarchical-qualification.md) does not certify an applied model. |
+| Stationary Normal dependence | `AR1NormalObservation` | [Exact missing-gap marginals](ar1-observations.md) on a fixed time grid; other correlated and count laws are separate. |
+| Unit predictive comparison | `loo.run_unit_refits`, `paired_refit_summary` | [Complete-complement refits](unit-refits.md), retained failures and actual paired finite denominators; caller-owned fitting and adequacy. |
+| Native PSIS and explicit recovery | `adapters.psis.psis_unit`, `PSISRefitRecovery` | [Native importance diagnostics](psis-recovery.md); unsuccessful values remain diagnostic, and independently qualified matching refits preserve the original failure. No automatic general recovery. |
+| Power-scaling sensitivity | `adapters.sensitivity.power_scaling_sensitivity` | [Native ArviZ factor perturbations](data-sensitivity.md), source-bound host arrays and independent Gaussian references; no automatic adequacy or refit rule. |
 | Native NUTS | `adapters.numpyro.fit_nuts`, `NutsSettings` | `numpyro` extra; bounded CPU scope and raw diagnostics, not automatic adequacy certification. |
 | Named MCMC diagnostics | `adapters.arviz.diagnose_mcmc`, `MCMCDiagnostics` | `diagnostics` extra; [rank R-hat and absolute bulk/tail ESS](mcmc-diagnostics.md), original axes and unavailable elements retained; no adequacy thresholds. |
 | Masked-cohort NPE | `adapters.sbi`, `NpeSettings`, `NpeEnsemble`, guarded native save/load | `sbi` extra; CPU or one explicit CUDA device, declared masks/counts, full real-vector support; see [NPE](sbi-npe.md). |
@@ -26,7 +31,7 @@ trade-study. No sampler, scoring-rule library or executor is reimplemented here.
 | Coverage-rule planning | `CoverageRule`, `coverage_operating_characteristics`, `plan_coverage_replicates` | [Coverage planning](coverage-planning.md); fixed successful bank, inclusive bounds and a conservative union bound over the full supplied family. |
 | TARP curves | `adapters.tarp.tarp_coverage` | `tarp` extra; [reference curves](coverage-planning.md) with explicit points/coordinates, retained row failures and no automatic gate reading. |
 | Rank calibration | `calibrate.pit`, `aggregate`, `gate`, rank artifacts | [Calibration](calibration.md): atom-aware ranks, multiplicity, power floors, failure accounting and contraction. |
-| Fixed-bank SBC execution | `sbc.run_sbc`, `SBCEstimand`, `SBCFit` | `study` extra; [runner](sbc-runner.md), stable IDs, guarded resume and retained failures. |
+| Fixed-bank SBC execution | `sbc.run_sbc`, `SBCEstimand`, `SBCDataQuantity`, `SBCFit` | `study` extra; [runner](sbc-runner.md), stable IDs, guarded resume, retained failures and [data-dependent quantities](data-sensitivity.md). |
 | Robustness under a perturbed generator | `stress.StressSpec`, `stress.stress_verdict`, `run_sbc(..., stress=)` | `study` extra; [runner](sbc-runner.md#robustness-under-a-perturbed-generator): paired control bank, Wilson coverage, counted failures, caller-supplied floor and drop; a robustness reading, not calibration. |
 | Monte Carlo stability audit | `audit.audit_sample`, `stability_estimate`, `stability_label` | [Stability audit](stability-audit.md): diagnostics-only stratified sample, shift and Monte Carlo noise of a contrast total, `stable` or `not_assessable` with caller-supplied ratios; scoring stays with the caller. |
 | Three-valued paired contrast | `compare.three_valued_contrast`, `ThreeValuedContrast` | [Stability audit](stability-audit.md#reading-a-paired-contrast): separated, borderline, tied or not assessable from a caller-supplied floor and multiplicity quantile; a failed stability check is never tied. |
@@ -36,9 +41,9 @@ trade-study. No sampler, scoring-rule library or executor is reimplemented here.
 | Numerical likelihood/gradient checks | Provenance records and optional synthetic reference tests | [Numerical provenance](design/numerical-provenance.md); limited to declared references/backends and tolerances. |
 | flepimop2 workflows | Separate GPL `flepimop2-op_infer` process provider | Executes calibration/SBC/design plans; the MIT core never imports flepimop2. |
 
-General parameter/transform catalogs, correlated or hierarchical priors,
-Per-cell or mixed exact-and-interval observations, general/global mode-search unit-integration
-algorithms, LOO/PSIS scoring, automatic general gate qualification, general Fisher/profile
+General parameter/transform catalogs, arbitrary correlated random effects,
+per-cell or mixed exact-and-interval observations, general/global mode-search
+unit-integration algorithms, automatic general recovery or gate qualification, general Fisher/profile
 or general structural identifiability, other estimator adapters and EVSI remain planned.
 The presence of an extra or a placeholder module is not an implemented interface.
 
@@ -101,8 +106,10 @@ as in production workflows. Run `just ci` before a PR.
 
 [Caller-owned unit refits](unit-refits.md) retain plans, outcomes and failed
 attempts for each complete training complement. Paired summaries delegate
-resampling to trade-study and report their conditional denominator. PSIS and
-automatic recovery remain planned. `just qualify-unit-refits` checks the
+resampling to trade-study and report their conditional denominator.
+[Native PSIS and explicit recovery](psis-recovery.md) retain unsuccessful attempts
+beside independently qualified complement fits. General automatic recovery remains
+separate. `just qualify-unit-refits` checks the
 synthetic analytic Gaussian example with native predictive CRPS scoring.
 
 ### Learning and directional reports
@@ -114,8 +121,9 @@ Existing SD-ratio contraction, BH tests and gate artifacts retain their meanings
 `just qualify-reporting` checks independent analytic and ArviZ references.
 
 Portable non-centred random effects and iid population-indicator estimates are
-described in [hierarchical priors](hierarchical-priors.md). These declarations do
-not establish hierarchical posterior calibration.
+described in [hierarchical priors](hierarchical-priors.md). Their [native two-level qualification](hierarchical-qualification.md) includes
+independent references and a fixed synthetic SBC bank; declarations alone do
+not establish posterior calibration for an applied model.
 
 [Normal AR(1) observations](ar1-observations.md) use stationary residuals on a
 fixed time grid, exact missing-gap marginals and the existing native Normal RNG
