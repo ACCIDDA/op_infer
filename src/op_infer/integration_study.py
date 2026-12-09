@@ -384,6 +384,12 @@ def assess_integration_pair(  # noqa: C901, PLR0912, PLR0913, PLR0915 - explicit
         _rows(planned, trials_a, sampling_scheme),
         _rows(planned, trials_b, sampling_scheme),
     )
+    if pairing_kind == "independent":
+        addresses_a = {row.random_identity for row in a if row.status == "estimated"}
+        addresses_b = {row.random_identity for row in b if row.status == "estimated"}
+        if addresses_a & addresses_b:
+            msg = "Independent sides require disjoint completed random addresses"
+            raise ValueError(msg)
     for left, right in zip(a, b, strict=True):
         _pairing(left, right, pairing_kind)
     runtime = _runtime()

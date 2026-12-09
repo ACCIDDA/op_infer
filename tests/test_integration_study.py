@@ -175,6 +175,15 @@ def test_coupling_and_planned_denominators_are_checked() -> None:
         pairing="independent",
     )
     assert independent.interval is not None
+    with pytest.raises(ValueError, match="disjoint"):
+        assess(
+            a,
+            (
+                replace(b[0], random_identity=a[1].random_identity),
+                replace(b[1], random_identity=a[0].random_identity),
+            ),
+            pairing="independent",
+        )
     with pytest.raises(ValueError, match="frozen proposal"):
         assess((replace(a[0], development_identity="other-development"), a[1]), b)
 
