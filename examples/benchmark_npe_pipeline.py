@@ -782,8 +782,8 @@ def _worker(args: argparse.Namespace) -> dict[str, Any]:  # noqa: C901, PLR0915
         raise ValueError(msg)
     torch = importlib.import_module("torch")
     importlib.import_module("sbi")
-    if importlib.metadata.version("sbi") != "0.27.0":
-        msg = "The fixed-work harness requires the qualified sbi 0.27.0 boundary"
+    if importlib.metadata.version("sbi") not in {"0.27.0", "0.28.0"}:
+        msg = "The fixed-work harness requires an explicitly qualified sbi runtime"
         raise ValueError(msg)
     torch.set_num_threads(args.threads)
     if case.device.startswith("cuda:") and not torch.cuda.is_available():

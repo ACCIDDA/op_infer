@@ -137,11 +137,12 @@ jobs:
       - run: 'uv sync --dev --extra study'
       - run: 'just qualify-process-provider'
   native-npe:
-    name: 'Native sbi NPE (qualified sbi, ${{ matrix.dependencies }}, CPU)'
+    name: 'Native sbi NPE (qualified sbi ${{ matrix.sbi-version }}, ${{ matrix.dependencies }}, CPU)'
     runs-on: 'ubuntu-latest'
     strategy:
       matrix:
         dependencies: ['current-torch', 'minimum-torch']
+        sbi-version: ['0.27.0', '0.28.0']
     env:
       OMP_NUM_THREADS: '1'
       OPENBLAS_NUM_THREADS: '1'
@@ -162,15 +163,23 @@ jobs:
         run: |
           uv pip install --index-url https://download.pytorch.org/whl/cpu 'torch==2.6.0'
           uv pip install '.[sbi]'
+      - run: "uv pip install 'sbi==${{ matrix.sbi-version }}'"
       - name: 'Require real native fitting, masking, sampling and guarded I/O'
         run: |
           uv run --no-sync python -c 'import torch, sbi'
           uv run --no-sync mypy
-          uv run --no-sync pytest tests/test_sbi_npe.py tests/test_sbi_training.py tests/test_structural_sbi.py
+          uv run --no-sync pytest tests/test_sbi_npe.py tests/test_sbi_training.py tests/test_structural_sbi.py tests/test_npe_gaussian_reference.py
+          uv run --no-sync python -m examples.npe_gaussian_reference "$RUNNER_TEMP/gaussian-reference"
           uv run --no-sync python examples/npe_training.py "$RUNNER_TEMP/npe-resume" --until-epoch 2
           uv run --no-sync python examples/npe_training.py "$RUNNER_TEMP/npe-resume" --resume
           uv run --no-sync python examples/npe_training.py "$RUNNER_TEMP/npe-full"
           uv run --no-sync python -c 'import json, os; from pathlib import Path; root = Path(os.environ["RUNNER_TEMP"]); a = json.loads((root / "npe-resume/result-borrowed.json").read_text()); b = json.loads((root / "npe-full/result-borrowed.json").read_text()); assert a["fit_state_digest"] == b["fit_state_digest"], "Cross-process NPE continuation differs"'
+      - uses: 'actions/upload-artifact@v4'
+        if: 'always()'
+        with:
+          name: 'native-npe-${{ matrix.sbi-version }}-${{ matrix.dependencies }}'
+          path: '${{ runner.temp }}/gaussian-reference'
+
   sbc-execution:
     name: 'SBC/design execution (${{ matrix.dependencies }})'
     runs-on: 'ubuntu-latest'
