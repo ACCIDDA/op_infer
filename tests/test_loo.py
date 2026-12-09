@@ -52,8 +52,10 @@ def score(fitted: LOOFit, held_out: LOOUnit, key: RandomKey) -> float:
 
     mean, variance = cast("tuple[float, float]", fitted.posterior)
     predictions = key.numpy_generator().normal(mean, np.sqrt(1 + variance), 20_000)
-    return -native_score(
-        "crps", predictions[None, :], np.array([held_out.data], dtype=float)
+    return float(
+        -native_score(
+            "crps", predictions[None, :], np.array([held_out.data], dtype=float)
+        )
     )
 
 
@@ -237,13 +239,6 @@ def test_manifest_root_address_and_inputs(tmp_path: Path) -> None:
             score=lambda _fit, _unit, _key: 1.0,
             directory=tmp_path / "invalid",
         )
-    with pytest.raises(ValueError, match="shared predictive target"):
-        paired_refit_summary(
-            records,
-            tuple(replace(r, target=ref("other")) for r in records),
-            key=root,
-            minimum_difference=0,
-        )
     with pytest.raises(ValueError, match="usable score"):
         replace(records[0], status="failed")
 
@@ -277,3 +272,10 @@ def test_pairing_refuses_same_names_different_data(tmp_path: Path) -> None:
         paired_refit_summary(left, right, key=root, minimum_difference=0)
     assert left[0].score_key.stream.endswith("/score")
     assert left[0].score_key != left[0].key
+    with pytest.raises(ValueError, match="shared predictive target"):
+        paired_refit_summary(
+            left,
+            tuple(replace(r, target=ref("other")) for r in left),
+            key=root,
+            minimum_difference=0,
+        )

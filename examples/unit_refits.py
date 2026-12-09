@@ -54,8 +54,10 @@ def predictive_score(fitted: LOOFit, held_out: LOOUnit, key: RandomKey) -> float
     """Delegate predictive ensemble CRPS to trade-study, with addressed MC draws."""
     mean, variance = cast("tuple[float, float]", fitted.posterior)
     predictions = key.numpy_generator().normal(mean, np.sqrt(1 + variance), 20_000)
-    return -native_score(
-        "crps", predictions[None, :], np.array([held_out.data], dtype=float)
+    return float(
+        -native_score(
+            "crps", predictions[None, :], np.array([held_out.data], dtype=float)
+        )
     )
 
 
