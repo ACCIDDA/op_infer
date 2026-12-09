@@ -5,6 +5,7 @@ from collections.abc import Callable
 
 import numpy as np
 import pytest
+from numpy.typing import NDArray
 from scipy.special import logsumexp
 
 from op_infer.integration import (
@@ -14,7 +15,9 @@ from op_infer.integration import (
 )
 
 
-def _normal_logpdf(points: np.ndarray, mean: float, sd: float) -> np.ndarray:
+def _normal_logpdf(
+    points: NDArray[np.float64], mean: float, sd: float
+) -> NDArray[np.float64]:
     return -0.5 * ((points[:, 0] - mean) / sd) ** 2 - math.log(
         sd * math.sqrt(2 * math.pi)
     )
@@ -23,17 +26,17 @@ def _normal_logpdf(points: np.ndarray, mean: float, sd: float) -> np.ndarray:
 def _normal_proposal(
     identity: str, mean: float, sd: float, *, mode_identity: str | None = None
 ) -> ImportanceProposal:
-    def sample(rng: np.random.Generator, count: int) -> np.ndarray:
+    def sample(rng: np.random.Generator, count: int) -> NDArray[np.float64]:
         return rng.normal(mean, sd, size=(count, 1))
 
-    def logpdf(points: np.ndarray) -> np.ndarray:
+    def logpdf(points: NDArray[np.float64]) -> NDArray[np.float64]:
         return _normal_logpdf(points, mean, sd)
 
     return ImportanceProposal(identity, sample, logpdf, mode_identity)
 
 
 def _integrate(  # noqa: PLR0913 - independent budget and stream controls
-    target: Callable[[np.ndarray], np.ndarray],
+    target: Callable[[NDArray[np.float64]], NDArray[np.float64]],
     proposals: tuple[ImportanceProposal, ...],
     *,
     weights: tuple[float, ...] | None = None,
@@ -82,7 +85,7 @@ def test_multimodal_integral_matches_analytic_mixture_across_budgets() -> None:
     left = _normal_proposal("left-proposal", -2.0, 1.0, mode_identity="mode-left")
     right = _normal_proposal("right-proposal", 2.4, 1.0, mode_identity="mode-right")
 
-    def target(points: np.ndarray) -> np.ndarray:
+    def target(points: NDArray[np.float64]) -> NDArray[np.float64]:
         return np.asarray(
             logsumexp(
                 np.stack(
@@ -134,7 +137,7 @@ def test_invalid_log_weights_are_counted_and_never_dropped(bad_value: float) -> 
     """An invalid sampled target makes the whole attempt unreadable."""
     proposal = _normal_proposal("normal", 0.0, 1.0)
 
-    def target(points: np.ndarray) -> np.ndarray:
+    def target(points: NDArray[np.float64]) -> NDArray[np.float64]:
         values = _normal_logpdf(points, 0.0, 1.0)
         values[0] = bad_value
         return values
@@ -164,7 +167,7 @@ def test_all_zero_weights_are_unreadable_not_a_zero_likelihood_claim() -> None:
 def test_callback_failure_is_a_retained_failed_attempt() -> None:
     """A proposal exception surfaces without pretending to have drawn samples."""
 
-    def fail(_rng: np.random.Generator, _count: int) -> np.ndarray:
+    def fail(_rng: np.random.Generator, _count: int) -> NDArray[np.float64]:
         msg = "synthetic proposal failure"
         raise RuntimeError(msg)
 
@@ -213,7 +216,7 @@ def test_valid_zero_weights_keep_the_planned_denominator() -> None:
     """A half-normal integral is one half; zero draws remain in its denominator."""
     proposal = _normal_proposal("normal", 0.0, 1.0)
 
-    def target(points: np.ndarray) -> np.ndarray:
+    def target(points: NDArray[np.float64]) -> NDArray[np.float64]:
         return np.where(points[:, 0] >= 0, _normal_logpdf(points, 0.0, 1.0), -math.inf)
 
     result = _integrate(target, (proposal,), draws=4096)
@@ -252,7 +255,7 @@ def test_unexpected_callback_error_propagates_to_execution_ledger() -> None:
     """Programming faults are not obscured by an unrestricted callback catch."""
     normal = _normal_proposal("normal", 0.0, 1.0)
 
-    def target(_points: np.ndarray) -> np.ndarray:
+    def target(_points: NDArray[np.float64]) -> NDArray[np.float64]:
         msg = "missing programmer-owned state"
         raise KeyError(msg)
 
@@ -266,7 +269,7 @@ def test_weight_concentration_is_invariant_to_large_common_log_offset(
 ) -> None:
     """Equal weights retain ESS=N even when adding log(N) loses precision."""
 
-    def density(points: np.ndarray) -> np.ndarray:
+    def density(points: NDArray[np.float64]) -> NDArray[np.float64]:
         return np.where((points[:, 0] >= 0) & (points[:, 0] <= 1), 0.0, -np.inf)
 
     proposal = ImportanceProposal(

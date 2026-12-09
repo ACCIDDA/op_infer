@@ -7,11 +7,14 @@ import json
 import runpy
 import sys
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 import pytest
 from scipy.special import logsumexp
+
+if TYPE_CHECKING:
+    from numpy.typing import NDArray
 
 pytest.importorskip("arviz_stats.base")
 
@@ -94,7 +97,7 @@ def test_unreadable_integrals_keep_nodes_without_invalid_postprocessing(
     original = example["integrate_unit_importance"]
 
     def reject(target: Any, *args: Any, **kwargs: Any) -> Any:  # noqa: ANN401 -- injected optional numerical boundary
-        def bad(points: np.ndarray) -> np.ndarray:
+        def bad(points: NDArray[np.float64]) -> NDArray[np.float64]:
             target(points)
             return np.full(len(points), np.nan)
 
