@@ -33,6 +33,7 @@ nav:
   - Unit integration control: unit-integration.md
   - Numerical provenance: design/numerical-provenance.md
   - Forward models: forward-models.md
+  - Compiled inference control: compiled-inference.md
   - Pipeline performance: pipeline-performance.md
   - CUDA qualification: cuda-qualification.md
   - Priors and statistical observations: statistical-models.md

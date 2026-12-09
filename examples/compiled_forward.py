@@ -44,18 +44,8 @@ def _ref(text: str) -> ArtifactReference:
     return ArtifactReference.from_bytes(text.encode(), kind="forward-example-v1")
 
 
-def main() -> None:
-    """Run compiled observations and compare them with independent analytic decay."""
-    compiler = importlib.import_module("op_system")
-    compiled = compiler.compile_spec(
-        {
-            "kind": "expr",
-            "state": ["x"],
-            "equations": {"x": "-rate*x"},
-            "observables": {"value": {"expr": "scale*x"}},
-        }
-    )
-    settings = FixedForwardSettings(times=(0.0, 0.5, 1.0), max_step=0.05)
+def forward_provenance(compiled: object, settings: FixedForwardSettings) -> Provenance:
+    """Identify one unqualified fixed forward; consumers add statistical contracts."""
     solver = fixed_forward_settings_reference(settings)
     evidence = Qualification(
         status="unqualified",
@@ -121,7 +111,7 @@ def main() -> None:
         ),
         qualification=evidence,
     )
-    expected = Provenance(
+    return Provenance(
         schema_version=2,
         structural_model=structural_model_reference(compiled),
         prior=_ref("not applicable: parameters supplied directly; no prior sampled"),
@@ -144,6 +134,21 @@ def main() -> None:
             Path(__file__).read_bytes(), kind="forward-example-source-v1"
         ),
     )
+
+
+def main() -> None:
+    """Run compiled observations and compare them with independent analytic decay."""
+    compiler = importlib.import_module("op_system")
+    compiled = compiler.compile_spec(
+        {
+            "kind": "expr",
+            "state": ["x"],
+            "equations": {"x": "-rate*x"},
+            "observables": {"value": {"expr": "scale*x"}},
+        }
+    )
+    settings = FixedForwardSettings(times=(0.0, 0.5, 1.0), max_step=0.05)
+    expected = forward_provenance(compiled, settings)
 
     def initial(theta: Mapping[str, object], _design: object) -> object:
         return np.reshape(np.asarray(theta["initial"]), (1,))
