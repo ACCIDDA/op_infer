@@ -18,6 +18,35 @@ permissions:
   contents: 'read'
 
 jobs:
+  compiled-inference:
+    name: 'Compiled inference analytic control (CPU, 3.12)'
+    runs-on: 'ubuntu-latest'
+    timeout-minutes: 20
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      JAX_PLATFORMS: 'cpu'
+    steps:
+      - uses: 'actions/checkout@v6'
+        with:
+          persist-credentials: false
+      - uses: 'astral-sh/setup-uv@v7.2.0'
+        with:
+          python-version: '3.12'
+      - run: 'uv sync --dev --extra numpyro --extra op --extra study'
+      - run: "uv pip install 'op-engine==0.10.0' 'op-system==0.11.0'"
+      - name: 'Require real compiler, integrator, sampler and scheduler'
+        run: |
+          uv run --no-sync python -c 'import op_system, op_engine, jax, numpyro, trade_study'
+          uv run --no-sync pytest tests/test_compiled_inference.py
+          uv run --no-sync python examples/compiled_inference.py "$RUNNER_TEMP/compiled-inference"
+      - uses: 'actions/upload-artifact@v4'
+        if: 'always()'
+        with:
+          name: 'compiled-inference-qualification'
+          path: '${{ runner.temp }}/compiled-inference'
+
   process-provider:
     name: 'Process provider (${{ matrix.source }})'
     runs-on: 'ubuntu-latest'
