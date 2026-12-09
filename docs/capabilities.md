@@ -130,3 +130,6 @@ likelihood-based rank controls and native power-scaling diagnostics.
 
 See the [static physical-field qualification](static-field-qualification.md) for
 frozen nonuniform meshes, common physical priors and likelihood/gradient refinement.
+
+See [native PSIS and independent recovery](psis-recovery.md) for unit-wise
+importance diagnostics and failure-preserving qualified refits.
