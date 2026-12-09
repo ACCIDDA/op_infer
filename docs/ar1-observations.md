@@ -37,8 +37,9 @@ require a different declaration.
 The returned per-time values are conditional factors of one joint density.
 They are not independent per-time predictive units. Use the whole trajectory as
 a dependent cluster, or construct a separately justified conditioning/refit
-procedure before a time-wise comparison. A cellwise product interpretation or
-independent-unit LOO would change the target.
+procedure before a time-wise comparison. Treating these conditional factors as
+independent marginal units, including for ordinary independent-unit LOO, would
+change the target.
 
 Scoring delegates conditional Normal kernels to SciPy, NumPyro or Torch. Sampling
 composes the existing native independent Normal generator with the stationary
