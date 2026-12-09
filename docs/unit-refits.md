@@ -29,7 +29,8 @@ attempt directory and random address for a retry and preserve earlier attempts.
 The executor checks declarations, not that data bytes match caller-provided
 hashes or that an external native fit remains available.
 
-`paired_refit_summary` aligns the complete planned bank on both sides. It reports
+`paired_refit_summary` aligns the complete planned bank on both sides and requires
+a matching complete-dataset identity, even when unit names agree. It reports
 failed, inadequate and nonfinite counts separately by side, excluded unit IDs,
 and the actual denominator and IDs of units adequately scored on both sides.
 Its mean difference is conditional on that subset. It is not a recovered
@@ -55,7 +56,7 @@ uv run --no-sync python examples/unit_refits.py /tmp/unit-refits-example
 The example conditions a Gaussian mean analytically on each training complement,
 saves the exact posterior parameters, draws a finite predictive ensemble and
 scores negative CRPS through trade-study/scoringrules. A second Gaussian prior
-provides a paired comparison. The execution reference includes source and
+provides a paired comparison. The execution reference includes example and actual refit/RNG source hashes and
 versions; manifests, plans, native-fit parameter files, outcomes and summary are
 retained. The test compares native ensemble scores with an independent analytic
 Gaussian CRPS formula, verifies exclusion of held-out units, and exercises

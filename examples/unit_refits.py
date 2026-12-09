@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, cast
 import numpy as np
 from trade_study import score as native_score
 
+from op_infer import loo, rng
 from op_infer.loo import LOOFit, LOOUnit, paired_refit_summary, run_unit_refits
 from op_infer.posterior import ArtifactReference
 from op_infer.rng import RandomKey
@@ -67,7 +68,11 @@ def main(directory: Path) -> None:
     execution = reference(
         json.dumps(
             {
-                "source_digest": reference(Path(__file__).read_bytes()).digest,
+                "source_digests": {
+                    "example": reference(Path(__file__).read_bytes()).digest,
+                    "loo": reference(Path(loo.__file__).read_bytes()).digest,
+                    "rng": reference(Path(rng.__file__).read_bytes()).digest,
+                },
                 "python": sys.version,
                 "versions": {
                     name: version(name)

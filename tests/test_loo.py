@@ -246,3 +246,34 @@ def test_manifest_root_address_and_inputs(tmp_path: Path) -> None:
         )
     with pytest.raises(ValueError, match="usable score"):
         replace(records[0], status="failed")
+
+
+def test_pairing_refuses_same_names_different_data(tmp_path: Path) -> None:
+    """Matching unit names cannot substitute for matching complete datasets."""
+    pytest.importorskip("trade_study")
+    root = RandomKey(seed=1, stream="loo")
+    left = run_unit_refits(
+        units(),
+        model=ref("m"),
+        target=ref("t"),
+        execution=ref("e"),
+        key=root,
+        fit=fit,
+        score=lambda _fit, _unit, _key: 1.0,
+        directory=tmp_path / "left",
+    )
+    changed = (replace(units()[0], data=10.0, identity=ref("10.0")), *units()[1:])
+    right = run_unit_refits(
+        changed,
+        model=ref("m2"),
+        target=ref("t"),
+        execution=ref("e"),
+        key=root,
+        fit=fit,
+        score=lambda _fit, _unit, _key: 1.0,
+        directory=tmp_path / "right",
+    )
+    with pytest.raises(ValueError, match="same complete dataset"):
+        paired_refit_summary(left, right, key=root, minimum_difference=0)
+    assert left[0].score_key.stream.endswith("/score")
+    assert left[0].score_key != left[0].key

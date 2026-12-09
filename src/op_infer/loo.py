@@ -49,7 +49,10 @@ class LOORecord:
     training_ids: tuple[str, ...]
     model: ArtifactReference
     target: ArtifactReference
+    data_identity: ArtifactReference
+    execution: ArtifactReference
     key: RandomKey
+    score_key: RandomKey
     status: Literal["scored", "inadequate", "nonfinite", "failed"]
     score: float | None
     fit_artifact: ArtifactReference | None
@@ -108,6 +111,16 @@ def run_unit_refits(  # noqa: PLR0913 -- explicit identities, callbacks and arti
     if len(ids) < 2 or len(set(ids)) != len(ids) or any(not x.strip() for x in ids):
         msg = "At least two distinct nonempty unit IDs are required"
         raise ValueError(msg)
+    data_identity = ArtifactReference.from_bytes(
+        json.dumps(
+            [
+                {"unit_id": u.unit_id, "identity": u.identity.model_dump(mode="json")}
+                for u in sorted(units, key=lambda item: item.unit_id)
+            ],
+            sort_keys=True,
+        ).encode(),
+        kind="loo-complete-dataset-v1",
+    )
     manifest = {
         "schema_version": 1,
         "model": model.model_dump(mode="json"),
@@ -137,6 +150,7 @@ def run_unit_refits(  # noqa: PLR0913 -- explicit identities, callbacks and arti
             "model": model.model_dump(mode="json"),
             "target": target.model_dump(mode="json"),
             "key": unit_key.model_dump(mode="json"),
+            "score_key": score_key.model_dump(mode="json"),
         }
         path = directory / f"unit-{i:08d}.json"
         _write_json_atomically(directory / f"unit-{i:08d}.plan.json", meta)
@@ -145,13 +159,15 @@ def run_unit_refits(  # noqa: PLR0913 -- explicit identities, callbacks and arti
             if saved["meta"] != meta:
                 msg = "Stored LOO result does not match its declared plan"
                 raise ValueError(msg)
-            payload = saved["record"]
-            decoded = _decode_record(payload)
+            decoded = _decode_record(saved["record"])
             if (
                 decoded.unit_id != unit.unit_id
                 or decoded.training_ids != tuple(u.unit_id for u in training)
                 or decoded.model != model
                 or decoded.target != target
+                or decoded.data_identity != data_identity
+                or decoded.execution != execution
+                or decoded.score_key != score_key
                 or decoded.key != unit_key
             ):
                 msg = "Stored LOO record identities do not match its plan"
@@ -181,7 +197,10 @@ def run_unit_refits(  # noqa: PLR0913 -- explicit identities, callbacks and arti
             tuple(u.unit_id for u in training),
             model,
             target,
+            data_identity,
+            execution,
             unit_key,
+            score_key,
             status,
             value,
             artifact,
@@ -191,6 +210,9 @@ def run_unit_refits(  # noqa: PLR0913 -- explicit identities, callbacks and arti
         payload.update(
             model=model.model_dump(mode="json"),
             target=target.model_dump(mode="json"),
+            data_identity=data_identity.model_dump(mode="json"),
+            execution=execution.model_dump(mode="json"),
+            score_key=score_key.model_dump(mode="json"),
             key=unit_key.model_dump(mode="json"),
             fit_artifact=None if artifact is None else artifact.model_dump(mode="json"),
         )
@@ -206,7 +228,10 @@ def _decode_record(payload: dict[str, Any]) -> LOORecord:
         training_ids=tuple(payload["training_ids"]),
         model=ArtifactReference.model_validate(payload["model"]),
         target=ArtifactReference.model_validate(payload["target"]),
+        data_identity=ArtifactReference.model_validate(payload["data_identity"]),
+        execution=ArtifactReference.model_validate(payload["execution"]),
         key=RandomKey.model_validate(payload["key"]),
+        score_key=RandomKey.model_validate(payload["score_key"]),
         status=payload["status"],
         score=payload["score"],
         fit_artifact=None
@@ -216,7 +241,7 @@ def _decode_record(payload: dict[str, Any]) -> LOORecord:
     )
 
 
-def paired_refit_summary(  # noqa: C901, PLR0913 -- fixed reading and resampling controls
+def paired_refit_summary(  # noqa: C901, PLR0912, PLR0913 -- fixed reading and resampling controls
     left: Sequence[LOORecord],
     right: Sequence[LOORecord],
     *,
@@ -257,6 +282,12 @@ def paired_refit_summary(  # noqa: C901, PLR0913 -- fixed reading and resampling
         raise ValueError(msg)
     for bank in (left, right):
         for row in bank:
+            if row.data_identity != left[0].data_identity:
+                msg = "Paired refits require the same complete dataset identity"
+                raise ValueError(msg)
+            if row.execution != bank[0].execution:
+                msg = "A bank needs a consistent execution identity"
+                raise ValueError(msg)
             if row.target != left[0].target or row.model != bank[0].model:
                 msg = "A bank needs one model identity and a shared predictive target"
                 raise ValueError(msg)
@@ -293,6 +324,9 @@ def paired_refit_summary(  # noqa: C901, PLR0913 -- fixed reading and resampling
             for status in ("scored", "inadequate", "nonfinite", "failed")
         },
         "target": left[0].target.model_dump(mode="json"),
+        "data_identity": left[0].data_identity.model_dump(mode="json"),
+        "left_execution": left[0].execution.model_dump(mode="json"),
+        "right_execution": right[0].execution.model_dump(mode="json"),
         "left_model": left[0].model.model_dump(mode="json"),
         "right_model": right[0].model.model_dump(mode="json"),
         "minimum_difference": minimum_difference,
