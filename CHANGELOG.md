@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Add stationary Normal AR(1) observations with exact missing-gap marginal factors, native sampling composition and three-backend Gaussian conformance/gradient controls.
+
 - Add retained bounded native Laplace mode/proposal construction with independent multimodal references; correct the optional importance-tail diagnostic sign without changing raw estimates.
 
 - Add portable non-centred Normal/log-normal random-effect declarations and retained iid population-indicator estimates; hierarchical fit qualification remains separate.
