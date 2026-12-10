@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Refresh core/provider README status, badges and workflow links; organize user
+  documentation around tasks and distinguish released from development source.
+
 - Connect proposal construction, supplied-node evaluation, complete costs and
   predictive recovery in task guides. Add actual trained NPE reuse diagnostics
   while retaining a closed design gate when powered calibration is absent.

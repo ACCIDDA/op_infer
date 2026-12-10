@@ -4,36 +4,55 @@
 [`op_system`](https://github.com/ACCIDDA/op_system) (model specification),
 [`op_engine`](https://github.com/ACCIDDA/op_engine) (simulation engines) and
 [`trade-study`](https://github.com/jcm-sci/trade-study) (experiment orchestration).
-The implementation includes:
+The package is pre-alpha. Core and provider 0.0.1 candidates are prepared but
+unpublished. Use a pinned public source revision; no PyPI installation or archive
+release is implied. The [release guide](https://accidda.github.io/op_infer/dev/releasing/) records the process.
 
-- Immutable provenance/likelihood-target references and native posterior containers.
-- Identified callable and optional compiled fixed-step forward adapters with named latent outputs.
-- Replayable random streams with separate parameter and simulation addresses.
-- Optional native NumPyro NUTS and masked-cohort sbi NPE adapters.
-- Borrowed observation banks and guarded native NPE training checkpoints.
-- Named rank-normalized R-hat and bulk/tail ESS through optional ArviZ Stats.
-- Rank calibration with atom-aware PIT, multiplicity, power floors and counted failures.
-- Central-interval coverage with marginal Wilson intervals on the study extra.
-- Fixed coverage-rule replicate planning and optional reference TARP curves.
-- Fixed-bank SBC and held-out design-recovery workflows on trade-study.
-- Masked-unit SBC with stratum counts and paired posterior-width comparisons.
-- Prespecified, seeded scalar gate records with adequacy checks and amendment disclosures.
-- A separate GPL flepimop2 process provider.
+[![CI](https://github.com/ACCIDDA/op_infer/actions/workflows/ci.yaml/badge.svg?branch=main)](https://github.com/ACCIDDA/op_infer/actions/workflows/ci.yaml)
+[![Docs](https://github.com/ACCIDDA/op_infer/actions/workflows/docs-pages.yml/badge.svg?branch=main)](https://accidda.github.io/op_infer/dev/)
+[![Status: pre-alpha](https://img.shields.io/badge/status-pre--alpha-orange)](https://accidda.github.io/op_infer/dev/capabilities/)
+[![Python 3.12–3.14](https://img.shields.io/badge/python-3.12%E2%80%933.14-blue)](https://github.com/ACCIDDA/op_infer/blob/main/pyproject.toml)
+[![Core: MIT](https://img.shields.io/badge/core-MIT-blue)](https://github.com/ACCIDDA/op_infer/blob/main/LICENSE)
 
-The package is pre-alpha. The initial 0.0.1 core and provider releases are
-prepared separately; publication is pending the release checks in the
-[release guide](docs/releasing.md). The
-[documentation](https://accidda.github.io/op_infer/) distinguishes implemented
-interfaces and executable examples from the planned architecture. The implemented
-surface includes a deliberately bounded catalog of five independent scalar or
-fixed-shaped iid prior families, seven iid observation-law families, scoped
-scaling assessments, fixed-independent-variance Gaussian mean information and
-local spectra. General transforms, hierarchical or dependent priors, correlated
-or AR(1) observations, general interval censoring and likelihood integration,
-LOO/PSIS, automatic calibration-gate qualification, general identifiability and
-EVSI remain planned. Other inference libraries have reserved extras, not
-implemented adapters. Implemented adapters wrap their native libraries; no
-samplers are reimplemented.
+## Start with a workflow
+
+| Task | Guide |
+| --- | --- |
+| Connect model, solver, likelihood and checks | [OP stack workflow](https://accidda.github.io/op_infer/dev/op-stack-workflow/) and [compiled inference control](https://accidda.github.io/op_infer/dev/compiled-inference/) |
+| Construct, freeze and assess an importance proposal | [Evidence integration](https://accidda.github.io/op_infer/dev/evidence-integration-workflow/) |
+| Retain failed predictive scores and qualify independent refits | [Predictive recovery](https://accidda.github.io/op_infer/dev/predictive-recovery-workflow/) |
+| Fit a native posterior or reuse a trained map | [NumPyro NUTS](https://accidda.github.io/op_infer/dev/numpyro/), [masked NPE](https://accidda.github.io/op_infer/dev/sbi-npe/) and [trained reuse](https://accidda.github.io/op_infer/dev/trained-npe-design/) |
+| Plan calibration and replicated design evaluation | [Coverage planning](https://accidda.github.io/op_infer/dev/coverage-planning/), [SBC](https://accidda.github.io/op_infer/dev/sbc-runner/) and [design studies](https://accidda.github.io/op_infer/dev/design-studies/) |
+
+The [development documentation](https://accidda.github.io/op_infer/dev/) follows
+public `main`, with task navigation, executable examples and API reference.
+Numeric release documentation and a stable `latest` alias will accompany the
+first publication. Record the source commit as well as the package version.
+
+## Implemented interfaces and limits
+
+- Immutable provenance and likelihood-target references, native posterior
+  containers, identified callable/compiled forwards and addressed random streams.
+- Five independent prior families, bounded non-centred Normal/log-normal
+  hierarchies, seven iid observation families, scoped Normal censoring and
+  stationary fixed-correlation Normal AR1 observations with gap handling.
+- Optional native NumPyro NUTS and sbi 0.27/0.28 masked-cohort NPE, borrowed banks,
+  exact-runtime checkpoints and guarded snapshots.
+- Supplied-node raw importance evaluation with persisted banks, bounded native
+  Laplace construction, frozen defensive mixtures and paired precision–cost records.
+- Complete unit-complement refits, native PSIS and explicitly qualified recovery
+  that retains failed attempts and conditioning identities.
+- Failure-aware rank/data-quantity SBC, PIT, coverage/TARP, ensemble diagnostics,
+  power sensitivity and provenance-bound calibration/design reading policies.
+- A separate [GPL flepimop2 process provider](https://github.com/ACCIDDA/op_infer/blob/main/flepimop2-op_infer/README.md).
+
+These are bounded interfaces and manufactured qualification controls. General
+correlated hierarchies, arbitrary observation laws or transforms, global mode
+discovery, automatic application-calibration certification, general
+identifiability and EVSI remain outside the implemented scope. Reserved extras
+for other inference libraries do not imply implemented adapters. Samplers remain
+in their native libraries. Use the [capability index](https://accidda.github.io/op_infer/dev/capabilities/) to
+check the precise support and evidence for an interface.
 
 ## Motivation
 
@@ -76,18 +95,19 @@ interfaces; consult the capability guide for current support.
 
 ```bash
 uv sync --dev            # core
-uv sync --dev --extra jax --extra torch   # backends
+uv sync --dev --extra study --extra diagnostics  # orchestration and diagnostics
 just ci                  # format check, lint, mypy, tests, docs
 ```
 
 Optional extras: `jax`, `torch`, `numpyro`, `blackjax`, `sbi`, `pyabc`, `diagnostics`, `tarp`, `arviz`, `study`
 (trade-study), `op` (op_system + op_engine), `julia`, `pypesto`.
 
-This public repository contains pre-alpha software. Initial core and provider
-0.0.1 releases are prepared but unpublished; see the [release guide](docs/releasing.md).
-Preparation does not imply a PyPI package, GitHub release or archive deposit.
+For the tested CPU NPE installation, use the explicit optional Torch recipe in
+[the trained-map guide](https://accidda.github.io/op_infer/dev/trained-npe-design/); core users need no native
+sampler or accelerator dependency. Core and provider must use matching source
+revisions until their separate releases are published.
 Report suspected vulnerabilities through the
-[security policy](SECURITY.md).
+[security policy](https://github.com/ACCIDDA/op_infer/blob/main/SECURITY.md).
 
 ## Licence
 
