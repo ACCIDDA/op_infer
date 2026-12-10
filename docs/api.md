@@ -36,6 +36,8 @@ See [implemented capabilities](capabilities.md) for the current scope and extras
 
 ::: op_infer.mixtures
 
+::: op_infer.proposal_geometry
+
 ::: op_infer.integration
 
 ::: op_infer.estimators

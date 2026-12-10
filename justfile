@@ -146,6 +146,7 @@ example-masked directory:
 figures-check:
 	uv run --no-sync python examples/illustrate_normal_sbc.py --check
 	uv run --no-sync python examples/illustrate_multistart.py --check
+	uv run --no-sync python examples/illustrate_geometry.py --check
 
 example-sbc directory:
 	uv run --no-sync python examples/normal_sbc.py {{quote(directory)}}
@@ -172,7 +173,7 @@ qualify-reporting:
 # Raw weights and optional native tail diagnostics; no missing-extra skips accepted.
 qualify-unit-integration:
 	uv run --no-sync python -c 'from arviz_stats.base import array_stats; import op_infer.integration'
-	uv run --no-sync pytest tests/test_integration.py tests/test_importance_nodes.py tests/test_mixtures.py tests/test_unit_integration_example.py tests/test_laplace.py tests/test_laplace_example.py tests/test_laplace_multistart.py tests/test_multistart_vignette.py tests/test_importance_tail.py
+	uv run --no-sync pytest tests/test_integration.py tests/test_importance_nodes.py tests/test_mixtures.py tests/test_unit_integration_example.py tests/test_laplace.py tests/test_laplace_example.py tests/test_laplace_multistart.py tests/test_multistart_vignette.py tests/test_proposal_geometry.py tests/test_geometry_vignette.py tests/test_importance_tail.py
 
 # Native predictive scoring and paired resampling are required, not skipped.
 qualify-unit-refits:

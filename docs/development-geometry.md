@@ -1,0 +1,144 @@
+# Fit proposal geometry on development data
+
+A proposal can have sensible mixture weights and still put its components in the
+wrong places or give them unsuitable widths. This vignette compares fixed
+geometry, weight-only cross-entropy fitting, and two fits that also move Gaussian
+locations and diagonal scales. It uses existing native SciPy optimization and
+normalized probability laws. The defensive component remains fixed.
+
+The question is whether a frozen development fit improves these small known
+integrals on **fresh evaluation draws**. A successful optimizer is a construction
+outcome; it does not establish unseen-mode coverage, finite variance or reliable
+application integration. Start with [retained multistart construction](multistart-proposals.md)
+when plausible local components must first be constructed.
+
+## Freeze the bank, support and work limits
+
+The executable freezes four targets, four policies and all 64 evaluation banks
+before callbacks. Each target has one independently generated development bank
+of 1,000 draws. All fitted policies use that same bank. Each frozen proposal then
+receives four new independent iid banks of 2,048 draws. Different policy addresses
+produce independent evaluation streams; fitting never uses those outcomes.
+
+| Target | Mathematical control | Deliberate limitation |
+| --- | --- | --- |
+| Normal(1.5, 0.6²) | Integral one; known location and scale | The initial local Gaussian is Normal(0, 2²). |
+| Unequal two-mode Normal mixture | Masses 0.3/0.7, means −3/3 and scales 0.5/1 | Local components initially have means −2/2 and scales 1.2. |
+| Narrow missed mode | Masses 0.9/0.1 at −2/5, scales 0.5/0.12 | The single fitted local mean is bounded above by zero. The fixed defensive Normal is the only coverage near the omitted mode. |
+| Standard Cauchy | Integral one; independently known heavy tails | Every proposal component, including the defense, is Gaussian. The importance second moment is infinite. |
+
+Geometry fits have at most 100 SLSQP iterations and 800 objective calls, including
+the initial objective. Weight-only fitting has its existing 100-iteration native
+limit and retains its actual evaluation count. Gaussian scales lie in [0.15, 4].
+Positive weight floors and finite location bounds are declared before fitting.
+The illustrated defense floors are 0.0625 for three controls and 0.0078125
+for the missed-mode control; local-component floors are 0.0009765625. These
+values are exactly representable in binary. A native result even one floating-point
+step below a floor is retained as failed, without rounding it into success.
+No covariance jitter, clipping, automatic restart or adaptive Monte Carlo stopping
+is supplied. A complete failed fit yields no replacement mixture; its evaluation
+banks remain explicitly blocked and later planned policies continue.
+
+## Keep the original sampling law in the objective
+
+Denote the retained development proposal by \(q_0\), the target by \(f\), and a
+candidate whole-mixture density by \(q_\eta\). Every candidate includes the fixed
+defense with a positive floor. Cross entropy minimizes
+
+\[
+-\sum_i a_i\log q_\eta(x_i),\qquad
+ a_i=\frac{\exp(\log f(x_i)-\log q_0(x_i)-m)}
+ {\sum_j\exp(\log f(x_j)-\log q_0(x_j)-m)},
+\]
+
+where \(m\) is the maximum retained log ratio. Explicit shifted normalization
+preserves unit total weight under a large common log-target offset. Positive
+contributions that underflow remain an unreadable fit, rather than being silently
+removed. Zero mathematical target values remain recorded bank rows.
+
+The second objective minimizes the finite-bank log second moment
+
+\[
+\log\left\{\frac1N\sum_i
+\frac{f(x_i)^2}{q_0(x_i)q_\eta(x_i)}\right\}.
+\]
+
+Its implementation subtracts twice the maximum log target as a constant before
+optimization. The receipt records that additive log offset separately. Neither
+objective substitutes the candidate proposal for the original development law.
+No nodes or target values are recomputed under a different sampling history.
+The current defensive callback is checked against its retained bank values;
+this finite-bank check does not authenticate arbitrary callbacks elsewhere.
+
+## Read all the fresh evaluations
+
+![Four rows compare known target densities and the four frozen proposals. The adjacent panels show every one of the four fresh integral estimates per policy, including unstable missed-mode estimates and the inadequate Cauchy-tail control.](assets/development-geometry/figure.svg)
+
+**Figure.** Density curves and grid coordinates are rounded to twelve decimal
+places for portable rendering; all raw-bank checks use unrounded values.
+Left: normalized targets and complete mixture densities on the plotted
+window [−10, 10]. The Cauchy row uses a logarithmic density axis; this finite window
+does not truncate any target or proposal. Line styles distinguish policies.
+Right: all four independently addressed evaluation banks per frozen proposal,
+with markers distinguishing policies and the analytic integral one as a dashed
+reference. Each row has its own vertical scale. These are raw estimates, not
+confidence intervals or a powered efficiency ranking.
+
+The Normal and unequal-mixture panels illustrate useful geometry adjustments.
+The narrow omitted mode remains a failed known-mode control, even when a rare
+draw brings an estimate near one. The Cauchy row is a stronger tail warning:
+a finite Gaussian mixture decays exponentially in \(x^2\), while the squared
+Cauchy density decays as \(x^{-4}\). Therefore \(\int f^2/q\) diverges. A finite
+bank and a converged finite-bank objective cannot repair that fact. All panels
+keep application adequacy unadmitted.
+
+--8<-- "docs/assets/development-geometry/summary.txt"
+
+Fit seconds include the unsuccessful work if a fit fails. Evaluation seconds
+include drawing and retaining all planned evaluation banks. Shared initial-model
+and development-bank costs are listed separately in the
+[campaign receipt](assets/development-geometry/native-result.json), together with
+an overall measured campaign duration. Imports and the final receipt write are
+excluded. Do not sum shared costs once per policy and call that an observed
+campaign total. Equal final sample counts do **not** make these policies a
+matched-total-cost experiment. Whole-policy comparisons must repeat development
+and construction across independent outer replicates with prospectively frozen
+total resources; inner replicates here assess only these fixed fits.
+
+## Reproduce, inspect and adapt
+
+From a checkout with the study extra, use a fresh directory:
+
+```bash
+uv run --extra study python examples/development_geometry.py NEW-geometry-run
+uv run python examples/illustrate_geometry.py --check
+```
+
+The first command saves the complete plan, development/fitting/evaluation ledgers,
+original-bank arrays, every native objective call, raw optimizer parameters,
+refusals, source/runtime identities and timing boundaries. Unexpected programming
+faults retain interrupted and unstarted work, then propagate. A failed nominal
+execution does not become a successful qualification because other banks finish.
+
+The second command verifies the committed illustrated bank without Matplotlib.
+It independently reconstructs all 64 raw target/whole-proposal density arrays and
+importance estimates, checks complete denominators and negative-control gates,
+and verifies source and export identities. To replace the illustrated bank:
+
+```bash
+uv run --with matplotlib==3.11.2 python examples/illustrate_geometry.py \
+  --native-directory NEW-geometry-run
+uv run python examples/illustrate_geometry.py --check
+```
+
+Download the [vector PDF](assets/development-geometry/figure.pdf),
+[plotted values](assets/development-geometry/data.json) and
+[complete policy report](assets/development-geometry/native-report.json).
+The public `proposal_geometry.fit_mixture_geometry` interface currently supports
+host NumPy arrays and diagonal Gaussian geometry only. General covariance
+fitting, global mode discovery and application tail/support qualification remain
+separate work. See the [evidence workflow](evidence-integration-workflow.md) for
+target/base-measure declarations and [unit integration](unit-integration.md) for
+failure-aware raw estimates and complete cost accounting.
+
+Interrupted work retains partial elapsed cost; unstarted stages have unknown (`null`) cost rather than zero.

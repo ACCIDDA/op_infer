@@ -142,3 +142,7 @@ frozen nonuniform meshes, common physical priors and likelihood/gradient refinem
 
 See [native PSIS and independent recovery](psis-recovery.md) for unit-wise
 importance diagnostics and failure-preserving qualified refits.
+
+The [development geometry vignette](development-geometry.md) compares native
+weight-only and bounded diagonal Gaussian geometry fits on retained development
+banks, including fixed-work refusals and independent missed-mode/heavy-tail controls.

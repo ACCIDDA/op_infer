@@ -19,7 +19,7 @@ release is implied. The [release guide](https://accidda.github.io/op_infer/dev/r
 | Task | Guide |
 | --- | --- |
 | Connect model, solver, likelihood and checks | [OP stack workflow](https://accidda.github.io/op_infer/dev/op-stack-workflow/) and [compiled inference control](https://accidda.github.io/op_infer/dev/compiled-inference/) |
-| Construct, freeze and assess an importance proposal | [Evidence integration](https://accidda.github.io/op_infer/dev/evidence-integration-workflow/) |
+| Construct, freeze and assess an importance proposal | [Evidence integration](https://accidda.github.io/op_infer/dev/evidence-integration-workflow/) and [development geometry vignette](https://accidda.github.io/op_infer/dev/development-geometry/) |
 | Retain failed predictive scores and qualify independent refits | [Predictive recovery](https://accidda.github.io/op_infer/dev/predictive-recovery-workflow/) |
 | Fit a native posterior or reuse a trained map | [NumPyro NUTS](https://accidda.github.io/op_infer/dev/numpyro/), [masked NPE](https://accidda.github.io/op_infer/dev/sbi-npe/) and [trained reuse](https://accidda.github.io/op_infer/dev/trained-npe-design/) |
 | Plan calibration and replicated design evaluation | [Coverage planning](https://accidda.github.io/op_infer/dev/coverage-planning/), [SBC](https://accidda.github.io/op_infer/dev/sbc-runner/) and [design studies](https://accidda.github.io/op_infer/dev/design-studies/) |

@@ -49,6 +49,9 @@ Inspect the saved source/dependency, construction, development and frozen-mixtur
 artifacts before the evaluation summary. Proposal-training cost is part of the
 comparison even if the final integrator only sees a frozen proposal.
 
+For a worked comparison of weight-only and geometry fitting, including known
+missed-mode and heavy-tail failures, see [development-only geometry fitting](development-geometry.md).
+
 ## Separate node generation from evaluation
 
 ```sh

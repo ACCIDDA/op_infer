@@ -1,0 +1,41 @@
+{
+  "source_sha256": "07a8013f7a95ea9e21b50ae66b642e0be4d75cf410701de2b93a6ed337c2f760",
+  "data_sha256": "8450e8074067dbca9e331dce1c7785be4b5fae83feb7624bb1adb90f935cc221",
+  "sources": [
+    "illustrate_geometry.py",
+    "development_geometry.py",
+    "proposal_geometry.py",
+    "mixtures.py",
+    "integration.py",
+    "heavy_tail-fixed.npz",
+    "heavy_tail-geometry_ce.npz",
+    "heavy_tail-geometry_second_moment.npz",
+    "heavy_tail-weights.npz",
+    "missed-fixed.npz",
+    "missed-geometry_ce.npz",
+    "missed-geometry_second_moment.npz",
+    "missed-weights.npz",
+    "normal-fixed.npz",
+    "normal-geometry_ce.npz",
+    "normal-geometry_second_moment.npz",
+    "normal-weights.npz",
+    "unequal-fixed.npz",
+    "unequal-geometry_ce.npz",
+    "unequal-geometry_second_moment.npz",
+    "unequal-weights.npz",
+    "native-attempts.json",
+    "native-development-attempts.json",
+    "native-plan.json",
+    "native-report.json",
+    "native-result.json"
+  ],
+  "rendered_with": {
+    "numpy": "2.5.5",
+    "matplotlib": "3.11.2"
+  },
+  "exports": {
+    "figure.svg": "0abd570acd60a2171fb94efa2b018e3af4fff287620104d28f1f83dbe942540c",
+    "figure.pdf": "6d8aa5fef24a420ed6626272000cc14d45ab4043e4c47af2abb1b551c0ad18fd",
+    "data.json": "8450e8074067dbca9e331dce1c7785be4b5fae83feb7624bb1adb90f935cc221"
+  }
+}

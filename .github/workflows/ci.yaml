@@ -180,6 +180,8 @@ jobs:
       - run: 'uv run --no-sync python examples/laplace_unit_integration.py "$RUNNER_TEMP/laplace-integration"'
       - run: 'uv run --no-sync python examples/multistart_proposals.py "$RUNNER_TEMP/multistart-proposals"'
       - run: 'uv run --no-sync python examples/illustrate_multistart.py --check'
+      - run: 'uv run --no-sync python examples/development_geometry.py "$RUNNER_TEMP/development-geometry"'
+      - run: 'uv run --no-sync python examples/illustrate_geometry.py --check'
       - uses: 'actions/upload-artifact@v4'
         if: 'always()'
         with:
@@ -188,6 +190,7 @@ jobs:
             ${{ runner.temp }}/unit-integration
             ${{ runner.temp }}/laplace-integration
             ${{ runner.temp }}/multistart-proposals
+            ${{ runner.temp }}/development-geometry
 
   compiled-inference:
     name: 'Compiled inference analytic control (${{ matrix.pair }}, CPU, 3.12)'

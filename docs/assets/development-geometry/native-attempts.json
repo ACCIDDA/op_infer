@@ -1,0 +1,450 @@
+[
+  {
+    "scenario": "normal",
+    "policy": "fixed",
+    "evaluations": [
+      {
+        "replicate": 0,
+        "status": "estimated",
+        "elapsed_seconds": 0.015375488001154736
+      },
+      {
+        "replicate": 1,
+        "status": "estimated",
+        "elapsed_seconds": 0.015506505995290354
+      },
+      {
+        "replicate": 2,
+        "status": "estimated",
+        "elapsed_seconds": 0.015447268000571057
+      },
+      {
+        "replicate": 3,
+        "status": "estimated",
+        "elapsed_seconds": 0.01701710099587217
+      }
+    ],
+    "status": "fixed",
+    "construction_seconds": 8.640054147690535e-07
+  },
+  {
+    "scenario": "normal",
+    "policy": "weights",
+    "evaluations": [
+      {
+        "replicate": 0,
+        "status": "estimated",
+        "elapsed_seconds": 0.015288112015696242
+      },
+      {
+        "replicate": 1,
+        "status": "estimated",
+        "elapsed_seconds": 0.015278300998033956
+      },
+      {
+        "replicate": 2,
+        "status": "estimated",
+        "elapsed_seconds": 0.01549816899932921
+      },
+      {
+        "replicate": 3,
+        "status": "estimated",
+        "elapsed_seconds": 0.015359601995442063
+      }
+    ],
+    "status": "fitted",
+    "construction_seconds": 0.010526030993787572
+  },
+  {
+    "scenario": "normal",
+    "policy": "geometry_ce",
+    "evaluations": [
+      {
+        "replicate": 0,
+        "status": "estimated",
+        "elapsed_seconds": 0.015624399995431304
+      },
+      {
+        "replicate": 1,
+        "status": "estimated",
+        "elapsed_seconds": 0.015553456993075088
+      },
+      {
+        "replicate": 2,
+        "status": "estimated",
+        "elapsed_seconds": 0.01563139699283056
+      },
+      {
+        "replicate": 3,
+        "status": "estimated",
+        "elapsed_seconds": 0.0154867609962821
+      }
+    ],
+    "status": "fitted",
+    "construction_seconds": 0.05681292599183507
+  },
+  {
+    "scenario": "normal",
+    "policy": "geometry_second_moment",
+    "evaluations": [
+      {
+        "replicate": 0,
+        "status": "estimated",
+        "elapsed_seconds": 0.015638524026144296
+      },
+      {
+        "replicate": 1,
+        "status": "estimated",
+        "elapsed_seconds": 0.01571246699313633
+      },
+      {
+        "replicate": 2,
+        "status": "estimated",
+        "elapsed_seconds": 0.015612852992489934
+      },
+      {
+        "replicate": 3,
+        "status": "estimated",
+        "elapsed_seconds": 0.016437415004475042
+      }
+    ],
+    "status": "fitted",
+    "construction_seconds": 0.07007308499305509
+  },
+  {
+    "scenario": "unequal",
+    "policy": "fixed",
+    "evaluations": [
+      {
+        "replicate": 0,
+        "status": "estimated",
+        "elapsed_seconds": 0.016889187012566254
+      },
+      {
+        "replicate": 1,
+        "status": "estimated",
+        "elapsed_seconds": 0.017017141013639048
+      },
+      {
+        "replicate": 2,
+        "status": "estimated",
+        "elapsed_seconds": 0.01713815997936763
+      },
+      {
+        "replicate": 3,
+        "status": "estimated",
+        "elapsed_seconds": 0.01701381997554563
+      }
+    ],
+    "status": "fixed",
+    "construction_seconds": 1.1049851309508085e-06
+  },
+  {
+    "scenario": "unequal",
+    "policy": "weights",
+    "evaluations": [
+      {
+        "replicate": 0,
+        "status": "estimated",
+        "elapsed_seconds": 0.016554283996811137
+      },
+      {
+        "replicate": 1,
+        "status": "estimated",
+        "elapsed_seconds": 0.016885903984075412
+      },
+      {
+        "replicate": 2,
+        "status": "estimated",
+        "elapsed_seconds": 0.016958887019427493
+      },
+      {
+        "replicate": 3,
+        "status": "estimated",
+        "elapsed_seconds": 0.016594435001024976
+      }
+    ],
+    "status": "fitted",
+    "construction_seconds": 0.018590291001601145
+  },
+  {
+    "scenario": "unequal",
+    "policy": "geometry_ce",
+    "evaluations": [
+      {
+        "replicate": 0,
+        "status": "estimated",
+        "elapsed_seconds": 0.01676913700066507
+      },
+      {
+        "replicate": 1,
+        "status": "estimated",
+        "elapsed_seconds": 0.01696634999825619
+      },
+      {
+        "replicate": 2,
+        "status": "estimated",
+        "elapsed_seconds": 0.01641205800115131
+      },
+      {
+        "replicate": 3,
+        "status": "estimated",
+        "elapsed_seconds": 0.016583690012339503
+      }
+    ],
+    "status": "fitted",
+    "construction_seconds": 0.18673444501473568
+  },
+  {
+    "scenario": "unequal",
+    "policy": "geometry_second_moment",
+    "evaluations": [
+      {
+        "replicate": 0,
+        "status": "estimated",
+        "elapsed_seconds": 0.016549549996852875
+      },
+      {
+        "replicate": 1,
+        "status": "estimated",
+        "elapsed_seconds": 0.016395893995650113
+      },
+      {
+        "replicate": 2,
+        "status": "estimated",
+        "elapsed_seconds": 0.01681244099745527
+      },
+      {
+        "replicate": 3,
+        "status": "estimated",
+        "elapsed_seconds": 0.016620181006146595
+      }
+    ],
+    "status": "fitted",
+    "construction_seconds": 0.21421490199281834
+  },
+  {
+    "scenario": "missed",
+    "policy": "fixed",
+    "evaluations": [
+      {
+        "replicate": 0,
+        "status": "estimated",
+        "elapsed_seconds": 0.01585540999076329
+      },
+      {
+        "replicate": 1,
+        "status": "estimated",
+        "elapsed_seconds": 0.015674365975428373
+      },
+      {
+        "replicate": 2,
+        "status": "estimated",
+        "elapsed_seconds": 0.01619485899573192
+      },
+      {
+        "replicate": 3,
+        "status": "estimated",
+        "elapsed_seconds": 0.01583593399845995
+      }
+    ],
+    "status": "fixed",
+    "construction_seconds": 7.869966793805361e-07
+  },
+  {
+    "scenario": "missed",
+    "policy": "weights",
+    "evaluations": [
+      {
+        "replicate": 0,
+        "status": "estimated",
+        "elapsed_seconds": 0.015992724016541615
+      },
+      {
+        "replicate": 1,
+        "status": "estimated",
+        "elapsed_seconds": 0.016601137001998723
+      },
+      {
+        "replicate": 2,
+        "status": "estimated",
+        "elapsed_seconds": 0.016213491006055847
+      },
+      {
+        "replicate": 3,
+        "status": "estimated",
+        "elapsed_seconds": 0.016212724993238226
+      }
+    ],
+    "status": "fitted",
+    "construction_seconds": 0.01564983298885636
+  },
+  {
+    "scenario": "missed",
+    "policy": "geometry_ce",
+    "evaluations": [
+      {
+        "replicate": 0,
+        "status": "estimated",
+        "elapsed_seconds": 0.01661801998852752
+      },
+      {
+        "replicate": 1,
+        "status": "estimated",
+        "elapsed_seconds": 0.016258960007689893
+      },
+      {
+        "replicate": 2,
+        "status": "estimated",
+        "elapsed_seconds": 0.01646298900595866
+      },
+      {
+        "replicate": 3,
+        "status": "estimated",
+        "elapsed_seconds": 0.016069856006652117
+      }
+    ],
+    "status": "fitted",
+    "construction_seconds": 0.06731440001749434
+  },
+  {
+    "scenario": "missed",
+    "policy": "geometry_second_moment",
+    "evaluations": [
+      {
+        "replicate": 0,
+        "status": "estimated",
+        "elapsed_seconds": 0.0162299060029909
+      },
+      {
+        "replicate": 1,
+        "status": "estimated",
+        "elapsed_seconds": 0.016178995982045308
+      },
+      {
+        "replicate": 2,
+        "status": "estimated",
+        "elapsed_seconds": 0.016255180002190173
+      },
+      {
+        "replicate": 3,
+        "status": "estimated",
+        "elapsed_seconds": 0.01626199099700898
+      }
+    ],
+    "status": "fitted",
+    "construction_seconds": 0.07669822100433521
+  },
+  {
+    "scenario": "heavy_tail",
+    "policy": "fixed",
+    "evaluations": [
+      {
+        "replicate": 0,
+        "status": "estimated",
+        "elapsed_seconds": 0.015804177994141355
+      },
+      {
+        "replicate": 1,
+        "status": "estimated",
+        "elapsed_seconds": 0.01551207501324825
+      },
+      {
+        "replicate": 2,
+        "status": "estimated",
+        "elapsed_seconds": 0.015639605990145355
+      },
+      {
+        "replicate": 3,
+        "status": "estimated",
+        "elapsed_seconds": 0.015877733007073402
+      }
+    ],
+    "status": "fixed",
+    "construction_seconds": 1.1580123100429773e-06
+  },
+  {
+    "scenario": "heavy_tail",
+    "policy": "weights",
+    "evaluations": [
+      {
+        "replicate": 0,
+        "status": "estimated",
+        "elapsed_seconds": 0.015413961024023592
+      },
+      {
+        "replicate": 1,
+        "status": "estimated",
+        "elapsed_seconds": 0.016101919987704605
+      },
+      {
+        "replicate": 2,
+        "status": "estimated",
+        "elapsed_seconds": 0.015565541019896045
+      },
+      {
+        "replicate": 3,
+        "status": "estimated",
+        "elapsed_seconds": 0.01594335600384511
+      }
+    ],
+    "status": "fitted",
+    "construction_seconds": 0.012272833992028609
+  },
+  {
+    "scenario": "heavy_tail",
+    "policy": "geometry_ce",
+    "evaluations": [
+      {
+        "replicate": 0,
+        "status": "estimated",
+        "elapsed_seconds": 0.015840173000469804
+      },
+      {
+        "replicate": 1,
+        "status": "estimated",
+        "elapsed_seconds": 0.01575385799515061
+      },
+      {
+        "replicate": 2,
+        "status": "estimated",
+        "elapsed_seconds": 0.016227138985414058
+      },
+      {
+        "replicate": 3,
+        "status": "estimated",
+        "elapsed_seconds": 0.015727221994893625
+      }
+    ],
+    "status": "fitted",
+    "construction_seconds": 0.05382759100757539
+  },
+  {
+    "scenario": "heavy_tail",
+    "policy": "geometry_second_moment",
+    "evaluations": [
+      {
+        "replicate": 0,
+        "status": "estimated",
+        "elapsed_seconds": 0.01626066502649337
+      },
+      {
+        "replicate": 1,
+        "status": "estimated",
+        "elapsed_seconds": 0.01629433801281266
+      },
+      {
+        "replicate": 2,
+        "status": "estimated",
+        "elapsed_seconds": 0.01671307100332342
+      },
+      {
+        "replicate": 3,
+        "status": "estimated",
+        "elapsed_seconds": 0.01595302499481477
+      }
+    ],
+    "status": "fitted",
+    "construction_seconds": 0.05147517900331877
+  }
+]
