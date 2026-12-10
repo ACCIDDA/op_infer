@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Group the documentation by task, expose existing qualification guides, and
+  replace stale planned-work claims with bounded integration/refit workflows.
+
 - Document and execute gated amortized design conditioning with independent-bank
   receipts, held-out isolation, size/weight refusals and separate preparation costs.
 

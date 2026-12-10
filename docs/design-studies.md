@@ -126,8 +126,10 @@ and rows are separate statements. The table does not certify gate power.
 Qualify the full pipeline on the intended model/design range before interpreting
 recovery. The tests exercise exact normal-normal refits and SciPy predictive
 scores, three-way outcomes, aligned units, nonfinite failures, powered-bank
-bookkeeping, shared-cohort replay, guarded resume and underpowered gates. LOO/PSIS
-recovery, automatic gate-driven retraining, replicate sizing, paired
+bookkeeping, shared-cohort replay, guarded resume and underpowered gates.
+[Unit PSIS/refit recovery](psis-recovery.md) can be composed separately; DesignStudy
+does not automatically perform that recovery. Automatic gate-driven retraining,
+replicate sizing, paired
 information-ordering diagnostics, Fisher screens and EVSI remain open scope.
 
 Plan the fixed cohort bank with native trade-study

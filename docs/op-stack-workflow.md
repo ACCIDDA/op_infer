@@ -39,18 +39,24 @@ underpowered for a calibration claim; use the coverage-planning guide to discuss
 replicate requirements for the chosen criterion. The native NumPyro and masked
 NPE examples exercise their own library and qualification boundaries.
 
-## Extensions worth developing
+## Continue with implemented workflows
 
-- A complete small example connecting compiled dynamics, statistical observations,
-  a native fitter and saved calibration artifacts, with an analytic control.
-- A paired fixed/adaptive/replay sensitivity example that separates numerical
-  error, simulation uncertainty and posterior approximation.
-- A hierarchical or unit-integrated-likelihood example once those interfaces
-  exist and pass independent qualification. Current independent priors and
-  fixed-partition Normal bins do not supply that implementation.
-- A cross-package environment and migration table covering released floors,
-  current releases, optional dependencies and provider compatibility.
+- [Compiled inference](compiled-inference.md) connects the model, numerical forward,
+  Normal observations, native NUTS and retained SBC artifacts. It distinguishes
+  the continuous analytic posterior from the discretized numerical target.
+- [Hierarchical qualification](hierarchical-qualification.md) provides two bounded
+  synthetic fitting controls; [hierarchical priors](hierarchical-priors.md) describes
+  the portable declarations and population observables.
+- [Raw importance integration](unit-integration.md) covers supplied nodes, local
+  proposals, frozen defensive mixtures and paired precision–cost records. Support,
+  normalization and proposal development remain explicit caller responsibilities.
+- [Unit refits](unit-refits.md) and [PSIS recovery](psis-recovery.md) retain the
+  original failed attempt alongside a qualified complementary refit. They concern
+  held-out prediction, not smoothing inner weights for evidence estimates.
+- [Static-field refinement](static-field-qualification.md) provides a spatial
+  point/integral control alongside the ODE examples.
 
-These are documentation and interface priorities. They do not promote planned
-inference algorithms, unsupported observation laws or a scientific application
-without its own validation.
+A successful synthetic control establishes its stated boundary. Applications
+still need numerical refinement, calibration and checks over their intended
+model and design range. Provider campaigns additionally need an exact compatible
+core/provider/framework combination; standalone core workflows need no provider.
