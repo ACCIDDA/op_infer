@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Bound Pages artifact visibility checks before deployment, matching the exact
+  uploaded ID and name while preserving immutable release documentation.
+
 ## [0.0.1] - 2026-12-10
 
 - Make worked vignettes prominent and present the checked exact Normal/SBC
