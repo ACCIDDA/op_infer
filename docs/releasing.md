@@ -8,6 +8,22 @@ The MIT `op-infer` core and GPL `flepimop2-op-infer` provider are separate
 release units. Their tags are `v0.0.1` and `flepimop2-op_infer-v0.0.1`.
 Publish the core first: the provider requires `op_infer[study]==0.0.1`.
 
+## GitHub source release without PyPI
+
+A core GitHub release and its exact-tag documentation can precede PyPI. After
+review, all local gates, hosted CI and merge to authoritative main, dispatch:
+
+```shell
+gh workflow run release.yaml --repo ACCIDDA/op_infer --ref main \
+  --field publish-target=none --field create-github-release=true \
+  --field deploy-docs=true
+```
+
+This creates the core source release and documentation; it uploads no package
+to PyPI or TestPyPI and creates no separate provider release. Verify the tag,
+source tree, documentation and Zenodo ingestion independently. Both distribution
+publications remain separate decisions.
+
 ## PyPI and ACCIDDA ownership
 
 Before publication, configure two distinct PyPI trusted publishers under ACCIDDA:

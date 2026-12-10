@@ -9,13 +9,13 @@ abstract: >-
   independent scalar or fixed-shaped iid priors and observation laws,
   calibration and design workflows, and native adapters for declared subsets
   of mature inference libraries, with a separately distributed flepimop2
-  provider.
+  GPL-3.0-or-later provider.
 authors:
   - family-names: Macdonald
     given-names: Joshua
     email: jmacdo16@jh.edu
 version: "0.0.1"
-date-released: "2026-12-09"
+date-released: "2026-12-10"
 license: MIT
 repository-artifact: "https://github.com/ACCIDDA/op_infer/releases/tag/v0.0.1"
 repository-code: "https://github.com/ACCIDDA/op_infer"

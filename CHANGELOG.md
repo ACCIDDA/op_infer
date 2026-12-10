@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.0.1] - 2026-12-10
+
 - Make worked vignettes prominent and present the checked exact Normal/SBC
   figure as a complete on-site walkthrough with interpretation and limitations.
 
@@ -45,10 +47,9 @@
   explicit `NumericalIntegrationError` becomes a failed numerical attempt; ordinary
   callback faults now propagate from the iid wrapper as well.
 
-## [0.0.1] - 2026-12-09
-
-Initial pre-alpha core and separately licensed provider candidates. Publication
-and archival ingestion remain subject to the release prerequisites.
+Initial pre-alpha MIT core source release. Core and provider PyPI publication
+remain pending; the GPL provider has no separate release. Verify archival
+ingestion independently of the source release.
 
 ### Qualification followups
 

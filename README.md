@@ -4,9 +4,11 @@
 [`op_system`](https://github.com/ACCIDDA/op_system) (model specification),
 [`op_engine`](https://github.com/ACCIDDA/op_engine) (simulation engines) and
 [`trade-study`](https://github.com/jcm-sci/trade-study) (experiment orchestration).
-The package is pre-alpha. Core and provider 0.0.1 candidates are prepared but
-unpublished. Use a pinned public source revision; no PyPI installation or archive
-release is implied. The [release guide](https://accidda.github.io/op_infer/dev/releasing/) records the process.
+The package is pre-alpha. The core GitHub source release uses tag `v0.0.1`.
+Core and provider PyPI publication remain pending. Install the tagged core with
+`pip install "op-infer @ git+https://github.com/ACCIDDA/op_infer.git@v0.0.1"`
+after that tag is available; use a pinned public commit before then.
+A GitHub release alone does not establish Zenodo ingestion. The [release guide](https://accidda.github.io/op_infer/dev/releasing/) records the process.
 
 [![CI](https://github.com/ACCIDDA/op_infer/actions/workflows/ci.yaml/badge.svg?branch=main)](https://github.com/ACCIDDA/op_infer/actions/workflows/ci.yaml)
 [![Docs](https://github.com/ACCIDDA/op_infer/actions/workflows/docs-pages.yml/badge.svg?branch=main)](https://accidda.github.io/op_infer/dev/)
@@ -26,8 +28,8 @@ release is implied. The [release guide](https://accidda.github.io/op_infer/dev/r
 
 The [development documentation](https://accidda.github.io/op_infer/dev/) follows
 public `main`, with task navigation, executable examples and API reference.
-Numeric release documentation and a stable `latest` alias will accompany the
-first publication. Record the source commit as well as the package version.
+The GitHub source release deploys numeric `0.0.1` documentation and its `latest`
+alias; these do not imply PyPI publication. Record the source commit as well as the package version.
 
 ## Implemented interfaces and limits
 
@@ -39,7 +41,7 @@ first publication. Record the source commit as well as the package version.
 - Optional native NumPyro NUTS and sbi 0.27/0.28 masked-cohort NPE, borrowed banks,
   exact-runtime checkpoints and guarded snapshots.
 - Supplied-node raw importance evaluation with persisted banks, bounded native
-  [bounded multistart/local Laplace construction](https://accidda.github.io/op_infer/dev/multistart-proposals/),
+  [multistart/local Laplace construction](https://accidda.github.io/op_infer/dev/multistart-proposals/),
   frozen defensive mixtures and paired precision–cost records.
 - Complete unit-complement refits, native PSIS and explicitly qualified recovery
   that retains failed attempts and conditioning identities.

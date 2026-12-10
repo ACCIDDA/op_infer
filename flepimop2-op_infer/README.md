@@ -7,12 +7,14 @@
 
 ## Install and choose documentation
 
-Core and provider source both declare `0.0.1`, but neither distribution is
-published. Use the same pinned public revision for both; the provider's exact
-core dependency is not publication evidence. From the repository root, run
+Core and provider source both declare `0.0.1`; neither distribution is published
+on PyPI. The core GitHub source release uses `v0.0.1`; the provider has no
+separate release. Use the same core tag or pinned public revision for both;
+the provider's exact core dependency is not publication evidence. From the repository root, run
 `just provider-sync` for the isolated provider development environment.
 [Development documentation](https://accidda.github.io/op_infer/dev/) follows
-public `main`; numeric release docs will follow the first publication.
+public `main`; numeric `0.0.1` docs and `latest` accompany the core GitHub
+source release independently of PyPI.
 
 Start with the [stack workflow](https://accidda.github.io/op_infer/dev/op-stack-workflow/),
 [capability index](https://accidda.github.io/op_infer/dev/capabilities/), and
@@ -23,8 +25,8 @@ calibration gate or design comparison scientifically adequate.
 ## Process operations
 
 This GPL-3.0-or-later provider registers `flepimop2.process.op_infer.InferProcess`.
-The MIT `op_infer` core imports no flepimop2 code. The provider is
-unreleased alongside the core; install both from the same checkout/revision.
+The MIT `op_infer` core imports no flepimop2 code. Install both from the same
+checkout/revision; the provider remains a separate, unreleased distribution.
 Provider tests cover public flepimop2 0.3.0 and a pinned upstream revision.
 
 | Operation | Project-supplied input | Provider/core output |
@@ -33,7 +35,7 @@ Provider tests cover public flepimop2 0.3.0 and a pinned upstream revision.
 | `design` | A complete core `DesignStudy` factory | Named study artifacts with cohort and failure accounting |
 | `calibrate` | Completed rank directory, exact IDs and independently supplied provenance | Aggregate/gate report outside the replicate directory |
 
-The [illustrated exact-normal example](https://github.com/ACCIDDA/op_infer/blob/main/docs/sbc-runner.md#illustrated-analytic-fixture)
+The [illustrated exact-normal example](https://accidda.github.io/op_infer/dev/normal-sbc-vignette/)
 shows the core SBC ledger and rank inputs behind these operations. Its
 64-replicate demonstration remains underpowered; provider execution does not
 change that statistical interpretation.
