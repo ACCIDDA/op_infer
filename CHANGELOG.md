@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Make worked vignettes prominent and present the checked exact Normal/SBC
+  figure as a complete on-site walkthrough with interpretation and limitations.
+
 - Fit bounded diagonal Gaussian proposal geometry and positive mixture weights
   through native SciPy on retained development banks, with original-law
   cross-entropy and second-moment objectives, work caps and complete refusals.
