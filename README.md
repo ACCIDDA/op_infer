@@ -113,3 +113,6 @@ Report suspected vulnerabilities through the
 ## Licence
 
 Core: MIT. Provider (`flepimop2-op_infer`): GPL-3.0-or-later, because it imports flepimop2.
+
+Read the [worked vignettes](https://accidda.github.io/op_infer/dev/worked-vignettes/)
+for on-site inputs, interpreted results and reproducible controls.

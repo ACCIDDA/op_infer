@@ -9,6 +9,9 @@ See the [release process](releasing.md), and start with the
 be created with the first published release; no stable `latest` tree is yet
 available.
 
+Read the [worked vignettes](worked-vignettes.md) for on-site models, figures,
+interpreted results and reproduction commands.
+
 ## Choose a workflow
 
 | Goal | Start here |
