@@ -125,7 +125,7 @@ doctest:
 # Requires the study extra; do not accept a skipped example as qualification.
 qualify-study:
 	uv run --no-sync python -c 'import trade_study'
-	uv run --no-sync pytest tests/test_documentation.py tests/test_sbc_runner.py tests/test_design_study.py tests/test_design_reading_policy.py tests/test_coverage.py tests/test_data_sbc.py tests/test_integration_study.py
+	uv run --no-sync pytest tests/test_documentation.py tests/test_sbc_runner.py tests/test_design_study.py tests/test_design_reading_policy.py tests/test_amortized_design.py tests/test_coverage.py tests/test_data_sbc.py tests/test_integration_study.py
 	just figures-check
 	just qualify-masked
 

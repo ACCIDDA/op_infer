@@ -135,3 +135,52 @@ Plan the fixed cohort bank with native trade-study
 `range(n)` to execution and summary. This plans worst-case marginal Wilson
 interval precision; it is not statistical power or a sequential stopping rule.
 Use the same independent cohort IDs for every paired design.
+
+## Reusing an amortized estimator
+
+A `fit` callback can condition an already trained estimator instead of optimizing
+one for every generated cohort. Prepare one frozen estimator per candidate and
+design before evaluation. Bind the weights, architecture, preprocessing, supported
+cohort sizes and training-bank identity into its `ArtifactReference`; bind its
+calibration/SBC evidence to that exact estimator and design in `DesignGate`.
+References declare identities; the package cannot authenticate the supplied
+weights or establish calibration from a hash. A changed network needs new
+calibration evidence. The callback must return the declared estimator reference;
+a different reference is a counted failed fit. Changed gate references also
+invalidate resume of an earlier study.
+
+Pass only `DesignObservation.training` to the conditioning network. Keep the
+training bank independent of evaluation cohorts, with separate addressed random
+streams and retained identities. Held-out observations belong only in the score callback.
+Refuse cohort sizes outside the network's training/qualification scope, or name a
+separately gated estimator for each size. Variable-size encoders require their own
+size and masking qualification; an accepting Python signature does not supply it.
+
+Run the complete synthetic example:
+
+```sh
+uv run --extra study python examples/amortized_design.py /tmp/amortized-design
+```
+
+It reuses the exact normal-normal conditioning map as a stand-in for a network.
+Eight independent units each have their own latent mean, four fitting observations
+and one held-out observation; predictive score units are therefore independent.
+There is no neural training. A separately addressed synthetic bank illustrates
+bank provenance but does not train this map. Independent Gaussian conditioning
+controls bind toy gate evidence to the map, bank and source. These controls make
+no claim about applied SBC or learned-estimator quality. The example retains bank
+arrays, control receipts, all cohort outcomes and a separate compute-cost file.
+Its tests exercise changed weights, invalid sizes, held-out isolation, nonfinite
+control refusal and immutable preparation records. Existing output/preparation
+directories are refused before any file is overwritten.
+
+Pay training, preprocessing and calibration costs once per design/model; retain
+those costs separately from per-cohort conditioning/scoring costs, including
+failed attempts. `DesignDefinition.cost` is experimental burden, not compute. The
+example records measured one-time bank/control preparation and zero training
+seconds because it uses a closed-form map. Per-cohort conditioning/scoring costs are not measured by this example; its
+preparation timing does not estimate the training cost of a real network.
+The design cost of 32 counts fitting observations and excludes the eight
+validation observations. For native sbi fits,
+reuse the adapter's bank/checkpoint/provenance records and retain the effective
+bank and runtime identities rather than inventing a second training protocol.
