@@ -345,6 +345,24 @@
         
       
       
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design studies
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
       <a href="./" class="md-nav__link md-nav__link--active">
         
   
@@ -361,6 +379,36 @@
   
 
       </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#declared-comparison-readers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Declared comparison readers
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -1196,6 +1244,25 @@
     
   
   
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#declared-comparison-readers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Declared comparison readers
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
 </nav>
                   </div>
                 </div>
@@ -1245,6 +1312,68 @@ indistinguishable. <code>threshold_se</code> is prespecified. This is a reading 
 operating characteristics measured by repeated independent cohorts; it does not
 claim an exact test level. Nonfinite scores/arithmetic and fewer than two units
 produce a failed contrast. No bad unit is discarded.</p>
+<h2 id="declared-comparison-readers">Declared comparison readers</h2>
+<p>Pass <code>reading_policy=DesignReadingPolicy(reference, settings, read)</code> to use a
+prespecified comparison rule. The callback receives generator-side and
+alternative-side <code>UnitPredictiveScores</code>, a fresh settings dictionary, and a
+<code>DesignReadingContext</code> containing design/model names and the planned cohort ID.
+Both score vectors reach the reader in generator unit-ID order as detached,
+read-only NumPy copies.
+Native target/unit validation, complete paired moments and failure accounting
+run first. A failed native contrast skips the reader and cannot become a win.
+The callback returns <code>DesignReading(outcome, diagnostics)</code>; the study retains its
+own paired mean, SE and unit counts, plus the reader's finite JSON diagnostics.
+A winner must agree with the sign of the oriented paired score difference.
+Malformed/nonfinite output and reader exceptions become retained failed
+contrasts, with native moments and diagnostic error metadata.</p>
+<p>The artifact reference identifies the declared reader bytes; it does not
+authenticate the callable or certify its statistical properties. Include actual
+callback source, external audit artifacts and settings in caller provenance.
+Settings are deeply detached and canonicalized at construction. Their returned
+copies cannot mutate the policy. The manifest binds the reader reference and
+settings, so changing either refuses resume. With <code>reading_policy=None</code>, the
+previous manifest and record contracts are unchanged, including resume of actual
+pre-change artifacts.</p>
+<p>The executable <a href="https://github.com/ACCIDDA/op_infer/blob/main/examples/design_reading_policy.py">known-law example</a>
+reuses <code>compare.three_valued_contrast</code> instead of reimplementing bounds:</p>
+<table>
+<thead>
+<tr>
+<th>Native reading</th>
+<th>Example study outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Separated with an available required audit</td>
+<td>Generator or alternative, following the native orientation</td>
+</tr>
+<tr>
+<td>Tied with an available required audit</td>
+<td>Indistinguishable under the declared bounds; no equivalence claim</td>
+</tr>
+<tr>
+<td>Borderline</td>
+<td>Failed/unavailable decision, with the raw borderline reading retained</td>
+</tr>
+<tr>
+<td>Not assessable, or absent required audit</td>
+<td>Failed; never an indistinguishable result</td>
+</tr>
+</tbody>
+</table>
+<p>The example has known normal means (point-mass parameter priors), proper iid
+held-out log scores and synthetic injected audit flags. It demonstrates records
+and orchestration; the flags are not measured Monte Carlo stability evidence or
+applied calibration. It retains one failed audit, one absent audit and one
+missing planned cohort per generator:</p>
+<pre><code class="language-sh">python examples/design_reading_policy.py NEW_DIRECTORY
+</code></pre>
+<p>Custom readers change only paired comparison reading. The existing joint rule
+and confusion-table winner tie-break below remain fixed. A reader does not
+provide a custom joint selection policy or automatically implement a consumer's
+registered scientific decision. In particular, required audits, thresholds and
+multiplicity must be declared by that consumer and independently qualified.</p>
 <p><code>study.run(directory, replicate_ids=[...], seed=..., n_jobs=...)</code> writes one
 record per design/generating-model/cohort, including per-alternative contrasts,
 unit scores and fit diagnostics. Separate processes can run disjoint ID shards.
