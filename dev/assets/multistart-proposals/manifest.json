@@ -1,0 +1,30 @@
+{
+  "source_sha256": "37d3a351a9e06a7c6955f3b3e85b5419b67f185e66f97a91a41d981e405e58ff",
+  "data_sha256": "fd8304d6ecc268517863acc3b6f89665e8b618365b10c9322447f7101e552b45",
+  "sources": [
+    "illustrate_multistart.py",
+    "multistart_proposals.py",
+    "laplace.py",
+    "narrow-complete.npz",
+    "narrow-missed.npz",
+    "separated-complete.npz",
+    "separated-missed.npz",
+    "unequal-complete.npz",
+    "unequal-missed.npz",
+    "native-report.json",
+    "native-source.json",
+    "refusal-and-saddle.json",
+    "native-plan.json",
+    "native-attempts.json",
+    "native-result.json"
+  ],
+  "rendered_with": {
+    "numpy": "2.5.5",
+    "matplotlib": "3.11.2"
+  },
+  "exports": {
+    "figure.svg": "6d8de101aab94a408c4315eba575679279612a83ea7c1f642382ab7b00748966",
+    "figure.pdf": "a9c24a1d005ee9e905f4916b29a7b63a7c40b10c62aad79c943d3925afaad510",
+    "data.json": "fd8304d6ecc268517863acc3b6f89665e8b618365b10c9322447f7101e552b45"
+  }
+}
