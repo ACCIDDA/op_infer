@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Allow declared DesignStudy comparison readers with immutable artifact/settings
+  provenance, native complete-unit validation and retained reader failures. Keep
+  the default manifest/resume contract and joint/confusion rule unchanged. Add an
+  executable native three-valued-reader example with complete planned counts.
+
 - Assess paired complete-evaluation precision and charged costs through native
   trade-study, retaining planned failures, conditional denominators and separate
   iid/RQMC/deterministic panels (#102).

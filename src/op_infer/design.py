@@ -17,9 +17,9 @@ import json
 import math
 import os
 import re
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Literal
+from typing import TYPE_CHECKING, Any, Literal, cast
 
 import numpy as np
 
@@ -41,6 +41,9 @@ __all__ = [
     "DesignFit",
     "DesignGate",
     "DesignObservation",
+    "DesignReading",
+    "DesignReadingContext",
+    "DesignReadingPolicy",
     "DesignStudy",
 ]
 
@@ -86,6 +89,198 @@ class DesignFit:
     estimator: ArtifactReference
     adequate: bool
     diagnostics: Mapping[str, Any]
+
+
+@dataclass(frozen=True)
+class DesignReadingContext:
+    """Names and planned cohort address for one oriented paired reading."""
+
+    design: str
+    generator: str
+    alternative: str
+    replicate_id: int
+
+
+@dataclass(frozen=True)
+class DesignReading:
+    """A declared reader's verdict and finite JSON diagnostics.
+
+    ``failed`` includes unavailable audits and unresolved/borderline readings.
+    ``indistinguishable`` is a reading under declared bounds, not equivalence.
+    Native mean/SE/unit counts are supplied by the study, not replaced here.
+    """
+
+    outcome: Literal["generator", "alternative", "indistinguishable", "failed"]
+    diagnostics: Mapping[str, Any]
+
+
+def _finite_json(value: object) -> str:
+    """Canonicalize detached primitive JSON, refusing ambiguous keys/nonfinite data.
+
+    Returns:
+        A stable finite JSON encoding.
+
+    Raises:
+        TypeError: Data contain a nonprimitive value or a nonstring object key.
+        ValueError: Data are cyclic or contain nonfinite values.
+    """
+    encoded = json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
+
+    def check(item: object) -> None:
+        if isinstance(item, dict):
+            if any(not isinstance(key, str) for key in item):
+                msg = "Reading JSON object keys must be strings"
+                raise TypeError(msg)
+            for child in item.values():
+                check(child)
+        elif isinstance(item, list):
+            for child in item:
+                check(child)
+        elif item is not None and type(item) not in {bool, int, float, str}:
+            msg = "Reading data must contain primitive JSON values"
+            raise TypeError(msg)
+
+    check(value)
+    return encoded
+
+
+@dataclass(frozen=True, init=False)
+class DesignReadingPolicy:
+    """Bind a caller-owned reading callback to an artifact and frozen JSON settings.
+
+    The reference identifies declared callback bytes; this record does not
+    authenticate a Python callable or establish its statistical adequacy.
+    Settings are detached at construction and fresh copies reach each callback.
+    A changed reference/settings changes the study's immutable resume contract.
+    """
+
+    reference: ArtifactReference
+    read: Callable[
+        [
+            UnitPredictiveScores,
+            UnitPredictiveScores,
+            Mapping[str, Any],
+            DesignReadingContext,
+        ],
+        DesignReading,
+    ] = field(compare=False, repr=False)
+    _settings_json: str = field(repr=False)
+
+    def __init__(
+        self,
+        reference: ArtifactReference,
+        settings: Mapping[str, Any],
+        read: Callable[
+            [
+                UnitPredictiveScores,
+                UnitPredictiveScores,
+                Mapping[str, Any],
+                DesignReadingContext,
+            ],
+            DesignReading,
+        ],
+    ) -> None:
+        """Snapshot a declared callback contract without executing it.
+
+        Raises:
+            TypeError: Callback/settings are not valid primitive JSON contracts.
+            ValueError: Settings contain nonfinite/cyclic data or an invalid reference.
+        """
+        if not callable(read):
+            msg = "Reading policy requires a callable reader"
+            raise TypeError(msg)
+        object.__setattr__(
+            self, "reference", ArtifactReference.model_validate(reference)
+        )
+        object.__setattr__(self, "_settings_json", _finite_json(dict(settings)))
+        object.__setattr__(self, "read", read)
+
+    @property
+    def settings(self) -> dict[str, Any]:
+        """Return a fresh detached copy of the declared settings."""
+        return cast("dict[str, Any]", json.loads(self._settings_json))
+
+    def contract(self) -> dict[str, Any]:
+        """Return detached identity metadata, without serializing executable code."""
+        return {
+            "reference": self.reference.model_dump(mode="json"),
+            "settings": self.settings,
+        }
+
+
+def _reading_diagnostics(reading: DesignReading, mean: float) -> dict[str, Any]:
+    """Check a reader verdict and return detached finite diagnostics.
+
+    Returns:
+        The primitive diagnostic snapshot.
+
+    Raises:
+        TypeError: The reader result or diagnostic contract is malformed.
+        ValueError: A winner reverses orientation or diagnostics are nonfinite.
+    """
+    if not isinstance(reading, DesignReading) or reading.outcome not in {
+        "generator",
+        "alternative",
+        "indistinguishable",
+        "failed",
+    }:
+        msg = "Reader must return a valid DesignReading"
+        raise TypeError(msg)
+    if (reading.outcome == "generator" and mean <= 0) or (
+        reading.outcome == "alternative" and mean >= 0
+    ):
+        msg = "Reader winner contradicts the oriented paired score difference"
+        raise ValueError(msg)
+    return cast("dict[str, Any]", json.loads(_finite_json(dict(reading.diagnostics))))
+
+
+def _read_contrast(
+    left: UnitPredictiveScores,
+    right: UnitPredictiveScores,
+    policy: DesignReadingPolicy | None,
+    context: DesignReadingContext,
+    threshold_se: float,
+) -> dict[str, Any]:
+    """Apply a declared reader after the native complete-unit validation.
+
+    Returns:
+        Native score moments/counts and a failure-safe, oriented verdict.
+    """
+    base = paired_predictive_contrast(left, right, threshold_se=threshold_se)
+    record = asdict(base)
+    if policy is None:
+        return record
+    record["reading_policy"] = policy.contract()
+    if base.outcome == "failed" or base.mean_delta is None or base.se_delta is None:
+        record["outcome"] = "failed"
+        record["reader_skipped"] = "invalid native paired scores"
+        return record
+    reading = None
+    try:
+
+        def snapshot(scores: UnitPredictiveScores) -> UnitPredictiveScores:
+            positions = {unit: index for index, unit in enumerate(scores.unit_ids)}
+            values = np.asarray(scores.values, dtype=float)[
+                [positions[unit] for unit in left.unit_ids]
+            ]
+            values.flags.writeable = False
+            return UnitPredictiveScores(
+                values, tuple(left.unit_ids), scores.target, scores.unit_kind
+            )
+
+        reading = policy.read(snapshot(left), snapshot(right), policy.settings, context)
+        record["reader_diagnostics"] = _reading_diagnostics(reading, base.mean_delta)
+        record["outcome"] = reading.outcome
+        if reading.outcome == "failed":
+            record["reason"] = "Declared reader returned failed/unavailable"
+    except Exception as error:  # noqa: BLE001 - retained planned reader failures
+        record.update(
+            outcome="failed",
+            reason=f"Reader {type(error).__name__}: {error}",
+            reader_error={"type": type(error).__name__, "message": str(error)},
+            raw_reader_output=repr(reading),
+        )
+    return record
 
 
 @dataclass(frozen=True)
@@ -282,10 +477,12 @@ class _DesignWorld:
             scores[model] = scored
             diagnostics[model] = dict(fitted.diagnostics)
         contrasts = {
-            model: asdict(
-                paired_predictive_contrast(
-                    scores[generator], scored, threshold_se=self.study.threshold_se
-                )
+            model: _read_contrast(
+                scores[generator],
+                scored,
+                self.study.reading_policy,
+                DesignReadingContext(design, generator, model, index),
+                self.study.threshold_se,
             )
             for model, scored in scores.items()
             if model != generator
@@ -345,13 +542,20 @@ class DesignStudy:
     gates: Mapping[tuple[str, str], DesignGate]
     provenance: Provenance
     threshold_se: float = 2.0
+    reading_policy: DesignReadingPolicy | None = None
 
     def __post_init__(self) -> None:
         """Validate the complete model/design/gate bank before simulation.
 
         Raises:
             ValueError: The prespecified design contract is incomplete or invalid.
+            TypeError: The optional reading policy has an invalid type.
         """
+        if self.reading_policy is not None and not isinstance(
+            self.reading_policy, DesignReadingPolicy
+        ):
+            msg = "reading_policy must be a DesignReadingPolicy or None"
+            raise TypeError(msg)
         names = (*self.models, *self.designs)
         if (
             len(self.models) < 2
@@ -402,6 +606,8 @@ class DesignStudy:
                 for (d, m), g in self.gates.items()
             },
         }
+        if self.reading_policy is not None:
+            contract["reading_policy"] = self.reading_policy.contract()
         return _require_manifest(directory, contract, filename="design-manifest.meta")
 
     def run(

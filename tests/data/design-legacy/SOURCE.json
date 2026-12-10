@@ -1,0 +1,7 @@
+{
+  "commit": "b502b3be048945b71a097a36f4c822f9e5930cbc",
+  "producer": "Actual pre-change DesignStudy execution",
+  "command": "_study().run(output, replicate_ids=[0], seed=7)",
+  "design_source_sha256": "1fb75608b2f9302cfbf6a665e2c2b399e3935603d6482d0dae3fa456eca12d63",
+  "input": "Synthetic conjugate normal fixture from tests/test_design_study.py"
+}

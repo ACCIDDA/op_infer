@@ -304,11 +304,18 @@ jobs:
       - name: 'Run the actual orchestration dependency'
         run: |
           uv run --no-sync python -c 'import trade_study'
-          uv run --no-sync pytest tests/test_documentation.py tests/test_sbc_runner.py tests/test_design_study.py tests/test_coverage.py tests/test_masked_sbc.py
+          uv run --no-sync pytest tests/test_documentation.py tests/test_sbc_runner.py tests/test_design_study.py tests/test_design_reading_policy.py tests/test_coverage.py tests/test_masked_sbc.py
           uv run --no-sync pytest tests/test_structural_artifacts.py::test_sbc_bank_resume_refuses_a_changed_structural_model tests/test_structural_artifacts.py::test_design_selection_records_keep_model_identity
           uv run --no-sync python examples/normal_sbc.py "$RUNNER_TEMP/normal-sbc"
           uv run --no-sync python examples/illustrate_normal_sbc.py --check
           uv run --no-sync python examples/masked_normal_sbc.py "$RUNNER_TEMP/masked-sbc"
+          uv run --no-sync python examples/design_reading_policy.py "$RUNNER_TEMP/design-reading-policy"
+      - name: 'Retain declared-reader raw records'
+        if: 'always()'
+        uses: 'actions/upload-artifact@v7'
+        with:
+          name: 'design-reading-policy-${{ matrix.dependencies }}'
+          path: '${{ runner.temp }}/design-reading-policy'
   core:
     name: 'Core (${{ matrix.python-version }})'
     runs-on: 'ubuntu-latest'
