@@ -50,6 +50,8 @@
     
       <link rel="stylesheet" href="../assets/_mkdocstrings.css">
     
+      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    
     <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -911,6 +913,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../trained-npe-design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Trained NPE design reuse
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../hierarchical-qualification/" class="md-nav__link">
         
   
@@ -1327,6 +1357,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../predictive-recovery-workflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Predictive recovery workflow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../unit-refits/" class="md-nav__link">
         
   
@@ -1485,6 +1543,34 @@
 
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../evidence-integration-workflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evidence integration workflow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
             
               
                 
@@ -2002,10 +2088,12 @@ NPE examples exercise their own library and qualification boundaries.</p>
 <li><a href="../hierarchical-qualification/">Hierarchical qualification</a> provides two bounded
   synthetic fitting controls; <a href="../hierarchical-priors/">hierarchical priors</a> describes
   the portable declarations and population observables.</li>
-<li><a href="../unit-integration/">Raw importance integration</a> covers supplied nodes, local
+<li><a href="../evidence-integration-workflow/">Evidence integration workflow</a> and
+  <a href="../unit-integration/">raw importance integration</a> covers supplied nodes, local
   proposals, frozen defensive mixtures and paired precision–cost records. Support,
   normalization and proposal development remain explicit caller responsibilities.</li>
-<li><a href="../unit-refits/">Unit refits</a> and <a href="../psis-recovery/">PSIS recovery</a> retain the
+<li><a href="../predictive-recovery-workflow/">Predictive recovery workflow</a>,
+  <a href="../unit-refits/">unit refits</a> and <a href="../psis-recovery/">PSIS recovery</a> retain the
   original failed attempt alongside a qualified complementary refit. They concern
   held-out prediction, not smoothing inner weights for evidence estimates.</li>
 <li><a href="../static-field-qualification/">Static-field refinement</a> provides a spatial
@@ -2015,6 +2103,12 @@ NPE examples exercise their own library and qualification boundaries.</p>
 still need numerical refinement, calibration and checks over their intended
 model and design range. Provider campaigns additionally need an exact compatible
 core/provider/framework combination; standalone core workflows need no provider.</p>
+<p>For a concrete observation-design decision using all four packages, run the
+<a href="https://github.com/jcm-sci/trade-study/blob/main/examples/model_to_decision.py">small analytic control</a>.
+It keeps assay burden separate from compute cost and freezes the preference
+before an independent evaluation bank. The <a href="../trained-npe-design/">trained NPE companion</a>
+separately demonstrates actual learned-map reuse with its design gate closed
+until powered calibration is available.</p>
 
 
 
@@ -2068,6 +2162,12 @@ core/provider/framework combination; standalone core workflows need no provider.
     
     
       <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+      
+        <script src="../javascripts/katex.js"></script>
       
     
   </body>

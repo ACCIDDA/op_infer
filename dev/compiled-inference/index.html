@@ -50,6 +50,8 @@
     
       <link rel="stylesheet" href="../assets/_mkdocstrings.css">
     
+      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    
     <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -900,6 +902,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../trained-npe-design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Trained NPE design reuse
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../hierarchical-qualification/" class="md-nav__link">
         
   
@@ -1316,6 +1346,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../predictive-recovery-workflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Predictive recovery workflow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../unit-refits/" class="md-nav__link">
         
   
@@ -1474,6 +1532,34 @@
 
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../evidence-integration-workflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evidence integration workflow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
             
               
                 
@@ -1911,12 +1997,24 @@
 <h1 id="compiled-inference-with-an-independent-analytic-control">Compiled inference with an independent analytic control</h1>
 <p>The executable <code>examples/compiled_inference.py</code> joins the public compiler,
 fixed-step engine adapter, declared prior and observation law, native NumPyro
-NUTS and the existing SBC artifact runner. Run it in a new directory:</p>
+NUTS and the existing SBC artifact runner. The original qualification retains
+engine 0.10.0/system 0.11.0 as a historical baseline. Run that recipe in a new directory:</p>
 <pre><code class="language-shell">uv sync --dev --extra op --extra numpyro --extra study
 uv pip install 'op-engine==0.10.0' 'op-system==0.11.0'
 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 JAX_PLATFORMS=cpu \
 uv run --no-sync python examples/compiled_inference.py compiled-control
 </code></pre>
+<p>For the separately checked current released pair, retain the source checkout and
+replace only the explicit wheel-install step:</p>
+<pre><code class="language-shell">uv pip install 'op-engine==0.10.1' 'op-system==0.12.0'
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 JAX_PLATFORMS=cpu \
+uv run --no-sync python examples/compiled_inference.py compiled-control-current
+</code></pre>
+<p>The current-pair control used Python 3.12, JAX/JAXlib 0.12.1, NumPyro 0.22.0
+and CPU float64. Numerical refinement passed and all eight addressed native fits
+completed. The small SBC bank remains underpowered in both lanes. These receipts
+do not qualify all provider/framework combinations or every available backend.
+Keep the exact source commit and dependency freeze beside each separate output.</p>
 <p>The synthetic state satisfies <code>dx/dt = -rate*x</code>, with <code>x(0) = amplitude</code>.
 The physical observation is <code>x</code> at five fixed times, measured independently
 with Normal noise of standard deviation 0.2. The amplitude prior is Normal(0,1).
@@ -2024,6 +2122,12 @@ fit diagnostics and the calibration design before making scientific claims.</p>
     
     
       <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+      
+        <script src="../javascripts/katex.js"></script>
       
     
   </body>
