@@ -1976,6 +1976,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#github-source-release-without-pypi" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GitHub source release without PyPI
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#pypi-and-accidda-ownership" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2089,6 +2100,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#github-source-release-without-pypi" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GitHub source release without PyPI
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#pypi-and-accidda-ownership" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2156,6 +2178,17 @@ claims. Reserved extras and placeholder modules remain planned work.</p>
 <p>The MIT <code>op-infer</code> core and GPL <code>flepimop2-op-infer</code> provider are separate
 release units. Their tags are <code>v0.0.1</code> and <code>flepimop2-op_infer-v0.0.1</code>.
 Publish the core first: the provider requires <code>op_infer[study]==0.0.1</code>.</p>
+<h2 id="github-source-release-without-pypi">GitHub source release without PyPI</h2>
+<p>A core GitHub release and its exact-tag documentation can precede PyPI. After
+review, all local gates, hosted CI and merge to authoritative main, dispatch:</p>
+<pre><code class="language-shell">gh workflow run release.yaml --repo ACCIDDA/op_infer --ref main \
+  --field publish-target=none --field create-github-release=true \
+  --field deploy-docs=true
+</code></pre>
+<p>This creates the core source release and documentation; it uploads no package
+to PyPI or TestPyPI and creates no separate provider release. Verify the tag,
+source tree, documentation and Zenodo ingestion independently. Both distribution
+publications remain separate decisions.</p>
 <h2 id="pypi-and-accidda-ownership">PyPI and ACCIDDA ownership</h2>
 <p>Before publication, configure two distinct PyPI trusted publishers under ACCIDDA:</p>
 <table>
