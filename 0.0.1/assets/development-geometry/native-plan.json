@@ -1,0 +1,37 @@
+{
+  "source_sha256": "cae2d80618549b54122d86c83aa10ea650356d5930730ad79cd6656d2804bca1",
+  "geometry_sha256": "fe652efcd2557a3711f76bd789fd91fdc6da76a5693913a0f6a2e6e724eafc39",
+  "runtime": {
+    "python": "3.12.14",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "op-infer": "0.0.1"
+  },
+  "source_modules": {
+    "proposal_geometry.py": "fe652efcd2557a3711f76bd789fd91fdc6da76a5693913a0f6a2e6e724eafc39",
+    "mixtures.py": "f7f048dadd5b22de1867ad548a855807acc202fa6c6d2ac041ac357f9e82d624",
+    "integration.py": "f47dbafd8440c32dd75950bc1a21230f95ef2c5b437312fcc4f4d3db95ddedb1"
+  },
+  "scenarios": [
+    "normal",
+    "unequal",
+    "missed",
+    "heavy_tail"
+  ],
+  "policies": [
+    "fixed",
+    "weights",
+    "geometry_ce",
+    "geometry_second_moment"
+  ],
+  "development_draws": 1000,
+  "evaluation_draws": 2048,
+  "evaluation_replicates": 4,
+  "planned_evaluation_banks": 64,
+  "maxiter": 100,
+  "max_geometry_objective_calls": 800,
+  "streams": "independent scenario/development/evaluation/policy/replicate",
+  "stopping": "fixed work; no empirical MCSE stopping",
+  "all_integrals": 1.0,
+  "comparison": "equal final evaluation counts; fitting costs differ; not a matched-total-cost ranking"
+}
