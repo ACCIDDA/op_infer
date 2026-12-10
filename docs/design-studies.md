@@ -37,6 +37,57 @@ operating characteristics measured by repeated independent cohorts; it does not
 claim an exact test level. Nonfinite scores/arithmetic and fewer than two units
 produce a failed contrast. No bad unit is discarded.
 
+## Declared comparison readers
+
+Pass `reading_policy=DesignReadingPolicy(reference, settings, read)` to use a
+prespecified comparison rule. The callback receives generator-side and
+alternative-side `UnitPredictiveScores`, a fresh settings dictionary, and a
+`DesignReadingContext` containing design/model names and the planned cohort ID.
+Both score vectors reach the reader in generator unit-ID order as detached,
+read-only NumPy copies.
+Native target/unit validation, complete paired moments and failure accounting
+run first. A failed native contrast skips the reader and cannot become a win.
+The callback returns `DesignReading(outcome, diagnostics)`; the study retains its
+own paired mean, SE and unit counts, plus the reader's finite JSON diagnostics.
+A winner must agree with the sign of the oriented paired score difference.
+Malformed/nonfinite output and reader exceptions become retained failed
+contrasts, with native moments and diagnostic error metadata.
+
+The artifact reference identifies the declared reader bytes; it does not
+authenticate the callable or certify its statistical properties. Include actual
+callback source, external audit artifacts and settings in caller provenance.
+Settings are deeply detached and canonicalized at construction. Their returned
+copies cannot mutate the policy. The manifest binds the reader reference and
+settings, so changing either refuses resume. With `reading_policy=None`, the
+previous manifest and record contracts are unchanged, including resume of actual
+pre-change artifacts.
+
+The executable [known-law example](https://github.com/ACCIDDA/op_infer/blob/main/examples/design_reading_policy.py)
+reuses `compare.three_valued_contrast` instead of reimplementing bounds:
+
+| Native reading | Example study outcome |
+| --- | --- |
+| Separated with an available required audit | Generator or alternative, following the native orientation |
+| Tied with an available required audit | Indistinguishable under the declared bounds; no equivalence claim |
+| Borderline | Failed/unavailable decision, with the raw borderline reading retained |
+| Not assessable, or absent required audit | Failed; never an indistinguishable result |
+
+The example has known normal means (point-mass parameter priors), proper iid
+held-out log scores and synthetic injected audit flags. It demonstrates records
+and orchestration; the flags are not measured Monte Carlo stability evidence or
+applied calibration. It retains one failed audit, one absent audit and one
+missing planned cohort per generator:
+
+```sh
+python examples/design_reading_policy.py NEW_DIRECTORY
+```
+
+Custom readers change only paired comparison reading. The existing joint rule
+and confusion-table winner tie-break below remain fixed. A reader does not
+provide a custom joint selection policy or automatically implement a consumer's
+registered scientific decision. In particular, required audits, thresholds and
+multiplicity must be declared by that consumer and independently qualified.
+
 `study.run(directory, replicate_ids=[...], seed=..., n_jobs=...)` writes one
 record per design/generating-model/cohort, including per-alternative contrasts,
 unit scores and fit diagnostics. Separate processes can run disjoint ID shards.
