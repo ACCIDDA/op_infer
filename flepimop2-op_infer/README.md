@@ -1,5 +1,27 @@
 # flepimop2-op_infer
 
+[![Core/provider CI](https://github.com/ACCIDDA/op_infer/actions/workflows/ci.yaml/badge.svg?branch=main)](https://github.com/ACCIDDA/op_infer/actions/workflows/ci.yaml)
+[![Docs](https://github.com/ACCIDDA/op_infer/actions/workflows/docs-pages.yml/badge.svg?branch=main)](https://accidda.github.io/op_infer/dev/)
+[![Status: unpublished](https://img.shields.io/badge/status-unpublished-orange)](https://accidda.github.io/op_infer/dev/releasing/)
+[![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](https://github.com/ACCIDDA/op_infer/blob/main/flepimop2-op_infer/LICENSE)
+
+## Install and choose documentation
+
+Core and provider source both declare `0.0.1`, but neither distribution is
+published. Use the same pinned public revision for both; the provider's exact
+core dependency is not publication evidence. From the repository root, run
+`just provider-sync` for the isolated provider development environment.
+[Development documentation](https://accidda.github.io/op_infer/dev/) follows
+public `main`; numeric release docs will follow the first publication.
+
+Start with the [stack workflow](https://accidda.github.io/op_infer/dev/op-stack-workflow/),
+[capability index](https://accidda.github.io/op_infer/dev/capabilities/), and
+[contributor checks](https://github.com/ACCIDDA/op_infer/blob/main/CONTRIBUTING.md).
+The process provider composes caller-owned callbacks; it does not make a fit,
+calibration gate or design comparison scientifically adequate.
+
+## Process operations
+
 This GPL-3.0-or-later provider registers `flepimop2.process.op_infer.InferProcess`.
 The MIT `op_infer` core imports no flepimop2 code. The provider is
 unreleased alongside the core; install both from the same checkout/revision.
