@@ -1,0 +1,18 @@
+| Target / policy | Banks | Fit calls | Fit seconds | Evaluation seconds |
+| --- | ---: | ---: | ---: | ---: |
+| normal / fixed | 4/4 | 0 | 0.0000 | 0.0633 |
+| normal / weights | 4/4 | 6 | 0.0105 | 0.0614 |
+| normal / geometry_ce | 4/4 | 47 | 0.0568 | 0.0623 |
+| normal / geometry_second_moment | 4/4 | 53 | 0.0701 | 0.0634 |
+| unequal / fixed | 4/4 | 0 | 0.0000 | 0.0681 |
+| unequal / weights | 4/4 | 29 | 0.0186 | 0.0670 |
+| unequal / geometry_ce | 4/4 | 107 | 0.1867 | 0.0667 |
+| unequal / geometry_second_moment | 4/4 | 117 | 0.2142 | 0.0664 |
+| missed / fixed | 4/4 | 0 | 0.0000 | 0.0636 |
+| missed / weights | 4/4 | 26 | 0.0156 | 0.0650 |
+| missed / geometry_ce | 4/4 | 58 | 0.0673 | 0.0654 |
+| missed / geometry_second_moment | 4/4 | 58 | 0.0767 | 0.0649 |
+| heavy_tail / fixed | 4/4 | 0 | 0.0000 | 0.0628 |
+| heavy_tail / weights | 4/4 | 13 | 0.0123 | 0.0630 |
+| heavy_tail / geometry_ce | 4/4 | 46 | 0.0538 | 0.0635 |
+| heavy_tail / geometry_second_moment | 4/4 | 37 | 0.0515 | 0.0652 |

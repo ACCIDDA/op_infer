@@ -11,7 +11,7 @@
         <link rel="canonical" href="https://accidda.github.io/op_infer/dev/evidence-integration-workflow/">
       
       
-        <link rel="prev" href="../multistart-proposals/">
+        <link rel="prev" href="../development-geometry/">
       
       
         <link rel="next" href="../unit-integration/">
@@ -1496,6 +1496,34 @@
                 
   
   
+  
+  
+    <li class="md-nav__item">
+      <a href="../development-geometry/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Development-only Geometry Fitting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
     
   
   
@@ -2104,6 +2132,8 @@ and intended support.</p>
 <p>Inspect the saved source/dependency, construction, development and frozen-mixture
 artifacts before the evaluation summary. Proposal-training cost is part of the
 comparison even if the final integrator only sees a frozen proposal.</p>
+<p>For a worked comparison of weight-only and geometry fitting, including known
+missed-mode and heavy-tail failures, see <a href="../development-geometry/">development-only geometry fitting</a>.</p>
 <h2 id="separate-node-generation-from-evaluation">Separate node generation from evaluation</h2>
 <pre><code class="language-sh">uv run --no-sync python examples/supplied_importance_nodes.py --directory NEW-nodes
 </code></pre>
