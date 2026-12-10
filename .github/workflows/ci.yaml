@@ -174,10 +174,12 @@ jobs:
           tool: 'just'
       - run: 'uv sync --dev --extra diagnostics'
       - if: matrix.dependencies == 'minimum-diagnostics'
-        run: "uv pip install 'arviz-stats==1.0.0' 'numpy==2.0.0'"
+        run: "uv pip install 'arviz-stats==1.0.0' 'numpy==2.0.0' 'scipy==1.13.0'"
       - run: 'just qualify-unit-integration'
       - run: 'uv run --no-sync python examples/unit_integration.py "$RUNNER_TEMP/unit-integration"'
       - run: 'uv run --no-sync python examples/laplace_unit_integration.py "$RUNNER_TEMP/laplace-integration"'
+      - run: 'uv run --no-sync python examples/multistart_proposals.py "$RUNNER_TEMP/multistart-proposals"'
+      - run: 'uv run --no-sync python examples/illustrate_multistart.py --check'
       - uses: 'actions/upload-artifact@v4'
         if: 'always()'
         with:
@@ -185,6 +187,7 @@ jobs:
           path: |
             ${{ runner.temp }}/unit-integration
             ${{ runner.temp }}/laplace-integration
+            ${{ runner.temp }}/multistart-proposals
 
   compiled-inference:
     name: 'Compiled inference analytic control (${{ matrix.pair }}, CPU, 3.12)'

@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Add retained bounded multistart Laplace construction and source-bound multimode
+  figures, including duplicate, saddle, numerical-failure and missed-mode controls.
+  Refuse masked or non-real local Hessians before conversion, preserving their
+  original values and masks rather than silently discarding imaginary parts.
+
 - Refresh core/provider README status, badges and workflow links; organize user
   documentation around tasks and distinguish released from development source.
 

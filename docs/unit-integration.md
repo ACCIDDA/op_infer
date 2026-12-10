@@ -265,3 +265,5 @@ explicit zero work. Bank setup is shared equally per pair, and proposal setup
 is allocated equally across the two sides and two panels. Timings include the
 recorded evaluation/artifact boundary; they do not establish biological-model
 throughput or total assessment/reporting cost.
+
+For caller-declared multiple starts, see [bounded multistart construction](multistart-proposals.md), with retained duplicates, failed geometry and independent missed-mode controls.

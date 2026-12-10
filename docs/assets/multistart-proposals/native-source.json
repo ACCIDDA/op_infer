@@ -1,0 +1,11 @@
+{
+  "script_sha256": "94023593f0168efd585f69ce21db7c97d8f7b34dc9dc023d428985bf3904dd61",
+  "laplace_sha256": "0f41135302bbfb83d883a2abe67cea38f68f9075e81c812cc63f496e4bb1c5cd",
+  "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "versions": {
+    "op-infer": "0.0.1",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1"
+  },
+  "scope": "manufactured controls; no application qualification"
+}

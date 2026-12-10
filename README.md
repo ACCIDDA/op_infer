@@ -39,7 +39,8 @@ first publication. Record the source commit as well as the package version.
 - Optional native NumPyro NUTS and sbi 0.27/0.28 masked-cohort NPE, borrowed banks,
   exact-runtime checkpoints and guarded snapshots.
 - Supplied-node raw importance evaluation with persisted banks, bounded native
-  Laplace construction, frozen defensive mixtures and paired precision–cost records.
+  [bounded multistart/local Laplace construction](https://accidda.github.io/op_infer/dev/multistart-proposals/),
+  frozen defensive mixtures and paired precision–cost records.
 - Complete unit-complement refits, native PSIS and explicitly qualified recovery
   that retains failed attempts and conditioning identities.
 - Failure-aware rank/data-quantity SBC, PIT, coverage/TARP, ensemble diagnostics,
