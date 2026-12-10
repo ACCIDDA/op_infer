@@ -47,10 +47,12 @@ NPE examples exercise their own library and qualification boundaries.
 - [Hierarchical qualification](hierarchical-qualification.md) provides two bounded
   synthetic fitting controls; [hierarchical priors](hierarchical-priors.md) describes
   the portable declarations and population observables.
-- [Raw importance integration](unit-integration.md) covers supplied nodes, local
+- [Evidence integration workflow](evidence-integration-workflow.md) and
+  [raw importance integration](unit-integration.md) covers supplied nodes, local
   proposals, frozen defensive mixtures and paired precision–cost records. Support,
   normalization and proposal development remain explicit caller responsibilities.
-- [Unit refits](unit-refits.md) and [PSIS recovery](psis-recovery.md) retain the
+- [Predictive recovery workflow](predictive-recovery-workflow.md),
+  [unit refits](unit-refits.md) and [PSIS recovery](psis-recovery.md) retain the
   original failed attempt alongside a qualified complementary refit. They concern
   held-out prediction, not smoothing inner weights for evidence estimates.
 - [Static-field refinement](static-field-qualification.md) provides a spatial
@@ -60,3 +62,11 @@ A successful synthetic control establishes its stated boundary. Applications
 still need numerical refinement, calibration and checks over their intended
 model and design range. Provider campaigns additionally need an exact compatible
 core/provider/framework combination; standalone core workflows need no provider.
+
+
+For a concrete observation-design decision using all four packages, run the
+[small analytic control](https://github.com/jcm-sci/trade-study/blob/main/examples/model_to_decision.py).
+It keeps assay burden separate from compute cost and freezes the preference
+before an independent evaluation bank. The [trained NPE companion](trained-npe-design.md)
+separately demonstrates actual learned-map reuse with its design gate closed
+until powered calibration is available.

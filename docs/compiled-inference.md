@@ -2,7 +2,8 @@
 
 The executable `examples/compiled_inference.py` joins the public compiler,
 fixed-step engine adapter, declared prior and observation law, native NumPyro
-NUTS and the existing SBC artifact runner. Run it in a new directory:
+NUTS and the existing SBC artifact runner. The original qualification retains
+engine 0.10.0/system 0.11.0 as a historical baseline. Run that recipe in a new directory:
 
 ```shell
 uv sync --dev --extra op --extra numpyro --extra study
@@ -10,6 +11,21 @@ uv pip install 'op-engine==0.10.0' 'op-system==0.11.0'
 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 JAX_PLATFORMS=cpu \
 uv run --no-sync python examples/compiled_inference.py compiled-control
 ```
+
+For the separately checked current released pair, retain the source checkout and
+replace only the explicit wheel-install step:
+
+```shell
+uv pip install 'op-engine==0.10.1' 'op-system==0.12.0'
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 JAX_PLATFORMS=cpu \
+uv run --no-sync python examples/compiled_inference.py compiled-control-current
+```
+
+The current-pair control used Python 3.12, JAX/JAXlib 0.12.1, NumPyro 0.22.0
+and CPU float64. Numerical refinement passed and all eight addressed native fits
+completed. The small SBC bank remains underpowered in both lanes. These receipts
+do not qualify all provider/framework combinations or every available backend.
+Keep the exact source commit and dependency freeze beside each separate output.
 
 The synthetic state satisfies `dx/dt = -rate*x`, with `x(0) = amplitude`.
 The physical observation is `x` at five fixed times, measured independently

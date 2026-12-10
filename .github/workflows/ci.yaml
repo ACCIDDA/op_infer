@@ -187,7 +187,17 @@ jobs:
             ${{ runner.temp }}/laplace-integration
 
   compiled-inference:
-    name: 'Compiled inference analytic control (CPU, 3.12)'
+    name: 'Compiled inference analytic control (${{ matrix.pair }}, CPU, 3.12)'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - pair: 'historical'
+            engine: '0.10.0'
+            system: '0.11.0'
+          - pair: 'current'
+            engine: '0.10.1'
+            system: '0.12.0'
     runs-on: 'ubuntu-latest'
     timeout-minutes: 20
     env:
@@ -203,7 +213,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: 'uv sync --dev --extra numpyro --extra op --extra study'
-      - run: "uv pip install 'op-engine==0.10.0' 'op-system==0.11.0'"
+      - run: "uv pip install 'op-engine==${{ matrix.engine }}' 'op-system==${{ matrix.system }}'"
       - name: 'Require real compiler, integrator, sampler and scheduler'
         run: |
           uv run --no-sync python -c 'import op_system, op_engine, jax, numpyro, trade_study'
@@ -212,7 +222,7 @@ jobs:
       - uses: 'actions/upload-artifact@v4'
         if: 'always()'
         with:
-          name: 'compiled-inference-qualification'
+          name: 'compiled-inference-${{ matrix.pair }}'
           path: '${{ runner.temp }}/compiled-inference'
 
   process-provider:
@@ -279,11 +289,18 @@ jobs:
           uv run --no-sync python examples/npe_training.py "$RUNNER_TEMP/npe-resume" --resume
           uv run --no-sync python examples/npe_training.py "$RUNNER_TEMP/npe-full"
           uv run --no-sync python -c 'import json, os; from pathlib import Path; root = Path(os.environ["RUNNER_TEMP"]); a = json.loads((root / "npe-resume/result-borrowed.json").read_text()); b = json.loads((root / "npe-full/result-borrowed.json").read_text()); assert a["fit_state_digest"] == b["fit_state_digest"], "Cross-process NPE continuation differs"'
+      - name: 'Exercise trained conditioning reuse with the design gate closed'
+        if: "matrix.dependencies == 'current-torch' && matrix.sbi-version == '0.28.0'"
+        run: |
+          uv pip install 'trade-study[parallel]==0.9.0'
+          uv run --no-sync python -m examples.trained_npe_design "$RUNNER_TEMP/trained-npe-design"
       - uses: 'actions/upload-artifact@v4'
         if: 'always()'
         with:
           name: 'native-npe-${{ matrix.sbi-version }}-${{ matrix.dependencies }}'
-          path: '${{ runner.temp }}/gaussian-reference'
+          path: |
+            ${{ runner.temp }}/gaussian-reference
+            ${{ runner.temp }}/trained-npe-design
 
   sbc-execution:
     name: 'SBC/design execution (${{ matrix.dependencies }})'

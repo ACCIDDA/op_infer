@@ -7,6 +7,8 @@ repo_name: ACCIDDA/op_infer
 repo_url: https://github.com/ACCIDDA/op_infer
 edit_uri: ''
 markdown_extensions:
+  - pymdownx.arithmatex:
+      generic: true
   - pymdownx.snippets:
       base_path: .
       check_paths: true
@@ -44,6 +46,7 @@ nav:
       - Native NumPyro NUTS: numpyro.md
       - Named MCMC diagnostics: mcmc-diagnostics.md
       - Native masked NPE: sbi-npe.md
+      - Trained NPE design reuse: trained-npe-design.md
       - Hierarchical qualification: hierarchical-qualification.md
   - Calibration and sensitivity:
       - Rank-based calibration: calibration.md
@@ -57,11 +60,13 @@ nav:
       - Monte Carlo stability audit: stability-audit.md
       - Per-member ensemble calibration: ensemble-calibration.md
   - Prediction and design:
+      - Predictive recovery workflow: predictive-recovery-workflow.md
       - Unit predictive refits: unit-refits.md
       - PSIS and refit recovery: psis-recovery.md
       - Design studies: design-studies.md
       - Likelihood targets: design/likelihood-targets.md
   - Integration and numerical qualification:
+      - Evidence integration workflow: evidence-integration-workflow.md
       - Unit importance integration: unit-integration.md
       - Static physical fields: static-field-qualification.md
       - Numerical provenance: design/numerical-provenance.md
@@ -74,3 +79,10 @@ nav:
       - Architecture and planned interfaces: design/proposal.md
       - Releases and archiving: releasing.md
   - API: api.md
+
+extra_javascript:
+  - https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js
+  - https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js
+  - javascripts/katex.js
+extra_css:
+  - https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css
