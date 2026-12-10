@@ -53,6 +53,7 @@ jobs:
           - '3.12'
     permissions:
       contents: 'write'
+      actions: 'read'
       pages: 'write'
       id-token: 'write'
     steps:
@@ -162,9 +163,78 @@ jobs:
       - name: 'Configure GitHub Pages'
         uses: 'actions/configure-pages@v5'
       - name: 'Upload complete versioned site'
+        id: upload-pages
         uses: 'actions/upload-pages-artifact@v4'
         with:
           path: 'versioned-site'
+      - name: 'Wait for exact uploaded Pages artifact'
+        timeout-minutes: 2
+        env:
+          GH_TOKEN: '${{ secrets.GITHUB_TOKEN }}'
+          PAGES_ARTIFACT_ID: '${{ steps.upload-pages.outputs.artifact_id }}'
+        run: |
+          uv run --no-sync python - <<'PY'
+          """Wait for the exact uploaded Pages artifact without altering documentation."""
+
+          from __future__ import annotations
+
+          import json
+          import logging
+          import os
+          import shutil
+          import subprocess
+          import time
+
+
+          def main() -> None:
+              """Bound metadata visibility checks and refuse mismatched or ambiguous uploads."""
+              logging.basicConfig(level=logging.INFO)
+              logger = logging.getLogger(__name__)
+              gh = shutil.which("gh")
+              if gh is None:
+                  msg = "The runner must provide the GitHub CLI."
+                  raise RuntimeError(msg)
+              artifact_id = int(os.environ["PAGES_ARTIFACT_ID"])
+              repository = os.environ["GITHUB_REPOSITORY"]
+              run_id = int(os.environ["GITHUB_RUN_ID"])
+              if artifact_id <= 0 or run_id <= 0:
+                  msg = "Pages artifact and workflow run IDs must be positive."
+                  raise ValueError(msg)
+              # The upload and deployment actions use different metadata clients. REST
+              # visibility is a prerequisite, not proof of internal-client visibility.
+              time.sleep(10)
+              for attempt in range(10):
+                  result = subprocess.run(  # noqa: S603 -- trusted runner CLI, argument vector without shell
+                      [gh, "api", f"repos/{repository}/actions/runs/{run_id}/artifacts"],
+                      check=False,
+                      capture_output=True,
+                      text=True,
+                      timeout=10,
+                  )
+                  if result.returncode == 0:
+                      artifacts = json.loads(result.stdout)["artifacts"]
+                      matches = [row for row in artifacts if row["name"] == "github-pages"]
+                      if len(matches) > 1:
+                          msg = "Multiple Pages artifacts found; deployment is ambiguous."
+                          raise RuntimeError(msg)
+                      if matches:
+                          artifact = matches[0]
+                          if artifact["id"] != artifact_id:
+                              msg = "Pages artifact ID differs from this upload."
+                              raise RuntimeError(msg)
+                          if not artifact["expired"] and artifact["size_in_bytes"] > 0:
+                              logger.info("Exact Pages artifact %s is visible.", artifact_id)
+                              return
+                  logger.info("Pages artifact metadata not ready (attempt %s/10).", attempt + 1)
+                  if attempt < 9:
+                      time.sleep(5)
+              msg = "Exact nonempty Pages artifact did not become visible in time."
+              raise RuntimeError(msg)
+
+
+          if __name__ == "__main__":
+              main()
+          PY
       - name: 'Deploy complete versioned site'
         id: pages
         uses: 'actions/deploy-pages@v4'
