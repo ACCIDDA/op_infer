@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Connect proposal construction, supplied-node evaluation, complete costs and
+  predictive recovery in task guides. Add actual trained NPE reuse diagnostics
+  while retaining a closed design gate when powered calibration is absent.
+
 - Group the documentation by task, expose existing qualification guides, and
   replace stale planned-work claims with bounded integration/refit workflows.
 

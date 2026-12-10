@@ -5,8 +5,9 @@ checks. Initial core and provider 0.0.1 releases are prepared but unpublished.
 See the [release process](releasing.md), and start with the
 [implemented capabilities and executable examples](capabilities.md); the
 [architecture note](design/proposal.md) also describes planned interfaces. The
-`dev` site follows reviewed public `main`; exact release versions have their
-own documentation and source tags.
+`dev` site follows reviewed public `main`. Numeric release documentation will
+be created with the first published release; no stable `latest` tree is yet
+available.
 
 Current workflows include [native posterior containers](posteriors.md),
 [guarded numerical provenance](design/numerical-provenance.md),
