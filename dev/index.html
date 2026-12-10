@@ -237,6 +237,24 @@
         
       
       
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
       <a href="." class="md-nav__link md-nav__link--active">
         
   
@@ -253,6 +271,36 @@
   
 
       </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#choose-a-workflow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Choose a workflow
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -1886,6 +1934,25 @@
     
   
   
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#choose-a-workflow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Choose a workflow
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
 </nav>
                   </div>
                 </div>
@@ -1910,6 +1977,40 @@ See the <a href="releasing/">release process</a>, and start with the
 <code>dev</code> site follows reviewed public <code>main</code>. Numeric release documentation will
 be created with the first published release; no stable <code>latest</code> tree is yet
 available.</p>
+<h2 id="choose-a-workflow">Choose a workflow</h2>
+<table>
+<thead>
+<tr>
+<th>Goal</th>
+<th>Start here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Connect the OP packages and fit a small model</td>
+<td><a href="op-stack-workflow/">Stack workflow</a> and <a href="compiled-inference/">compiled control</a></td>
+</tr>
+<tr>
+<td>Construct and assess an importance proposal</td>
+<td><a href="evidence-integration-workflow/">Evidence integration</a></td>
+</tr>
+<tr>
+<td>Preserve failed unit scores and independent refits</td>
+<td><a href="predictive-recovery-workflow/">Predictive recovery</a></td>
+</tr>
+<tr>
+<td>Reuse an actual trained conditional map</td>
+<td><a href="trained-npe-design/">Trained NPE companion</a></td>
+</tr>
+<tr>
+<td>Plan calibration or a replicated comparison</td>
+<td><a href="coverage-planning/">Coverage planning</a> and <a href="design-studies/">design studies</a></td>
+</tr>
+</tbody>
+</table>
+<p>The navigation separates model specification, fitting, calibration, prediction,
+integration and numerical qualification. Capability and API pages give the
+precise boundary for each workflow.</p>
 <p>Current workflows include <a href="posteriors/">native posterior containers</a>,
 <a href="design/numerical-provenance/">guarded numerical provenance</a>,
 <a href="random-streams/">separate random streams</a>, <a href="numpyro/">NumPyro NUTS</a>,
