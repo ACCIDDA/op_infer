@@ -28,9 +28,11 @@ plugins:
             heading_level: 2
 nav:
   - Home: index.md
+  - Worked vignettes: worked-vignettes.md
   - Capabilities and example checks: capabilities.md
   - Workflows:
       - OP stack workflow: op-stack-workflow.md
+      - Exact Normal SBC vignette: normal-sbc-vignette.md
       - Compiled inference control: compiled-inference.md
       - Sensor calibration study: sensor-calibration-study.md
   - Models and statistical specification:
