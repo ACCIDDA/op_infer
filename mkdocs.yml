@@ -66,6 +66,7 @@ nav:
       - Design studies: design-studies.md
       - Likelihood targets: design/likelihood-targets.md
   - Integration and numerical qualification:
+      - Bounded Multistart Construction: multistart-proposals.md
       - Evidence integration workflow: evidence-integration-workflow.md
       - Unit importance integration: unit-integration.md
       - Static physical fields: static-field-qualification.md
