@@ -1,0 +1,1502 @@
+[
+  {
+    "scenario": "normal",
+    "policy": "fixed",
+    "fit_status": "fixed",
+    "fit_objective_calls": 0,
+    "construction_seconds": 8.640054147690535e-07,
+    "evaluation_seconds": 0.06334636299288832,
+    "estimates": [
+      1.0346326741979013,
+      1.0033967151362355,
+      0.9710914657467286,
+      1.0173547019783595
+    ],
+    "planned_evaluations": 4,
+    "estimated_evaluations": 4,
+    "known_mode_control_passed": true,
+    "finite_second_moment_control_passed": true,
+    "application_adequacy_admitted": false,
+    "frozen_mixture": {
+      "components": [
+        "normal-initial-0",
+        "normal-defense"
+      ],
+      "mode_identities": [
+        null,
+        null
+      ],
+      "weights": [
+        0.75,
+        0.25
+      ],
+      "floors": [
+        0.0009765625,
+        0.0625
+      ],
+      "defensive_component": "normal-defense",
+      "dimension": 1,
+      "measure_identity": "dx",
+      "constructions": [
+        {
+          "identity": "normal-initial-0",
+          "proposal_identity": "normal-initial-0",
+          "status": "retained",
+          "reason": null,
+          "normalization": "native normalized Gaussian",
+          "support": "R"
+        },
+        {
+          "identity": "normal-defense",
+          "proposal_identity": "normal-defense",
+          "status": "retained",
+          "reason": null,
+          "normalization": "native normalized Gaussian",
+          "support": "R"
+        }
+      ],
+      "development": null
+    }
+  },
+  {
+    "scenario": "normal",
+    "policy": "weights",
+    "fit_status": "fitted",
+    "fit_objective_calls": 6,
+    "construction_seconds": 0.010526030993787572,
+    "evaluation_seconds": 0.06142418400850147,
+    "estimates": [
+      0.9495204569776384,
+      1.008762789518951,
+      0.9815916557418468,
+      1.0098583903970428
+    ],
+    "planned_evaluations": 4,
+    "estimated_evaluations": 4,
+    "known_mode_control_passed": true,
+    "finite_second_moment_control_passed": true,
+    "application_adequacy_admitted": false,
+    "frozen_mixture": {
+      "components": [
+        "normal-initial-0",
+        "normal-defense"
+      ],
+      "mode_identities": [
+        null,
+        null
+      ],
+      "weights": [
+        0.9375,
+        0.0625
+      ],
+      "floors": [
+        0.0009765625,
+        0.0625
+      ],
+      "defensive_component": "normal-defense",
+      "dimension": 1,
+      "measure_identity": "dx",
+      "constructions": [
+        {
+          "identity": "normal-initial-0",
+          "proposal_identity": "normal-initial-0",
+          "status": "retained",
+          "reason": null,
+          "normalization": "native normalized Gaussian",
+          "support": "R"
+        },
+        {
+          "identity": "normal-defense",
+          "proposal_identity": "normal-defense",
+          "status": "retained",
+          "reason": null,
+          "normalization": "native normalized Gaussian",
+          "support": "R"
+        }
+      ],
+      "development": {
+        "identity": "normal-development",
+        "fitting_identity": "normal-weights",
+        "receipt_identity": "normal-receipt",
+        "target_identity": "analytic-normal",
+        "original_proposal_identity": "dd986a76d30f939c6948408f207eae7930124d696c8abaad81c3c1d5ee2bfb11",
+        "draw_identity": "normal-development",
+        "draw_digest": "3e361a68ffa5c4e8e3a91a125fa613d33099768f84905f19ce76681c94f79f7c",
+        "sampling_scheme": "iid",
+        "replicate_identity": "normal-development",
+        "draw_count": 1000,
+        "runtime": [
+          [
+            "module_sha256",
+            "f7f048dadd5b22de1867ad548a855807acc202fa6c6d2ac041ac357f9e82d624"
+          ],
+          [
+            "python",
+            "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]"
+          ],
+          [
+            "op-infer",
+            "0.0.1"
+          ],
+          [
+            "numpy",
+            "2.5.5"
+          ],
+          [
+            "scipy",
+            "1.18.1"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "scenario": "normal",
+    "policy": "geometry_ce",
+    "fit_status": "fitted",
+    "fit_objective_calls": 47,
+    "construction_seconds": 0.05681292599183507,
+    "evaluation_seconds": 0.06229601497761905,
+    "estimates": [
+      1.0002409901642164,
+      1.0001501554032253,
+      0.995072740918987,
+      0.9975767189129982
+    ],
+    "planned_evaluations": 4,
+    "estimated_evaluations": 4,
+    "known_mode_control_passed": true,
+    "finite_second_moment_control_passed": true,
+    "application_adequacy_admitted": false,
+    "frozen_mixture": {
+      "components": [
+        "sha256:a519895f3d55af162fdedb4b4a164bff50c7cc0d9b729f9409af1047b9dfffb8",
+        "normal-defense"
+      ],
+      "mode_identities": [
+        "normal-geometry_ce/component-0",
+        null
+      ],
+      "weights": [
+        0.9375000000000006,
+        0.0625
+      ],
+      "floors": [
+        0.0009765625,
+        0.0625
+      ],
+      "defensive_component": "normal-defense",
+      "dimension": 1,
+      "measure_identity": "dx",
+      "constructions": [
+        {
+          "identity": "normal-initial-0",
+          "proposal_identity": "normal-initial-0",
+          "status": "excluded",
+          "reason": "Replaced by development-only geometry fit",
+          "normalization": "native normalized Gaussian",
+          "support": "R"
+        },
+        {
+          "identity": "normal-defense",
+          "proposal_identity": "normal-defense",
+          "status": "retained",
+          "reason": null,
+          "normalization": "native normalized Gaussian",
+          "support": "R"
+        },
+        {
+          "identity": "normal-geometry_ce/component-0",
+          "proposal_identity": "sha256:a519895f3d55af162fdedb4b4a164bff50c7cc0d9b729f9409af1047b9dfffb8",
+          "status": "retained",
+          "reason": null,
+          "normalization": "native normalized diagonal Gaussian",
+          "support": "R^1"
+        }
+      ],
+      "development": {
+        "identity": "normal-development",
+        "fitting_identity": "normal-geometry_ce",
+        "receipt_identity": "normal-receipt",
+        "target_identity": "analytic-normal",
+        "original_proposal_identity": "dd986a76d30f939c6948408f207eae7930124d696c8abaad81c3c1d5ee2bfb11",
+        "draw_identity": "normal-development",
+        "draw_digest": "3e361a68ffa5c4e8e3a91a125fa613d33099768f84905f19ce76681c94f79f7c",
+        "sampling_scheme": "iid",
+        "replicate_identity": "normal-development",
+        "draw_count": 1000,
+        "runtime": [
+          [
+            "module_sha256",
+            "f7f048dadd5b22de1867ad548a855807acc202fa6c6d2ac041ac357f9e82d624"
+          ],
+          [
+            "python",
+            "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]"
+          ],
+          [
+            "op-infer",
+            "0.0.1"
+          ],
+          [
+            "numpy",
+            "2.5.5"
+          ],
+          [
+            "scipy",
+            "1.18.1"
+          ],
+          [
+            "geometry_module_sha256",
+            "fe652efcd2557a3711f76bd789fd91fdc6da76a5693913a0f6a2e6e724eafc39"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "scenario": "normal",
+    "policy": "geometry_second_moment",
+    "fit_status": "fitted",
+    "fit_objective_calls": 53,
+    "construction_seconds": 0.07007308499305509,
+    "evaluation_seconds": 0.0634012590162456,
+    "estimates": [
+      1.0040827615082744,
+      0.994580963999802,
+      1.000521988419458,
+      0.9915732901305183
+    ],
+    "planned_evaluations": 4,
+    "estimated_evaluations": 4,
+    "known_mode_control_passed": true,
+    "finite_second_moment_control_passed": true,
+    "application_adequacy_admitted": false,
+    "frozen_mixture": {
+      "components": [
+        "sha256:f6c7a268a81af9313fc001ef44c25532431292393e6dad6a7ade8001cabc8394",
+        "normal-defense"
+      ],
+      "mode_identities": [
+        "normal-geometry_second_moment/component-0",
+        null
+      ],
+      "weights": [
+        0.9374999999999994,
+        0.06250000000000051
+      ],
+      "floors": [
+        0.0009765625,
+        0.0625
+      ],
+      "defensive_component": "normal-defense",
+      "dimension": 1,
+      "measure_identity": "dx",
+      "constructions": [
+        {
+          "identity": "normal-initial-0",
+          "proposal_identity": "normal-initial-0",
+          "status": "excluded",
+          "reason": "Replaced by development-only geometry fit",
+          "normalization": "native normalized Gaussian",
+          "support": "R"
+        },
+        {
+          "identity": "normal-defense",
+          "proposal_identity": "normal-defense",
+          "status": "retained",
+          "reason": null,
+          "normalization": "native normalized Gaussian",
+          "support": "R"
+        },
+        {
+          "identity": "normal-geometry_second_moment/component-0",
+          "proposal_identity": "sha256:f6c7a268a81af9313fc001ef44c25532431292393e6dad6a7ade8001cabc8394",
+          "status": "retained",
+          "reason": null,
+          "normalization": "native normalized diagonal Gaussian",
+          "support": "R^1"
+        }
+      ],
+      "development": {
+        "identity": "normal-development",
+        "fitting_identity": "normal-geometry_second_moment",
+        "receipt_identity": "normal-receipt",
+        "target_identity": "analytic-normal",
+        "original_proposal_identity": "dd986a76d30f939c6948408f207eae7930124d696c8abaad81c3c1d5ee2bfb11",
+        "draw_identity": "normal-development",
+        "draw_digest": "3e361a68ffa5c4e8e3a91a125fa613d33099768f84905f19ce76681c94f79f7c",
+        "sampling_scheme": "iid",
+        "replicate_identity": "normal-development",
+        "draw_count": 1000,
+        "runtime": [
+          [
+            "module_sha256",
+            "f7f048dadd5b22de1867ad548a855807acc202fa6c6d2ac041ac357f9e82d624"
+          ],
+          [
+            "python",
+            "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]"
+          ],
+          [
+            "op-infer",
+            "0.0.1"
+          ],
+          [
+            "numpy",
+            "2.5.5"
+          ],
+          [
+            "scipy",
+            "1.18.1"
+          ],
+          [
+            "geometry_module_sha256",
+            "fe652efcd2557a3711f76bd789fd91fdc6da76a5693913a0f6a2e6e724eafc39"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "scenario": "unequal",
+    "policy": "fixed",
+    "fit_status": "fixed",
+    "fit_objective_calls": 0,
+    "construction_seconds": 1.1049851309508085e-06,
+    "evaluation_seconds": 0.06805830798111856,
+    "estimates": [
+      0.9684513470152833,
+      1.0343658857909392,
+      1.0070481193737735,
+      0.9764406831640271
+    ],
+    "planned_evaluations": 4,
+    "estimated_evaluations": 4,
+    "known_mode_control_passed": true,
+    "finite_second_moment_control_passed": true,
+    "application_adequacy_admitted": false,
+    "frozen_mixture": {
+      "components": [
+        "unequal-initial-0",
+        "unequal-initial-1",
+        "unequal-defense"
+      ],
+      "mode_identities": [
+        null,
+        null,
+        null
+      ],
+      "weights": [
+        0.375,
+        0.375,
+        0.25
+      ],
+      "floors": [
+        0.0009765625,
+        0.0009765625,
+        0.0625
+      ],
+      "defensive_component": "unequal-defense",
+      "dimension": 1,
+      "measure_identity": "dx",
+      "constructions": [
+        {
+          "identity": "unequal-initial-0",
+          "proposal_identity": "unequal-initial-0",
+          "status": "retained",
+          "reason": null,
+          "normalization": "native normalized Gaussian",
+          "support": "R"
+        },
+        {
+          "identity": "unequal-initial-1",
+          "proposal_identity": "unequal-initial-1",
+          "status": "retained",
+          "reason": null,
+          "normalization": "native normalized Gaussian",
+          "support": "R"
+        },
+        {
+          "identity": "unequal-defense",
+          "proposal_identity": "unequal-defense",
+          "status": "retained",
+          "reason": null,
+          "normalization": "native normalized Gaussian",
+          "support": "R"
+        }
+      ],
+      "development": null
+    }
+  },
+  {
+    "scenario": "unequal",
+    "policy": "weights",
+    "fit_status": "fitted",
+    "fit_objective_calls": 29,
+    "construction_seconds": 0.018590291001601145,
+    "evaluation_seconds": 0.06699351000133902,
+    "estimates": [
+      1.0032921652533522,
+      0.9909283663891547,
+      1.0108293817158043,
+      0.990296184235743
+    ],
+    "planned_evaluations": 4,
+    "estimated_evaluations": 4,
+    "known_mode_control_passed": true,
+    "finite_second_moment_control_passed": true,
+    "application_adequacy_admitted": false,
+    "frozen_mixture": {
+      "components": [
+        "unequal-initial-0",
+        "unequal-initial-1",
+        "unequal-defense"
+      ],
+      "mode_identities": [
+        null,
+        null,
+        null
+      ],
+      "weights": [
+        0.25931591813461885,
+        0.6781840818653813,
+        0.0625
+      ],
+      "floors": [
+        0.0009765625,
+        0.0009765625,
+        0.0625
+      ],
+      "defensive_component": "unequal-defense",
+      "dimension": 1,
+      "measure_identity": "dx",
+      "constructions": [
+        {
+          "identity": "unequal-initial-0",
+          "proposal_identity": "unequal-initial-0",
+          "status": "retained",
+          "reason": null,
+          "normalization": "native normalized Gaussian",
+          "support": "R"
+        },
+        {
+          "identity": "unequal-initial-1",
+          "proposal_identity": "unequal-initial-1",
+          "status": "retained",
+          "reason": null,
+          "normalization": "native normalized Gaussian",
+          "support": "R"
+        },
+        {
+          "identity": "unequal-defense",
+          "proposal_identity": "unequal-defense",
+          "status": "retained",
+          "reason": null,
+          "normalization": "native normalized Gaussian",
+          "support": "R"
+        }
+      ],
+      "development": {
+        "identity": "unequal-development",
+        "fitting_identity": "unequal-weights",
+        "receipt_identity": "unequal-receipt",
+        "target_identity": "analytic-unequal",
+        "original_proposal_identity": "fd900073fec088e17d069fcceb8b083508e43adb2eff47c3e4c48164243c8611",
+        "draw_identity": "unequal-development",
+        "draw_digest": "22cdaea1f20427853a13d229badbfaeddb7c19a52a46b13d874a25f337671252",
+        "sampling_scheme": "iid",
+        "replicate_identity": "unequal-development",
+        "draw_count": 1000,
+        "runtime": [
+          [
+            "module_sha256",
+            "f7f048dadd5b22de1867ad548a855807acc202fa6c6d2ac041ac357f9e82d624"
+          ],
+          [
+            "python",
+            "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]"
+          ],
+          [
+            "op-infer",
+            "0.0.1"
+          ],
+          [
+            "numpy",
+            "2.5.5"
+          ],
+          [
+            "scipy",
+            "1.18.1"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "scenario": "unequal",
+    "policy": "geometry_ce",
+    "fit_status": "fitted",
+    "fit_objective_calls": 107,
+    "construction_seconds": 0.18673444501473568,
+    "evaluation_seconds": 0.06673123501241207,
+    "estimates": [
+      1.0039908014891548,
+      0.9972203213436379,
+      1.00114652127095,
+      1.0021147819314995
+    ],
+    "planned_evaluations": 4,
+    "estimated_evaluations": 4,
+    "known_mode_control_passed": true,
+    "finite_second_moment_control_passed": true,
+    "application_adequacy_admitted": false,
+    "frozen_mixture": {
+      "components": [
+        "sha256:cd081fe1ea9b4aed0c2abafbb8a77d0f595bb83c52371919337d26be2a37d0ea",
+        "sha256:6d49e0eece45274aa81ce7f588a5f77390118c1ce2ec331bd42b185334b1ae02",
+        "unequal-defense"
+      ],
+      "mode_identities": [
+        "unequal-geometry_ce/component-0",
+        "unequal-geometry_ce/component-1",
+        null
+      ],
+      "weights": [
+        0.2618867014804931,
+        0.6756132985195069,
+        0.06250000000000003
+      ],
+      "floors": [
+        0.0009765625,
+        0.0009765625,
+        0.0625
+      ],
+      "defensive_component": "unequal-defense",
+      "dimension": 1,
+      "measure_identity": "dx",
+      "constructions": [
+        {
+          "identity": "unequal-initial-0",
+          "proposal_identity": "unequal-initial-0",
+          "status": "excluded",
+          "reason": "Replaced by development-only geometry fit",
+          "normalization": "native normalized Gaussian",
+          "support": "R"
+        },
+        {
+          "identity": "unequal-initial-1",
+          "proposal_identity": "unequal-initial-1",
+          "status": "excluded",
+          "reason": "Replaced by development-only geometry fit",
+          "normalization": "native normalized Gaussian",
+          "support": "R"
+        },
+        {
+          "identity": "unequal-defense",
+          "proposal_identity": "unequal-defense",
+          "status": "retained",
+          "reason": null,
+          "normalization": "native normalized Gaussian",
+          "support": "R"
+        },
+        {
+          "identity": "unequal-geometry_ce/component-0",
+          "proposal_identity": "sha256:cd081fe1ea9b4aed0c2abafbb8a77d0f595bb83c52371919337d26be2a37d0ea",
+          "status": "retained",
+          "reason": null,
+          "normalization": "native normalized diagonal Gaussian",
+          "support": "R^1"
+        },
+        {
+          "identity": "unequal-geometry_ce/component-1",
+          "proposal_identity": "sha256:6d49e0eece45274aa81ce7f588a5f77390118c1ce2ec331bd42b185334b1ae02",
+          "status": "retained",
+          "reason": null,
+          "normalization": "native normalized diagonal Gaussian",
+          "support": "R^1"
+        }
+      ],
+      "development": {
+        "identity": "unequal-development",
+        "fitting_identity": "unequal-geometry_ce",
+        "receipt_identity": "unequal-receipt",
+        "target_identity": "analytic-unequal",
+        "original_proposal_identity": "fd900073fec088e17d069fcceb8b083508e43adb2eff47c3e4c48164243c8611",
+        "draw_identity": "unequal-development",
+        "draw_digest": "22cdaea1f20427853a13d229badbfaeddb7c19a52a46b13d874a25f337671252",
+        "sampling_scheme": "iid",
+        "replicate_identity": "unequal-development",
+        "draw_count": 1000,
+        "runtime": [
+          [
+            "module_sha256",
+            "f7f048dadd5b22de1867ad548a855807acc202fa6c6d2ac041ac357f9e82d624"
+          ],
+          [
+            "python",
+            "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]"
+          ],
+          [
+            "op-infer",
+            "0.0.1"
+          ],
+          [
+            "numpy",
+            "2.5.5"
+          ],
+          [
+            "scipy",
+            "1.18.1"
+          ],
+          [
+            "geometry_module_sha256",
+            "fe652efcd2557a3711f76bd789fd91fdc6da76a5693913a0f6a2e6e724eafc39"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "scenario": "unequal",
+    "policy": "geometry_second_moment",
+    "fit_status": "fitted",
+    "fit_objective_calls": 117,
+    "construction_seconds": 0.21421490199281834,
+    "evaluation_seconds": 0.06637806599610485,
+    "estimates": [
+      1.000563414779794,
+      1.0034949710796648,
+      1.0009151652759212,
+      0.9991282250439533
+    ],
+    "planned_evaluations": 4,
+    "estimated_evaluations": 4,
+    "known_mode_control_passed": true,
+    "finite_second_moment_control_passed": true,
+    "application_adequacy_admitted": false,
+    "frozen_mixture": {
+      "components": [
+        "sha256:21472d9ea0df9a7e951c754c8909e4ca7610f2e61ed9755a0b7e1c2d0df975ac",
+        "sha256:a5d56710a4adc6b4c2a750e9e59747f53f2e7bd6656b45bb2a272db9daf2646d",
+        "unequal-defense"
+      ],
+      "mode_identities": [
+        "unequal-geometry_second_moment/component-0",
+        "unequal-geometry_second_moment/component-1",
+        null
+      ],
+      "weights": [
+        0.2709501355616541,
+        0.6665498644383459,
+        0.06250000000000008
+      ],
+      "floors": [
+        0.0009765625,
+        0.0009765625,
+        0.0625
+      ],
+      "defensive_component": "unequal-defense",
+      "dimension": 1,
+      "measure_identity": "dx",
+      "constructions": [
+        {
+          "identity": "unequal-initial-0",
+          "proposal_identity": "unequal-initial-0",
+          "status": "excluded",
+          "reason": "Replaced by development-only geometry fit",
+          "normalization": "native normalized Gaussian",
+          "support": "R"
+        },
+        {
+          "identity": "unequal-initial-1",
+          "proposal_identity": "unequal-initial-1",
+          "status": "excluded",
+          "reason": "Replaced by development-only geometry fit",
+          "normalization": "native normalized Gaussian",
+          "support": "R"
+        },
+        {
+          "identity": "unequal-defense",
+          "proposal_identity": "unequal-defense",
+          "status": "retained",
+          "reason": null,
+          "normalization": "native normalized Gaussian",
+          "support": "R"
+        },
+        {
+          "identity": "unequal-geometry_second_moment/component-0",
+          "proposal_identity": "sha256:21472d9ea0df9a7e951c754c8909e4ca7610f2e61ed9755a0b7e1c2d0df975ac",
+          "status": "retained",
+          "reason": null,
+          "normalization": "native normalized diagonal Gaussian",
+          "support": "R^1"
+        },
+        {
+          "identity": "unequal-geometry_second_moment/component-1",
+          "proposal_identity": "sha256:a5d56710a4adc6b4c2a750e9e59747f53f2e7bd6656b45bb2a272db9daf2646d",
+          "status": "retained",
+          "reason": null,
+          "normalization": "native normalized diagonal Gaussian",
+          "support": "R^1"
+        }
+      ],
+      "development": {
+        "identity": "unequal-development",
+        "fitting_identity": "unequal-geometry_second_moment",
+        "receipt_identity": "unequal-receipt",
+        "target_identity": "analytic-unequal",
+        "original_proposal_identity": "fd900073fec088e17d069fcceb8b083508e43adb2eff47c3e4c48164243c8611",
+        "draw_identity": "unequal-development",
+        "draw_digest": "22cdaea1f20427853a13d229badbfaeddb7c19a52a46b13d874a25f337671252",
+        "sampling_scheme": "iid",
+        "replicate_identity": "unequal-development",
+        "draw_count": 1000,
+        "runtime": [
+          [
+            "module_sha256",
+            "f7f048dadd5b22de1867ad548a855807acc202fa6c6d2ac041ac357f9e82d624"
+          ],
+          [
+            "python",
+            "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]"
+          ],
+          [
+            "op-infer",
+            "0.0.1"
+          ],
+          [
+            "numpy",
+            "2.5.5"
+          ],
+          [
+            "scipy",
+            "1.18.1"
+          ],
+          [
+            "geometry_module_sha256",
+            "fe652efcd2557a3711f76bd789fd91fdc6da76a5693913a0f6a2e6e724eafc39"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "scenario": "missed",
+    "policy": "fixed",
+    "fit_status": "fixed",
+    "fit_objective_calls": 0,
+    "construction_seconds": 7.869966793805361e-07,
+    "evaluation_seconds": 0.06356056896038353,
+    "estimates": [
+      1.1405761421089835,
+      0.9209686292876798,
+      1.055961515589675,
+      0.9952065735548162
+    ],
+    "planned_evaluations": 4,
+    "estimated_evaluations": 4,
+    "known_mode_control_passed": false,
+    "finite_second_moment_control_passed": true,
+    "application_adequacy_admitted": false,
+    "frozen_mixture": {
+      "components": [
+        "missed-initial-0",
+        "missed-defense"
+      ],
+      "mode_identities": [
+        null,
+        null
+      ],
+      "weights": [
+        0.984375,
+        0.015625
+      ],
+      "floors": [
+        0.0009765625,
+        0.0078125
+      ],
+      "defensive_component": "missed-defense",
+      "dimension": 1,
+      "measure_identity": "dx",
+      "constructions": [
+        {
+          "identity": "missed-initial-0",
+          "proposal_identity": "missed-initial-0",
+          "status": "retained",
+          "reason": null,
+          "normalization": "native normalized Gaussian",
+          "support": "R"
+        },
+        {
+          "identity": "missed-defense",
+          "proposal_identity": "missed-defense",
+          "status": "retained",
+          "reason": null,
+          "normalization": "native normalized Gaussian",
+          "support": "R"
+        }
+      ],
+      "development": null
+    }
+  },
+  {
+    "scenario": "missed",
+    "policy": "weights",
+    "fit_status": "fitted",
+    "fit_objective_calls": 26,
+    "construction_seconds": 0.01564983298885636,
+    "evaluation_seconds": 0.06502007701783441,
+    "estimates": [
+      0.9474726129064289,
+      1.0049333984924986,
+      0.9610244986634054,
+      0.9834089398020164
+    ],
+    "planned_evaluations": 4,
+    "estimated_evaluations": 4,
+    "known_mode_control_passed": false,
+    "finite_second_moment_control_passed": true,
+    "application_adequacy_admitted": false,
+    "frozen_mixture": {
+      "components": [
+        "missed-initial-0",
+        "missed-defense"
+      ],
+      "mode_identities": [
+        null,
+        null
+      ],
+      "weights": [
+        0.5862061312714297,
+        0.41379386872857027
+      ],
+      "floors": [
+        0.0009765625,
+        0.0078125
+      ],
+      "defensive_component": "missed-defense",
+      "dimension": 1,
+      "measure_identity": "dx",
+      "constructions": [
+        {
+          "identity": "missed-initial-0",
+          "proposal_identity": "missed-initial-0",
+          "status": "retained",
+          "reason": null,
+          "normalization": "native normalized Gaussian",
+          "support": "R"
+        },
+        {
+          "identity": "missed-defense",
+          "proposal_identity": "missed-defense",
+          "status": "retained",
+          "reason": null,
+          "normalization": "native normalized Gaussian",
+          "support": "R"
+        }
+      ],
+      "development": {
+        "identity": "missed-development",
+        "fitting_identity": "missed-weights",
+        "receipt_identity": "missed-receipt",
+        "target_identity": "analytic-missed",
+        "original_proposal_identity": "f35fbbfa7f4c87a8eb1c3e2e0635b048dfad9e8bf58bbaf406fc455e6fb5ef66",
+        "draw_identity": "missed-development",
+        "draw_digest": "5f2daf32510646aa481714ff55e4f3ee404d9052271e87602b862e57f85d3fcf",
+        "sampling_scheme": "iid",
+        "replicate_identity": "missed-development",
+        "draw_count": 1000,
+        "runtime": [
+          [
+            "module_sha256",
+            "f7f048dadd5b22de1867ad548a855807acc202fa6c6d2ac041ac357f9e82d624"
+          ],
+          [
+            "python",
+            "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]"
+          ],
+          [
+            "op-infer",
+            "0.0.1"
+          ],
+          [
+            "numpy",
+            "2.5.5"
+          ],
+          [
+            "scipy",
+            "1.18.1"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "scenario": "missed",
+    "policy": "geometry_ce",
+    "fit_status": "fitted",
+    "fit_objective_calls": 58,
+    "construction_seconds": 0.06731440001749434,
+    "evaluation_seconds": 0.06540982500882819,
+    "estimates": [
+      0.9949907189415358,
+      1.0132083751924206,
+      1.0000690123624925,
+      0.9707028006072329
+    ],
+    "planned_evaluations": 4,
+    "estimated_evaluations": 4,
+    "known_mode_control_passed": false,
+    "finite_second_moment_control_passed": true,
+    "application_adequacy_admitted": false,
+    "frozen_mixture": {
+      "components": [
+        "sha256:a91d7de10d475da2fbb849cae77ecae7747f4441d57d3dbbde3b71c8228e68f6",
+        "missed-defense"
+      ],
+      "mode_identities": [
+        "missed-geometry_ce/component-0",
+        null
+      ],
+      "weights": [
+        0.5749135156483544,
+        0.42508648435164564
+      ],
+      "floors": [
+        0.0009765625,
+        0.0078125
+      ],
+      "defensive_component": "missed-defense",
+      "dimension": 1,
+      "measure_identity": "dx",
+      "constructions": [
+        {
+          "identity": "missed-initial-0",
+          "proposal_identity": "missed-initial-0",
+          "status": "excluded",
+          "reason": "Replaced by development-only geometry fit",
+          "normalization": "native normalized Gaussian",
+          "support": "R"
+        },
+        {
+          "identity": "missed-defense",
+          "proposal_identity": "missed-defense",
+          "status": "retained",
+          "reason": null,
+          "normalization": "native normalized Gaussian",
+          "support": "R"
+        },
+        {
+          "identity": "missed-geometry_ce/component-0",
+          "proposal_identity": "sha256:a91d7de10d475da2fbb849cae77ecae7747f4441d57d3dbbde3b71c8228e68f6",
+          "status": "retained",
+          "reason": null,
+          "normalization": "native normalized diagonal Gaussian",
+          "support": "R^1"
+        }
+      ],
+      "development": {
+        "identity": "missed-development",
+        "fitting_identity": "missed-geometry_ce",
+        "receipt_identity": "missed-receipt",
+        "target_identity": "analytic-missed",
+        "original_proposal_identity": "f35fbbfa7f4c87a8eb1c3e2e0635b048dfad9e8bf58bbaf406fc455e6fb5ef66",
+        "draw_identity": "missed-development",
+        "draw_digest": "5f2daf32510646aa481714ff55e4f3ee404d9052271e87602b862e57f85d3fcf",
+        "sampling_scheme": "iid",
+        "replicate_identity": "missed-development",
+        "draw_count": 1000,
+        "runtime": [
+          [
+            "module_sha256",
+            "f7f048dadd5b22de1867ad548a855807acc202fa6c6d2ac041ac357f9e82d624"
+          ],
+          [
+            "python",
+            "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]"
+          ],
+          [
+            "op-infer",
+            "0.0.1"
+          ],
+          [
+            "numpy",
+            "2.5.5"
+          ],
+          [
+            "scipy",
+            "1.18.1"
+          ],
+          [
+            "geometry_module_sha256",
+            "fe652efcd2557a3711f76bd789fd91fdc6da76a5693913a0f6a2e6e724eafc39"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "scenario": "missed",
+    "policy": "geometry_second_moment",
+    "fit_status": "fitted",
+    "fit_objective_calls": 58,
+    "construction_seconds": 0.07669822100433521,
+    "evaluation_seconds": 0.06492607298423536,
+    "estimates": [
+      0.9874067483983612,
+      0.9840709157973967,
+      0.9630451963337211,
+      0.9878208661672404
+    ],
+    "planned_evaluations": 4,
+    "estimated_evaluations": 4,
+    "known_mode_control_passed": false,
+    "finite_second_moment_control_passed": true,
+    "application_adequacy_admitted": false,
+    "frozen_mixture": {
+      "components": [
+        "sha256:9b48192331f868087d678a0b6820419d260b50df2b9a1a02ebda11a94ebaa9bb",
+        "missed-defense"
+      ],
+      "mode_identities": [
+        "missed-geometry_second_moment/component-0",
+        null
+      ],
+      "weights": [
+        0.21976841964527066,
+        0.7802315803547294
+      ],
+      "floors": [
+        0.0009765625,
+        0.0078125
+      ],
+      "defensive_component": "missed-defense",
+      "dimension": 1,
+      "measure_identity": "dx",
+      "constructions": [
+        {
+          "identity": "missed-initial-0",
+          "proposal_identity": "missed-initial-0",
+          "status": "excluded",
+          "reason": "Replaced by development-only geometry fit",
+          "normalization": "native normalized Gaussian",
+          "support": "R"
+        },
+        {
+          "identity": "missed-defense",
+          "proposal_identity": "missed-defense",
+          "status": "retained",
+          "reason": null,
+          "normalization": "native normalized Gaussian",
+          "support": "R"
+        },
+        {
+          "identity": "missed-geometry_second_moment/component-0",
+          "proposal_identity": "sha256:9b48192331f868087d678a0b6820419d260b50df2b9a1a02ebda11a94ebaa9bb",
+          "status": "retained",
+          "reason": null,
+          "normalization": "native normalized diagonal Gaussian",
+          "support": "R^1"
+        }
+      ],
+      "development": {
+        "identity": "missed-development",
+        "fitting_identity": "missed-geometry_second_moment",
+        "receipt_identity": "missed-receipt",
+        "target_identity": "analytic-missed",
+        "original_proposal_identity": "f35fbbfa7f4c87a8eb1c3e2e0635b048dfad9e8bf58bbaf406fc455e6fb5ef66",
+        "draw_identity": "missed-development",
+        "draw_digest": "5f2daf32510646aa481714ff55e4f3ee404d9052271e87602b862e57f85d3fcf",
+        "sampling_scheme": "iid",
+        "replicate_identity": "missed-development",
+        "draw_count": 1000,
+        "runtime": [
+          [
+            "module_sha256",
+            "f7f048dadd5b22de1867ad548a855807acc202fa6c6d2ac041ac357f9e82d624"
+          ],
+          [
+            "python",
+            "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]"
+          ],
+          [
+            "op-infer",
+            "0.0.1"
+          ],
+          [
+            "numpy",
+            "2.5.5"
+          ],
+          [
+            "scipy",
+            "1.18.1"
+          ],
+          [
+            "geometry_module_sha256",
+            "fe652efcd2557a3711f76bd789fd91fdc6da76a5693913a0f6a2e6e724eafc39"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "scenario": "heavy_tail",
+    "policy": "fixed",
+    "fit_status": "fixed",
+    "fit_objective_calls": 0,
+    "construction_seconds": 1.1580123100429773e-06,
+    "evaluation_seconds": 0.06283359200460836,
+    "estimates": [
+      0.9681122701851721,
+      0.9806105775396475,
+      0.9600524710774296,
+      0.9512613773918831
+    ],
+    "planned_evaluations": 4,
+    "estimated_evaluations": 4,
+    "known_mode_control_passed": true,
+    "finite_second_moment_control_passed": false,
+    "application_adequacy_admitted": false,
+    "frozen_mixture": {
+      "components": [
+        "heavy_tail-initial-0",
+        "heavy_tail-defense"
+      ],
+      "mode_identities": [
+        null,
+        null
+      ],
+      "weights": [
+        0.75,
+        0.25
+      ],
+      "floors": [
+        0.0009765625,
+        0.0625
+      ],
+      "defensive_component": "heavy_tail-defense",
+      "dimension": 1,
+      "measure_identity": "dx",
+      "constructions": [
+        {
+          "identity": "heavy_tail-initial-0",
+          "proposal_identity": "heavy_tail-initial-0",
+          "status": "retained",
+          "reason": null,
+          "normalization": "native normalized Gaussian",
+          "support": "R"
+        },
+        {
+          "identity": "heavy_tail-defense",
+          "proposal_identity": "heavy_tail-defense",
+          "status": "retained",
+          "reason": null,
+          "normalization": "native normalized Gaussian",
+          "support": "R"
+        }
+      ],
+      "development": null
+    }
+  },
+  {
+    "scenario": "heavy_tail",
+    "policy": "weights",
+    "fit_status": "fitted",
+    "fit_objective_calls": 13,
+    "construction_seconds": 0.012272833992028609,
+    "evaluation_seconds": 0.06302477803546935,
+    "estimates": [
+      0.9458186926908594,
+      0.9556580873445167,
+      1.005451094741475,
+      0.9709447978045623
+    ],
+    "planned_evaluations": 4,
+    "estimated_evaluations": 4,
+    "known_mode_control_passed": true,
+    "finite_second_moment_control_passed": false,
+    "application_adequacy_admitted": false,
+    "frozen_mixture": {
+      "components": [
+        "heavy_tail-initial-0",
+        "heavy_tail-defense"
+      ],
+      "mode_identities": [
+        null,
+        null
+      ],
+      "weights": [
+        0.7730783616016351,
+        0.22692163839836482
+      ],
+      "floors": [
+        0.0009765625,
+        0.0625
+      ],
+      "defensive_component": "heavy_tail-defense",
+      "dimension": 1,
+      "measure_identity": "dx",
+      "constructions": [
+        {
+          "identity": "heavy_tail-initial-0",
+          "proposal_identity": "heavy_tail-initial-0",
+          "status": "retained",
+          "reason": null,
+          "normalization": "native normalized Gaussian",
+          "support": "R"
+        },
+        {
+          "identity": "heavy_tail-defense",
+          "proposal_identity": "heavy_tail-defense",
+          "status": "retained",
+          "reason": null,
+          "normalization": "native normalized Gaussian",
+          "support": "R"
+        }
+      ],
+      "development": {
+        "identity": "heavy_tail-development",
+        "fitting_identity": "heavy_tail-weights",
+        "receipt_identity": "heavy_tail-receipt",
+        "target_identity": "analytic-heavy_tail",
+        "original_proposal_identity": "6d848096cebb2719ae1955a5c955e1b64a5b89661d9fc823fdc769ed75918ae7",
+        "draw_identity": "heavy_tail-development",
+        "draw_digest": "828b7b0f80a7fe6fddabe2e7b2531a0f33edefff1d047d69d777961355cee763",
+        "sampling_scheme": "iid",
+        "replicate_identity": "heavy_tail-development",
+        "draw_count": 1000,
+        "runtime": [
+          [
+            "module_sha256",
+            "f7f048dadd5b22de1867ad548a855807acc202fa6c6d2ac041ac357f9e82d624"
+          ],
+          [
+            "python",
+            "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]"
+          ],
+          [
+            "op-infer",
+            "0.0.1"
+          ],
+          [
+            "numpy",
+            "2.5.5"
+          ],
+          [
+            "scipy",
+            "1.18.1"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "scenario": "heavy_tail",
+    "policy": "geometry_ce",
+    "fit_status": "fitted",
+    "fit_objective_calls": 46,
+    "construction_seconds": 0.05382759100757539,
+    "evaluation_seconds": 0.0635483919759281,
+    "estimates": [
+      0.9545348395389404,
+      0.9636900769442678,
+      0.9872404145671312,
+      0.9522820612725008
+    ],
+    "planned_evaluations": 4,
+    "estimated_evaluations": 4,
+    "known_mode_control_passed": true,
+    "finite_second_moment_control_passed": false,
+    "application_adequacy_admitted": false,
+    "frozen_mixture": {
+      "components": [
+        "sha256:d91100317d79623ffcf9223398a18806f3502411bc3aebda8fd9dbd1136f2b3f",
+        "heavy_tail-defense"
+      ],
+      "mode_identities": [
+        "heavy_tail-geometry_ce/component-0",
+        null
+      ],
+      "weights": [
+        0.6444736158074357,
+        0.35552638419256427
+      ],
+      "floors": [
+        0.0009765625,
+        0.0625
+      ],
+      "defensive_component": "heavy_tail-defense",
+      "dimension": 1,
+      "measure_identity": "dx",
+      "constructions": [
+        {
+          "identity": "heavy_tail-initial-0",
+          "proposal_identity": "heavy_tail-initial-0",
+          "status": "excluded",
+          "reason": "Replaced by development-only geometry fit",
+          "normalization": "native normalized Gaussian",
+          "support": "R"
+        },
+        {
+          "identity": "heavy_tail-defense",
+          "proposal_identity": "heavy_tail-defense",
+          "status": "retained",
+          "reason": null,
+          "normalization": "native normalized Gaussian",
+          "support": "R"
+        },
+        {
+          "identity": "heavy_tail-geometry_ce/component-0",
+          "proposal_identity": "sha256:d91100317d79623ffcf9223398a18806f3502411bc3aebda8fd9dbd1136f2b3f",
+          "status": "retained",
+          "reason": null,
+          "normalization": "native normalized diagonal Gaussian",
+          "support": "R^1"
+        }
+      ],
+      "development": {
+        "identity": "heavy_tail-development",
+        "fitting_identity": "heavy_tail-geometry_ce",
+        "receipt_identity": "heavy_tail-receipt",
+        "target_identity": "analytic-heavy_tail",
+        "original_proposal_identity": "6d848096cebb2719ae1955a5c955e1b64a5b89661d9fc823fdc769ed75918ae7",
+        "draw_identity": "heavy_tail-development",
+        "draw_digest": "828b7b0f80a7fe6fddabe2e7b2531a0f33edefff1d047d69d777961355cee763",
+        "sampling_scheme": "iid",
+        "replicate_identity": "heavy_tail-development",
+        "draw_count": 1000,
+        "runtime": [
+          [
+            "module_sha256",
+            "f7f048dadd5b22de1867ad548a855807acc202fa6c6d2ac041ac357f9e82d624"
+          ],
+          [
+            "python",
+            "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]"
+          ],
+          [
+            "op-infer",
+            "0.0.1"
+          ],
+          [
+            "numpy",
+            "2.5.5"
+          ],
+          [
+            "scipy",
+            "1.18.1"
+          ],
+          [
+            "geometry_module_sha256",
+            "fe652efcd2557a3711f76bd789fd91fdc6da76a5693913a0f6a2e6e724eafc39"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "scenario": "heavy_tail",
+    "policy": "geometry_second_moment",
+    "fit_status": "fitted",
+    "fit_objective_calls": 37,
+    "construction_seconds": 0.05147517900331877,
+    "evaluation_seconds": 0.06522109903744422,
+    "estimates": [
+      0.9501028315533586,
+      0.9561147738293281,
+      0.9744979668913382,
+      0.9613255418534895
+    ],
+    "planned_evaluations": 4,
+    "estimated_evaluations": 4,
+    "known_mode_control_passed": true,
+    "finite_second_moment_control_passed": false,
+    "application_adequacy_admitted": false,
+    "frozen_mixture": {
+      "components": [
+        "sha256:3dfb2691ff1334892eff421f3d5a1c3d9c0c16a96649082340845f29442b37d9",
+        "heavy_tail-defense"
+      ],
+      "mode_identities": [
+        "heavy_tail-geometry_second_moment/component-0",
+        null
+      ],
+      "weights": [
+        0.5593130145392945,
+        0.44068698546070545
+      ],
+      "floors": [
+        0.0009765625,
+        0.0625
+      ],
+      "defensive_component": "heavy_tail-defense",
+      "dimension": 1,
+      "measure_identity": "dx",
+      "constructions": [
+        {
+          "identity": "heavy_tail-initial-0",
+          "proposal_identity": "heavy_tail-initial-0",
+          "status": "excluded",
+          "reason": "Replaced by development-only geometry fit",
+          "normalization": "native normalized Gaussian",
+          "support": "R"
+        },
+        {
+          "identity": "heavy_tail-defense",
+          "proposal_identity": "heavy_tail-defense",
+          "status": "retained",
+          "reason": null,
+          "normalization": "native normalized Gaussian",
+          "support": "R"
+        },
+        {
+          "identity": "heavy_tail-geometry_second_moment/component-0",
+          "proposal_identity": "sha256:3dfb2691ff1334892eff421f3d5a1c3d9c0c16a96649082340845f29442b37d9",
+          "status": "retained",
+          "reason": null,
+          "normalization": "native normalized diagonal Gaussian",
+          "support": "R^1"
+        }
+      ],
+      "development": {
+        "identity": "heavy_tail-development",
+        "fitting_identity": "heavy_tail-geometry_second_moment",
+        "receipt_identity": "heavy_tail-receipt",
+        "target_identity": "analytic-heavy_tail",
+        "original_proposal_identity": "6d848096cebb2719ae1955a5c955e1b64a5b89661d9fc823fdc769ed75918ae7",
+        "draw_identity": "heavy_tail-development",
+        "draw_digest": "828b7b0f80a7fe6fddabe2e7b2531a0f33edefff1d047d69d777961355cee763",
+        "sampling_scheme": "iid",
+        "replicate_identity": "heavy_tail-development",
+        "draw_count": 1000,
+        "runtime": [
+          [
+            "module_sha256",
+            "f7f048dadd5b22de1867ad548a855807acc202fa6c6d2ac041ac357f9e82d624"
+          ],
+          [
+            "python",
+            "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]"
+          ],
+          [
+            "op-infer",
+            "0.0.1"
+          ],
+          [
+            "numpy",
+            "2.5.5"
+          ],
+          [
+            "scipy",
+            "1.18.1"
+          ],
+          [
+            "geometry_module_sha256",
+            "fe652efcd2557a3711f76bd789fd91fdc6da76a5693913a0f6a2e6e724eafc39"
+          ]
+        ]
+      }
+    }
+  }
+]

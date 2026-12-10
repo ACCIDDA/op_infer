@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Fit bounded diagonal Gaussian proposal geometry and positive mixture weights
+  through native SciPy on retained development banks, with original-law
+  cross-entropy and second-moment objectives, work caps and complete refusals.
+  Add an illustrated on-site vignette with fresh evaluation and negative controls.
+
 - Add retained bounded multistart Laplace construction and source-bound multimode
   figures, including duplicate, saddle, numerical-failure and missed-mode controls.
   Refuse masked or non-real local Hessians before conversion, preserving their
