@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Resolve the root documentation redirect through native Mike alias queries so
+  an existing `latest` or `pre` alias is preferred to development documentation.
+
 - Bound Pages artifact visibility checks before deployment, matching the exact
   uploaded ID and name while preserving immutable release documentation.
 

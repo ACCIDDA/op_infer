@@ -145,9 +145,9 @@ jobs:
           fi
           uv run python scripts/docs_deploy.py --mode "${DEPLOY_MODE}" --version "${PACKAGE_VERSION}" --alias "${PACKAGE_DOCS_ALIAS}"
           ROOT_ALIAS=dev
-          if uv run mike list | awk '{print $1}' | grep -Fxq latest; then
+          if uv run mike list latest > /dev/null 2>&1; then
             ROOT_ALIAS=latest
-          elif uv run mike list | awk '{print $1}' | grep -Fxq pre; then
+          elif uv run mike list pre > /dev/null 2>&1; then
             ROOT_ALIAS=pre
           fi
           uv run mike set-default --push "${ROOT_ALIAS}"
