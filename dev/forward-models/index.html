@@ -597,6 +597,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#static-state-maps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Static state maps
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#reproduce-the-complete-example" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2089,6 +2100,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#static-state-maps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Static state maps
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#reproduce-the-complete-example" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2146,12 +2168,10 @@ or order fail explicitly. Native values and graphs are not copied to host.</p>
 factory and selected compiled observables to OP Engine's public functional
 <code>fixed_explicit_step</code> kernels and namespace loop adapters. No numerical method is
 reimplemented. The first supported subset is deterministic fixed Euler, Heun,
-RK4 and DOPRI5 in natural coordinates, without operators, history, input tables,
-scheduled state maps (impulses) or gauge fixing. Those compositions fail explicitly;
-declared maps are rejected even when their times fall outside the output window.
-The engine's separate impulse-aware solver/provider path does not add event
-execution to this adapter. Live adaptive, stochastic,
-steady-state and provider adapters need separate qualification.</p>
+RK4 and DOPRI5 in natural coordinates, without operators, history, input tables
+or gauge fixing. Static state maps require the explicit opt-in described below.
+Live adaptive, stochastic, steady-state and provider adapters need separate
+qualification.</p>
 <p><code>FixedForwardSettings</code> declares static observation times (including the initial
 time), maximum internal step, method, float32/float64 state dtype, loop choice and a complete-partition work
 limit. Setup rejects oversized partitions before asking the engine to allocate
@@ -2180,6 +2200,26 @@ option, not a guaranteed application memory reduction. The qualified CPU cases
 cover NumPy values, JAX JIT/reused bounded <code>vmap</code>/AD, and Torch AD in float32 and
 float64. CUDA/CuPy and other devices need independent qualification. Batch size
 and chunking remain explicit caller choices; no unbounded batching API is added.</p>
+<h2 id="static-state-maps">Static state maps</h2>
+<p>To execute compiled static maps, declare their complete ordered time tuple in
+<code>FixedForwardSettings.impulse_times</code> and select <code>fixed_loop="unroll"</code>. The tuple
+must match the compiled evaluators exactly and lie within the observation window.
+Leaving it empty preserves the existing refusal for models declaring maps.
+Scan and checkpoint execution with maps remain unsupported.</p>
+<p>The adapter splits the fixed mesh at each declared map time. It applies an
+initial-time map before the first observation, and applies subsequent maps after
+integrating to their time and before observing there. All map-time outputs are
+therefore post-map. Compiled simultaneous updates retain the compiler's
+pre-update state semantics. The driver clears the cached final-stage derivative
+after a map. Map-only parameters belong in the complete <code>parameter_names</code> layout.
+Maps must preserve native state shape, namespace and dtype.</p>
+<p>Solver and mesh references bind the map schedule and post-map observation phase;
+no-event reference serialization remains unchanged. The complete split mesh uses
+the same <code>max_internal_steps</code> budget. Event times are fixed construction inputs:
+this interface does not differentiate event timing, locate state-triggered events
+or qualify gauge-coordinate jumps. Retain the compiler and engine versions with
+any result; the older dependency floors used by the continuous example below do
+not establish static-map support.</p>
 <h2 id="reproduce-the-complete-example">Reproduce the complete example</h2>
 <p>The compiler identity API is available in OP System 0.10.0, and the sensitivity
 interface used by the local-information bridge is available in OP Engine 0.9.0.
