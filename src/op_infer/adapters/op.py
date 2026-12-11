@@ -46,6 +46,8 @@ class FixedForwardSettings(BaseModel):
         fixed_loop: Eager stepping or namespace-native scan selection.
         checkpoint: Rematerialize a forced scan's body during reverse mode.
         max_internal_steps: Hard setup limit on the complete fixed partition.
+        impulse_times: Explicit opt-in static map times; requires unrolled execution.
+            Outputs at a map time are post-map. Empty retains the legacy refusal.
 
     Examples:
         >>> settings = FixedForwardSettings(times=(0.0, 1.0), max_step=0.1)
@@ -61,6 +63,7 @@ class FixedForwardSettings(BaseModel):
     fixed_loop: Literal["auto", "scan", "unroll"] = "auto"
     checkpoint: bool = False
     max_internal_steps: int = Field(default=100_000, ge=1)
+    impulse_times: tuple[float, ...] = ()
 
     @model_validator(mode="after")
     def _static_grid(self) -> Self:
@@ -73,6 +76,18 @@ class FixedForwardSettings(BaseModel):
             raise ValueError(msg)
         if self.checkpoint and self.fixed_loop != "scan":
             msg = "Forward checkpointing requires fixed_loop='scan'"
+            raise ValueError(msg)
+        if self.impulse_times and (
+            self.fixed_loop != "unroll"
+            or not all(math.isfinite(t) for t in self.impulse_times)
+            or any(b <= a for a, b in pairwise(self.impulse_times))
+            or self.impulse_times[0] < self.times[0]
+            or self.impulse_times[-1] > self.times[-1]
+        ):
+            msg = (
+                "Impulse times require ordered finite in-range times "
+                "and fixed_loop='unroll'"
+            )
             raise ValueError(msg)
         return self
 
@@ -148,9 +163,13 @@ def fixed_forward_settings_reference(
     settings: FixedForwardSettings,
 ) -> ArtifactReference:
     """Return the solver/settings reference required by numerical provenance."""
-    return _reference(
-        settings.model_dump(mode="json"), kind="op-fixed-forward-settings-v1"
-    )
+    values = settings.model_dump(mode="json")
+    if not settings.impulse_times:
+        # Preserve historical no-event identities byte for byte.
+        values.pop("impulse_times")
+    else:
+        values["impulse_observation_phase"] = "post"
+    return _reference(values, kind="op-fixed-forward-settings-v1")
 
 
 def _partition(settings: FixedForwardSettings) -> tuple[tuple[float, ...], ...]:
@@ -170,7 +189,19 @@ def _partition(settings: FixedForwardSettings) -> tuple[tuple[float, ...], ...]:
         if (right - left) / settings.max_step > settings.max_internal_steps - count:
             msg = "Forward partition exceeds max_internal_steps"
             raise ValueError(msg)
-        partition = tuple(solver.fixed_step_sizes(left, right, settings.max_step))
+        boundaries = (
+            left,
+            *(t for t in settings.impulse_times if left < t < right),
+            right,
+        )
+        steps: list[float] = []
+        for start, end in pairwise(boundaries):
+            remaining = settings.max_internal_steps - count - len(steps)
+            if remaining < 1 or (end - start) / settings.max_step > remaining:
+                msg = "Forward partition exceeds max_internal_steps"
+                raise ValueError(msg)
+            steps.extend(solver.fixed_step_sizes(start, end, settings.max_step))
+        partition = tuple(steps)
         count += len(partition)
         if count > settings.max_internal_steps:
             msg = "Forward partition exceeds max_internal_steps"
@@ -181,10 +212,12 @@ def _partition(settings: FixedForwardSettings) -> tuple[tuple[float, ...], ...]:
 
 def fixed_forward_mesh_reference(settings: FixedForwardSettings) -> ArtifactReference:
     """Reference actual engine-planned steps and requested observation times."""
-    return _reference(
-        {"times": settings.times, "steps": _partition(settings)},
-        kind="op-fixed-forward-mesh-v1",
-    )
+    values: dict[str, object] = {"times": settings.times, "steps": _partition(settings)}
+    if settings.impulse_times:
+        values.update(
+            impulse_times=settings.impulse_times, impulse_observation_phase="post"
+        )
+    return _reference(values, kind="op-fixed-forward-mesh-v1")
 
 
 def compiled_observation_reference(
@@ -219,8 +252,8 @@ def compiled_forward(  # noqa: C901, PLR0913, PLR0915 - static binding and one n
     The returned callable is reused with dynamic parameters/initial states.
 
     Args:
-        compiled: Natural-coordinate model without operators, history, tables or
-            scheduled state maps.
+        compiled: Natural-coordinate model without operators, history or tables.
+            Static maps require matching settings.impulse_times and unrolled execution.
         settings: Static fixed partition, output grid and explicit work bound.
         initial_state: Native flat state factory, given parameters/design inputs.
         parameter_names: Complete binding layout, including observable/initial inputs.
@@ -234,8 +267,8 @@ def compiled_forward(  # noqa: C901, PLR0913, PLR0915 - static binding and one n
 
     Raises:
         ValueError: Identity, layout, settings or declared work limits disagree.
-        NotImplementedError: Operators, history, tables, scheduled state maps or
-            gauge-fixed execution need a separately qualified adapter.
+        NotImplementedError: Operators, history, tables, maps without explicit opt-in
+            or gauge-fixed execution need a separately qualified adapter.
     """
     identity, solver_module, model_module, observations, loops = _modules()
     del identity
@@ -245,14 +278,28 @@ def compiled_forward(  # noqa: C901, PLR0913, PLR0915 - static binding and one n
     if provenance.schema_version != 2 or provenance.structural_model != structural:
         msg = "Compiled forward structural model identity mismatch"
         raise ValueError(msg)
+    impulses = tuple(getattr(compiled, "impulses", ()))
     if (
-        getattr(compiled, "impulses", ())
+        impulses
         or getattr(compiled, "impulse_times", ())
         or compiled.meta.get("impulse_times")
         or compiled.meta.get("op_system_impulses_ir")
     ):
-        msg = "Compiled forward does not execute scheduled state maps (impulses)"
-        raise NotImplementedError(msg)
+        if not settings.impulse_times:
+            msg = (
+                "Compiled forward does not execute scheduled state maps (impulses) "
+                "without explicit opt-in"
+            )
+            raise NotImplementedError(msg)
+        if tuple(event.time for event in impulses) != settings.impulse_times:
+            msg = (
+                "Compiled impulse times/evaluators differ from "
+                "the declared fixed map schedule"
+            )
+            raise ValueError(msg)
+    elif settings.impulse_times:
+        msg = "Declared impulse times require matching compiled state-map evaluators"
+        raise ValueError(msg)
     if (
         compiled.operators
         or compiled.history_requirements
@@ -293,11 +340,14 @@ def compiled_forward(  # noqa: C901, PLR0913, PLR0915 - static binding and one n
             )
         )
     )
-    required = set(rhs_names) | {
-        name for spec in specs for name, _shape in spec.metadata.parameter_shapes
-    }
+    map_names = {name for event in impulses for name, _shape in event.parameter_shapes}
+    required = (
+        map_names
+        | set(rhs_names)
+        | {name for spec in specs for name, _shape in spec.metadata.parameter_shapes}
+    )
     if not required <= set(parameter_names):
-        msg = "Compiled forward parameter layout omits RHS/observable inputs"
+        msg = "Compiled forward parameter layout omits RHS/observable/map inputs"
         raise ValueError(msg)
     size = len(compiled.state_names)
     core = model_module.ModelCore(
@@ -310,7 +360,7 @@ def compiled_forward(  # noqa: C901, PLR0913, PLR0915 - static binding and one n
     )
     solver = solver_module.CoreSolver(core)
 
-    def evaluate(  # noqa: C901 - bounded output loop and existing namespace stepping
+    def evaluate(  # noqa: C901, PLR0912, PLR0915 - bounded native output/event driver
         theta: Mapping[str, object], design: object, key: RandomKey
     ) -> Mapping[str, object]:
         del key  # Deterministic latent execution consumes no simulation randomness.
@@ -346,6 +396,24 @@ def compiled_forward(  # noqa: C901, PLR0913, PLR0915 - static binding and one n
             )
 
         observation_params = {name: theta[name] for name in required}
+
+        def apply_maps(time: float, values: object) -> object:
+            for event in impulses:
+                if time != event.time:
+                    continue
+                params = {name: theta[name] for name, _shape in event.parameter_shapes}
+                result = event.eval_fn(time, xp.reshape(values, (-1,)), **params)
+                if (
+                    array_namespace(result) is not xp
+                    or getattr(result, "dtype", None) != state.dtype
+                ):
+                    msg = "Compiled impulse must preserve native namespace and dtype"
+                    raise TypeError(msg)
+                if getattr(result, "shape", None) != (size,):
+                    msg = "Compiled impulse must preserve flat state shape"
+                    raise ValueError(msg)
+                values = xp.reshape(result, (size, 1))
+            return values
 
         def observe(time: object, current: object) -> tuple[object, ...]:
             values = []
@@ -390,14 +458,38 @@ def compiled_forward(  # noqa: C901, PLR0913, PLR0915 - static binding and one n
                 observe=observe,
             )
         else:
+            state = apply_maps(settings.times[0], state)
             rows = [[value] for value in observe(settings.times[0], state)]
             carry = (state, None)
             for (start, end), steps in zip(
                 pairwise(settings.times), partitions, strict=True
             ):
-                starts = tuple(accumulate(steps, initial=start))[:-1]
-                for time, dt in zip(starts, steps, strict=True):
-                    carry, _ = advance(carry, (time, dt))
+                if impulses:
+                    boundaries = (
+                        start,
+                        *(t for t in settings.impulse_times if start < t < end),
+                        end,
+                    )
+                    segments = tuple(
+                        (
+                            left,
+                            right,
+                            tuple(
+                                solver_module.fixed_step_sizes(
+                                    left, right, settings.max_step
+                                )
+                            ),
+                        )
+                        for left, right in pairwise(boundaries)
+                    )
+                else:
+                    segments = ((start, end, steps),)
+                for left, right, segment_steps in segments:
+                    starts = tuple(accumulate(segment_steps, initial=left))[:-1]
+                    for time, dt in zip(starts, segment_steps, strict=True):
+                        carry, _ = advance(carry, (time, dt))
+                    if right in settings.impulse_times:
+                        carry = (apply_maps(right, carry[0]), None)
                 for row, value in zip(rows, observe(end, carry[0]), strict=True):
                     row.append(value)
             outputs = tuple(xp.stack(row, axis=0) for row in rows)

@@ -30,7 +30,7 @@ qualify-numerical:
 qualify-forward:
 	uv run --no-sync python -c 'from op_system import StructuralModelIdentity; import op_engine, jax, torch, trade_study'
 	uv run --no-sync mypy
-	uv run --no-sync pytest tests/test_forward.py tests/test_forward_op.py
+	uv run --no-sync pytest tests/test_forward.py tests/test_forward_op.py tests/test_forward_impulses.py
 	uv run --no-sync python examples/compiled_forward.py
 
 # Optional numerical packages are required here, rather than successful skips.
