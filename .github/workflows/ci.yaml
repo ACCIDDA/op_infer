@@ -220,6 +220,11 @@ jobs:
           python-version: '3.12'
       - run: 'uv sync --dev --extra numpyro --extra op --extra study'
       - run: "uv pip install 'op-engine==${{ matrix.engine }}' 'op-system==${{ matrix.system }}'"
+      - name: 'Require static-map values and native derivatives'
+        run: |
+          uv pip install --index-url https://download.pytorch.org/whl/cpu 'torch>=2.6'
+          uv run --no-sync python -c 'import op_system, op_engine, jax, torch'
+          uv run --no-sync pytest tests/test_forward_impulses.py
       - name: 'Require real compiler, integrator, sampler and scheduler'
         run: |
           uv run --no-sync python -c 'import op_system, op_engine, jax, numpyro, trade_study'
