@@ -223,7 +223,7 @@ jobs:
       - name: 'Require static-map values and native derivatives'
         run: |
           uv pip install --index-url https://download.pytorch.org/whl/cpu 'torch>=2.6'
-          uv run --no-sync python -c 'import op_system, op_engine, jax, torch'
+          uv run --no-sync python -c 'from op_system import CompiledImpulse; import op_engine, jax, torch'
           uv run --no-sync pytest tests/test_forward_impulses.py
       - name: 'Require real compiler, integrator, sampler and scheduler'
         run: |

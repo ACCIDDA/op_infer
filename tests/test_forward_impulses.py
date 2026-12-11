@@ -23,6 +23,8 @@ from op_infer.rng import RandomKey
 from tests.test_forward_op import backend, compiler
 from tests.test_provenance import provenance
 
+pytest.importorskip("op_system.impulses")
+
 
 def _fixture(
     xp: Any,  # noqa: ANN401 - optional native namespace
