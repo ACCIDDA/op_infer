@@ -1,0 +1,28 @@
+{
+  "source_sha256": "c00b23686356477ca9056ce8aa0c7512dc3308977c8fe90babee6e3f5b1c729b",
+  "python": "3.13.13",
+  "cases": [
+    {
+      "records": 100,
+      "append_plus_snapshot_bytes": 91702,
+      "legacy_prefix_bytes": 3100900,
+      "append_seconds": 0.17176307899990206,
+      "legacy_seconds": 0.1013342839996767
+    },
+    {
+      "records": 200,
+      "append_plus_snapshot_bytes": 183402,
+      "legacy_prefix_bytes": 12341800,
+      "append_seconds": 0.4216443449995495,
+      "legacy_seconds": 0.37188150499969197
+    },
+    {
+      "records": 400,
+      "append_plus_snapshot_bytes": 366802,
+      "legacy_prefix_bytes": 49243600,
+      "append_seconds": 0.6590889560002324,
+      "legacy_seconds": 1.0068607080002039
+    }
+  ],
+  "scope": "single synthetic fixed-record I/O runs; append fsyncs each record; legacy closes each write; no precision or resource qualification"
+}

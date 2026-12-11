@@ -156,3 +156,74 @@ normalized linear weights are a convenience artifact, not a row-selection rule.
 Exact target zeros stay distinct from finite tiny contributions. The final scalar
 still has floating-point range, rounding and cancellation limitations; this does
 not qualify rare-tail coverage or evidence precision.
+
+
+## Derivatives and retained histories
+
+`fit_mixture_geometry(..., derivative_method="analytic")` uses analytic weight,
+location and log-scale derivatives for its declared diagonal-Normal movable
+components, keeping the defensive component fixed. The same finite-bank CE or
+log-second-moment objective and original sampling law are used. Value/gradient
+work is fused when SciPy requests both at the same point. Receipts distinguish
+objective evaluations from gradient requests; the objective-call cap still
+includes the initial check and every actual value evaluation. Numerical checks
+on independent multidimensional objectives cover all coordinates.
+
+An explicit `derivative_method="finite_difference"` retains SciPy's numerical
+route. At extreme permitted geometries, a finite scalar objective can coexist
+with unrepresentable binary64 analytic scores. That is a retained numerical
+refusal, with its attempted value, parameters and gradient error recorded; it
+never triggers an automatic fallback or unrecorded retry. Callers must declare
+an alternative method prospectively. Neither method guarantees convergence.
+
+Live candidate history is newline-delimited JSON in `calls.jsonl` (format v1),
+appended, flushed and fsynced once per complete record. Terminal outcomes also
+produce the compatible `calls.json` array. This avoids rewriting every earlier
+record on each evaluation. After abrupt termination, retain a partial trailing
+line as evidence; preceding newline-terminated records are complete. An
+interruption may leave no final snapshot. No loader should turn an incomplete
+campaign into a successful fit. Artifact errors propagate.
+
+For a declared-method comparison using the same manufactured plan and seed
+recipe, run the example into separate fresh directories:
+
+```bash
+uv run --no-sync python examples/development_geometry.py NEW-analytic --derivative-method analytic
+uv run --no-sync python examples/development_geometry.py NEW-numerical --derivative-method finite_difference
+```
+
+Both runs retain full construction/evaluation costs and every failed attempt.
+Different optimizer trajectories need not have identical counts or endpoints;
+call reduction alone does not establish wall-time or statistical superiority.
+
+One retained manufactured comparison of the four scenarios (eight geometry fits,
+identical declared seeds/bounds/caps) produced the following observed costs:
+
+| Declared derivative method | Objective calls | Geometry construction (s) | Whole campaign (s) |
+|---|---:|---:|---:|
+| Analytic | 106 | 0.878 | 2.458 |
+| Finite difference | 523 | 1.822 | 3.241 |
+
+The [source/runtime-bound comparison record](assets/development-geometry/native-derivative-comparison.json)
+retains every scenario/policy construction cost, source identity and report digest.
+These are single executions, not a repeated matched-resource benchmark or a
+speed guarantee. Both use incremental histories; this comparison does not isolate
+history I/O savings from derivative savings. The heavy-tail negative control
+continues to fail second-moment qualification despite finite fitted-bank outcomes.
+
+A separate fixed-record persistence microbenchmark isolates serialization and
+file-write work without a fit or target call:
+
+```bash
+uv run --no-sync python examples/geometry_history_cost.py NEW-history-cost
+```
+
+The retained [history comparison](assets/development-geometry/native-history-comparison.json)
+uses identical synthetic 23-parameter/23-gradient records. For 100/200/400 records,
+append plus final snapshot serializes 0.092/0.183/0.367 MB, versus 3.10/12.34/49.24 MB
+for complete prefix rewrites. These count bytes supplied to file writes, not
+physical device traffic. Appends fsync every completed record; legacy prefix
+writes only close the file. Thus small-case elapsed time can be worse despite
+linear byte growth; the 400-record execution measured 0.659 s versus 1.007 s. Single
+runs on one filesystem do not characterize latency distributions or guarantee a
+speedup. All per-size times, byte counts and benchmark source identity remain.

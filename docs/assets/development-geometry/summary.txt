@@ -1,18 +1,18 @@
 | Target / policy | Banks | Fit calls | Fit seconds | Evaluation seconds |
 | --- | ---: | ---: | ---: | ---: |
-| normal / fixed | 4/4 | 0 | 0.0000 | 0.0948 |
-| normal / weights | 4/4 | 6 | 0.0265 | 0.1101 |
-| normal / geometry_ce | 4/4 | 47 | 0.0916 | 0.0644 |
-| normal / geometry_second_moment | 4/4 | 53 | 0.0739 | 0.1202 |
-| unequal / fixed | 4/4 | 0 | 0.0000 | 0.1297 |
-| unequal / weights | 4/4 | 29 | 0.0568 | 0.1380 |
-| unequal / geometry_ce | 4/4 | 107 | 0.3842 | 0.1350 |
-| unequal / geometry_second_moment | 4/4 | 117 | 0.2914 | 0.1455 |
-| missed / fixed | 4/4 | 0 | 0.0000 | 0.0740 |
-| missed / weights | 4/4 | 26 | 0.0264 | 0.0701 |
-| missed / geometry_ce | 4/4 | 58 | 0.1020 | 0.0709 |
-| missed / geometry_second_moment | 4/4 | 58 | 0.0790 | 0.0747 |
-| heavy_tail / fixed | 4/4 | 0 | 0.0000 | 0.0741 |
-| heavy_tail / weights | 4/4 | 13 | 0.0187 | 0.0715 |
-| heavy_tail / geometry_ce | 4/4 | 46 | 0.0770 | 0.0849 |
-| heavy_tail / geometry_second_moment | 4/4 | 37 | 0.0871 | 0.1218 |
+| normal / fixed | 4/4 | 0 | 0.0000 | 0.0769 |
+| normal / weights | 4/4 | 6 | 0.0289 | 0.0723 |
+| normal / geometry_ce | 4/4 | 11 | 0.0917 | 0.0641 |
+| normal / geometry_second_moment | 4/4 | 13 | 0.0730 | 0.0649 |
+| unequal / fixed | 4/4 | 0 | 0.0000 | 0.0995 |
+| unequal / weights | 4/4 | 29 | 0.0383 | 0.0666 |
+| unequal / geometry_ce | 4/4 | 16 | 0.1500 | 0.1305 |
+| unequal / geometry_second_moment | 4/4 | 19 | 0.1806 | 0.1174 |
+| missed / fixed | 4/4 | 0 | 0.0000 | 0.0633 |
+| missed / weights | 4/4 | 26 | 0.0255 | 0.0638 |
+| missed / geometry_ce | 4/4 | 14 | 0.1310 | 0.1072 |
+| missed / geometry_second_moment | 4/4 | 14 | 0.1126 | 0.0647 |
+| heavy_tail / fixed | 4/4 | 0 | 0.0000 | 0.0604 |
+| heavy_tail / weights | 4/4 | 13 | 0.0160 | 0.0616 |
+| heavy_tail / geometry_ce | 4/4 | 10 | 0.0641 | 0.1102 |
+| heavy_tail / geometry_second_moment | 4/4 | 9 | 0.0752 | 0.0656 |

@@ -149,7 +149,11 @@ def draw(
     return nodes
 
 
-def run_example(directory: Path) -> None:  # noqa: C901, PLR0912, PLR0915 -- complete retained campaign
+def run_example(  # noqa: C901, PLR0912, PLR0915 -- complete retained campaign
+    directory: Path,
+    *,
+    derivative_method: Literal["analytic", "finite_difference"] = "analytic",
+) -> None:
     """Freeze all policies/banks before callbacks; retain refusals and faults.
 
     Raises:
@@ -185,6 +189,7 @@ def run_example(directory: Path) -> None:  # noqa: C901, PLR0912, PLR0915 -- com
         "evaluation_replicates": 4,
         "planned_evaluation_banks": 64,
         "maxiter": 100,
+        "derivative_method": derivative_method,
         "max_geometry_objective_calls": 800,
         "streams": "independent scenario/development/evaluation/policy/replicate",
         "stopping": "fixed work; no empirical MCSE stopping",
@@ -291,6 +296,7 @@ def run_example(directory: Path) -> None:  # noqa: C901, PLR0912, PLR0915 -- com
                         directory=root / policy,
                         maxiter=100,
                         max_evaluations=800,
+                        derivative_method=derivative_method,
                     )
                     mixture, fit_status = geometry.mixture, geometry.status
                     fit_calls = geometry.objective_calls
@@ -404,4 +410,10 @@ def run_example(directory: Path) -> None:  # noqa: C901, PLR0912, PLR0915 -- com
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
-    run_example(parser.parse_args().directory)
+    parser.add_argument(
+        "--derivative-method",
+        choices=("analytic", "finite_difference"),
+        default="analytic",
+    )
+    args = parser.parse_args()
+    run_example(args.directory, derivative_method=args.derivative_method)
