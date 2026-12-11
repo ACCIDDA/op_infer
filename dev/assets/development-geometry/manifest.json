@@ -1,6 +1,6 @@
 {
-  "source_sha256": "caba5c59a0756f9950ca72a4252be934a0feb0e1673f39da0a5967f9d45114c6",
-  "data_sha256": "4b5b06839813094a3c40f186be5b9b7f01618f2eb2eb22e5fc8603fa0bc1928e",
+  "source_sha256": "c82935367430edf327930012850a3c0c1e12c8896e96bea4546b132fb7805fd3",
+  "data_sha256": "2ba6276ceb55858463bef4b33694219bd815aca90676f6e9b1b9a9836f0eabd3",
   "sources": [
     "illustrate_geometry.py",
     "development_geometry.py",
@@ -24,7 +24,9 @@
     "unequal-geometry_second_moment.npz",
     "unequal-weights.npz",
     "native-attempts.json",
+    "native-derivative-comparison.json",
     "native-development-attempts.json",
+    "native-history-comparison.json",
     "native-plan.json",
     "native-report.json",
     "native-result.json"
@@ -34,8 +36,8 @@
     "matplotlib": "3.11.2"
   },
   "exports": {
-    "figure.svg": "d6492bf15c6ada9e51ace83c73d70346c17e8fffd8efdd8d6df81bbb549ffd47",
-    "figure.pdf": "abd34bed4d3a219d2e51a252c29914e03e1c2bfda69203e0b022a27dd43638a3",
-    "data.json": "4b5b06839813094a3c40f186be5b9b7f01618f2eb2eb22e5fc8603fa0bc1928e"
+    "figure.svg": "bac2eadaf1394c9589d23cdb5d016172f47cd21a2aa8adf94d1c2fbceadb5de3",
+    "figure.pdf": "495638b2cca74bc073269cc71ac5d175991bd171bd164a1136b85dd254eddb31",
+    "data.json": "2ba6276ceb55858463bef4b33694219bd815aca90676f6e9b1b9a9836f0eabd3"
   }
 }

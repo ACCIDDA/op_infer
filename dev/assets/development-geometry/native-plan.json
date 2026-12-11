@@ -1,6 +1,6 @@
 {
-  "source_sha256": "cae2d80618549b54122d86c83aa10ea650356d5930730ad79cd6656d2804bca1",
-  "geometry_sha256": "b33fa12afa87b07acc09c65bda416545309b49684af121ffa217a6e226ae21c1",
+  "source_sha256": "ec9709868722b0c7ce1f2195afbac94fb81b091ca93dc968521b4c73f1a88075",
+  "geometry_sha256": "b2fea447fff0a08c3fac08a83f2b3b9560ec4e2e0d309564778990b6f751063c",
   "runtime": {
     "python": "3.13.13",
     "numpy": "2.5.5",
@@ -8,7 +8,7 @@
     "op-infer": "0.0.1"
   },
   "source_modules": {
-    "proposal_geometry.py": "b33fa12afa87b07acc09c65bda416545309b49684af121ffa217a6e226ae21c1",
+    "proposal_geometry.py": "b2fea447fff0a08c3fac08a83f2b3b9560ec4e2e0d309564778990b6f751063c",
     "mixtures.py": "134b104b7744b8a372b7f65bc092943911a3f9ddb4b0f20f27c233f6a8ad7cc0",
     "integration.py": "f47dbafd8440c32dd75950bc1a21230f95ef2c5b437312fcc4f4d3db95ddedb1"
   },
@@ -29,6 +29,7 @@
   "evaluation_replicates": 4,
   "planned_evaluation_banks": 64,
   "maxiter": 100,
+  "derivative_method": "analytic",
   "max_geometry_objective_calls": 800,
   "streams": "independent scenario/development/evaluation/policy/replicate",
   "stopping": "fixed work; no empirical MCSE stopping",

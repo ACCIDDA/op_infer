@@ -2,25 +2,25 @@
   {
     "scenario": "normal",
     "status": "estimated",
-    "setup_seconds": 0.002053145999980188,
-    "development_seconds": 0.012175175999800558
+    "setup_seconds": 0.001978776000214566,
+    "development_seconds": 0.012613789000170073
   },
   {
     "scenario": "unequal",
     "status": "estimated",
-    "setup_seconds": 0.002562573999966844,
-    "development_seconds": 0.013337330000013026
+    "setup_seconds": 0.0024768070006757625,
+    "development_seconds": 0.012944333000632469
   },
   {
     "scenario": "missed",
     "status": "estimated",
-    "setup_seconds": 0.0034788590000971453,
-    "development_seconds": 0.02034204600022349
+    "setup_seconds": 0.0019129299998894567,
+    "development_seconds": 0.011801141999967513
   },
   {
     "scenario": "heavy_tail",
     "status": "estimated",
-    "setup_seconds": 0.002114823999818327,
-    "development_seconds": 0.014192556999660155
+    "setup_seconds": 0.0019039890003114124,
+    "development_seconds": 0.011598386000514438
   }
 ]

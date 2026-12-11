@@ -4,8 +4,8 @@
     "policy": "fixed",
     "fit_status": "fixed",
     "fit_objective_calls": 0,
-    "construction_seconds": 1.1369997992005665e-06,
-    "evaluation_seconds": 0.094829333999769,
+    "construction_seconds": 2.015000063693151e-06,
+    "evaluation_seconds": 0.07686085899877071,
     "estimates": [
       1.0346326741979013,
       1.0033967151362355,
@@ -63,8 +63,8 @@
     "policy": "weights",
     "fit_status": "fitted",
     "fit_objective_calls": 6,
-    "construction_seconds": 0.026507362999836914,
-    "evaluation_seconds": 0.11013894799907575,
+    "construction_seconds": 0.02890306699919165,
+    "evaluation_seconds": 0.07233481399998709,
     "estimates": [
       0.9495204569776384,
       1.008762789518951,
@@ -154,14 +154,14 @@
     "scenario": "normal",
     "policy": "geometry_ce",
     "fit_status": "fitted",
-    "fit_objective_calls": 47,
-    "construction_seconds": 0.09161660300014773,
-    "evaluation_seconds": 0.06435693000003084,
+    "fit_objective_calls": 11,
+    "construction_seconds": 0.09173376299986558,
+    "evaluation_seconds": 0.06409769099991536,
     "estimates": [
-      1.0002409897836186,
-      1.0001501556604782,
-      0.9950727412040374,
-      0.9975767190463976
+      1.0002409887200958,
+      1.0001501562287856,
+      0.9950727415377482,
+      0.9975767193655259
     ],
     "planned_evaluations": 4,
     "estimated_evaluations": 4,
@@ -170,7 +170,7 @@
     "application_adequacy_admitted": false,
     "frozen_mixture": {
       "components": [
-        "sha256:91c88ece2677b6ebadc3dc29df4b7cfe565a725902710e199716c0348af8091d",
+        "sha256:79f9b747414357531d9628e58721155ef17f78e5612d5c6b37ebd145a67331f6",
         "normal-defense"
       ],
       "mode_identities": [
@@ -178,8 +178,8 @@
         null
       ],
       "weights": [
-        0.9374999999999997,
-        0.06250000000000029
+        0.9375000000000002,
+        0.0625
       ],
       "floors": [
         0.0009765625,
@@ -207,7 +207,7 @@
         },
         {
           "identity": "normal-geometry_ce/component-0",
-          "proposal_identity": "sha256:91c88ece2677b6ebadc3dc29df4b7cfe565a725902710e199716c0348af8091d",
+          "proposal_identity": "sha256:79f9b747414357531d9628e58721155ef17f78e5612d5c6b37ebd145a67331f6",
           "status": "retained",
           "reason": null,
           "normalization": "native normalized diagonal Gaussian",
@@ -248,7 +248,7 @@
           ],
           [
             "geometry_module_sha256",
-            "b33fa12afa87b07acc09c65bda416545309b49684af121ffa217a6e226ae21c1"
+            "b2fea447fff0a08c3fac08a83f2b3b9560ec4e2e0d309564778990b6f751063c"
           ]
         ]
       }
@@ -258,14 +258,14 @@
     "scenario": "normal",
     "policy": "geometry_second_moment",
     "fit_status": "fitted",
-    "fit_objective_calls": 53,
-    "construction_seconds": 0.07389830500005701,
-    "evaluation_seconds": 0.12023755900008837,
+    "fit_objective_calls": 13,
+    "construction_seconds": 0.07295933600016724,
+    "evaluation_seconds": 0.06486146099905454,
     "estimates": [
-      1.0040827615082744,
-      0.994580963999802,
-      1.000521988419458,
-      0.9915732901305183
+      1.0040827612294458,
+      0.9945809640403456,
+      1.0005219883631764,
+      0.991573290598811
     ],
     "planned_evaluations": 4,
     "estimated_evaluations": 4,
@@ -274,7 +274,7 @@
     "application_adequacy_admitted": false,
     "frozen_mixture": {
       "components": [
-        "sha256:f6c7a268a81af9313fc001ef44c25532431292393e6dad6a7ade8001cabc8394",
+        "sha256:7c149368719bffecc535f40320e93e47bf509d3def55968243301f5131dcec7b",
         "normal-defense"
       ],
       "mode_identities": [
@@ -282,8 +282,8 @@
         null
       ],
       "weights": [
-        0.9374999999999994,
-        0.06250000000000051
+        0.9374999999999997,
+        0.06250000000000029
       ],
       "floors": [
         0.0009765625,
@@ -311,7 +311,7 @@
         },
         {
           "identity": "normal-geometry_second_moment/component-0",
-          "proposal_identity": "sha256:f6c7a268a81af9313fc001ef44c25532431292393e6dad6a7ade8001cabc8394",
+          "proposal_identity": "sha256:7c149368719bffecc535f40320e93e47bf509d3def55968243301f5131dcec7b",
           "status": "retained",
           "reason": null,
           "normalization": "native normalized diagonal Gaussian",
@@ -352,7 +352,7 @@
           ],
           [
             "geometry_module_sha256",
-            "b33fa12afa87b07acc09c65bda416545309b49684af121ffa217a6e226ae21c1"
+            "b2fea447fff0a08c3fac08a83f2b3b9560ec4e2e0d309564778990b6f751063c"
           ]
         ]
       }
@@ -363,8 +363,8 @@
     "policy": "fixed",
     "fit_status": "fixed",
     "fit_objective_calls": 0,
-    "construction_seconds": 9.189998309011571e-07,
-    "evaluation_seconds": 0.1296500229996127,
+    "construction_seconds": 8.580000212532468e-07,
+    "evaluation_seconds": 0.09950843800106668,
     "estimates": [
       0.9684513470152833,
       1.0343658857909392,
@@ -434,8 +434,8 @@
     "policy": "weights",
     "fit_status": "fitted",
     "fit_objective_calls": 29,
-    "construction_seconds": 0.05677412100021684,
-    "evaluation_seconds": 0.13795607700012624,
+    "construction_seconds": 0.03832701499959512,
+    "evaluation_seconds": 0.06655119900005957,
     "estimates": [
       1.0032921654387628,
       0.99092836649697,
@@ -537,14 +537,14 @@
     "scenario": "unequal",
     "policy": "geometry_ce",
     "fit_status": "fitted",
-    "fit_objective_calls": 107,
-    "construction_seconds": 0.3841847079997933,
-    "evaluation_seconds": 0.13497509300032107,
+    "fit_objective_calls": 16,
+    "construction_seconds": 0.15002318999995623,
+    "evaluation_seconds": 0.130509464998795,
     "estimates": [
-      1.0039908037433978,
-      0.9972203207336969,
-      1.0011465213749717,
-      1.0021147844945242
+      1.003990803005762,
+      0.9972203207793008,
+      1.0011465209844106,
+      1.0021147832200696
     ],
     "planned_evaluations": 4,
     "estimated_evaluations": 4,
@@ -553,8 +553,8 @@
     "application_adequacy_admitted": false,
     "frozen_mixture": {
       "components": [
-        "sha256:2c13baa8e3f627a0128cd7ccd0ba91c5151a6e11f118ec39c40927a4d66e26a3",
-        "sha256:72ecbd64be1305e9c02dc58a8be6def41b7fcbd7dd5ea24f691872818c1bcf61",
+        "sha256:0778b7675752fddf5fa66a051cdf4aaa26126012e9edf29276e748393571485a",
+        "sha256:cf8f30b415702e3a21c58376c5f5f9cf84b4e73aa95e07d5c7e2a655d830b9e3",
         "unequal-defense"
       ],
       "mode_identities": [
@@ -563,9 +563,9 @@
         null
       ],
       "weights": [
-        0.26188669830527084,
-        0.6756133016947292,
-        0.06250000000000001
+        0.2618867021540671,
+        0.6756132978459328,
+        0.06250000000000007
       ],
       "floors": [
         0.0009765625,
@@ -602,7 +602,7 @@
         },
         {
           "identity": "unequal-geometry_ce/component-0",
-          "proposal_identity": "sha256:2c13baa8e3f627a0128cd7ccd0ba91c5151a6e11f118ec39c40927a4d66e26a3",
+          "proposal_identity": "sha256:0778b7675752fddf5fa66a051cdf4aaa26126012e9edf29276e748393571485a",
           "status": "retained",
           "reason": null,
           "normalization": "native normalized diagonal Gaussian",
@@ -610,7 +610,7 @@
         },
         {
           "identity": "unequal-geometry_ce/component-1",
-          "proposal_identity": "sha256:72ecbd64be1305e9c02dc58a8be6def41b7fcbd7dd5ea24f691872818c1bcf61",
+          "proposal_identity": "sha256:cf8f30b415702e3a21c58376c5f5f9cf84b4e73aa95e07d5c7e2a655d830b9e3",
           "status": "retained",
           "reason": null,
           "normalization": "native normalized diagonal Gaussian",
@@ -651,7 +651,7 @@
           ],
           [
             "geometry_module_sha256",
-            "b33fa12afa87b07acc09c65bda416545309b49684af121ffa217a6e226ae21c1"
+            "b2fea447fff0a08c3fac08a83f2b3b9560ec4e2e0d309564778990b6f751063c"
           ]
         ]
       }
@@ -661,14 +661,14 @@
     "scenario": "unequal",
     "policy": "geometry_second_moment",
     "fit_status": "fitted",
-    "fit_objective_calls": 117,
-    "construction_seconds": 0.29138900099997045,
-    "evaluation_seconds": 0.14546822399961457,
+    "fit_objective_calls": 19,
+    "construction_seconds": 0.1806054540002151,
+    "evaluation_seconds": 0.11738157599847909,
     "estimates": [
-      1.000563414779794,
-      1.0034949710796648,
-      1.0009151652759212,
-      0.9991282250439533
+      1.000563414118779,
+      1.0034949753711029,
+      1.0009151659343658,
+      0.9991282257972932
     ],
     "planned_evaluations": 4,
     "estimated_evaluations": 4,
@@ -677,8 +677,8 @@
     "application_adequacy_admitted": false,
     "frozen_mixture": {
       "components": [
-        "sha256:21472d9ea0df9a7e951c754c8909e4ca7610f2e61ed9755a0b7e1c2d0df975ac",
-        "sha256:a5d56710a4adc6b4c2a750e9e59747f53f2e7bd6656b45bb2a272db9daf2646d",
+        "sha256:5c46a297f8b95e28e2a82a277c12866a1eb58d5b8f8e76948989e2d55195d338",
+        "sha256:325ce8c08e36dbead3172dccf038a752f1b1c2ff35159bd4e196793a35239e51",
         "unequal-defense"
       ],
       "mode_identities": [
@@ -687,9 +687,9 @@
         null
       ],
       "weights": [
-        0.2709501355616541,
-        0.6665498644383459,
-        0.06250000000000008
+        0.27095012939698954,
+        0.6665498706030104,
+        0.06250000000000001
       ],
       "floors": [
         0.0009765625,
@@ -726,7 +726,7 @@
         },
         {
           "identity": "unequal-geometry_second_moment/component-0",
-          "proposal_identity": "sha256:21472d9ea0df9a7e951c754c8909e4ca7610f2e61ed9755a0b7e1c2d0df975ac",
+          "proposal_identity": "sha256:5c46a297f8b95e28e2a82a277c12866a1eb58d5b8f8e76948989e2d55195d338",
           "status": "retained",
           "reason": null,
           "normalization": "native normalized diagonal Gaussian",
@@ -734,7 +734,7 @@
         },
         {
           "identity": "unequal-geometry_second_moment/component-1",
-          "proposal_identity": "sha256:a5d56710a4adc6b4c2a750e9e59747f53f2e7bd6656b45bb2a272db9daf2646d",
+          "proposal_identity": "sha256:325ce8c08e36dbead3172dccf038a752f1b1c2ff35159bd4e196793a35239e51",
           "status": "retained",
           "reason": null,
           "normalization": "native normalized diagonal Gaussian",
@@ -775,7 +775,7 @@
           ],
           [
             "geometry_module_sha256",
-            "b33fa12afa87b07acc09c65bda416545309b49684af121ffa217a6e226ae21c1"
+            "b2fea447fff0a08c3fac08a83f2b3b9560ec4e2e0d309564778990b6f751063c"
           ]
         ]
       }
@@ -786,8 +786,8 @@
     "policy": "fixed",
     "fit_status": "fixed",
     "fit_objective_calls": 0,
-    "construction_seconds": 1.1760002962546423e-06,
-    "evaluation_seconds": 0.07404314499990505,
+    "construction_seconds": 8.33999365568161e-07,
+    "evaluation_seconds": 0.0633232179989136,
     "estimates": [
       1.1405761421089835,
       0.9209686292876798,
@@ -845,8 +845,8 @@
     "policy": "weights",
     "fit_status": "fitted",
     "fit_objective_calls": 26,
-    "construction_seconds": 0.026388755999960267,
-    "evaluation_seconds": 0.07007814600046913,
+    "construction_seconds": 0.025518211999951745,
+    "evaluation_seconds": 0.06375629500053037,
     "estimates": [
       0.9474726046823579,
       1.0049333915223106,
@@ -936,14 +936,14 @@
     "scenario": "missed",
     "policy": "geometry_ce",
     "fit_status": "fitted",
-    "fit_objective_calls": 58,
-    "construction_seconds": 0.10198629800015624,
-    "evaluation_seconds": 0.07089009899982557,
+    "fit_objective_calls": 14,
+    "construction_seconds": 0.1309618479999699,
+    "evaluation_seconds": 0.1071550179985934,
     "estimates": [
-      0.9949907411203572,
-      1.013208394535148,
-      1.0000690315740013,
-      0.970702820923918
+      0.9949907399928821,
+      1.0132083929848317,
+      1.000069029885137,
+      0.9707028200435623
     ],
     "planned_evaluations": 4,
     "estimated_evaluations": 4,
@@ -952,7 +952,7 @@
     "application_adequacy_admitted": false,
     "frozen_mixture": {
       "components": [
-        "sha256:af7138a0f1fd88f447df3c8521bdc520615dbffe4a41c4b49f6e2c998f540d92",
+        "sha256:3225ba450f491b29d39a97cf190e6ea9d437f378cb4af7ddf07e242781851c1b",
         "missed-defense"
       ],
       "mode_identities": [
@@ -960,8 +960,8 @@
         null
       ],
       "weights": [
-        0.5749134900399102,
-        0.4250865099600898
+        0.5749134919959267,
+        0.4250865080040732
       ],
       "floors": [
         0.0009765625,
@@ -989,7 +989,7 @@
         },
         {
           "identity": "missed-geometry_ce/component-0",
-          "proposal_identity": "sha256:af7138a0f1fd88f447df3c8521bdc520615dbffe4a41c4b49f6e2c998f540d92",
+          "proposal_identity": "sha256:3225ba450f491b29d39a97cf190e6ea9d437f378cb4af7ddf07e242781851c1b",
           "status": "retained",
           "reason": null,
           "normalization": "native normalized diagonal Gaussian",
@@ -1030,7 +1030,7 @@
           ],
           [
             "geometry_module_sha256",
-            "b33fa12afa87b07acc09c65bda416545309b49684af121ffa217a6e226ae21c1"
+            "b2fea447fff0a08c3fac08a83f2b3b9560ec4e2e0d309564778990b6f751063c"
           ]
         ]
       }
@@ -1040,14 +1040,14 @@
     "scenario": "missed",
     "policy": "geometry_second_moment",
     "fit_status": "fitted",
-    "fit_objective_calls": 58,
-    "construction_seconds": 0.07895423400032087,
-    "evaluation_seconds": 0.07472572900041996,
+    "fit_objective_calls": 14,
+    "construction_seconds": 0.11259085700021387,
+    "evaluation_seconds": 0.06466731500040623,
     "estimates": [
-      0.9874067483983612,
-      0.9840709157973967,
-      0.9630451963337211,
-      0.9878208661672404
+      0.9874067687510258,
+      0.9840709258743646,
+      0.9630452154220276,
+      0.9878208800377382
     ],
     "planned_evaluations": 4,
     "estimated_evaluations": 4,
@@ -1056,7 +1056,7 @@
     "application_adequacy_admitted": false,
     "frozen_mixture": {
       "components": [
-        "sha256:9b48192331f868087d678a0b6820419d260b50df2b9a1a02ebda11a94ebaa9bb",
+        "sha256:27ab508705aa48df80873d343c4f9fe3d3a2175c6660ed4052a08ba39f3a30c1",
         "missed-defense"
       ],
       "mode_identities": [
@@ -1064,8 +1064,8 @@
         null
       ],
       "weights": [
-        0.21976841964527066,
-        0.7802315803547294
+        0.21976841028096777,
+        0.7802315897190323
       ],
       "floors": [
         0.0009765625,
@@ -1093,7 +1093,7 @@
         },
         {
           "identity": "missed-geometry_second_moment/component-0",
-          "proposal_identity": "sha256:9b48192331f868087d678a0b6820419d260b50df2b9a1a02ebda11a94ebaa9bb",
+          "proposal_identity": "sha256:27ab508705aa48df80873d343c4f9fe3d3a2175c6660ed4052a08ba39f3a30c1",
           "status": "retained",
           "reason": null,
           "normalization": "native normalized diagonal Gaussian",
@@ -1134,7 +1134,7 @@
           ],
           [
             "geometry_module_sha256",
-            "b33fa12afa87b07acc09c65bda416545309b49684af121ffa217a6e226ae21c1"
+            "b2fea447fff0a08c3fac08a83f2b3b9560ec4e2e0d309564778990b6f751063c"
           ]
         ]
       }
@@ -1145,8 +1145,8 @@
     "policy": "fixed",
     "fit_status": "fixed",
     "fit_objective_calls": 0,
-    "construction_seconds": 1.0899998414970469e-06,
-    "evaluation_seconds": 0.07408831900056612,
+    "construction_seconds": 9.129998943535611e-07,
+    "evaluation_seconds": 0.06040094799936924,
     "estimates": [
       0.9681122701851721,
       0.9806105775396475,
@@ -1204,8 +1204,8 @@
     "policy": "weights",
     "fit_status": "fitted",
     "fit_objective_calls": 13,
-    "construction_seconds": 0.018657277999864164,
-    "evaluation_seconds": 0.07150211299995135,
+    "construction_seconds": 0.015964991000146256,
+    "evaluation_seconds": 0.06164559300032124,
     "estimates": [
       0.9458186930969764,
       0.9556580869769249,
@@ -1295,14 +1295,14 @@
     "scenario": "heavy_tail",
     "policy": "geometry_ce",
     "fit_status": "fitted",
-    "fit_objective_calls": 46,
-    "construction_seconds": 0.07696262199988269,
-    "evaluation_seconds": 0.0849386690006213,
+    "fit_objective_calls": 10,
+    "construction_seconds": 0.06411782200029847,
+    "evaluation_seconds": 0.11022090199912782,
     "estimates": [
-      0.954534839040509,
-      0.9636900768442974,
-      0.9872404138867735,
-      0.9522820586761547
+      0.954534838951901,
+      0.9636900770871004,
+      0.9872404132987372,
+      0.952282058758405
     ],
     "planned_evaluations": 4,
     "estimated_evaluations": 4,
@@ -1311,7 +1311,7 @@
     "application_adequacy_admitted": false,
     "frozen_mixture": {
       "components": [
-        "sha256:b0879f55da082b01d9f670a2cd912e0dd4dbd5ff9cfe1029311f3ab284b8ed64",
+        "sha256:c0a64e46f5d25c5612478826e03dafacd9243f659e22c2ee1483bb95bac64968",
         "heavy_tail-defense"
       ],
       "mode_identities": [
@@ -1319,8 +1319,8 @@
         null
       ],
       "weights": [
-        0.6444735980165393,
-        0.3555264019834608
+        0.6444736000956053,
+        0.3555263999043947
       ],
       "floors": [
         0.0009765625,
@@ -1348,7 +1348,7 @@
         },
         {
           "identity": "heavy_tail-geometry_ce/component-0",
-          "proposal_identity": "sha256:b0879f55da082b01d9f670a2cd912e0dd4dbd5ff9cfe1029311f3ab284b8ed64",
+          "proposal_identity": "sha256:c0a64e46f5d25c5612478826e03dafacd9243f659e22c2ee1483bb95bac64968",
           "status": "retained",
           "reason": null,
           "normalization": "native normalized diagonal Gaussian",
@@ -1389,7 +1389,7 @@
           ],
           [
             "geometry_module_sha256",
-            "b33fa12afa87b07acc09c65bda416545309b49684af121ffa217a6e226ae21c1"
+            "b2fea447fff0a08c3fac08a83f2b3b9560ec4e2e0d309564778990b6f751063c"
           ]
         ]
       }
@@ -1399,14 +1399,14 @@
     "scenario": "heavy_tail",
     "policy": "geometry_second_moment",
     "fit_status": "fitted",
-    "fit_objective_calls": 37,
-    "construction_seconds": 0.08713330699993094,
-    "evaluation_seconds": 0.12179901599984078,
+    "fit_objective_calls": 9,
+    "construction_seconds": 0.0751923239995449,
+    "evaluation_seconds": 0.06560832100058178,
     "estimates": [
-      0.9501028315533586,
-      0.9561147738293281,
-      0.9744979668913382,
-      0.9613255418534895
+      0.9501028281688453,
+      0.9561147717129705,
+      0.9744979670606264,
+      0.9613255383497462
     ],
     "planned_evaluations": 4,
     "estimated_evaluations": 4,
@@ -1415,7 +1415,7 @@
     "application_adequacy_admitted": false,
     "frozen_mixture": {
       "components": [
-        "sha256:3dfb2691ff1334892eff421f3d5a1c3d9c0c16a96649082340845f29442b37d9",
+        "sha256:289a5a110453e1dfbf5bc02593b292e1af6c31a0398fbd13e965afb5db2992ba",
         "heavy_tail-defense"
       ],
       "mode_identities": [
@@ -1423,8 +1423,8 @@
         null
       ],
       "weights": [
-        0.5593130145392945,
-        0.44068698546070545
+        0.5593130455609379,
+        0.4406869544390622
       ],
       "floors": [
         0.0009765625,
@@ -1452,7 +1452,7 @@
         },
         {
           "identity": "heavy_tail-geometry_second_moment/component-0",
-          "proposal_identity": "sha256:3dfb2691ff1334892eff421f3d5a1c3d9c0c16a96649082340845f29442b37d9",
+          "proposal_identity": "sha256:289a5a110453e1dfbf5bc02593b292e1af6c31a0398fbd13e965afb5db2992ba",
           "status": "retained",
           "reason": null,
           "normalization": "native normalized diagonal Gaussian",
@@ -1493,7 +1493,7 @@
           ],
           [
             "geometry_module_sha256",
-            "b33fa12afa87b07acc09c65bda416545309b49684af121ffa217a6e226ae21c1"
+            "b2fea447fff0a08c3fac08a83f2b3b9560ec4e2e0d309564778990b6f751063c"
           ]
         ]
       }

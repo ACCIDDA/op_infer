@@ -18728,8 +18728,7 @@ candidate proposal. No covariance repair, new sampler or coverage claim occurs.<
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/op_infer/proposal_geometry.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">33</span>
-<span class="normal">34</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">34</span>
 <span class="normal">35</span>
 <span class="normal">36</span>
 <span class="normal">37</span>
@@ -18742,7 +18741,10 @@ candidate proposal. No covariance repair, new sampler or coverage claim occurs.<
 <span class="normal">44</span>
 <span class="normal">45</span>
 <span class="normal">46</span>
-<span class="normal">47</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="normal">47</span>
+<span class="normal">48</span>
+<span class="normal">49</span>
+<span class="normal">50</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">MixtureGeometryFit</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""A retained native outcome; only successful fits supply a frozen mixture."""</span>
 
@@ -18757,6 +18759,8 @@ candidate proposal. No covariance repair, new sampler or coverage claim occurs.<
     <span class="n">native_status</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span>
     <span class="n">reason</span><span class="p">:</span> <span class="nb">str</span>
     <span class="n">elapsed_seconds</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">gradient_calls</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">derivative_method</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"analytic"</span>
 </code></pre></div></td></tr></table></div>
               </details>
 
@@ -18786,7 +18790,7 @@ candidate proposal. No covariance repair, new sampler or coverage claim occurs.<
 
 
 <h3 id="op_infer.proposal_geometry.fit_mixture_geometry" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">fit_mixture_geometry</span><span class="p">(</span><span class="n">initial</span><span class="p">,</span> <span class="n">development</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">locations</span><span class="p">,</span> <span class="n">scales</span><span class="p">,</span> <span class="n">location_bounds</span><span class="p">,</span> <span class="n">scale_bounds</span><span class="p">,</span> <span class="n">objective</span><span class="p">,</span> <span class="n">development_identity</span><span class="p">,</span> <span class="n">fitting_identity</span><span class="p">,</span> <span class="n">receipt_identity</span><span class="p">,</span> <span class="n">directory</span><span class="p">,</span> <span class="n">maxiter</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">max_evaluations</span><span class="o">=</span><span class="mi">2000</span><span class="p">,</span> <span class="n">ftol</span><span class="o">=</span><span class="mf">1e-09</span><span class="p">)</span></code>
+            <code class="highlight language-python"><span class="n">fit_mixture_geometry</span><span class="p">(</span><span class="n">initial</span><span class="p">,</span> <span class="n">development</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">locations</span><span class="p">,</span> <span class="n">scales</span><span class="p">,</span> <span class="n">location_bounds</span><span class="p">,</span> <span class="n">scale_bounds</span><span class="p">,</span> <span class="n">objective</span><span class="p">,</span> <span class="n">development_identity</span><span class="p">,</span> <span class="n">fitting_identity</span><span class="p">,</span> <span class="n">receipt_identity</span><span class="p">,</span> <span class="n">directory</span><span class="p">,</span> <span class="n">maxiter</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">max_evaluations</span><span class="o">=</span><span class="mi">2000</span><span class="p">,</span> <span class="n">ftol</span><span class="o">=</span><span class="mf">1e-09</span><span class="p">,</span> <span class="n">derivative_method</span><span class="o">=</span><span class="s1">'analytic'</span><span class="p">)</span></code>
 
 </h3>
 
@@ -18807,7 +18811,16 @@ Both include every node; invalid banks are unreadable, never filtered.</p>
 coordinates. No covariance jitter/clipping or retry occurs. The explicit
 objective-call cap includes the initial objective and every native call.
 Timings cover planning through the outcome boundary, excluding imports and
-final receipt writing. All raw bank arrays and candidate calls are retained.</p>
+final receipt writing. All raw bank arrays and candidate calls are retained.
+Analytic gradients are the default; <code>finite_difference</code> retains the explicit
+SciPy derivative fallback. Unrepresentable analytic Gaussian scores cause a
+retained numerical refusal, even if the scalar objective is representable;
+no automatic fallback, clipping or unrecorded retry occurs. Gradient requests
+are counted separately from fused objective/gradient evaluations.</p>
+<p>Live history appends/fsyncs one JSON object per line to <code>calls.jsonl</code>; a
+terminal outcome additionally emits the compatible <code>calls.json</code> snapshot.
+After abrupt termination, only newline-terminated JSONL records are complete;
+retain a partial trailing record as evidence rather than silently rewriting it.</p>
 
 
 <p><span class="doc-section-title">Raises:</span></p>
@@ -18865,10 +18878,7 @@ final receipt writing. All raw bank arrays and candidate calls are retained.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/proposal_geometry.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 98</span>
-<span class="normal"> 99</span>
-<span class="normal">100</span>
-<span class="normal">101</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">101</span>
 <span class="normal">102</span>
 <span class="normal">103</span>
 <span class="normal">104</span>
@@ -19312,7 +19322,101 @@ final receipt writing. All raw bank arrays and candidate calls are retained.</p>
 <span class="normal">542</span>
 <span class="normal">543</span>
 <span class="normal">544</span>
-<span class="normal">545</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">fit_mixture_geometry</span><span class="p">(</span>  <span class="c1"># noqa: C901, PLR0911, PLR0912, PLR0913, PLR0915 -- retained native fit lifecycle</span>
+<span class="normal">545</span>
+<span class="normal">546</span>
+<span class="normal">547</span>
+<span class="normal">548</span>
+<span class="normal">549</span>
+<span class="normal">550</span>
+<span class="normal">551</span>
+<span class="normal">552</span>
+<span class="normal">553</span>
+<span class="normal">554</span>
+<span class="normal">555</span>
+<span class="normal">556</span>
+<span class="normal">557</span>
+<span class="normal">558</span>
+<span class="normal">559</span>
+<span class="normal">560</span>
+<span class="normal">561</span>
+<span class="normal">562</span>
+<span class="normal">563</span>
+<span class="normal">564</span>
+<span class="normal">565</span>
+<span class="normal">566</span>
+<span class="normal">567</span>
+<span class="normal">568</span>
+<span class="normal">569</span>
+<span class="normal">570</span>
+<span class="normal">571</span>
+<span class="normal">572</span>
+<span class="normal">573</span>
+<span class="normal">574</span>
+<span class="normal">575</span>
+<span class="normal">576</span>
+<span class="normal">577</span>
+<span class="normal">578</span>
+<span class="normal">579</span>
+<span class="normal">580</span>
+<span class="normal">581</span>
+<span class="normal">582</span>
+<span class="normal">583</span>
+<span class="normal">584</span>
+<span class="normal">585</span>
+<span class="normal">586</span>
+<span class="normal">587</span>
+<span class="normal">588</span>
+<span class="normal">589</span>
+<span class="normal">590</span>
+<span class="normal">591</span>
+<span class="normal">592</span>
+<span class="normal">593</span>
+<span class="normal">594</span>
+<span class="normal">595</span>
+<span class="normal">596</span>
+<span class="normal">597</span>
+<span class="normal">598</span>
+<span class="normal">599</span>
+<span class="normal">600</span>
+<span class="normal">601</span>
+<span class="normal">602</span>
+<span class="normal">603</span>
+<span class="normal">604</span>
+<span class="normal">605</span>
+<span class="normal">606</span>
+<span class="normal">607</span>
+<span class="normal">608</span>
+<span class="normal">609</span>
+<span class="normal">610</span>
+<span class="normal">611</span>
+<span class="normal">612</span>
+<span class="normal">613</span>
+<span class="normal">614</span>
+<span class="normal">615</span>
+<span class="normal">616</span>
+<span class="normal">617</span>
+<span class="normal">618</span>
+<span class="normal">619</span>
+<span class="normal">620</span>
+<span class="normal">621</span>
+<span class="normal">622</span>
+<span class="normal">623</span>
+<span class="normal">624</span>
+<span class="normal">625</span>
+<span class="normal">626</span>
+<span class="normal">627</span>
+<span class="normal">628</span>
+<span class="normal">629</span>
+<span class="normal">630</span>
+<span class="normal">631</span>
+<span class="normal">632</span>
+<span class="normal">633</span>
+<span class="normal">634</span>
+<span class="normal">635</span>
+<span class="normal">636</span>
+<span class="normal">637</span>
+<span class="normal">638</span>
+<span class="normal">639</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">fit_mixture_geometry</span><span class="p">(</span>  <span class="c1"># noqa: C901, PLR0911, PLR0912, PLR0913, PLR0915 -- retained native fit lifecycle</span>
     <span class="n">initial</span><span class="p">:</span> <span class="n">FrozenImportanceMixture</span><span class="p">,</span>
     <span class="n">development</span><span class="p">:</span> <span class="n">ImportanceEvaluation</span><span class="p">,</span>
     <span class="o">*</span><span class="p">,</span>
@@ -19328,6 +19432,7 @@ final receipt writing. All raw bank arrays and candidate calls are retained.</p>
     <span class="n">maxiter</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">100</span><span class="p">,</span>
     <span class="n">max_evaluations</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">2000</span><span class="p">,</span>
     <span class="n">ftol</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1e-9</span><span class="p">,</span>
+    <span class="n">derivative_method</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"analytic"</span><span class="p">,</span> <span class="s2">"finite_difference"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"analytic"</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MixtureGeometryFit</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Fit weights, locations and diagonal scales on one frozen development bank.</span>
 
@@ -19347,6 +19452,16 @@ final receipt writing. All raw bank arrays and candidate calls are retained.</p>
 <span class="sd">    objective-call cap includes the initial objective and every native call.</span>
 <span class="sd">    Timings cover planning through the outcome boundary, excluding imports and</span>
 <span class="sd">    final receipt writing. All raw bank arrays and candidate calls are retained.</span>
+<span class="sd">    Analytic gradients are the default; ``finite_difference`` retains the explicit</span>
+<span class="sd">    SciPy derivative fallback. Unrepresentable analytic Gaussian scores cause a</span>
+<span class="sd">    retained numerical refusal, even if the scalar objective is representable;</span>
+<span class="sd">    no automatic fallback, clipping or unrecorded retry occurs. Gradient requests</span>
+<span class="sd">    are counted separately from fused objective/gradient evaluations.</span>
+
+<span class="sd">    Live history appends/fsyncs one JSON object per line to ``calls.jsonl``; a</span>
+<span class="sd">    terminal outcome additionally emits the compatible ``calls.json`` snapshot.</span>
+<span class="sd">    After abrupt termination, only newline-terminated JSONL records are complete;</span>
+<span class="sd">    retain a partial trailing record as evidence rather than silently rewriting it.</span>
 
 <span class="sd">    Raises:</span>
 <span class="sd">        ValueError: Controls or initial bank/component binding are inconsistent.</span>
@@ -19397,6 +19512,7 @@ final receipt writing. All raw bank arrays and candidate calls are retained.</p>
         <span class="ow">or</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">widths</span> <span class="o">&lt;</span> <span class="n">scale_box</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
         <span class="ow">or</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">widths</span> <span class="o">&gt;</span> <span class="n">scale_box</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
         <span class="ow">or</span> <span class="n">objective</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">"cross_entropy"</span><span class="p">,</span> <span class="s2">"log_second_moment"</span><span class="p">}</span>
+        <span class="ow">or</span> <span class="n">derivative_method</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">"analytic"</span><span class="p">,</span> <span class="s2">"finite_difference"</span><span class="p">}</span>
         <span class="ow">or</span> <span class="nb">type</span><span class="p">(</span><span class="n">maxiter</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="nb">int</span>
         <span class="ow">or</span> <span class="n">maxiter</span> <span class="o">&lt;</span> <span class="mi">1</span>
         <span class="ow">or</span> <span class="nb">type</span><span class="p">(</span><span class="n">max_evaluations</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="nb">int</span>
@@ -19437,6 +19553,8 @@ final receipt writing. All raw bank arrays and candidate calls are retained.</p>
             <span class="s2">"location_bounds"</span><span class="p">:</span> <span class="n">mean_box</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span>
             <span class="s2">"scale_bounds"</span><span class="p">:</span> <span class="n">scale_box</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span>
             <span class="s2">"method"</span><span class="p">:</span> <span class="s2">"SLSQP"</span><span class="p">,</span>
+            <span class="s2">"derivative_method"</span><span class="p">:</span> <span class="n">derivative_method</span><span class="p">,</span>
+            <span class="s2">"history_format"</span><span class="p">:</span> <span class="s2">"calls.jsonl-v1; final calls.json snapshot"</span><span class="p">,</span>
             <span class="s2">"maxiter"</span><span class="p">:</span> <span class="n">maxiter</span><span class="p">,</span>
             <span class="s2">"max_evaluations"</span><span class="p">:</span> <span class="n">max_evaluations</span><span class="p">,</span>
             <span class="s2">"ftol"</span><span class="p">:</span> <span class="n">ftol</span><span class="p">,</span>
@@ -19482,6 +19600,10 @@ final receipt writing. All raw bank arrays and candidate calls are retained.</p>
     <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">density</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">development</span><span class="o">.</span><span class="n">component_log_densities</span><span class="p">):</span>
         <span class="n">np</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">directory</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"original-component-</span><span class="si">{</span><span class="n">index</span><span class="si">}</span><span class="s2">.npy"</span><span class="p">,</span> <span class="n">density</span><span class="p">)</span>
     <span class="n">calls</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">object</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="p">(</span><span class="n">directory</span> <span class="o">/</span> <span class="s2">"calls.jsonl"</span><span class="p">)</span><span class="o">.</span><span class="n">touch</span><span class="p">(</span><span class="n">exist_ok</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">gradient_calls</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">cached_parameters</span><span class="p">:</span> <span class="n">Points</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">cached_gradient</span><span class="p">:</span> <span class="n">Points</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="n">initial_value</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="n">objective_offset</span> <span class="o">=</span> <span class="mf">0.0</span>
 
@@ -19504,6 +19626,8 @@ final receipt writing. All raw bank arrays and candidate calls are retained.</p>
             <span class="n">native_status</span><span class="p">,</span>
             <span class="n">reason</span><span class="p">,</span>
             <span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">started</span><span class="p">,</span>
+            <span class="n">gradient_calls</span><span class="p">,</span>
+            <span class="n">derivative_method</span><span class="p">,</span>
         <span class="p">)</span>
         <span class="n">save</span><span class="p">(</span><span class="s2">"calls.json"</span><span class="p">,</span> <span class="n">calls</span><span class="p">)</span>
         <span class="n">save</span><span class="p">(</span>
@@ -19616,6 +19740,7 @@ final receipt writing. All raw bank arrays and candidate calls are retained.</p>
         <span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">value</span><span class="p">(</span><span class="n">parameters</span><span class="p">:</span> <span class="n">Points</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+        <span class="k">nonlocal</span> <span class="n">cached_parameters</span><span class="p">,</span> <span class="n">cached_gradient</span>
         <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">calls</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="n">max_evaluations</span><span class="p">:</span>
             <span class="k">raise</span> <span class="n">_WorkLimitError</span>
         <span class="n">weights</span><span class="p">,</span> <span class="n">locations_now</span><span class="p">,</span> <span class="n">scales_now</span> <span class="o">=</span> <span class="n">unpack</span><span class="p">(</span><span class="n">parameters</span><span class="p">)</span>
@@ -19637,17 +19762,84 @@ final receipt writing. All raw bank arrays and candidate calls are retained.</p>
                 <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">target</span><span class="p">))</span>
             <span class="p">)</span>
         <span class="p">)</span>
-        <span class="n">calls</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-            <span class="p">{</span>
-                <span class="s2">"parameters"</span><span class="p">:</span> <span class="n">parameters</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span>
-                <span class="s2">"objective"</span><span class="p">:</span> <span class="n">result</span> <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">result</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
-            <span class="p">}</span>
-        <span class="p">)</span>
-        <span class="n">save</span><span class="p">(</span><span class="s2">"calls.json"</span><span class="p">,</span> <span class="n">calls</span><span class="p">)</span>
+        <span class="n">gradient_now</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="n">gradient_error</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">derivative_method</span> <span class="o">==</span> <span class="s2">"analytic"</span> <span class="ow">and</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">result</span><span class="p">):</span>
+                <span class="n">log_mass</span> <span class="o">=</span> <span class="p">(</span>
+                    <span class="n">logw</span>
+                    <span class="k">if</span> <span class="n">objective</span> <span class="o">==</span> <span class="s2">"cross_entropy"</span>
+                    <span class="k">else</span> <span class="mi">2</span> <span class="o">*</span> <span class="p">(</span><span class="n">target</span> <span class="o">-</span> <span class="n">target_shift</span><span class="p">)</span> <span class="o">-</span> <span class="n">original_q</span> <span class="o">-</span> <span class="n">candidate_q</span>
+                <span class="p">)</span>
+                <span class="c1"># Density/mixture ratios give weight derivatives; responsibilities</span>
+                <span class="c1"># multiply Gaussian scores for movable locations and log scales.</span>
+                <span class="n">ratios</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">densities</span> <span class="o">-</span> <span class="n">candidate_q</span><span class="p">)</span>
+                <span class="n">responsibilities</span> <span class="o">=</span> <span class="n">weights</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">ratios</span>
+                <span class="n">weight_score</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span>
+                    <span class="p">[</span><span class="o">-</span><span class="n">_log_weighted_sum</span><span class="p">(</span><span class="n">log_mass</span><span class="p">,</span> <span class="n">row</span><span class="p">)</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">ratios</span><span class="p">]</span>
+                <span class="p">)</span>
+                <span class="k">with</span> <span class="n">np</span><span class="o">.</span><span class="n">errstate</span><span class="p">(</span><span class="n">over</span><span class="o">=</span><span class="s2">"raise"</span><span class="p">,</span> <span class="n">invalid</span><span class="o">=</span><span class="s2">"raise"</span><span class="p">,</span> <span class="n">divide</span><span class="o">=</span><span class="s2">"raise"</span><span class="p">):</span>
+                    <span class="n">residual</span> <span class="o">=</span> <span class="p">(</span>
+                        <span class="n">development</span><span class="o">.</span><span class="n">nodes</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="p">:,</span> <span class="p">:]</span> <span class="o">-</span> <span class="n">locations_now</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">,</span> <span class="p">:]</span>
+                    <span class="p">)</span> <span class="o">/</span> <span class="n">scales_now</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">,</span> <span class="p">:]</span>
+                    <span class="n">location_score</span> <span class="o">=</span> <span class="p">(</span>
+                        <span class="n">responsibilities</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="p">:,</span> <span class="kc">None</span><span class="p">]</span>
+                        <span class="o">*</span> <span class="n">residual</span>
+                        <span class="o">/</span> <span class="n">scales_now</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">,</span> <span class="p">:]</span>
+                    <span class="p">)</span>
+                    <span class="n">scale_score</span> <span class="o">=</span> <span class="n">responsibilities</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="p">:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="n">residual</span><span class="o">**</span><span class="mi">2</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+                    <span class="n">gradients</span> <span class="o">=</span> <span class="p">[</span>
+                        <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span>
+                            <span class="p">[</span>
+                                <span class="p">[</span>
+                                    <span class="o">-</span><span class="n">_log_weighted_sum</span><span class="p">(</span><span class="n">log_mass</span><span class="p">,</span> <span class="n">row</span><span class="p">[:,</span> <span class="n">j</span><span class="p">])</span>
+                                    <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">dimension</span><span class="p">)</span>
+                                <span class="p">]</span>
+                                <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">score</span>
+                            <span class="p">]</span>
+                        <span class="p">)</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
+                        <span class="k">for</span> <span class="n">score</span> <span class="ow">in</span> <span class="p">(</span><span class="n">location_score</span><span class="p">,</span> <span class="n">scale_score</span><span class="p">)</span>
+                    <span class="p">]</span>
+                <span class="n">gradient_now</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">((</span><span class="n">weight_score</span><span class="p">,</span> <span class="o">*</span><span class="n">gradients</span><span class="p">))</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">gradient_now</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
+                    <span class="n">gradient_now</span> <span class="o">=</span> <span class="kc">None</span>
+                    <span class="n">gradient_error</span> <span class="o">=</span> <span class="s2">"Nonfinite finite-bank gradient"</span>
+        <span class="k">except</span> <span class="ne">FloatingPointError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+            <span class="n">gradient_now</span> <span class="o">=</span> <span class="kc">None</span>
+            <span class="n">gradient_error</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>
+        <span class="n">record</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s2">"parameters"</span><span class="p">:</span> <span class="n">parameters</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span>
+            <span class="s2">"objective"</span><span class="p">:</span> <span class="n">result</span> <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">result</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="s2">"gradient"</span><span class="p">:</span> <span class="n">gradient_now</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span> <span class="k">if</span> <span class="n">gradient_now</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="s2">"gradient_error"</span><span class="p">:</span> <span class="n">gradient_error</span><span class="p">,</span>
+        <span class="p">}</span>
+        <span class="c1"># Persist each complete call once. A killed writer may leave a partial</span>
+        <span class="c1"># final line; preceding newline-terminated records remain readable.</span>
+        <span class="k">with</span> <span class="p">(</span><span class="n">directory</span> <span class="o">/</span> <span class="s2">"calls.jsonl"</span><span class="p">)</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"a"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+            <span class="n">stream</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">record</span><span class="p">,</span> <span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+            <span class="n">stream</span><span class="o">.</span><span class="n">flush</span><span class="p">()</span>
+            <span class="n">os</span><span class="o">.</span><span class="n">fsync</span><span class="p">(</span><span class="n">stream</span><span class="o">.</span><span class="n">fileno</span><span class="p">())</span>
+        <span class="n">calls</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">record</span><span class="p">)</span>
+        <span class="n">cached_parameters</span> <span class="o">=</span> <span class="n">parameters</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+        <span class="n">cached_gradient</span> <span class="o">=</span> <span class="n">gradient_now</span>
+        <span class="k">if</span> <span class="n">gradient_error</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">FloatingPointError</span><span class="p">(</span><span class="n">gradient_error</span><span class="p">)</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">result</span><span class="p">):</span>
             <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Nonfinite finite-bank objective"</span>
             <span class="k">raise</span> <span class="ne">FloatingPointError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">result</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">gradient</span><span class="p">(</span><span class="n">parameters</span><span class="p">:</span> <span class="n">Points</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Points</span><span class="p">:</span>
+        <span class="k">nonlocal</span> <span class="n">gradient_calls</span>
+        <span class="n">gradient_calls</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="k">if</span> <span class="n">cached_parameters</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span>
+            <span class="n">parameters</span><span class="p">,</span> <span class="n">cached_parameters</span>
+        <span class="p">):</span>
+            <span class="n">value</span><span class="p">(</span><span class="n">parameters</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">cached_gradient</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Analytic gradient unavailable"</span>
+            <span class="k">raise</span> <span class="ne">FloatingPointError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">cached_gradient</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
 
     <span class="n">x0</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">(</span>
         <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">initial</span><span class="o">.</span><span class="n">weights</span><span class="p">),</span> <span class="n">means</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">widths</span><span class="p">)</span><span class="o">.</span><span class="n">ravel</span><span class="p">())</span>
@@ -19663,6 +19855,7 @@ final receipt writing. All raw bank arrays and candidate calls are retained.</p>
             <span class="n">value</span><span class="p">,</span>
             <span class="n">x0</span><span class="p">,</span>
             <span class="n">method</span><span class="o">=</span><span class="s2">"SLSQP"</span><span class="p">,</span>
+            <span class="n">jac</span><span class="o">=</span><span class="n">gradient</span> <span class="k">if</span> <span class="n">derivative_method</span> <span class="o">==</span> <span class="s2">"analytic"</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
             <span class="n">bounds</span><span class="o">=</span><span class="n">bounds</span><span class="p">,</span>
             <span class="n">constraints</span><span class="o">=</span><span class="p">{</span>
                 <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"eq"</span><span class="p">,</span>
@@ -19679,6 +19872,8 @@ final receipt writing. All raw bank arrays and candidate calls are retained.</p>
                 <span class="s2">"message"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">native</span><span class="o">.</span><span class="n">message</span><span class="p">),</span>
                 <span class="s2">"nit"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">native</span><span class="o">.</span><span class="n">nit</span><span class="p">),</span>
                 <span class="s2">"nfev"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">native</span><span class="o">.</span><span class="n">nfev</span><span class="p">),</span>
+                <span class="s2">"gradient_calls"</span><span class="p">:</span> <span class="n">gradient_calls</span><span class="p">,</span>
+                <span class="s2">"derivative_method"</span><span class="p">:</span> <span class="n">derivative_method</span><span class="p">,</span>
             <span class="p">},</span>
         <span class="p">)</span>
         <span class="k">if</span> <span class="p">(</span>
