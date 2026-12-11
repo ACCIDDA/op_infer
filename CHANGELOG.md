@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Add explicit static-map composition to the unrolled compiled fixed forward,
+  with post-map observations, split-mesh budgets and schedule-bound provenance
+  while preserving no-event identities and default map refusal (#58).
+
 - Replace stale planned-capability claims in the API overview with a task-to-guide
   map and expose the existing hierarchy, Laplace, PSIS and sensitivity references.
 

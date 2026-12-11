@@ -21,12 +21,10 @@ or order fail explicitly. Native values and graphs are not copied to host.
 factory and selected compiled observables to OP Engine's public functional
 `fixed_explicit_step` kernels and namespace loop adapters. No numerical method is
 reimplemented. The first supported subset is deterministic fixed Euler, Heun,
-RK4 and DOPRI5 in natural coordinates, without operators, history, input tables,
-scheduled state maps (impulses) or gauge fixing. Those compositions fail explicitly;
-declared maps are rejected even when their times fall outside the output window.
-The engine's separate impulse-aware solver/provider path does not add event
-execution to this adapter. Live adaptive, stochastic,
-steady-state and provider adapters need separate qualification.
+RK4 and DOPRI5 in natural coordinates, without operators, history, input tables
+or gauge fixing. Static state maps require the explicit opt-in described below.
+Live adaptive, stochastic, steady-state and provider adapters need separate
+qualification.
 
 `FixedForwardSettings` declares static observation times (including the initial
 time), maximum internal step, method, float32/float64 state dtype, loop choice and a complete-partition work
@@ -58,6 +56,30 @@ option, not a guaranteed application memory reduction. The qualified CPU cases
 cover NumPy values, JAX JIT/reused bounded `vmap`/AD, and Torch AD in float32 and
 float64. CUDA/CuPy and other devices need independent qualification. Batch size
 and chunking remain explicit caller choices; no unbounded batching API is added.
+
+## Static state maps
+
+To execute compiled static maps, declare their complete ordered time tuple in
+`FixedForwardSettings.impulse_times` and select `fixed_loop="unroll"`. The tuple
+must match the compiled evaluators exactly and lie within the observation window.
+Leaving it empty preserves the existing refusal for models declaring maps.
+Scan and checkpoint execution with maps remain unsupported.
+
+The adapter splits the fixed mesh at each declared map time. It applies an
+initial-time map before the first observation, and applies subsequent maps after
+integrating to their time and before observing there. All map-time outputs are
+therefore post-map. Compiled simultaneous updates retain the compiler's
+pre-update state semantics. The driver clears the cached final-stage derivative
+after a map. Map-only parameters belong in the complete `parameter_names` layout.
+Maps must preserve native state shape, namespace and dtype.
+
+Solver and mesh references bind the map schedule and post-map observation phase;
+no-event reference serialization remains unchanged. The complete split mesh uses
+the same `max_internal_steps` budget. Event times are fixed construction inputs:
+this interface does not differentiate event timing, locate state-triggered events
+or qualify gauge-coordinate jumps. Retain the compiler and engine versions with
+any result; the older dependency floors used by the continuous example below do
+not establish static-map support.
 
 ## Reproduce the complete example
 
