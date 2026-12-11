@@ -17390,8 +17390,7 @@ automatic attainment of the caller's precision requirement is supplied.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/op_infer/mixtures.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">36</span>
-<span class="normal">37</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">37</span>
 <span class="normal">38</span>
 <span class="normal">39</span>
 <span class="normal">40</span>
@@ -17429,7 +17428,8 @@ automatic attainment of the caller's precision requirement is supplied.</p>
 <span class="normal">72</span>
 <span class="normal">73</span>
 <span class="normal">74</span>
-<span class="normal">75</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="normal">75</span>
+<span class="normal">76</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">ConstructionRecord</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Caller-owned local-construction outcome, including failures and exclusions."""</span>
 
@@ -17501,8 +17501,7 @@ automatic attainment of the caller's precision requirement is supplied.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/mixtures.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">47</span>
-<span class="normal">48</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">48</span>
 <span class="normal">49</span>
 <span class="normal">50</span>
 <span class="normal">51</span>
@@ -17529,7 +17528,8 @@ automatic attainment of the caller's precision requirement is supplied.</p>
 <span class="normal">72</span>
 <span class="normal">73</span>
 <span class="normal">74</span>
-<span class="normal">75</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="normal">75</span>
+<span class="normal">76</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Validate declared construction outcomes."""</span>
     <span class="n">_text</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">identity</span><span class="p">,</span> <span class="s2">"construction identity"</span><span class="p">)</span>
     <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">status</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">"retained"</span><span class="p">,</span> <span class="s2">"failed"</span><span class="p">,</span> <span class="s2">"excluded"</span><span class="p">}:</span>
@@ -17602,8 +17602,7 @@ automatic attainment of the caller's precision requirement is supplied.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/op_infer/mixtures.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">78</span>
-<span class="normal">79</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">79</span>
 <span class="normal">80</span>
 <span class="normal">81</span>
 <span class="normal">82</span>
@@ -17616,7 +17615,8 @@ automatic attainment of the caller's precision requirement is supplied.</p>
 <span class="normal">89</span>
 <span class="normal">90</span>
 <span class="normal">91</span>
-<span class="normal">92</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="normal">92</span>
+<span class="normal">93</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">DevelopmentBinding</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Bind the original bank; declarations do not prove independence."""</span>
 
@@ -17688,8 +17688,7 @@ not truncate a full-space Gaussian. No evaluation-time weight fitting occurs.</p
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/op_infer/mixtures.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 95</span>
-<span class="normal"> 96</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 96</span>
 <span class="normal"> 97</span>
 <span class="normal"> 98</span>
 <span class="normal"> 99</span>
@@ -17776,7 +17775,8 @@ not truncate a full-space Gaussian. No evaluation-time weight fitting occurs.</p
 <span class="normal">180</span>
 <span class="normal">181</span>
 <span class="normal">182</span>
-<span class="normal">183</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="normal">183</span>
+<span class="normal">184</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">FrozenImportanceMixture</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Ordered normalized components and fixed weights in a declared base measure.</span>
 
@@ -17919,8 +17919,7 @@ not truncate a full-space Gaussian. No evaluation-time weight fitting occurs.</p
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/mixtures.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">113</span>
-<span class="normal">114</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">114</span>
 <span class="normal">115</span>
 <span class="normal">116</span>
 <span class="normal">117</span>
@@ -17968,7 +17967,8 @@ not truncate a full-space Gaussian. No evaluation-time weight fitting occurs.</p
 <span class="normal">159</span>
 <span class="normal">160</span>
 <span class="normal">161</span>
-<span class="normal">162</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="normal">162</span>
+<span class="normal">163</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Own immutable controls and validate complete construction history."""</span>
     <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"components"</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">components</span><span class="p">))</span>
     <span class="nb">object</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"weights"</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">w</span><span class="p">)</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">weights</span><span class="p">))</span>
@@ -18040,8 +18040,7 @@ not truncate a full-space Gaussian. No evaluation-time weight fitting occurs.</p
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/mixtures.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">164</span>
-<span class="normal">165</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">165</span>
 <span class="normal">166</span>
 <span class="normal">167</span>
 <span class="normal">168</span>
@@ -18052,7 +18051,8 @@ not truncate a full-space Gaussian. No evaluation-time weight fitting occurs.</p
 <span class="normal">173</span>
 <span class="normal">174</span>
 <span class="normal">175</span>
-<span class="normal">176</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">metadata</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">object</span><span class="p">]:</span>
+<span class="normal">176</span>
+<span class="normal">177</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">metadata</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">object</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Return canonical declarations without serializing callback objects."""</span>
     <span class="k">return</span> <span class="p">{</span>
         <span class="s2">"components"</span><span class="p">:</span> <span class="p">[</span><span class="n">p</span><span class="o">.</span><span class="n">identity</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">components</span><span class="p">],</span>
@@ -18109,8 +18109,7 @@ not truncate a full-space Gaussian. No evaluation-time weight fitting occurs.</p
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/op_infer/mixtures.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">186</span>
-<span class="normal">187</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">187</span>
 <span class="normal">188</span>
 <span class="normal">189</span>
 <span class="normal">190</span>
@@ -18125,7 +18124,8 @@ not truncate a full-space Gaussian. No evaluation-time weight fitting occurs.</p
 <span class="normal">199</span>
 <span class="normal">200</span>
 <span class="normal">201</span>
-<span class="normal">202</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="normal">202</span>
+<span class="normal">203</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">MixtureWeightFit</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Native fitting outcome; unsuccessful fitting yields no replacement mixture."""</span>
 
@@ -18253,34 +18253,7 @@ Unexpected optimizer/storage faults propagate; native non-success is retained.</
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/mixtures.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">237</span>
-<span class="normal">238</span>
-<span class="normal">239</span>
-<span class="normal">240</span>
-<span class="normal">241</span>
-<span class="normal">242</span>
-<span class="normal">243</span>
-<span class="normal">244</span>
-<span class="normal">245</span>
-<span class="normal">246</span>
-<span class="normal">247</span>
-<span class="normal">248</span>
-<span class="normal">249</span>
-<span class="normal">250</span>
-<span class="normal">251</span>
-<span class="normal">252</span>
-<span class="normal">253</span>
-<span class="normal">254</span>
-<span class="normal">255</span>
-<span class="normal">256</span>
-<span class="normal">257</span>
-<span class="normal">258</span>
-<span class="normal">259</span>
-<span class="normal">260</span>
-<span class="normal">261</span>
-<span class="normal">262</span>
-<span class="normal">263</span>
-<span class="normal">264</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">264</span>
 <span class="normal">265</span>
 <span class="normal">266</span>
 <span class="normal">267</span>
@@ -18456,7 +18429,28 @@ Unexpected optimizer/storage faults propagate; native non-success is retained.</
 <span class="normal">437</span>
 <span class="normal">438</span>
 <span class="normal">439</span>
-<span class="normal">440</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">fit_defensive_mixture</span><span class="p">(</span>  <span class="c1"># noqa: C901, PLR0912, PLR0913, PLR0915 - ordered fitting/failure stages</span>
+<span class="normal">440</span>
+<span class="normal">441</span>
+<span class="normal">442</span>
+<span class="normal">443</span>
+<span class="normal">444</span>
+<span class="normal">445</span>
+<span class="normal">446</span>
+<span class="normal">447</span>
+<span class="normal">448</span>
+<span class="normal">449</span>
+<span class="normal">450</span>
+<span class="normal">451</span>
+<span class="normal">452</span>
+<span class="normal">453</span>
+<span class="normal">454</span>
+<span class="normal">455</span>
+<span class="normal">456</span>
+<span class="normal">457</span>
+<span class="normal">458</span>
+<span class="normal">459</span>
+<span class="normal">460</span>
+<span class="normal">461</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">fit_defensive_mixture</span><span class="p">(</span>  <span class="c1"># noqa: C901, PLR0912, PLR0913, PLR0915 - ordered fitting/failure stages</span>
     <span class="n">initial</span><span class="p">:</span> <span class="n">FrozenImportanceMixture</span><span class="p">,</span>
     <span class="n">development</span><span class="p">:</span> <span class="n">ImportanceEvaluation</span><span class="p">,</span>
     <span class="o">*</span><span class="p">,</span>
@@ -18608,16 +18602,10 @@ Unexpected optimizer/storage faults propagate; native non-success is retained.</
     <span class="n">scaled</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">logw</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">logw</span><span class="p">))</span>
     <span class="n">alpha</span> <span class="o">=</span> <span class="n">scaled</span> <span class="o">/</span> <span class="n">scaled</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
     <span class="n">_save_array</span><span class="p">(</span><span class="n">directory</span><span class="p">,</span> <span class="s2">"normalized-development-weights"</span><span class="p">,</span> <span class="n">alpha</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">logw</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">alpha</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)):</span>
-        <span class="k">return</span> <span class="n">finish</span><span class="p">(</span>
-            <span class="s2">"unreadable"</span><span class="p">,</span> <span class="n">reason</span><span class="o">=</span><span class="s2">"Nonzero development mass underflowed; no fit"</span>
-        <span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">objective</span><span class="p">(</span><span class="n">weights</span><span class="p">:</span> <span class="n">Points</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
         <span class="n">mixture</span> <span class="o">=</span> <span class="n">logsumexp</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">weights</span><span class="p">)[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">+</span> <span class="n">densities</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
-        <span class="c1"># Indexing zero contributions avoids 0 * -inf; their bank rows remain retained.</span>
-        <span class="n">positive</span> <span class="o">=</span> <span class="n">alpha</span> <span class="o">&gt;</span> <span class="mi">0</span>
-        <span class="k">return</span> <span class="o">-</span><span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">dot</span><span class="p">(</span><span class="n">alpha</span><span class="p">[</span><span class="n">positive</span><span class="p">],</span> <span class="n">mixture</span><span class="p">[</span><span class="n">positive</span><span class="p">]))</span>
+        <span class="k">return</span> <span class="o">-</span><span class="n">_log_weighted_sum</span><span class="p">(</span><span class="n">logw</span><span class="p">,</span> <span class="n">mixture</span><span class="p">)</span>
 
     <span class="k">try</span><span class="p">:</span>
         <span class="n">native</span> <span class="o">=</span> <span class="n">minimize</span><span class="p">(</span>
@@ -18740,8 +18728,7 @@ candidate proposal. No covariance repair, new sampler or coverage claim occurs.<
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/op_infer/proposal_geometry.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">32</span>
-<span class="normal">33</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">33</span>
 <span class="normal">34</span>
 <span class="normal">35</span>
 <span class="normal">36</span>
@@ -18754,7 +18741,8 @@ candidate proposal. No covariance repair, new sampler or coverage claim occurs.<
 <span class="normal">43</span>
 <span class="normal">44</span>
 <span class="normal">45</span>
-<span class="normal">46</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="normal">46</span>
+<span class="normal">47</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">MixtureGeometryFit</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""A retained native outcome; only successful fits supply a frozen mixture."""</span>
 
@@ -18877,8 +18865,7 @@ final receipt writing. All raw bank arrays and candidate calls are retained.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/proposal_geometry.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 97</span>
-<span class="normal"> 98</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 98</span>
 <span class="normal"> 99</span>
 <span class="normal">100</span>
 <span class="normal">101</span>
@@ -19325,11 +19312,7 @@ final receipt writing. All raw bank arrays and candidate calls are retained.</p>
 <span class="normal">542</span>
 <span class="normal">543</span>
 <span class="normal">544</span>
-<span class="normal">545</span>
-<span class="normal">546</span>
-<span class="normal">547</span>
-<span class="normal">548</span>
-<span class="normal">549</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">fit_mixture_geometry</span><span class="p">(</span>  <span class="c1"># noqa: C901, PLR0911, PLR0912, PLR0913, PLR0915 -- retained native fit lifecycle</span>
+<span class="normal">545</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">fit_mixture_geometry</span><span class="p">(</span>  <span class="c1"># noqa: C901, PLR0911, PLR0912, PLR0913, PLR0915 -- retained native fit lifecycle</span>
     <span class="n">initial</span><span class="p">:</span> <span class="n">FrozenImportanceMixture</span><span class="p">,</span>
     <span class="n">development</span><span class="p">:</span> <span class="n">ImportanceEvaluation</span><span class="p">,</span>
     <span class="o">*</span><span class="p">,</span>
@@ -19611,8 +19594,6 @@ final receipt writing. All raw bank arrays and candidate calls are retained.</p>
             <span class="p">},</span>
         <span class="p">)</span>
         <span class="k">raise</span>
-    <span class="n">scaled_weights</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">logw</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">logw</span><span class="p">))</span>
-    <span class="n">alpha</span> <span class="o">=</span> <span class="n">scaled_weights</span> <span class="o">/</span> <span class="n">scaled_weights</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
     <span class="n">target_shift</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">target</span><span class="p">))</span>
     <span class="n">objective_offset</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">target_shift</span> <span class="k">if</span> <span class="n">objective</span> <span class="o">==</span> <span class="s2">"log_second_moment"</span> <span class="k">else</span> <span class="mf">0.0</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">objective_offset</span><span class="p">):</span>
@@ -19624,9 +19605,6 @@ final receipt writing. All raw bank arrays and candidate calls are retained.</p>
             <span class="s2">"meaning"</span><span class="p">:</span> <span class="s2">"add to centered log second moment; zero for CE"</span><span class="p">,</span>
         <span class="p">},</span>
     <span class="p">)</span>
-    <span class="n">positive</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">target</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">objective</span> <span class="o">==</span> <span class="s2">"cross_entropy"</span> <span class="ow">and</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">positive</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">alpha</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)):</span>
-        <span class="k">return</span> <span class="n">finish</span><span class="p">(</span><span class="s2">"unreadable"</span><span class="p">,</span> <span class="s2">"Positive development mass underflowed; no fit"</span><span class="p">)</span>
     <span class="n">weights_count</span> <span class="o">=</span> <span class="n">count</span> <span class="o">+</span> <span class="mi">1</span>
     <span class="n">offset</span> <span class="o">=</span> <span class="n">weights_count</span> <span class="o">+</span> <span class="n">count</span> <span class="o">*</span> <span class="n">dimension</span>
 
@@ -19652,7 +19630,7 @@ final receipt writing. All raw bank arrays and candidate calls are retained.</p>
         <span class="p">)</span>
         <span class="n">candidate_q</span> <span class="o">=</span> <span class="n">logsumexp</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">weights</span><span class="p">)[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">+</span> <span class="n">densities</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
         <span class="n">result</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="o">-</span><span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">dot</span><span class="p">(</span><span class="n">alpha</span><span class="p">[</span><span class="n">positive</span><span class="p">],</span> <span class="n">candidate_q</span><span class="p">[</span><span class="n">positive</span><span class="p">]))</span>
+            <span class="o">-</span><span class="n">_log_weighted_sum</span><span class="p">(</span><span class="n">logw</span><span class="p">,</span> <span class="n">candidate_q</span><span class="p">)</span>
             <span class="k">if</span> <span class="n">objective</span> <span class="o">==</span> <span class="s2">"cross_entropy"</span>
             <span class="k">else</span> <span class="nb">float</span><span class="p">(</span>
                 <span class="n">logsumexp</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="p">(</span><span class="n">target</span> <span class="o">-</span> <span class="n">target_shift</span><span class="p">)</span> <span class="o">-</span> <span class="n">original_q</span> <span class="o">-</span> <span class="n">candidate_q</span><span class="p">)</span>

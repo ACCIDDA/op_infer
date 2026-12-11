@@ -6,26 +6,26 @@
       {
         "replicate": 0,
         "status": "estimated",
-        "elapsed_seconds": 0.015375488001154736
+        "elapsed_seconds": 0.02977347100022598
       },
       {
         "replicate": 1,
         "status": "estimated",
-        "elapsed_seconds": 0.015506505995290354
+        "elapsed_seconds": 0.030154780999964714
       },
       {
         "replicate": 2,
         "status": "estimated",
-        "elapsed_seconds": 0.015447268000571057
+        "elapsed_seconds": 0.016238641999734682
       },
       {
         "replicate": 3,
         "status": "estimated",
-        "elapsed_seconds": 0.01701710099587217
+        "elapsed_seconds": 0.018662439999843627
       }
     ],
     "status": "fixed",
-    "construction_seconds": 8.640054147690535e-07
+    "construction_seconds": 1.1369997992005665e-06
   },
   {
     "scenario": "normal",
@@ -34,26 +34,26 @@
       {
         "replicate": 0,
         "status": "estimated",
-        "elapsed_seconds": 0.015288112015696242
+        "elapsed_seconds": 0.03581383899972934
       },
       {
         "replicate": 1,
         "status": "estimated",
-        "elapsed_seconds": 0.015278300998033956
+        "elapsed_seconds": 0.032904244999826915
       },
       {
         "replicate": 2,
         "status": "estimated",
-        "elapsed_seconds": 0.01549816899932921
+        "elapsed_seconds": 0.02137856599983934
       },
       {
         "replicate": 3,
         "status": "estimated",
-        "elapsed_seconds": 0.015359601995442063
+        "elapsed_seconds": 0.02004229799968016
       }
     ],
     "status": "fitted",
-    "construction_seconds": 0.010526030993787572
+    "construction_seconds": 0.026507362999836914
   },
   {
     "scenario": "normal",
@@ -62,26 +62,26 @@
       {
         "replicate": 0,
         "status": "estimated",
-        "elapsed_seconds": 0.015624399995431304
+        "elapsed_seconds": 0.015729273000033572
       },
       {
         "replicate": 1,
         "status": "estimated",
-        "elapsed_seconds": 0.015553456993075088
+        "elapsed_seconds": 0.016317911999976786
       },
       {
         "replicate": 2,
         "status": "estimated",
-        "elapsed_seconds": 0.01563139699283056
+        "elapsed_seconds": 0.016115140999772848
       },
       {
         "replicate": 3,
         "status": "estimated",
-        "elapsed_seconds": 0.0154867609962821
+        "elapsed_seconds": 0.016194604000247637
       }
     ],
     "status": "fitted",
-    "construction_seconds": 0.05681292599183507
+    "construction_seconds": 0.09161660300014773
   },
   {
     "scenario": "normal",
@@ -90,26 +90,26 @@
       {
         "replicate": 0,
         "status": "estimated",
-        "elapsed_seconds": 0.015638524026144296
+        "elapsed_seconds": 0.01658135699972263
       },
       {
         "replicate": 1,
         "status": "estimated",
-        "elapsed_seconds": 0.01571246699313633
+        "elapsed_seconds": 0.026194100999873626
       },
       {
         "replicate": 2,
         "status": "estimated",
-        "elapsed_seconds": 0.015612852992489934
+        "elapsed_seconds": 0.03702024500034895
       },
       {
         "replicate": 3,
         "status": "estimated",
-        "elapsed_seconds": 0.016437415004475042
+        "elapsed_seconds": 0.04044185600014316
       }
     ],
     "status": "fitted",
-    "construction_seconds": 0.07007308499305509
+    "construction_seconds": 0.07389830500005701
   },
   {
     "scenario": "unequal",
@@ -118,26 +118,26 @@
       {
         "replicate": 0,
         "status": "estimated",
-        "elapsed_seconds": 0.016889187012566254
+        "elapsed_seconds": 0.025148484999590437
       },
       {
         "replicate": 1,
         "status": "estimated",
-        "elapsed_seconds": 0.017017141013639048
+        "elapsed_seconds": 0.03601535899997543
       },
       {
         "replicate": 2,
         "status": "estimated",
-        "elapsed_seconds": 0.01713815997936763
+        "elapsed_seconds": 0.034491240000079415
       },
       {
         "replicate": 3,
         "status": "estimated",
-        "elapsed_seconds": 0.01701381997554563
+        "elapsed_seconds": 0.03399493899996742
       }
     ],
     "status": "fixed",
-    "construction_seconds": 1.1049851309508085e-06
+    "construction_seconds": 9.189998309011571e-07
   },
   {
     "scenario": "unequal",
@@ -146,26 +146,26 @@
       {
         "replicate": 0,
         "status": "estimated",
-        "elapsed_seconds": 0.016554283996811137
+        "elapsed_seconds": 0.03478273900009299
       },
       {
         "replicate": 1,
         "status": "estimated",
-        "elapsed_seconds": 0.016885903984075412
+        "elapsed_seconds": 0.03443459499976598
       },
       {
         "replicate": 2,
         "status": "estimated",
-        "elapsed_seconds": 0.016958887019427493
+        "elapsed_seconds": 0.03540611300013552
       },
       {
         "replicate": 3,
         "status": "estimated",
-        "elapsed_seconds": 0.016594435001024976
+        "elapsed_seconds": 0.03333263000013176
       }
     ],
     "status": "fitted",
-    "construction_seconds": 0.018590291001601145
+    "construction_seconds": 0.05677412100021684
   },
   {
     "scenario": "unequal",
@@ -174,26 +174,26 @@
       {
         "replicate": 0,
         "status": "estimated",
-        "elapsed_seconds": 0.01676913700066507
+        "elapsed_seconds": 0.03316156499977296
       },
       {
         "replicate": 1,
         "status": "estimated",
-        "elapsed_seconds": 0.01696634999825619
+        "elapsed_seconds": 0.032209080000029644
       },
       {
         "replicate": 2,
         "status": "estimated",
-        "elapsed_seconds": 0.01641205800115131
+        "elapsed_seconds": 0.033139026000299054
       },
       {
         "replicate": 3,
         "status": "estimated",
-        "elapsed_seconds": 0.016583690012339503
+        "elapsed_seconds": 0.036465422000219405
       }
     ],
     "status": "fitted",
-    "construction_seconds": 0.18673444501473568
+    "construction_seconds": 0.3841847079997933
   },
   {
     "scenario": "unequal",
@@ -202,26 +202,26 @@
       {
         "replicate": 0,
         "status": "estimated",
-        "elapsed_seconds": 0.016549549996852875
+        "elapsed_seconds": 0.034657824999612785
       },
       {
         "replicate": 1,
         "status": "estimated",
-        "elapsed_seconds": 0.016395893995650113
+        "elapsed_seconds": 0.03540690599993468
       },
       {
         "replicate": 2,
         "status": "estimated",
-        "elapsed_seconds": 0.01681244099745527
+        "elapsed_seconds": 0.035241057999883196
       },
       {
         "replicate": 3,
         "status": "estimated",
-        "elapsed_seconds": 0.016620181006146595
+        "elapsed_seconds": 0.040162435000183905
       }
     ],
     "status": "fitted",
-    "construction_seconds": 0.21421490199281834
+    "construction_seconds": 0.29138900099997045
   },
   {
     "scenario": "missed",
@@ -230,26 +230,26 @@
       {
         "replicate": 0,
         "status": "estimated",
-        "elapsed_seconds": 0.01585540999076329
+        "elapsed_seconds": 0.020278971000152524
       },
       {
         "replicate": 1,
         "status": "estimated",
-        "elapsed_seconds": 0.015674365975428373
+        "elapsed_seconds": 0.01857645700010835
       },
       {
         "replicate": 2,
         "status": "estimated",
-        "elapsed_seconds": 0.01619485899573192
+        "elapsed_seconds": 0.017329987999801233
       },
       {
         "replicate": 3,
         "status": "estimated",
-        "elapsed_seconds": 0.01583593399845995
+        "elapsed_seconds": 0.017857728999842948
       }
     ],
     "status": "fixed",
-    "construction_seconds": 7.869966793805361e-07
+    "construction_seconds": 1.1760002962546423e-06
   },
   {
     "scenario": "missed",
@@ -258,26 +258,26 @@
       {
         "replicate": 0,
         "status": "estimated",
-        "elapsed_seconds": 0.015992724016541615
+        "elapsed_seconds": 0.017470194999987143
       },
       {
         "replicate": 1,
         "status": "estimated",
-        "elapsed_seconds": 0.016601137001998723
+        "elapsed_seconds": 0.018584774999908404
       },
       {
         "replicate": 2,
         "status": "estimated",
-        "elapsed_seconds": 0.016213491006055847
+        "elapsed_seconds": 0.01666850500032524
       },
       {
         "replicate": 3,
         "status": "estimated",
-        "elapsed_seconds": 0.016212724993238226
+        "elapsed_seconds": 0.017354671000248345
       }
     ],
     "status": "fitted",
-    "construction_seconds": 0.01564983298885636
+    "construction_seconds": 0.026388755999960267
   },
   {
     "scenario": "missed",
@@ -286,26 +286,26 @@
       {
         "replicate": 0,
         "status": "estimated",
-        "elapsed_seconds": 0.01661801998852752
+        "elapsed_seconds": 0.018010004999723606
       },
       {
         "replicate": 1,
         "status": "estimated",
-        "elapsed_seconds": 0.016258960007689893
+        "elapsed_seconds": 0.017710591000195564
       },
       {
         "replicate": 2,
         "status": "estimated",
-        "elapsed_seconds": 0.01646298900595866
+        "elapsed_seconds": 0.0178096459999324
       },
       {
         "replicate": 3,
         "status": "estimated",
-        "elapsed_seconds": 0.016069856006652117
+        "elapsed_seconds": 0.017359856999974
       }
     ],
     "status": "fitted",
-    "construction_seconds": 0.06731440001749434
+    "construction_seconds": 0.10198629800015624
   },
   {
     "scenario": "missed",
@@ -314,26 +314,26 @@
       {
         "replicate": 0,
         "status": "estimated",
-        "elapsed_seconds": 0.0162299060029909
+        "elapsed_seconds": 0.017895494000185863
       },
       {
         "replicate": 1,
         "status": "estimated",
-        "elapsed_seconds": 0.016178995982045308
+        "elapsed_seconds": 0.01955635700005587
       },
       {
         "replicate": 2,
         "status": "estimated",
-        "elapsed_seconds": 0.016255180002190173
+        "elapsed_seconds": 0.018896003000008932
       },
       {
         "replicate": 3,
         "status": "estimated",
-        "elapsed_seconds": 0.01626199099700898
+        "elapsed_seconds": 0.018377875000169297
       }
     ],
     "status": "fitted",
-    "construction_seconds": 0.07669822100433521
+    "construction_seconds": 0.07895423400032087
   },
   {
     "scenario": "heavy_tail",
@@ -342,26 +342,26 @@
       {
         "replicate": 0,
         "status": "estimated",
-        "elapsed_seconds": 0.015804177994141355
+        "elapsed_seconds": 0.018611725000027945
       },
       {
         "replicate": 1,
         "status": "estimated",
-        "elapsed_seconds": 0.01551207501324825
+        "elapsed_seconds": 0.019825843000035093
       },
       {
         "replicate": 2,
         "status": "estimated",
-        "elapsed_seconds": 0.015639605990145355
+        "elapsed_seconds": 0.017179971000132355
       },
       {
         "replicate": 3,
         "status": "estimated",
-        "elapsed_seconds": 0.015877733007073402
+        "elapsed_seconds": 0.018470780000370723
       }
     ],
     "status": "fixed",
-    "construction_seconds": 1.1580123100429773e-06
+    "construction_seconds": 1.0899998414970469e-06
   },
   {
     "scenario": "heavy_tail",
@@ -370,26 +370,26 @@
       {
         "replicate": 0,
         "status": "estimated",
-        "elapsed_seconds": 0.015413961024023592
+        "elapsed_seconds": 0.017431136000141123
       },
       {
         "replicate": 1,
         "status": "estimated",
-        "elapsed_seconds": 0.016101919987704605
+        "elapsed_seconds": 0.018659598999875016
       },
       {
         "replicate": 2,
         "status": "estimated",
-        "elapsed_seconds": 0.015565541019896045
+        "elapsed_seconds": 0.017360542000005807
       },
       {
         "replicate": 3,
         "status": "estimated",
-        "elapsed_seconds": 0.01594335600384511
+        "elapsed_seconds": 0.018050835999929404
       }
     ],
     "status": "fitted",
-    "construction_seconds": 0.012272833992028609
+    "construction_seconds": 0.018657277999864164
   },
   {
     "scenario": "heavy_tail",
@@ -398,26 +398,26 @@
       {
         "replicate": 0,
         "status": "estimated",
-        "elapsed_seconds": 0.015840173000469804
+        "elapsed_seconds": 0.020640071000343596
       },
       {
         "replicate": 1,
         "status": "estimated",
-        "elapsed_seconds": 0.01575385799515061
+        "elapsed_seconds": 0.02931919699994978
       },
       {
         "replicate": 2,
         "status": "estimated",
-        "elapsed_seconds": 0.016227138985414058
+        "elapsed_seconds": 0.01779684700022699
       },
       {
         "replicate": 3,
         "status": "estimated",
-        "elapsed_seconds": 0.015727221994893625
+        "elapsed_seconds": 0.017182554000100936
       }
     ],
     "status": "fitted",
-    "construction_seconds": 0.05382759100757539
+    "construction_seconds": 0.07696262199988269
   },
   {
     "scenario": "heavy_tail",
@@ -426,25 +426,25 @@
       {
         "replicate": 0,
         "status": "estimated",
-        "elapsed_seconds": 0.01626066502649337
+        "elapsed_seconds": 0.02840967600013755
       },
       {
         "replicate": 1,
         "status": "estimated",
-        "elapsed_seconds": 0.01629433801281266
+        "elapsed_seconds": 0.03317702000003919
       },
       {
         "replicate": 2,
         "status": "estimated",
-        "elapsed_seconds": 0.01671307100332342
+        "elapsed_seconds": 0.033895468000082474
       },
       {
         "replicate": 3,
         "status": "estimated",
-        "elapsed_seconds": 0.01595302499481477
+        "elapsed_seconds": 0.02631685199958156
       }
     ],
     "status": "fitted",
-    "construction_seconds": 0.05147517900331877
+    "construction_seconds": 0.08713330699993094
   }
 ]
