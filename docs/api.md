@@ -1,28 +1,32 @@
 # API
 
-`posterior` implements immutable provenance/target/numerical references and a guarded provenance JSON
-loader, plus coordinate-aware native posterior samples. `forward` attaches that shared provenance to
-immutable output references. The optional ArviZ adapter implements guarded DataTree/netCDF snapshots.
-`rng` implements versioned task stream addresses and default parameter/simulation separation;
-its optional adapters lower to native JAX keys and validated Torch CPU generator banks.
-`priors`, `observe` and `simulation` implement the bounded catalog of independent
-scalar or fixed-shaped iid priors and iid observation laws described in the
-statistical-model guide. `integration` implements a caller-owned raw per-unit
-defensive-mixture importance primitive with retained attempt diagnostics; proposal
-construction, tail qualification and integrated fitting remain planned.
-General transforms, hierarchy and dependence remain planned. The optional NumPyro adapter implements a
-bounded native NUTS fit with shared posterior
-records and raw diagnostic outcomes. `calibrate` implements rank-based SBC aggregation (ordinary and
-randomized-rank PIT, Benjamini-Hochberg multiplicity, power floors, failed-replicate accounting and
-contraction), plus study-extra central-coverage summaries with marginal Wilson intervals (see [Rank-based calibration](calibration.md)). The native sbi adapter adds masked-cohort NPE and seed ensembles. Prespecified scalar gate criteria and records are available from `gates`
-and re-exported by `calibrate`. Other estimator adapters and the reserved advanced
-statistical interfaces listed in the capability guide remain planned. `sbc` schedules replayable fixed banks and
-`design` composes held-out refits with aligned unit-score contrasts from `compare`.
-See [implemented capabilities](capabilities.md) for the current scope and extras.
+The reference below describes the current source interfaces. Start with the
+[capability and executable-example map](capabilities.md) for release status,
+optional extras and qualification boundaries. A returned artifact records a
+computation or declared identity; it does not by itself establish numerical
+accuracy, posterior adequacy or calibration for a new application.
+
+| Task | Public interfaces and existing worked guides |
+| --- | --- |
+| Identify a model, its inputs and numerical outputs | `posterior` contains immutable artifact, target and numerical provenance references and native posterior containers. `forward` supplies named latent-output protocols and callable adapters. See [forward models](forward-models.md), [posterior records](posteriors.md) and [random streams](random-streams.md). Borrowed native arrays retain their backend and graph; metadata immutability does not freeze their buffers or verify their bytes. |
+| Declare priors and observation laws | `priors`, `observe` and `simulation` supply the bounded independent families and Normal censoring/interval laws in [statistical models](statistical-models.md). `hierarchy` adds [non-centred Normal/log-normal effects](hierarchical-priors.md); stationary Normal dependence has an [exact missing-gap AR1 interface](ar1-observations.md). These do not constitute an arbitrary transform or dependence catalog. |
+| Fit through native libraries | Optional adapters wrap [NumPyro NUTS](numpyro.md) and [masked-cohort sbi NPE](sbi-npe.md), including their declared CPU, diagnostic and checkpoint scopes. Fitting success is separate from adequacy. |
+| Construct and evaluate importance proposals | `laplace`, `mixtures`, `proposal_geometry` and `integration` provide [retained multistart construction](multistart-proposals.md), frozen defensive mixtures and [raw supplied-node/unit integration](unit-integration.md). [Development geometry](development-geometry.md) covers explicit derivative methods and incremental call histories. Construction failures and numerical refusals remain retained; neither optimization success nor a tail diagnostic certifies mode coverage or finite variance. |
+| Compare precision and complete cost | `integration_study` retains planned attempts and costs for [paired integration assessments](unit-integration.md). Conditional summaries keep their actual success sets; unknown costs and failed attempts are not silently discarded. |
+| Validate an estimator or report sensitivity | `calibrate`, `sbc`, `masked_sbc`, `gates`, `readings`, `reporting` and optional adapters supply [fixed-bank calibration](calibration.md), [gate records](gates.md), [directional/learning reports](calibration-reporting.md) and [data-dependent calibration and power sensitivity](data-sensitivity.md). Qualify the complete application and its prespecified rule separately. |
+| Compare unit predictions or designs | `loo` supports [complete-complement refits](unit-refits.md); `adapters.psis` supplies [native PSIS with explicit qualified recovery](psis-recovery.md). `compare` and `design` retain aligned unit-score contrasts and [design-study outcomes](design-studies.md). Failed PSIS results remain diagnostic-only. Refit recovery preserves the original attempt and requires a matching independent qualification. |
+
+The `study` extra delegates execution and resampling to trade-study. Native
+samplers, optimizers, diagnostics and scoring rules remain owned by their
+respective libraries. The [capability map](capabilities.md) distinguishes the
+available bounded interfaces from reserved extensions and links the actual
+executable controls.
 
 ::: op_infer.params
 
 ::: op_infer.priors
+
+::: op_infer.hierarchy
 
 ::: op_infer.observe
 
@@ -35,6 +39,8 @@ See [implemented capabilities](capabilities.md) for the current scope and extras
 ::: op_infer.integration_study
 
 ::: op_infer.mixtures
+
+::: op_infer.laplace
 
 ::: op_infer.proposal_geometry
 
@@ -98,6 +104,10 @@ See [implemented capabilities](capabilities.md) for the current scope and extras
 ## Unit refits
 
 ::: op_infer.loo
+
+::: op_infer.adapters.psis
+
+::: op_infer.adapters.sensitivity
 
 ## Learning and directional reporting
 
