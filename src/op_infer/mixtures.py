@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import sys
 from dataclasses import asdict, dataclass, replace
 from importlib.metadata import version
@@ -234,6 +235,32 @@ def _binding(
     )
 
 
+def _log_weighted_sum(log_weights: Points, values: Points) -> float:
+    """Reduce normalized signed contributions without exponentiating weights first.
+
+    Finite tiny weights can multiply large values into representable terms.
+    Mathematical zero weights/values remain zero; no development row is removed.
+    The final scalar still has ordinary floating-point range and rounding limits.
+    """
+    if not np.all(np.isfinite(values)):
+        msg = "Nonfinite weighted objective values"
+        raise FloatingPointError(msg)
+    shifted = log_weights - np.max(log_weights)
+    log_alpha = shifted - logsumexp(shifted)
+    # Preserve value mantissas for normal weights: logging large opposite-signed
+    # values first can amplify log-roundoff catastrophically after cancellation.
+    alpha = np.exp(log_alpha)
+    ordinary = alpha >= np.finfo(float).tiny
+    terms = np.zeros_like(values)
+    terms[ordinary] = alpha[ordinary] * values[ordinary]
+    recover = ~ordinary & np.isfinite(log_alpha) & (values != 0)
+    with np.errstate(divide="ignore", over="raise", invalid="raise"):
+        terms[recover] = np.sign(values[recover]) * np.exp(
+            log_alpha[recover] + np.log(np.abs(values[recover]))
+        )
+    return math.fsum(float(term) for term in terms)
+
+
 def fit_defensive_mixture(  # noqa: C901, PLR0912, PLR0913, PLR0915 - ordered fitting/failure stages
     initial: FrozenImportanceMixture,
     development: ImportanceEvaluation,
@@ -386,16 +413,10 @@ def fit_defensive_mixture(  # noqa: C901, PLR0912, PLR0913, PLR0915 - ordered fi
     scaled = np.exp(logw - np.max(logw))
     alpha = scaled / scaled.sum()
     _save_array(directory, "normalized-development-weights", alpha)
-    if np.any(np.isfinite(logw) & (alpha == 0)):
-        return finish(
-            "unreadable", reason="Nonzero development mass underflowed; no fit"
-        )
 
     def objective(weights: Points) -> float:
         mixture = logsumexp(np.log(weights)[:, None] + densities, axis=0)
-        # Indexing zero contributions avoids 0 * -inf; their bank rows remain retained.
-        positive = alpha > 0
-        return -float(np.dot(alpha[positive], mixture[positive]))
+        return -_log_weighted_sum(logw, mixture)
 
     try:
         native = minimize(

@@ -390,7 +390,7 @@ def test_example_uses_native_laplace_and_retains_independent_bank(
     )
 
 
-def test_nonzero_mass_underflow_is_unreadable_not_silent_exclusion() -> None:
+def test_extreme_finite_mass_is_not_an_unreadable_bank() -> None:
     """Arithmetic loss of positive bank mass is different from target zeros."""
     initial = mixture()
     development = bank(initial)
@@ -405,9 +405,9 @@ def test_nonzero_mass_underflow_is_unreadable_not_silent_exclusion() -> None:
         fitting_identity="fit",
         receipt_identity="receipt",
     )
-    assert result.status == "unreadable"
-    assert "underflowed" in (result.reason or "")
-    assert result.mixture is None
+    assert result.status == "fitted"
+    assert result.mixture is not None
+    np.testing.assert_array_equal(development.log_weights[1:], values[1:])
 
 
 def test_invalid_native_weights_are_preserved_without_clipping(
@@ -491,3 +491,36 @@ def test_fixed_single_component_preserves_native_missing_fields() -> None:
     )
     assert result.status == "fitted"
     assert result.native_weights == (1.0,)
+
+
+def test_log_domain_ce_preserves_tiny_times_large_and_signed_terms() -> None:
+    """Independent Decimal reference includes terms lost by exp(alpha) first."""
+    from decimal import Decimal, localcontext  # noqa: PLC0415
+
+    from op_infer.mixtures import _log_weighted_sum  # noqa: PLC0415
+
+    with localcontext() as context:
+        context.prec = 180
+        small = Decimal(-1000).exp()
+        reference = float(small * Decimal("1e300") / (1 + small))
+    actual = _log_weighted_sum(np.array([0.0, -1000.0]), np.array([0.0, 1e300]))
+    assert actual == pytest.approx(reference, rel=2e-13, abs=0)
+    assert actual > 0
+    assert _log_weighted_sum(np.array([0.0, -np.inf]), np.array([2.0, -1e300])) == 2
+    assert _log_weighted_sum(np.array([0.0, 0.0]), np.array([2.0, -2.0])) == 0
+    assert _log_weighted_sum(
+        np.array([0.0, 0.0]), np.array([-2.0, -4.0])
+    ) == pytest.approx(-3)
+
+
+def test_ce_signed_cancellation_preserves_value_mantissas() -> None:
+    """Taking logs of close large signed values first corrupts their difference."""
+    from op_infer.mixtures import _log_weighted_sum  # noqa: PLC0415
+
+    assert _log_weighted_sum(np.array([0.0, 0.0]), np.array([1e16, -1e16 + 2])) == 1
+    result = _log_weighted_sum(
+        np.array([0.0, 0.0, -1000.0]), np.array([1e16, -1e16, 1e300])
+    )
+    assert result == pytest.approx(
+        np.exp(-1000 + np.log(1e300) - np.log(2)), rel=2e-13, abs=0
+    )
