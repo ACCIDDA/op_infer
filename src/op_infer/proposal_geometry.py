@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from time import perf_counter
@@ -45,6 +46,8 @@ class MixtureGeometryFit:
     native_status: int | None
     reason: str
     elapsed_seconds: float
+    gradient_calls: int = 0
+    derivative_method: str = "analytic"
 
 
 class _WorkLimitError(Exception):
@@ -111,6 +114,7 @@ def fit_mixture_geometry(  # noqa: C901, PLR0911, PLR0912, PLR0913, PLR0915 -- r
     maxiter: int = 100,
     max_evaluations: int = 2000,
     ftol: float = 1e-9,
+    derivative_method: Literal["analytic", "finite_difference"] = "analytic",
 ) -> MixtureGeometryFit:
     """Fit weights, locations and diagonal scales on one frozen development bank.
 
@@ -130,6 +134,16 @@ def fit_mixture_geometry(  # noqa: C901, PLR0911, PLR0912, PLR0913, PLR0915 -- r
     objective-call cap includes the initial objective and every native call.
     Timings cover planning through the outcome boundary, excluding imports and
     final receipt writing. All raw bank arrays and candidate calls are retained.
+    Analytic gradients are the default; ``finite_difference`` retains the explicit
+    SciPy derivative fallback. Unrepresentable analytic Gaussian scores cause a
+    retained numerical refusal, even if the scalar objective is representable;
+    no automatic fallback, clipping or unrecorded retry occurs. Gradient requests
+    are counted separately from fused objective/gradient evaluations.
+
+    Live history appends/fsyncs one JSON object per line to ``calls.jsonl``; a
+    terminal outcome additionally emits the compatible ``calls.json`` snapshot.
+    After abrupt termination, only newline-terminated JSONL records are complete;
+    retain a partial trailing record as evidence rather than silently rewriting it.
 
     Raises:
         ValueError: Controls or initial bank/component binding are inconsistent.
@@ -180,6 +194,7 @@ def fit_mixture_geometry(  # noqa: C901, PLR0911, PLR0912, PLR0913, PLR0915 -- r
         or np.any(widths < scale_box[..., 0])
         or np.any(widths > scale_box[..., 1])
         or objective not in {"cross_entropy", "log_second_moment"}
+        or derivative_method not in {"analytic", "finite_difference"}
         or type(maxiter) is not int
         or maxiter < 1
         or type(max_evaluations) is not int
@@ -220,6 +235,8 @@ def fit_mixture_geometry(  # noqa: C901, PLR0911, PLR0912, PLR0913, PLR0915 -- r
             "location_bounds": mean_box.tolist(),
             "scale_bounds": scale_box.tolist(),
             "method": "SLSQP",
+            "derivative_method": derivative_method,
+            "history_format": "calls.jsonl-v1; final calls.json snapshot",
             "maxiter": maxiter,
             "max_evaluations": max_evaluations,
             "ftol": ftol,
@@ -265,6 +282,10 @@ def fit_mixture_geometry(  # noqa: C901, PLR0911, PLR0912, PLR0913, PLR0915 -- r
     for index, density in enumerate(development.component_log_densities):
         np.save(directory / f"original-component-{index}.npy", density)
     calls: list[dict[str, object]] = []
+    (directory / "calls.jsonl").touch(exist_ok=False)
+    gradient_calls = 0
+    cached_parameters: Points | None = None
+    cached_gradient: Points | None = None
     initial_value: float | None = None
     objective_offset = 0.0
 
@@ -287,6 +308,8 @@ def fit_mixture_geometry(  # noqa: C901, PLR0911, PLR0912, PLR0913, PLR0915 -- r
             native_status,
             reason,
             perf_counter() - started,
+            gradient_calls,
+            derivative_method,
         )
         save("calls.json", calls)
         save(
@@ -399,6 +422,7 @@ def fit_mixture_geometry(  # noqa: C901, PLR0911, PLR0912, PLR0913, PLR0915 -- r
         )
 
     def value(parameters: Points) -> float:
+        nonlocal cached_parameters, cached_gradient
         if len(calls) >= max_evaluations:
             raise _WorkLimitError
         weights, locations_now, scales_now = unpack(parameters)
@@ -420,17 +444,84 @@ def fit_mixture_geometry(  # noqa: C901, PLR0911, PLR0912, PLR0913, PLR0915 -- r
                 - np.log(len(target))
             )
         )
-        calls.append(
-            {
-                "parameters": parameters.tolist(),
-                "objective": result if np.isfinite(result) else None,
-            }
-        )
-        save("calls.json", calls)
+        gradient_now = None
+        gradient_error = None
+        try:
+            if derivative_method == "analytic" and np.isfinite(result):
+                log_mass = (
+                    logw
+                    if objective == "cross_entropy"
+                    else 2 * (target - target_shift) - original_q - candidate_q
+                )
+                # Density/mixture ratios give weight derivatives; responsibilities
+                # multiply Gaussian scores for movable locations and log scales.
+                ratios = np.exp(densities - candidate_q)
+                responsibilities = weights[:, None] * ratios
+                weight_score = np.array(
+                    [-_log_weighted_sum(log_mass, row) for row in ratios]
+                )
+                with np.errstate(over="raise", invalid="raise", divide="raise"):
+                    residual = (
+                        development.nodes[None, :, :] - locations_now[:, None, :]
+                    ) / scales_now[:, None, :]
+                    location_score = (
+                        responsibilities[:-1, :, None]
+                        * residual
+                        / scales_now[:, None, :]
+                    )
+                    scale_score = responsibilities[:-1, :, None] * (residual**2 - 1)
+                    gradients = [
+                        np.array(
+                            [
+                                [
+                                    -_log_weighted_sum(log_mass, row[:, j])
+                                    for j in range(dimension)
+                                ]
+                                for row in score
+                            ]
+                        ).ravel()
+                        for score in (location_score, scale_score)
+                    ]
+                gradient_now = np.concatenate((weight_score, *gradients))
+                if not np.isfinite(gradient_now).all():
+                    gradient_now = None
+                    gradient_error = "Nonfinite finite-bank gradient"
+        except FloatingPointError as error:
+            gradient_now = None
+            gradient_error = str(error)
+        record = {
+            "parameters": parameters.tolist(),
+            "objective": result if np.isfinite(result) else None,
+            "gradient": gradient_now.tolist() if gradient_now is not None else None,
+            "gradient_error": gradient_error,
+        }
+        # Persist each complete call once. A killed writer may leave a partial
+        # final line; preceding newline-terminated records remain readable.
+        with (directory / "calls.jsonl").open("a") as stream:
+            stream.write(json.dumps(record, allow_nan=False) + "\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        calls.append(record)
+        cached_parameters = parameters.copy()
+        cached_gradient = gradient_now
+        if gradient_error is not None:
+            raise FloatingPointError(gradient_error)
         if not np.isfinite(result):
             msg = "Nonfinite finite-bank objective"
             raise FloatingPointError(msg)
         return result
+
+    def gradient(parameters: Points) -> Points:
+        nonlocal gradient_calls
+        gradient_calls += 1
+        if cached_parameters is None or not np.array_equal(
+            parameters, cached_parameters
+        ):
+            value(parameters)
+        if cached_gradient is None:
+            msg = "Analytic gradient unavailable"
+            raise FloatingPointError(msg)
+        return cached_gradient.copy()
 
     x0 = np.concatenate(
         (np.asarray(initial.weights), means.ravel(), np.log(widths).ravel())
@@ -446,6 +537,7 @@ def fit_mixture_geometry(  # noqa: C901, PLR0911, PLR0912, PLR0913, PLR0915 -- r
             value,
             x0,
             method="SLSQP",
+            jac=gradient if derivative_method == "analytic" else None,
             bounds=bounds,
             constraints={
                 "type": "eq",
@@ -462,6 +554,8 @@ def fit_mixture_geometry(  # noqa: C901, PLR0911, PLR0912, PLR0913, PLR0915 -- r
                 "message": str(native.message),
                 "nit": int(native.nit),
                 "nfev": int(native.nfev),
+                "gradient_calls": gradient_calls,
+                "derivative_method": derivative_method,
             },
         )
         if (

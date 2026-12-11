@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Supply checked analytic diagonal-mixture gradients with explicit numerical
+  derivative fallback, fused evaluation accounting and durable incremental
+  candidate histories plus a final compatible snapshot (#123).
+
+
 - Stabilize finite extreme-log cross-entropy reductions without dropping bank rows
   or changing raw integration weights (#122).
 

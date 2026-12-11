@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import replace
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING, Literal, cast
 
 import numpy as np
 import pytest
@@ -18,9 +18,10 @@ from op_infer.mixtures import ConstructionRecord, FrozenImportanceMixture
 from op_infer.proposal_geometry import fit_mixture_geometry
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from pathlib import Path
 
-    from op_infer.integration import ImportanceEvaluation
+    from op_infer.integration import ImportanceEvaluation, Points
     from op_infer.proposal_geometry import MixtureGeometryFit
 
 
@@ -296,3 +297,284 @@ def test_positive_ce_mass_underflow_is_retained(tmp_path: Path) -> None:
     with np.load(tmp_path / "fit/development.npz") as raw:
         assert len(raw["nodes"]) == 3
         assert np.all(np.isfinite(raw["target"]))
+
+
+@pytest.mark.parametrize("objective", ["cross_entropy", "log_second_moment"])
+def test_analytic_gradient_against_independent_two_dimensional_reference(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    objective: Literal["cross_entropy", "log_second_moment"],
+) -> None:
+    """All weight/location/log-scale derivatives match an independent objective."""
+    means = np.array([[-1.0, 0.3], [1.2, -0.5], [0.0, 0.0]])
+    widths = np.array([[0.7, 1.3], [1.2, 0.6], [3.0, 3.0]])
+
+    def component(index: int, mean: Points, scale: Points) -> ImportanceProposal:
+        def sample(rng: np.random.Generator, count: int) -> Points:
+            return rng.normal(mean, scale, (count, 2))
+
+        def logpdf(points: Points) -> Points:
+            return np.asarray(norm.logpdf(points, mean, scale).sum(axis=1))
+
+        return ImportanceProposal(str(index), sample, logpdf)
+
+    components = tuple(
+        component(i, m, s) for i, (m, s) in enumerate(zip(means, widths, strict=True))
+    )
+    initial = FrozenImportanceMixture(
+        components,
+        (0.45, 0.45, 0.1),
+        (0.01, 0.01, 0.1),
+        "2",
+        2,
+        "dx",
+        tuple(
+            ConstructionRecord(
+                p.identity,
+                p.identity,
+                "retained",
+                normalization="normalized Normal",
+                support="R2",
+            )
+            for p in components
+        ),
+    )
+    points = np.array(
+        [[-2.0, -1.0], [-1.0, 0.5], [0.0, 0.0], [0.5, -1.0], [2.0, 1.0], [3.0, -2.0]]
+    )
+    bank = evaluate_importance_nodes(
+        lambda x: norm.logpdf(x, [0.4, -0.3], [0.8, 1.1]).sum(axis=1),
+        components,
+        initial.weights,
+        points,
+        defensive_component="2",
+        unit_id="u",
+        parameter_id="p",
+        attempt_id="a",
+        draw_identity="d",
+        target_identity="normal",
+        proposal_identity=initial.identity,
+        sampling_scheme="deterministic",
+        replicate_identity="r",
+        directory=tmp_path / "bank",
+    )
+    assert bank.target_log_values is not None
+    assert bank.mixture_log_density is not None
+    target = bank.target_log_values
+    original = bank.mixture_log_density
+
+    def reference(parameters: Points) -> float:
+        weights = parameters[:3]
+        locations = parameters[3:7].reshape(2, 2)
+        scales = np.exp(parameters[7:].reshape(2, 2))
+        q = logsumexp(
+            np.array(
+                [
+                    norm.logpdf(points, locations[i], scales[i]).sum(axis=1)
+                    for i in range(2)
+                ]
+                + [norm.logpdf(points, 0.0, 3.0).sum(axis=1)]
+            )
+            + np.log(weights)[:, None],
+            axis=0,
+        )
+        if objective == "cross_entropy":
+            alpha = np.exp(target - original - logsumexp(target - original))
+            return -float(alpha @ q)
+        return float(
+            logsumexp(2 * (target - target.max()) - original - q) - np.log(len(target))
+        )
+
+    def native(fun: object, x0: Points, **kwargs: object) -> OptimizeResult:
+        function = cast("Callable[[Points], float]", fun)
+        jac = cast("Callable[[Points], Points]", kwargs["jac"])
+        x = x0.copy()
+        x[:3] = [0.35, 0.5, 0.15]
+        x[3:7] += [0.2, -0.1, -0.1, 0.3]
+        value = function(x)
+        np.testing.assert_allclose(value, reference(x), rtol=1e-12)
+        expected = []
+        for i in range(len(x)):
+            plus, minus = x.copy(), x.copy()
+            plus[i] += 1e-5
+            minus[i] -= 1e-5
+            expected.append((reference(plus) - reference(minus)) / 2e-5)
+        np.testing.assert_allclose(jac(x), expected, rtol=2e-6, atol=2e-8)
+        return OptimizeResult(
+            x=x, fun=value, success=True, status=0, message="checked", nit=1, nfev=1
+        )
+
+    monkeypatch.setattr("op_infer.proposal_geometry.optimize.minimize", native)
+    result = fit_mixture_geometry(
+        initial,
+        bank,
+        locations=means[:2],
+        scales=widths[:2],
+        location_bounds=np.tile([-4.0, 4.0], (2, 2, 1)),
+        scale_bounds=np.tile([0.2, 4.0], (2, 2, 1)),
+        objective=objective,
+        development_identity="d",
+        fitting_identity="f",
+        receipt_identity="r",
+        directory=tmp_path / "fit",
+    )
+    assert result.status == "fitted"
+    assert result.gradient_calls == 1
+    assert result.objective_calls == 2  # Initial check and fused native value/gradient.
+    history = [
+        json.loads(line)
+        for line in (tmp_path / "fit/calls.jsonl").read_text().splitlines()
+    ]
+    assert history == json.loads((tmp_path / "fit/calls.json").read_text())
+    assert all(len(row["gradient"]) == 11 for row in history)
+
+
+def test_incremental_history_survives_interruption(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Completed calls persist even if no finish-time snapshot can be emitted."""
+    initial, bank = _bank(tmp_path / "bank")
+
+    def interrupted(*_args: object, **_kwargs: object) -> OptimizeResult:
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr("op_infer.proposal_geometry.optimize.minimize", interrupted)
+    with pytest.raises(KeyboardInterrupt):
+        _fit(initial, bank, tmp_path / "fit")
+    history = (tmp_path / "fit/calls.jsonl").read_text()
+    assert history.endswith("\n")
+    assert len(history.splitlines()) == 1
+    assert json.loads(history)["gradient"] is not None
+    assert not (tmp_path / "fit/calls.json").exists()
+
+
+@pytest.mark.parametrize("method", ["analytic", "finite_difference"])
+def test_target_zero_rows_and_explicit_derivative_method(
+    tmp_path: Path,
+    method: Literal["analytic", "finite_difference"],
+) -> None:
+    """Zero-target rows stay retained and both declared derivative routes work."""
+    initial, original = _bank(tmp_path / "original")
+    bank = evaluate_importance_nodes(
+        lambda x: np.where(x[:, 0] < 0, -np.inf, norm.logpdf(x[:, 0], 1.5, 0.6)),
+        initial.components,
+        initial.weights,
+        original.nodes,
+        defensive_component="defense",
+        unit_id="u",
+        parameter_id="p",
+        attempt_id="a",
+        draw_identity="zeros",
+        target_identity="restricted-normal",
+        proposal_identity=initial.identity,
+        sampling_scheme="deterministic",
+        replicate_identity="r",
+        directory=tmp_path / "bank",
+    )
+    result = fit_mixture_geometry(
+        initial,
+        bank,
+        locations=np.array([[0.0]]),
+        scales=np.array([[2.0]]),
+        location_bounds=np.array([[[-4.0, 4.0]]]),
+        scale_bounds=np.array([[[0.2, 4.0]]]),
+        objective="cross_entropy",
+        development_identity="d",
+        fitting_identity="f",
+        receipt_identity="r",
+        directory=tmp_path / "fit",
+        derivative_method=method,
+    )
+    assert result.status == "fitted"
+    assert (result.gradient_calls > 0) == (method == "analytic")
+    assert result.derivative_method == method
+    with np.load(tmp_path / "fit/development.npz") as saved:
+        assert len(saved["nodes"]) == len(original.nodes)
+        assert np.isneginf(saved["target"]).any()
+
+
+def test_unrepresentable_analytic_scores_are_retained_with_explicit_fallback(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Finite objective alone does not guarantee binary64 analytic scores."""
+    components = (
+        ImportanceProposal(
+            "narrow",
+            lambda rng, n: rng.normal(0, 1e-200, (n, 1)),
+            lambda x: norm.logpdf(x[:, 0], 0, 1e-200),
+        ),
+        ImportanceProposal(
+            "defense",
+            lambda rng, n: rng.normal(0, 1, (n, 1)),
+            lambda x: norm.logpdf(x[:, 0]),
+        ),
+    )
+    initial = FrozenImportanceMixture(
+        components,
+        (0.8, 0.2),
+        (0.01, 0.1),
+        "defense",
+        1,
+        "dx",
+        tuple(
+            ConstructionRecord(
+                p.identity, p.identity, "retained", normalization="Normal", support="R"
+            )
+            for p in components
+        ),
+    )
+    with np.errstate(over="ignore"):
+        bank = evaluate_importance_nodes(
+            lambda x: norm.logpdf(x[:, 0]),
+            components,
+            initial.weights,
+            np.array([[1.0], [2.0]]),
+            defensive_component="defense",
+            unit_id="u",
+            parameter_id="p",
+            attempt_id="a",
+            draw_identity="d",
+            target_identity="normal",
+            proposal_identity=initial.identity,
+            sampling_scheme="deterministic",
+            replicate_identity="r",
+            directory=tmp_path / "bank",
+        )
+
+    def native(fun: object, x0: Points, **_kwargs: object) -> OptimizeResult:
+        function = cast("Callable[[Points], float]", fun)
+        return OptimizeResult(
+            x=x0,
+            fun=function(x0),
+            success=True,
+            status=0,
+            message="finite objective",
+            nit=1,
+            nfev=1,
+        )
+
+    monkeypatch.setattr("op_infer.proposal_geometry.optimize.minimize", native)
+    for method in ("analytic", "finite_difference"):
+        with np.errstate(over="ignore"):
+            result = fit_mixture_geometry(
+                initial,
+                bank,
+                locations=np.array([[0.0]]),
+                scales=np.array([[1e-200]]),
+                location_bounds=np.array([[[-1.0, 1.0]]]),
+                scale_bounds=np.array([[[1e-201, 1e-199]]]),
+                objective="cross_entropy",
+                development_identity="d",
+                fitting_identity="f",
+                receipt_identity="r",
+                directory=tmp_path / method,
+                derivative_method=method,
+            )
+        if method == "analytic":
+            assert result.status == "failed"
+            history = json.loads((tmp_path / method / "calls.jsonl").read_text())
+            assert history["objective"] is not None
+            assert history["gradient_error"] is not None
+        else:
+            assert result.status == "fitted"
