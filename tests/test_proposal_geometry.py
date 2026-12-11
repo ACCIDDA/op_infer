@@ -291,9 +291,8 @@ def test_positive_ce_mass_underflow_is_retained(tmp_path: Path) -> None:
         directory=tmp_path / "bank",
     )
     result = _fit(initial, bank, tmp_path / "fit")
-    assert result.status == "unreadable"
-    assert "underflowed" in result.reason
-    assert result.objective_calls == 0
+    assert result.status == "fitted"
+    assert result.objective_calls > 0
     with np.load(tmp_path / "fit/development.npz") as raw:
         assert len(raw["nodes"]) == 3
         assert np.all(np.isfinite(raw["target"]))

@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Stabilize finite extreme-log cross-entropy reductions without dropping bank rows
+  or changing raw integration weights (#122).
+
+
 - Resolve the root documentation redirect through native Mike alias queries so
   an existing `latest` or `pre` alias is preferred to development documentation.
 

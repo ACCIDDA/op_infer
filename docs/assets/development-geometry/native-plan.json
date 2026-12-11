@@ -1,15 +1,15 @@
 {
   "source_sha256": "cae2d80618549b54122d86c83aa10ea650356d5930730ad79cd6656d2804bca1",
-  "geometry_sha256": "fe652efcd2557a3711f76bd789fd91fdc6da76a5693913a0f6a2e6e724eafc39",
+  "geometry_sha256": "b33fa12afa87b07acc09c65bda416545309b49684af121ffa217a6e226ae21c1",
   "runtime": {
-    "python": "3.12.14",
+    "python": "3.13.13",
     "numpy": "2.5.5",
     "scipy": "1.18.1",
     "op-infer": "0.0.1"
   },
   "source_modules": {
-    "proposal_geometry.py": "fe652efcd2557a3711f76bd789fd91fdc6da76a5693913a0f6a2e6e724eafc39",
-    "mixtures.py": "f7f048dadd5b22de1867ad548a855807acc202fa6c6d2ac041ac357f9e82d624",
+    "proposal_geometry.py": "b33fa12afa87b07acc09c65bda416545309b49684af121ffa217a6e226ae21c1",
+    "mixtures.py": "134b104b7744b8a372b7f65bc092943911a3f9ddb4b0f20f27c233f6a8ad7cc0",
     "integration.py": "f47dbafd8440c32dd75950bc1a21230f95ef2c5b437312fcc4f4d3db95ddedb1"
   },
   "scenarios": [

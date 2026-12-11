@@ -24,6 +24,7 @@ from op_infer.mixtures import (
     DevelopmentBinding,
     FrozenImportanceMixture,
     _binding,
+    _log_weighted_sum,
 )
 
 __all__ = ["MixtureGeometryFit", "fit_mixture_geometry"]
@@ -376,8 +377,6 @@ def fit_mixture_geometry(  # noqa: C901, PLR0911, PLR0912, PLR0913, PLR0915 -- r
             },
         )
         raise
-    scaled_weights = np.exp(logw - np.max(logw))
-    alpha = scaled_weights / scaled_weights.sum()
     target_shift = float(np.max(target))
     objective_offset = 2 * target_shift if objective == "log_second_moment" else 0.0
     if not np.isfinite(objective_offset):
@@ -389,9 +388,6 @@ def fit_mixture_geometry(  # noqa: C901, PLR0911, PLR0912, PLR0913, PLR0915 -- r
             "meaning": "add to centered log second moment; zero for CE",
         },
     )
-    positive = np.isfinite(target)
-    if objective == "cross_entropy" and np.any(positive & (alpha == 0)):
-        return finish("unreadable", "Positive development mass underflowed; no fit")
     weights_count = count + 1
     offset = weights_count + count * dimension
 
@@ -417,7 +413,7 @@ def fit_mixture_geometry(  # noqa: C901, PLR0911, PLR0912, PLR0913, PLR0915 -- r
         )
         candidate_q = logsumexp(np.log(weights)[:, None] + densities, axis=0)
         result = (
-            -float(np.dot(alpha[positive], candidate_q[positive]))
+            -_log_weighted_sum(logw, candidate_q)
             if objective == "cross_entropy"
             else float(
                 logsumexp(2 * (target - target_shift) - original_q - candidate_q)

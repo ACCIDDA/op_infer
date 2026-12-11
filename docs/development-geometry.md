@@ -142,3 +142,17 @@ target/base-measure declarations and [unit integration](unit-integration.md) for
 failure-aware raw estimates and complete cost accounting.
 
 Interrupted work retains partial elapsed cost; unstarted stages have unknown (`null`) cost rather than zero.
+
+
+## Finite extreme development weights
+
+The cross-entropy fitters retain ordinary products for normal-range weights and
+use log-domain recovery for smaller weights before an accurate signed summation.
+They do not require every normalized linear weight to be representable.
+For example, a finite log weight of `-1000` can multiply a large finite objective
+value into a representable contribution even when exponentiating that weight
+alone gives zero. Raw development log weights and all rows remain retained;
+normalized linear weights are a convenience artifact, not a row-selection rule.
+Exact target zeros stay distinct from finite tiny contributions. The final scalar
+still has floating-point range, rounding and cancellation limitations; this does
+not qualify rare-tail coverage or evidence precision.

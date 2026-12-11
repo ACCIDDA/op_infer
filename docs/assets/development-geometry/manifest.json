@@ -1,6 +1,6 @@
 {
-  "source_sha256": "07a8013f7a95ea9e21b50ae66b642e0be4d75cf410701de2b93a6ed337c2f760",
-  "data_sha256": "8450e8074067dbca9e331dce1c7785be4b5fae83feb7624bb1adb90f935cc221",
+  "source_sha256": "caba5c59a0756f9950ca72a4252be934a0feb0e1673f39da0a5967f9d45114c6",
+  "data_sha256": "4b5b06839813094a3c40f186be5b9b7f01618f2eb2eb22e5fc8603fa0bc1928e",
   "sources": [
     "illustrate_geometry.py",
     "development_geometry.py",
@@ -34,8 +34,8 @@
     "matplotlib": "3.11.2"
   },
   "exports": {
-    "figure.svg": "0abd570acd60a2171fb94efa2b018e3af4fff287620104d28f1f83dbe942540c",
-    "figure.pdf": "6d8aa5fef24a420ed6626272000cc14d45ab4043e4c47af2abb1b551c0ad18fd",
-    "data.json": "8450e8074067dbca9e331dce1c7785be4b5fae83feb7624bb1adb90f935cc221"
+    "figure.svg": "d6492bf15c6ada9e51ace83c73d70346c17e8fffd8efdd8d6df81bbb549ffd47",
+    "figure.pdf": "abd34bed4d3a219d2e51a252c29914e03e1c2bfda69203e0b022a27dd43638a3",
+    "data.json": "4b5b06839813094a3c40f186be5b9b7f01618f2eb2eb22e5fc8603fa0bc1928e"
   }
 }
