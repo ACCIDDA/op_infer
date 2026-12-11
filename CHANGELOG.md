@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Replace stale planned-capability claims in the API overview with a task-to-guide
+  map and expose the existing hierarchy, Laplace, PSIS and sensitivity references.
+
 - Supply checked analytic diagonal-mixture gradients with explicit numerical
   derivative fallback, fused evaluation accounting and durable incremental
   candidate histories plus a final compatible snapshot (#123).
