@@ -9,6 +9,10 @@
          <lastmod>2026-12-12</lastmod>
     </url>
     <url>
+         <loc>https://accidda.github.io/op_infer/dev/api-operations/</loc>
+         <lastmod>2026-12-12</lastmod>
+    </url>
+    <url>
          <loc>https://accidda.github.io/op_infer/dev/api/</loc>
          <lastmod>2026-12-12</lastmod>
     </url>
@@ -133,6 +137,10 @@
          <lastmod>2026-12-12</lastmod>
     </url>
     <url>
+         <loc>https://accidda.github.io/op_infer/dev/provider/</loc>
+         <lastmod>2026-12-12</lastmod>
+    </url>
+    <url>
          <loc>https://accidda.github.io/op_infer/dev/psis-recovery/</loc>
          <lastmod>2026-12-12</lastmod>
     </url>
@@ -182,6 +190,102 @@
     </url>
     <url>
          <loc>https://accidda.github.io/op_infer/dev/worked-vignettes/</loc>
+         <lastmod>2026-12-12</lastmod>
+    </url>
+    <url>
+         <loc>https://accidda.github.io/op_infer/dev/api-records/adapters-arviz/</loc>
+         <lastmod>2026-12-12</lastmod>
+    </url>
+    <url>
+         <loc>https://accidda.github.io/op_infer/dev/api-records/adapters-psis/</loc>
+         <lastmod>2026-12-12</lastmod>
+    </url>
+    <url>
+         <loc>https://accidda.github.io/op_infer/dev/api-records/adapters-sbi/</loc>
+         <lastmod>2026-12-12</lastmod>
+    </url>
+    <url>
+         <loc>https://accidda.github.io/op_infer/dev/api-records/adapters-sensitivity/</loc>
+         <lastmod>2026-12-12</lastmod>
+    </url>
+    <url>
+         <loc>https://accidda.github.io/op_infer/dev/api-records/audit/</loc>
+         <lastmod>2026-12-12</lastmod>
+    </url>
+    <url>
+         <loc>https://accidda.github.io/op_infer/dev/api-records/compare/</loc>
+         <lastmod>2026-12-12</lastmod>
+    </url>
+    <url>
+         <loc>https://accidda.github.io/op_infer/dev/api-records/coverage/</loc>
+         <lastmod>2026-12-12</lastmod>
+    </url>
+    <url>
+         <loc>https://accidda.github.io/op_infer/dev/api-records/design/</loc>
+         <lastmod>2026-12-12</lastmod>
+    </url>
+    <url>
+         <loc>https://accidda.github.io/op_infer/dev/api-records/ensemble_calibration/</loc>
+         <lastmod>2026-12-12</lastmod>
+    </url>
+    <url>
+         <loc>https://accidda.github.io/op_infer/dev/api-records/gates/</loc>
+         <lastmod>2026-12-12</lastmod>
+    </url>
+    <url>
+         <loc>https://accidda.github.io/op_infer/dev/api-records/hierarchy/</loc>
+         <lastmod>2026-12-12</lastmod>
+    </url>
+    <url>
+         <loc>https://accidda.github.io/op_infer/dev/api-records/laplace/</loc>
+         <lastmod>2026-12-12</lastmod>
+    </url>
+    <url>
+         <loc>https://accidda.github.io/op_infer/dev/api-records/loo/</loc>
+         <lastmod>2026-12-12</lastmod>
+    </url>
+    <url>
+         <loc>https://accidda.github.io/op_infer/dev/api-records/masked_sbc/</loc>
+         <lastmod>2026-12-12</lastmod>
+    </url>
+    <url>
+         <loc>https://accidda.github.io/op_infer/dev/api-records/mixtures/</loc>
+         <lastmod>2026-12-12</lastmod>
+    </url>
+    <url>
+         <loc>https://accidda.github.io/op_infer/dev/api-records/observe/</loc>
+         <lastmod>2026-12-12</lastmod>
+    </url>
+    <url>
+         <loc>https://accidda.github.io/op_infer/dev/api-records/posterior/</loc>
+         <lastmod>2026-12-12</lastmod>
+    </url>
+    <url>
+         <loc>https://accidda.github.io/op_infer/dev/api-records/priors/</loc>
+         <lastmod>2026-12-12</lastmod>
+    </url>
+    <url>
+         <loc>https://accidda.github.io/op_infer/dev/api-records/proposal_geometry/</loc>
+         <lastmod>2026-12-12</lastmod>
+    </url>
+    <url>
+         <loc>https://accidda.github.io/op_infer/dev/api-records/readings/</loc>
+         <lastmod>2026-12-12</lastmod>
+    </url>
+    <url>
+         <loc>https://accidda.github.io/op_infer/dev/api-records/reporting/</loc>
+         <lastmod>2026-12-12</lastmod>
+    </url>
+    <url>
+         <loc>https://accidda.github.io/op_infer/dev/api-records/sbc/</loc>
+         <lastmod>2026-12-12</lastmod>
+    </url>
+    <url>
+         <loc>https://accidda.github.io/op_infer/dev/api-records/simulation/</loc>
+         <lastmod>2026-12-12</lastmod>
+    </url>
+    <url>
+         <loc>https://accidda.github.io/op_infer/dev/api-records/stress/</loc>
          <lastmod>2026-12-12</lastmod>
     </url>
     <url>
