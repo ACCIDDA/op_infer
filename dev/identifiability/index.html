@@ -1951,6 +1951,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../api-coverage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Public API inventory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../design/execution-roadmap/" class="md-nav__link">
         
   
@@ -2207,6 +2235,12 @@ information = gaussian_mean_information(
 assert np.allclose(information.matrix, np.eye(2) / 2)
 report = local_spectrum(information, rtol=1e-8, atol=1e-12)
 assert report.local_rank == 2
+print(information.matrix.tolist())
+print(report.local_rank, int(information.n_observed))
+</code></pre>
+<p>Output:</p>
+<pre><code class="language-text">[[0.5, 0.0], [0.0, 0.5]]
+2 2
 </code></pre>
 <p>Sensitivity shape is <code>(..., observables, parameters)</code>. Sigma is native scalar or
 has the full measurement shape; an optional native boolean mask has that exact
