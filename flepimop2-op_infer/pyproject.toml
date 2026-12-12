@@ -1,6 +1,6 @@
 [project]
 name = "flepimop2-op_infer"
-version = "0.0.1"
+version = "0.0.2"
 readme = { file = "README.md", content-type = "text/markdown" }
 description = "Connect op_infer calibration and design workflows to FlepiMoP2 process steps"
 requires-python = ">=3.12,<3.15"
@@ -10,7 +10,7 @@ authors = [
 ]
 keywords = ["flepimop2", "op_infer", "inference", "calibration", "provider"]
 dependencies = [
-  "op_infer[study]==0.0.1",
+  "op_infer[study]==0.0.2",
   "flepimop2>=0.3.0",
   "pydantic>=2.0,<3",
   "numpy>=2.0",

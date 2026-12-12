@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.0.2] - 2026-12-12
+
 - Complete the core/provider record-field and operation contracts, repair public execution mappings, execute complete published guide blocks and guard source layouts, tutorial classifications and rendered content (#127).
 
 - Document all raw-importance and paired precision/cost record fields and check their rendered descriptions against source, preserving failure, denominator, ownership and uncertainty distinctions.

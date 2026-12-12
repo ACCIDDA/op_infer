@@ -4,11 +4,14 @@
 [`op_system`](https://github.com/ACCIDDA/op_system) (model specification),
 [`op_engine`](https://github.com/ACCIDDA/op_engine) (simulation engines) and
 [`trade-study`](https://github.com/jcm-sci/trade-study) (experiment orchestration).
-The package is pre-alpha. The core GitHub source release uses tag `v0.0.1`.
-Core and provider PyPI publication remain pending. Install the tagged core with
-`pip install "op-infer @ git+https://github.com/ACCIDDA/op_infer.git@v0.0.1"`
-after that tag is available; use a pinned public commit before then.
-A GitHub release alone does not establish Zenodo ingestion. The [release guide](https://accidda.github.io/op_infer/dev/releasing/) records the process.
+The package is pre-alpha. Core and provider release metadata is `0.0.2`.
+The earlier `v0.0.1` was a core GitHub source release, independently of PyPI.
+After publication, install the exact core with `pip install "op-infer==0.0.2"`;
+for source installation use
+`pip install "op-infer @ git+https://github.com/ACCIDDA/op_infer.git@v0.0.2"`
+once that tag exists. Check distribution availability and the exact release
+before installing. A GitHub release alone does not establish PyPI publication
+or Zenodo ingestion. The [release guide](https://accidda.github.io/op_infer/dev/releasing/) records verification.
 
 [![CI](https://github.com/ACCIDDA/op_infer/actions/workflows/ci.yaml/badge.svg?branch=main)](https://github.com/ACCIDDA/op_infer/actions/workflows/ci.yaml)
 [![Docs](https://github.com/ACCIDDA/op_infer/actions/workflows/docs-pages.yml/badge.svg?branch=main)](https://accidda.github.io/op_infer/dev/)
@@ -28,8 +31,9 @@ A GitHub release alone does not establish Zenodo ingestion. The [release guide](
 
 The [development documentation](https://accidda.github.io/op_infer/dev/) follows
 public `main`, with task navigation, executable examples and API reference.
-The GitHub source release deploys numeric `0.0.1` documentation and its `latest`
-alias; these do not imply PyPI publication. Record the source commit as well as the package version.
+Each core release deploys its exact numeric documentation and updates `latest`
+for a final version; these do not imply PyPI publication. Record the source
+commit as well as the package version.
 
 ## Implemented interfaces and limits
 

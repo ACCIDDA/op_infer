@@ -1,6 +1,6 @@
 [project]
 name = "op_infer"
-version = "0.0.1"
+version = "0.0.2"
 description = "Scientific model fitting through established inference libraries, simulation-based calibration and replicated design studies"
 readme = "README.md"
 requires-python = ">=3.12,<3.15"

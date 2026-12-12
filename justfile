@@ -113,7 +113,7 @@ qualify-process-provider:
 	uv build --wheel --out-dir "${INFER_CLEANROOM}/dist"
 	uv build --project flepimop2-op_infer --wheel --out-dir "${INFER_CLEANROOM}/dist"
 	uv venv --python 3.12 "${INFER_CLEANROOM}/venv"
-	uv pip install --python "${INFER_CLEANROOM}/venv/bin/python" --find-links "${INFER_CLEANROOM}/dist" 'flepimop2-op-infer==0.0.1' "${FLEPIMOP2_SPEC:-flepimop2==0.3.0}" pytest
+	uv pip install --python "${INFER_CLEANROOM}/venv/bin/python" --find-links "${INFER_CLEANROOM}/dist" 'flepimop2-op-infer==0.0.2' "${FLEPIMOP2_SPEC:-flepimop2==0.3.0}" pytest
 	cp -R flepimop2-op_infer/tests "${INFER_CLEANROOM}/tests"
 	cp docs/provider.md "${INFER_CLEANROOM}/tests/provider-guide.md"
 	cd "${INFER_CLEANROOM}"

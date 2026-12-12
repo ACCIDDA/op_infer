@@ -1,13 +1,13 @@
 # op_infer
 
 `op_infer` connects scientific simulators to inference libraries and calibration
-checks. The initial core GitHub source release uses tag `v0.0.1`; core and
-provider PyPI publication remain pending.
+checks. Core and provider release metadata is `0.0.2`; the earlier `v0.0.1`
+was a core GitHub source release. Verify PyPI availability separately.
 See the [release process](releasing.md), and start with the
 [implemented capabilities and executable examples](capabilities.md); the
 [architecture note](design/proposal.md) also describes planned interfaces. The
-`dev` site follows reviewed public `main`. The GitHub source release deploys
-its exact `0.0.1` documentation and `latest` alias independently of PyPI.
+`dev` site follows reviewed public `main`. Each core release deploys its exact
+numeric documentation and updates `latest` for a final version, independently of PyPI.
 
 Read the [worked vignettes](worked-vignettes.md) for on-site models, figures,
 interpreted results and reproduction commands.
