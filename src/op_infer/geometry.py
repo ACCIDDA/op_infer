@@ -60,7 +60,17 @@ class _Record(BaseModel):
 
 
 class ScalingGenerator(_Record):
-    """Copy a shared-template scaling action without changing coordinates."""
+    """Copy a shared-template scaling action without changing coordinates.
+
+    Attributes:
+        schema_version: Literal integer 1 for this record schema; not a software or
+            qualification version.
+        name: Producer-assigned action name.
+        states: Ordered pairs of state names and finite scaling exponents;
+            coefficients are dimensionless.
+        parameters: Ordered pairs of parameter-base names and finite scaling
+            exponents, separate from expanded sensitivity coordinates.
+    """
 
     name: _Text
     states: tuple[tuple[_Text, _Finite], ...]
@@ -68,7 +78,22 @@ class ScalingGenerator(_Record):
 
 
 class ScalingVerification(_Record):
-    """Retain producer probes; finite witnesses are not global proofs."""
+    """Retain producer probes; finite witnesses are not global proofs.
+
+    Attributes:
+        schema_version: Literal integer 1 for this record schema; not a software or
+            qualification version.
+        seed: Nonnegative producer probe seed; retaining it does not rerun the probes.
+        n_probes: Positive number of producer probes.
+        scales: Positive finite dimensionless factors used by the producer.
+        rtol: Nonnegative relative probe tolerance.
+        atol: Nonnegative absolute probe tolerance in the compared output units.
+        max_absolute_error: Largest nonnegative absolute discrepancy reported by the
+            producer, in its compared output units.
+        observables: Ordered names of observables tested by the producer.
+        structural_homogeneity_checked: Whether the producer reports checking
+            structural homogeneity; finite probes alone are not a global proof.
+    """
 
     seed: _Count
     n_probes: Annotated[int, Field(ge=1)]
@@ -85,6 +110,26 @@ class ScalingAssessment(_Record):
 
     Ranks describe the reported shared state/parameter-base action. Initial
     conditions, priors and statistical identifiability are not assessed here.
+
+    Attributes:
+        schema_version: Literal integer 1 for this record schema; not a software or
+            qualification version.
+        source_model: Content reference claimed for the compiler model being assessed.
+        status: Unassessed, unsupported or reported; unavailable statuses must have
+            absent ranks, actions and verification.
+        reason: Nonempty explanation of the reported status and scope.
+        parameter_bases: Ordered parameter-base names, not expanded cell-level
+            sensitivity coordinates.
+        generators: Producer-reported independent action basis; empty for
+            unavailable assessments.
+        action_rank: Number of reported generators, or None when unavailable.
+        parameter_action_rank: Reported parameter-base action rank, bounded by the
+            action and parameter-base counts; None when unavailable.
+        invariant_monomials: Producer-reported tuples of symbol names and integer
+            exponents; no coordinate transformation is applied.
+        detection_requested: Whether the producer was asked to detect scaling actions.
+        verification: Producer probe record, or None; not independently
+            authenticated by this container.
     """
 
     source_model: ArtifactReference
@@ -128,6 +173,29 @@ class InformationContext(_Record):
     References retain design, parameter point, observation target, numerical
     method and independently supplied qualification evidence. They do not
     authenticate those claims. Units expose the spectrum's coordinate dependence.
+
+    Attributes:
+        schema_version: Literal integer 1 for this record schema; not a software or
+            qualification version.
+        source_model: Content reference claimed for the model producing the
+            sensitivities.
+        design: Reference identifying the finite measurement design.
+        parameter_point: Reference identifying the physical parameter point.
+        initialization: Reference identifying the initialization and its parameter
+            dependence.
+        observation: Reference identifying the observation law and fixed noise.
+        numerical: Reference identifying numerical execution and derivative settings.
+        qualification: Caller-supplied independent qualification reference, not a
+            certificate produced by this record.
+        parameter_names: Nonempty ordered unique physical parameter names matching
+            the sensitivity last axis.
+        parameter_units: One nonempty unit label per physical parameter; changing
+            units changes the numerical spectrum.
+        observable_names: Nonempty ordered unique mean-observable names matching the
+            sensitivity penultimate axis.
+        coordinates: Literal physical; transformed-coordinate information is outside
+            this interface.
+        nuisance_treatment: Literal none; no profiling or marginalization is performed.
     """
 
     source_model: ArtifactReference
@@ -164,6 +232,16 @@ class GaussianInformation:
     Matrix entries sum over selected independent measurement cells. Validity and
     observed count are native scalars. Invalid selected inputs or an empty set
     return valid=False and a NaN matrix, never a fake rank.
+
+    Attributes:
+        context: Validated finite-design physical-coordinate context.
+        matrix: Native dense (parameters, parameters) data-only information array;
+            retained without graph detachment. Entries have inverse products of the
+            declared parameter units. Invalid inputs produce NaNs.
+        valid: Native scalar boolean; false for invalid selected inputs, nonfinite
+            arithmetic or an empty selected set.
+        n_observed: Native scalar selected measurement-cell count; not a cohort or
+            parameter count.
     """
 
     context: InformationContext
@@ -174,7 +252,15 @@ class GaussianInformation:
 
 @dataclass(frozen=True, slots=True)
 class InformationLimits:
-    """Bound dense numerical work; borrowed input storage is owned by the caller."""
+    """Bound dense numerical work; borrowed input storage is owned by the caller.
+
+    Attributes:
+        max_parameters: Positive integer upper bound on the last sensitivity axis;
+            default 128.
+        max_elements: Positive integer upper bound on sensitivity element count,
+            below 2**31; default 16777216. This does not bound native
+            compiler/process memory.
+    """
 
     max_parameters: int = 128
     max_elements: int = 16_777_216
@@ -211,6 +297,17 @@ def gaussian_mean_information(
     native booleans of that exact shape. Missing NaNs are replaced before
     arithmetic. Fixed known variances give conditional Gaussian information;
     parameter-dependent variance needs terms beyond this mean contribution.
+
+    Args:
+        sensitivities: Native real floating mean derivatives with shape
+            (..., observables, parameters), in observable units per physical
+            parameter unit. The caller owns input buffers.
+        standard_deviation: Native scalar or measurement-shaped positive fixed
+            noise standard deviations, with matching namespace and dtype.
+        context: Ordered physical-coordinate design, identity and unit metadata.
+        mask: Optional native boolean measurement-shaped selection; false cells
+            contribute neither information nor the observed count.
+        limits: Optional bounds on dense parameter and sensitivity element counts.
 
     Returns:
         Bounded native dense information and validity, without adding a prior.
@@ -283,6 +380,24 @@ class LocalSpectrum(_Record):
 
     This rank at one point/design is not an identifiable dimension, structural
     result, quotient dimension or model penalty.
+
+    Attributes:
+        schema_version: Literal integer 1 for this record schema; not a software or
+            qualification version.
+        context: Physical-coordinate finite-design context retained from the
+            information result.
+        eigenvalues: Ascending finite host eigenvalues, one per parameter; numerical
+            scale depends on the declared parameter units.
+        eigenvectors: Square host tuple of rows; column j is the eigenvector for
+            eigenvalues[j]. No unique sign or repeated-eigenvalue basis is promised.
+        rtol: Nonnegative dimensionless relative rank tolerance.
+        atol: Nonnegative absolute rank tolerance on this numerical matrix scale; at
+            least one tolerance must be positive.
+        threshold: atol + rtol * max(abs(eigenvalues)); local_rank counts
+            eigenvalues strictly above it.
+        local_rank: Number of eigenvalues above threshold at this point/design; not
+            a structural or identifiable dimension.
+        n_observed: Positive number of selected measurement cells in the source result.
     """
 
     context: InformationContext
@@ -329,6 +444,13 @@ def local_spectrum(
 
     This explicit host boundary synchronizes/copies native data. Keep the
     original matrix for AD/JIT; no prior or posterior coordinates change.
+
+    Args:
+        information: Valid nonempty information result; the native matrix remains
+            available to the caller. Host conversion synchronizes native devices.
+        rtol: Nonnegative finite relative matrix-symmetry and rank tolerance.
+        atol: Nonnegative finite absolute matrix-symmetry and rank tolerance;
+            rtol and atol cannot both be zero.
 
     Returns:
         Ascending eigenvalues, column eigenvectors, context and threshold.

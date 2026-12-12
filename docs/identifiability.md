@@ -65,6 +65,15 @@ information = gaussian_mean_information(
 assert np.allclose(information.matrix, np.eye(2) / 2)
 report = local_spectrum(information, rtol=1e-8, atol=1e-12)
 assert report.local_rank == 2
+print(information.matrix.tolist())
+print(report.local_rank, int(information.n_observed))
+```
+
+Output:
+
+```text
+[[0.5, 0.0], [0.0, 0.5]]
+2 2
 ```
 
 Sensitivity shape is `(..., observables, parameters)`. Sigma is native scalar or

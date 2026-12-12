@@ -22,6 +22,8 @@ plugins:
         python:
           options:
             docstring_style: google
+            filters: ["!^_", "^__call__$"]
+            inherited_members: [reference, scipy, numpyro, torch, schema_version]
             show_source: true
             show_root_heading: true
             show_root_full_path: false
@@ -79,6 +81,7 @@ nav:
       - Fixed-work NPE pilot: npe-performance.md
       - NPE pilot result (2026-10-23): npe-performance-results-2026-10-23.md
   - Development:
+      - Public API inventory: api-coverage.md
       - Execution roadmap: design/execution-roadmap.md
       - Architecture and planned interfaces: design/proposal.md
       - Releases and archiving: releasing.md

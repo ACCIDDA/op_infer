@@ -1,0 +1,4001 @@
+{
+  "schema_version": 1,
+  "surface_rule": "Explicit __all__; otherwise library-owned public definitions. Include op_infer-owned inherited methods/properties/fields and __call__; exclude imported implementation dependencies, private lifecycle methods, generated/upstream helpers and Pydantic model_config. This source/workflow inventory does not certify complete field prose or scientific adequacy; see #127.",
+  "entries": [
+    {
+      "import": "op_infer.__version__",
+      "definition": "op_infer.__version__",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.__version__",
+      "workflows": [
+        "README.md"
+      ],
+      "executed_by": [
+        "tests/test_package.py"
+      ],
+      "scope": "core"
+    },
+    {
+      "import": "op_infer.adapters.arviz.DiagnosticComponent",
+      "definition": "op_infer.adapters.arviz.DiagnosticComponent",
+      "fields": [
+        "bulk_ess",
+        "index",
+        "nonfinite_values",
+        "rank_rhat",
+        "tail_ess"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.arviz.DiagnosticComponent",
+      "workflows": [
+        "docs/posteriors.md"
+      ],
+      "executed_by": [
+        "tests/test_posterior_arviz.py"
+      ],
+      "scope": "arviz; diagnostics"
+    },
+    {
+      "import": "op_infer.adapters.arviz.DiagnosticQuantity",
+      "definition": "op_infer.adapters.arviz.DiagnosticQuantity",
+      "fields": [
+        "components",
+        "content",
+        "dims",
+        "host_dtype",
+        "name",
+        "source_dtype"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.arviz.DiagnosticQuantity",
+      "workflows": [
+        "docs/posteriors.md"
+      ],
+      "executed_by": [
+        "tests/test_posterior_arviz.py"
+      ],
+      "scope": "arviz; diagnostics"
+    },
+    {
+      "import": "op_infer.adapters.arviz.DiagnosticValue",
+      "definition": "op_infer.adapters.arviz.DiagnosticValue",
+      "fields": [
+        "method",
+        "reason",
+        "status",
+        "value"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.arviz.DiagnosticValue",
+      "workflows": [
+        "docs/posteriors.md"
+      ],
+      "executed_by": [
+        "tests/test_posterior_arviz.py"
+      ],
+      "scope": "arviz; diagnostics"
+    },
+    {
+      "import": "op_infer.adapters.arviz.MCMCDiagnostics",
+      "definition": "op_infer.adapters.arviz.MCMCDiagnostics",
+      "fields": [
+        "backend_versions",
+        "coordinates",
+        "definition",
+        "diagnostic_dtype",
+        "implementation",
+        "implementation_reference",
+        "provenance",
+        "quantities",
+        "relative_ess",
+        "sample_axis",
+        "schema_version",
+        "tail_probabilities"
+      ],
+      "owned_methods": [
+        "adequacy_status",
+        "load_json",
+        "n_components",
+        "n_incomplete"
+      ],
+      "reference": "api/index.html#op_infer.adapters.arviz.MCMCDiagnostics",
+      "workflows": [
+        "docs/posteriors.md"
+      ],
+      "executed_by": [
+        "tests/test_posterior_arviz.py"
+      ],
+      "scope": "arviz; diagnostics"
+    },
+    {
+      "import": "op_infer.adapters.arviz.diagnose_mcmc",
+      "definition": "op_infer.adapters.arviz.diagnose_mcmc",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.arviz.diagnose_mcmc",
+      "workflows": [
+        "docs/posteriors.md"
+      ],
+      "executed_by": [
+        "tests/test_posterior_arviz.py"
+      ],
+      "scope": "arviz; diagnostics"
+    },
+    {
+      "import": "op_infer.adapters.arviz.from_arviz",
+      "definition": "op_infer.adapters.arviz.from_arviz",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.arviz.from_arviz",
+      "workflows": [
+        "docs/posteriors.md"
+      ],
+      "executed_by": [
+        "tests/test_posterior_arviz.py"
+      ],
+      "scope": "arviz; diagnostics"
+    },
+    {
+      "import": "op_infer.adapters.arviz.importance_pareto_k",
+      "definition": "op_infer.adapters.arviz.importance_pareto_k",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.arviz.importance_pareto_k",
+      "workflows": [
+        "docs/posteriors.md"
+      ],
+      "executed_by": [
+        "tests/test_posterior_arviz.py"
+      ],
+      "scope": "arviz; diagnostics"
+    },
+    {
+      "import": "op_infer.adapters.arviz.load_netcdf",
+      "definition": "op_infer.adapters.arviz.load_netcdf",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.arviz.load_netcdf",
+      "workflows": [
+        "docs/posteriors.md"
+      ],
+      "executed_by": [
+        "tests/test_posterior_arviz.py"
+      ],
+      "scope": "arviz; diagnostics"
+    },
+    {
+      "import": "op_infer.adapters.arviz.to_arviz",
+      "definition": "op_infer.adapters.arviz.to_arviz",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.arviz.to_arviz",
+      "workflows": [
+        "docs/posteriors.md"
+      ],
+      "executed_by": [
+        "tests/test_posterior_arviz.py"
+      ],
+      "scope": "arviz; diagnostics"
+    },
+    {
+      "import": "op_infer.adapters.numpyro.NutsResult",
+      "definition": "op_infer.adapters.numpyro.NutsResult",
+      "fields": [
+        "diagnostics",
+        "divergences_per_chain",
+        "native",
+        "nonfinite_values",
+        "posterior"
+      ],
+      "owned_methods": [
+        "adequacy_status"
+      ],
+      "reference": "api/index.html#op_infer.adapters.numpyro.NutsResult",
+      "workflows": [
+        "docs/numpyro.md"
+      ],
+      "executed_by": [
+        "tests/test_numpyro_nuts.py"
+      ],
+      "scope": "numpyro"
+    },
+    {
+      "import": "op_infer.adapters.numpyro.NutsSettings",
+      "definition": "op_infer.adapters.numpyro.NutsSettings",
+      "fields": [
+        "coordinates",
+        "dense_mass",
+        "enable_x64",
+        "key",
+        "max_tree_depth",
+        "num_chains",
+        "num_samples",
+        "num_warmup",
+        "schema_version",
+        "sites",
+        "target_accept_prob"
+      ],
+      "owned_methods": [
+        "manifest_json",
+        "reference"
+      ],
+      "reference": "api/index.html#op_infer.adapters.numpyro.NutsSettings",
+      "workflows": [
+        "docs/numpyro.md"
+      ],
+      "executed_by": [
+        "tests/test_numpyro_nuts.py"
+      ],
+      "scope": "numpyro"
+    },
+    {
+      "import": "op_infer.adapters.numpyro.ParameterDiagnostics",
+      "definition": "op_infer.adapters.numpyro.ParameterDiagnostics",
+      "fields": [
+        "dims",
+        "ess",
+        "name",
+        "split_r_hat"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.numpyro.ParameterDiagnostics",
+      "workflows": [
+        "docs/numpyro.md"
+      ],
+      "executed_by": [
+        "tests/test_numpyro_nuts.py"
+      ],
+      "scope": "numpyro"
+    },
+    {
+      "import": "op_infer.adapters.numpyro.SiteLayout",
+      "definition": "op_infer.adapters.numpyro.SiteLayout",
+      "fields": [
+        "dims",
+        "name"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.numpyro.SiteLayout",
+      "workflows": [
+        "docs/numpyro.md"
+      ],
+      "executed_by": [
+        "tests/test_numpyro_nuts.py"
+      ],
+      "scope": "numpyro"
+    },
+    {
+      "import": "op_infer.adapters.numpyro.fit_nuts",
+      "definition": "op_infer.adapters.numpyro.fit_nuts",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.numpyro.fit_nuts",
+      "workflows": [
+        "docs/numpyro.md"
+      ],
+      "executed_by": [
+        "tests/test_numpyro_nuts.py"
+      ],
+      "scope": "numpyro"
+    },
+    {
+      "import": "op_infer.adapters.numpyro.numpyro_backend_versions",
+      "definition": "op_infer.adapters.numpyro.numpyro_backend_versions",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.numpyro.numpyro_backend_versions",
+      "workflows": [
+        "docs/numpyro.md"
+      ],
+      "executed_by": [
+        "tests/test_numpyro_nuts.py"
+      ],
+      "scope": "numpyro"
+    },
+    {
+      "import": "op_infer.adapters.op.FixedForwardSettings",
+      "definition": "op_infer.adapters.op.FixedForwardSettings",
+      "fields": [
+        "checkpoint",
+        "dtype",
+        "fixed_loop",
+        "impulse_times",
+        "max_internal_steps",
+        "max_step",
+        "method",
+        "times"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.op.FixedForwardSettings",
+      "workflows": [
+        "docs/forward-models.md"
+      ],
+      "executed_by": [
+        "tests/test_forward_op.py"
+      ],
+      "scope": "op; jax/torch"
+    },
+    {
+      "import": "op_infer.adapters.op.compiled_forward",
+      "definition": "op_infer.adapters.op.compiled_forward",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.op.compiled_forward",
+      "workflows": [
+        "docs/forward-models.md"
+      ],
+      "executed_by": [
+        "tests/test_forward_op.py"
+      ],
+      "scope": "op; jax/torch"
+    },
+    {
+      "import": "op_infer.adapters.op.compiled_observation_reference",
+      "definition": "op_infer.adapters.op.compiled_observation_reference",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.op.compiled_observation_reference",
+      "workflows": [
+        "docs/forward-models.md"
+      ],
+      "executed_by": [
+        "tests/test_forward_op.py"
+      ],
+      "scope": "op; jax/torch"
+    },
+    {
+      "import": "op_infer.adapters.op.fixed_forward_mesh_reference",
+      "definition": "op_infer.adapters.op.fixed_forward_mesh_reference",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.op.fixed_forward_mesh_reference",
+      "workflows": [
+        "docs/forward-models.md"
+      ],
+      "executed_by": [
+        "tests/test_forward_op.py"
+      ],
+      "scope": "op; jax/torch"
+    },
+    {
+      "import": "op_infer.adapters.op.fixed_forward_settings_reference",
+      "definition": "op_infer.adapters.op.fixed_forward_settings_reference",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.op.fixed_forward_settings_reference",
+      "workflows": [
+        "docs/forward-models.md"
+      ],
+      "executed_by": [
+        "tests/test_forward_op.py"
+      ],
+      "scope": "op; jax/torch"
+    },
+    {
+      "import": "op_infer.adapters.op.structural_model_reference",
+      "definition": "op_infer.adapters.op.structural_model_reference",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.op.structural_model_reference",
+      "workflows": [
+        "docs/forward-models.md"
+      ],
+      "executed_by": [
+        "tests/test_forward_op.py"
+      ],
+      "scope": "op; jax/torch"
+    },
+    {
+      "import": "op_infer.adapters.op_identify.information_from_sensitivities",
+      "definition": "op_infer.adapters.op_identify.information_from_sensitivities",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.op_identify.information_from_sensitivities",
+      "workflows": [
+        "docs/identifiability.md"
+      ],
+      "executed_by": [
+        "tests/test_identify_op.py"
+      ],
+      "scope": "op; jax/torch"
+    },
+    {
+      "import": "op_infer.adapters.op_identify.scaling_assessment",
+      "definition": "op_infer.adapters.op_identify.scaling_assessment",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.op_identify.scaling_assessment",
+      "workflows": [
+        "docs/identifiability.md"
+      ],
+      "executed_by": [
+        "tests/test_identify_op.py"
+      ],
+      "scope": "op; jax/torch"
+    },
+    {
+      "import": "op_infer.adapters.op_identify.sensitivity_execution_reference",
+      "definition": "op_infer.adapters.op_identify.sensitivity_execution_reference",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.op_identify.sensitivity_execution_reference",
+      "workflows": [
+        "docs/identifiability.md"
+      ],
+      "executed_by": [
+        "tests/test_identify_op.py"
+      ],
+      "scope": "op; jax/torch"
+    },
+    {
+      "import": "op_infer.adapters.psis.PSISAttempt",
+      "definition": "op_infer.adapters.psis.PSISAttempt",
+      "fields": [
+        "backend_versions",
+        "context",
+        "controls",
+        "implementation",
+        "log_likelihood",
+        "max_pareto_k",
+        "n_nonfinite",
+        "pareto_k",
+        "raw_log_predictive",
+        "reason",
+        "relative_efficiency",
+        "sample_shape",
+        "smoothed_log_predictive",
+        "status",
+        "usable_log_predictive",
+        "weights"
+      ],
+      "owned_methods": [
+        "reference"
+      ],
+      "reference": "api/index.html#op_infer.adapters.psis.PSISAttempt",
+      "workflows": [
+        "docs/psis-recovery.md"
+      ],
+      "executed_by": [
+        "tests/test_psis_recovery.py"
+      ],
+      "scope": "diagnostics; study"
+    },
+    {
+      "import": "op_infer.adapters.psis.PSISContext",
+      "definition": "op_infer.adapters.psis.PSISContext",
+      "fields": [
+        "data_identity",
+        "execution",
+        "model",
+        "posterior",
+        "posterior_qualification",
+        "target",
+        "training_ids",
+        "unit_id"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.psis.PSISContext",
+      "workflows": [
+        "docs/psis-recovery.md"
+      ],
+      "executed_by": [
+        "tests/test_psis_recovery.py"
+      ],
+      "scope": "diagnostics; study"
+    },
+    {
+      "import": "op_infer.adapters.psis.PSISRefitRecovery",
+      "definition": "op_infer.adapters.psis.PSISRefitRecovery",
+      "fields": [
+        "original",
+        "qualification",
+        "refit"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.psis.PSISRefitRecovery",
+      "workflows": [
+        "docs/psis-recovery.md"
+      ],
+      "executed_by": [
+        "tests/test_psis_recovery.py"
+      ],
+      "scope": "diagnostics; study"
+    },
+    {
+      "import": "op_infer.adapters.psis.PSISResult",
+      "definition": "op_infer.adapters.psis.PSISResult",
+      "fields": [
+        "record",
+        "weights"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.psis.PSISResult",
+      "workflows": [
+        "docs/psis-recovery.md"
+      ],
+      "executed_by": [
+        "tests/test_psis_recovery.py"
+      ],
+      "scope": "diagnostics; study"
+    },
+    {
+      "import": "op_infer.adapters.psis.psis_unit",
+      "definition": "op_infer.adapters.psis.psis_unit",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.psis.psis_unit",
+      "workflows": [
+        "docs/psis-recovery.md"
+      ],
+      "executed_by": [
+        "tests/test_psis_recovery.py"
+      ],
+      "scope": "diagnostics; study"
+    },
+    {
+      "import": "op_infer.adapters.rng.jax_key",
+      "definition": "op_infer.adapters.rng.jax_key",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.rng.jax_key",
+      "workflows": [
+        "docs/random-streams.md"
+      ],
+      "executed_by": [
+        "tests/test_rng_backends.py"
+      ],
+      "scope": "jax/torch"
+    },
+    {
+      "import": "op_infer.adapters.rng.torch_generators",
+      "definition": "op_infer.adapters.rng.torch_generators",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.rng.torch_generators",
+      "workflows": [
+        "docs/random-streams.md"
+      ],
+      "executed_by": [
+        "tests/test_rng_backends.py"
+      ],
+      "scope": "jax/torch"
+    },
+    {
+      "import": "op_infer.adapters.sbi.NpeEnsemble",
+      "definition": "op_infer.adapters.sbi.NpeEnsemble",
+      "fields": [
+        "members"
+      ],
+      "owned_methods": [
+        "sample"
+      ],
+      "reference": "api/index.html#op_infer.adapters.sbi.NpeEnsemble",
+      "workflows": [
+        "docs/sbi-npe.md"
+      ],
+      "executed_by": [
+        "tests/test_sbi_npe.py"
+      ],
+      "scope": "sbi"
+    },
+    {
+      "import": "op_infer.adapters.sbi.NpeFit",
+      "definition": "op_infer.adapters.sbi.NpeFit",
+      "fields": [
+        "epochs",
+        "estimator",
+        "n_simulations",
+        "provenance",
+        "settings"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.sbi.NpeFit",
+      "workflows": [
+        "docs/sbi-npe.md"
+      ],
+      "executed_by": [
+        "tests/test_sbi_npe.py"
+      ],
+      "scope": "sbi"
+    },
+    {
+      "import": "op_infer.adapters.sbi.NpeSettings",
+      "definition": "op_infer.adapters.sbi.NpeSettings",
+      "fields": [
+        "batch_size",
+        "device",
+        "embedding_dim",
+        "feature_dim",
+        "hidden_features",
+        "key",
+        "latent_dim",
+        "learning_rate",
+        "mask_probability",
+        "max_epochs",
+        "model",
+        "n_max",
+        "num_transforms",
+        "parameter_names",
+        "stop_after_epochs",
+        "validation_fraction"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.sbi.NpeSettings",
+      "workflows": [
+        "docs/sbi-npe.md"
+      ],
+      "executed_by": [
+        "tests/test_sbi_npe.py"
+      ],
+      "scope": "sbi"
+    },
+    {
+      "import": "op_infer.adapters.sbi.build_masked_set_embedding",
+      "definition": "op_infer.adapters.sbi.build_masked_set_embedding",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.sbi.build_masked_set_embedding",
+      "workflows": [
+        "docs/sbi-npe.md"
+      ],
+      "executed_by": [
+        "tests/test_sbi_npe.py"
+      ],
+      "scope": "sbi"
+    },
+    {
+      "import": "op_infer.adapters.sbi.fit_npe",
+      "definition": "op_infer.adapters.sbi.fit_npe",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.sbi.fit_npe",
+      "workflows": [
+        "docs/sbi-npe.md"
+      ],
+      "executed_by": [
+        "tests/test_sbi_npe.py"
+      ],
+      "scope": "sbi"
+    },
+    {
+      "import": "op_infer.adapters.sbi.load_npe",
+      "definition": "op_infer.adapters.sbi.load_npe",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.sbi.load_npe",
+      "workflows": [
+        "docs/sbi-npe.md"
+      ],
+      "executed_by": [
+        "tests/test_sbi_npe.py"
+      ],
+      "scope": "sbi"
+    },
+    {
+      "import": "op_infer.adapters.sbi.npe_settings_reference",
+      "definition": "op_infer.adapters.sbi.npe_settings_reference",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.sbi.npe_settings_reference",
+      "workflows": [
+        "docs/sbi-npe.md"
+      ],
+      "executed_by": [
+        "tests/test_sbi_npe.py"
+      ],
+      "scope": "sbi"
+    },
+    {
+      "import": "op_infer.adapters.sbi.save_npe",
+      "definition": "op_infer.adapters.sbi.save_npe",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.sbi.save_npe",
+      "workflows": [
+        "docs/sbi-npe.md"
+      ],
+      "executed_by": [
+        "tests/test_sbi_npe.py"
+      ],
+      "scope": "sbi"
+    },
+    {
+      "import": "op_infer.adapters.sbi.sbi_backend_versions",
+      "definition": "op_infer.adapters.sbi.sbi_backend_versions",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.sbi.sbi_backend_versions",
+      "workflows": [
+        "docs/sbi-npe.md"
+      ],
+      "executed_by": [
+        "tests/test_sbi_npe.py"
+      ],
+      "scope": "sbi"
+    },
+    {
+      "import": "op_infer.adapters.sensitivity.PowerSensitivityRecord",
+      "definition": "op_infer.adapters.sensitivity.PowerSensitivityRecord",
+      "fields": [
+        "alphas",
+        "backend_versions",
+        "controls",
+        "definition",
+        "implementation",
+        "log_component",
+        "log_component_dtype",
+        "lower_raw_tail",
+        "lower_weights",
+        "quantity",
+        "quantity_dtype",
+        "relative_efficiency",
+        "sample_shape",
+        "sensitivity",
+        "upper_raw_tail",
+        "upper_weights"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.sensitivity.PowerSensitivityRecord",
+      "workflows": [
+        "docs/data-sensitivity.md"
+      ],
+      "executed_by": [
+        "tests/test_power_sensitivity.py"
+      ],
+      "scope": "diagnostics"
+    },
+    {
+      "import": "op_infer.adapters.sensitivity.PowerSensitivityResult",
+      "definition": "op_infer.adapters.sensitivity.PowerSensitivityResult",
+      "fields": [
+        "lower_weights",
+        "record",
+        "upper_weights"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.sensitivity.PowerSensitivityResult",
+      "workflows": [
+        "docs/data-sensitivity.md"
+      ],
+      "executed_by": [
+        "tests/test_power_sensitivity.py"
+      ],
+      "scope": "diagnostics"
+    },
+    {
+      "import": "op_infer.adapters.sensitivity.SensitivityValue",
+      "definition": "op_infer.adapters.sensitivity.SensitivityValue",
+      "fields": [
+        "method",
+        "reason",
+        "status",
+        "value"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.sensitivity.SensitivityValue",
+      "workflows": [
+        "docs/data-sensitivity.md"
+      ],
+      "executed_by": [
+        "tests/test_power_sensitivity.py"
+      ],
+      "scope": "diagnostics"
+    },
+    {
+      "import": "op_infer.adapters.sensitivity.power_scaling_sensitivity",
+      "definition": "op_infer.adapters.sensitivity.power_scaling_sensitivity",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.sensitivity.power_scaling_sensitivity",
+      "workflows": [
+        "docs/data-sensitivity.md"
+      ],
+      "executed_by": [
+        "tests/test_power_sensitivity.py"
+      ],
+      "scope": "diagnostics"
+    },
+    {
+      "import": "op_infer.adapters.tarp.tarp_coverage",
+      "definition": "op_infer.adapters.tarp.tarp_coverage",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.tarp.tarp_coverage",
+      "workflows": [
+        "docs/coverage-planning.md"
+      ],
+      "executed_by": [
+        "tests/test_tarp.py"
+      ],
+      "scope": "tarp"
+    },
+    {
+      "import": "op_infer.audit.AuditSample",
+      "definition": "op_infer.audit.AuditSample",
+      "fields": [
+        "edges",
+        "seed",
+        "sizes",
+        "strata",
+        "taken",
+        "units"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.audit.AuditSample",
+      "workflows": [
+        "docs/stability-audit.md"
+      ],
+      "executed_by": [
+        "tests/test_audit.py"
+      ],
+      "scope": "core"
+    },
+    {
+      "import": "op_infer.audit.StabilityEstimate",
+      "definition": "op_infer.audit.StabilityEstimate",
+      "fields": [
+        "insufficient",
+        "mc_sd",
+        "n_failed",
+        "n_sampled",
+        "shift",
+        "shift_se"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.audit.StabilityEstimate",
+      "workflows": [
+        "docs/stability-audit.md"
+      ],
+      "executed_by": [
+        "tests/test_audit.py"
+      ],
+      "scope": "core"
+    },
+    {
+      "import": "op_infer.audit.audit_sample",
+      "definition": "op_infer.audit.audit_sample",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.audit.audit_sample",
+      "workflows": [
+        "docs/stability-audit.md"
+      ],
+      "executed_by": [
+        "tests/test_audit.py"
+      ],
+      "scope": "core"
+    },
+    {
+      "import": "op_infer.audit.stability_estimate",
+      "definition": "op_infer.audit.stability_estimate",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.audit.stability_estimate",
+      "workflows": [
+        "docs/stability-audit.md"
+      ],
+      "executed_by": [
+        "tests/test_audit.py"
+      ],
+      "scope": "core"
+    },
+    {
+      "import": "op_infer.audit.stability_label",
+      "definition": "op_infer.audit.stability_label",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.audit.stability_label",
+      "workflows": [
+        "docs/stability-audit.md"
+      ],
+      "executed_by": [
+        "tests/test_audit.py"
+      ],
+      "scope": "core"
+    },
+    {
+      "import": "op_infer.audit.stratify",
+      "definition": "op_infer.audit.stratify",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.audit.stratify",
+      "workflows": [
+        "docs/stability-audit.md"
+      ],
+      "executed_by": [
+        "tests/test_audit.py"
+      ],
+      "scope": "core"
+    },
+    {
+      "import": "op_infer.calibrate.CoverageRule",
+      "definition": "op_infer.coverage.CoverageRule",
+      "fields": [
+        "lower",
+        "name",
+        "nominal",
+        "upper"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.calibrate.CoverageRule",
+      "workflows": [
+        "docs/calibration.md"
+      ],
+      "executed_by": [
+        "tests/test_calibrate.py"
+      ],
+      "scope": "core; study for resampling"
+    },
+    {
+      "import": "op_infer.calibrate.Gate",
+      "definition": "op_infer.gates.Gate",
+      "fields": [
+        "lower",
+        "metric",
+        "name",
+        "role",
+        "upper"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.calibrate.Gate",
+      "workflows": [
+        "docs/calibration.md"
+      ],
+      "executed_by": [
+        "tests/test_calibrate.py"
+      ],
+      "scope": "core; study for resampling"
+    },
+    {
+      "import": "op_infer.calibrate.GateAmendment",
+      "definition": "op_infer.gates.GateAmendment",
+      "fields": [
+        "reason",
+        "recorded_at",
+        "seen_before_amendment",
+        "supersedes"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.calibrate.GateAmendment",
+      "workflows": [
+        "docs/calibration.md"
+      ],
+      "executed_by": [
+        "tests/test_calibrate.py"
+      ],
+      "scope": "core; study for resampling"
+    },
+    {
+      "import": "op_infer.calibrate.GateOutcome",
+      "definition": "op_infer.gates.GateOutcome",
+      "fields": [
+        "name",
+        "value"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.calibrate.GateOutcome",
+      "workflows": [
+        "docs/calibration.md"
+      ],
+      "executed_by": [
+        "tests/test_calibrate.py"
+      ],
+      "scope": "core; study for resampling"
+    },
+    {
+      "import": "op_infer.calibrate.GateRecord",
+      "definition": "op_infer.gates.GateRecord",
+      "fields": [
+        "evidence",
+        "outcomes",
+        "specification"
+      ],
+      "owned_methods": [
+        "passed",
+        "readable",
+        "statuses"
+      ],
+      "reference": "api/index.html#op_infer.calibrate.GateRecord",
+      "workflows": [
+        "docs/calibration.md"
+      ],
+      "executed_by": [
+        "tests/test_calibrate.py"
+      ],
+      "scope": "core; study for resampling"
+    },
+    {
+      "import": "op_infer.calibrate.GateSet",
+      "definition": "op_infer.gates.GateSet",
+      "fields": [
+        "amendment",
+        "context",
+        "gates",
+        "key",
+        "name",
+        "schema_version",
+        "stage"
+      ],
+      "owned_methods": [
+        "amend",
+        "evaluate",
+        "reference",
+        "write"
+      ],
+      "reference": "api/index.html#op_infer.calibrate.GateSet",
+      "workflows": [
+        "docs/calibration.md"
+      ],
+      "executed_by": [
+        "tests/test_calibrate.py"
+      ],
+      "scope": "core; study for resampling"
+    },
+    {
+      "import": "op_infer.calibrate.MAX_FAILED_FRACTION",
+      "definition": "op_infer.calibrate.MAX_FAILED_FRACTION",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.calibrate.MAX_FAILED_FRACTION",
+      "workflows": [
+        "docs/calibration.md"
+      ],
+      "executed_by": [
+        "tests/test_calibrate.py"
+      ],
+      "scope": "core; study for resampling"
+    },
+    {
+      "import": "op_infer.calibrate.POWER_FLOOR",
+      "definition": "op_infer.calibrate.POWER_FLOOR",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.calibrate.POWER_FLOOR",
+      "workflows": [
+        "docs/calibration.md"
+      ],
+      "executed_by": [
+        "tests/test_calibrate.py"
+      ],
+      "scope": "core; study for resampling"
+    },
+    {
+      "import": "op_infer.calibrate.aggregate",
+      "definition": "op_infer.calibrate.aggregate",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.calibrate.aggregate",
+      "workflows": [
+        "docs/calibration.md"
+      ],
+      "executed_by": [
+        "tests/test_calibrate.py"
+      ],
+      "scope": "core; study for resampling"
+    },
+    {
+      "import": "op_infer.calibrate.assert_simulated_differs",
+      "definition": "op_infer.calibrate.assert_simulated_differs",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.calibrate.assert_simulated_differs",
+      "workflows": [
+        "docs/calibration.md"
+      ],
+      "executed_by": [
+        "tests/test_calibrate.py"
+      ],
+      "scope": "core; study for resampling"
+    },
+    {
+      "import": "op_infer.calibrate.benjamini_hochberg",
+      "definition": "op_infer.calibrate.benjamini_hochberg",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.calibrate.benjamini_hochberg",
+      "workflows": [
+        "docs/calibration.md"
+      ],
+      "executed_by": [
+        "tests/test_calibrate.py"
+      ],
+      "scope": "core; study for resampling"
+    },
+    {
+      "import": "op_infer.calibrate.coverage_operating_characteristics",
+      "definition": "op_infer.coverage.coverage_operating_characteristics",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.calibrate.coverage_operating_characteristics",
+      "workflows": [
+        "docs/calibration.md"
+      ],
+      "executed_by": [
+        "tests/test_calibrate.py"
+      ],
+      "scope": "core; study for resampling"
+    },
+    {
+      "import": "op_infer.calibrate.coverage_summary",
+      "definition": "op_infer.calibrate.coverage_summary",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.calibrate.coverage_summary",
+      "workflows": [
+        "docs/calibration.md"
+      ],
+      "executed_by": [
+        "tests/test_calibrate.py"
+      ],
+      "scope": "core; study for resampling"
+    },
+    {
+      "import": "op_infer.calibrate.format_table",
+      "definition": "op_infer.calibrate.format_table",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.calibrate.format_table",
+      "workflows": [
+        "docs/calibration.md"
+      ],
+      "executed_by": [
+        "tests/test_calibrate.py"
+      ],
+      "scope": "core; study for resampling"
+    },
+    {
+      "import": "op_infer.calibrate.gate",
+      "definition": "op_infer.calibrate.gate",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.calibrate.gate",
+      "workflows": [
+        "docs/calibration.md"
+      ],
+      "executed_by": [
+        "tests/test_calibrate.py"
+      ],
+      "scope": "core; study for resampling"
+    },
+    {
+      "import": "op_infer.calibrate.load_replicates",
+      "definition": "op_infer.calibrate.load_replicates",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.calibrate.load_replicates",
+      "workflows": [
+        "docs/calibration.md"
+      ],
+      "executed_by": [
+        "tests/test_calibrate.py"
+      ],
+      "scope": "core; study for resampling"
+    },
+    {
+      "import": "op_infer.calibrate.main",
+      "definition": "op_infer.calibrate.main",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.calibrate.main",
+      "workflows": [
+        "docs/calibration.md"
+      ],
+      "executed_by": [
+        "tests/test_calibrate.py"
+      ],
+      "scope": "core; study for resampling"
+    },
+    {
+      "import": "op_infer.calibrate.pit",
+      "definition": "op_infer.calibrate.pit",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.calibrate.pit",
+      "workflows": [
+        "docs/calibration.md"
+      ],
+      "executed_by": [
+        "tests/test_calibrate.py"
+      ],
+      "scope": "core; study for resampling"
+    },
+    {
+      "import": "op_infer.calibrate.plan_coverage_replicates",
+      "definition": "op_infer.coverage.plan_coverage_replicates",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.calibrate.plan_coverage_replicates",
+      "workflows": [
+        "docs/calibration.md"
+      ],
+      "executed_by": [
+        "tests/test_calibrate.py"
+      ],
+      "scope": "core; study for resampling"
+    },
+    {
+      "import": "op_infer.calibrate.posterior_contraction",
+      "definition": "op_infer.calibrate.posterior_contraction",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.calibrate.posterior_contraction",
+      "workflows": [
+        "docs/calibration.md"
+      ],
+      "executed_by": [
+        "tests/test_calibrate.py"
+      ],
+      "scope": "core; study for resampling"
+    },
+    {
+      "import": "op_infer.calibrate.write_failed_replicate",
+      "definition": "op_infer.calibrate.write_failed_replicate",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.calibrate.write_failed_replicate",
+      "workflows": [
+        "docs/calibration.md"
+      ],
+      "executed_by": [
+        "tests/test_calibrate.py"
+      ],
+      "scope": "core; study for resampling"
+    },
+    {
+      "import": "op_infer.calibrate.write_ledger",
+      "definition": "op_infer.calibrate.write_ledger",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.calibrate.write_ledger",
+      "workflows": [
+        "docs/calibration.md"
+      ],
+      "executed_by": [
+        "tests/test_calibrate.py"
+      ],
+      "scope": "core; study for resampling"
+    },
+    {
+      "import": "op_infer.calibrate.write_replicate",
+      "definition": "op_infer.calibrate.write_replicate",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.calibrate.write_replicate",
+      "workflows": [
+        "docs/calibration.md"
+      ],
+      "executed_by": [
+        "tests/test_calibrate.py"
+      ],
+      "scope": "core; study for resampling"
+    },
+    {
+      "import": "op_infer.compare.PredictiveContrast",
+      "definition": "op_infer.compare.PredictiveContrast",
+      "fields": [
+        "mean_delta",
+        "n_units",
+        "nonfinite_units",
+        "outcome",
+        "reason",
+        "se_delta"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.compare.PredictiveContrast",
+      "workflows": [
+        "docs/unit-refits.md"
+      ],
+      "executed_by": [
+        "tests/test_three_valued_contrast.py"
+      ],
+      "scope": "core; study for intervals"
+    },
+    {
+      "import": "op_infer.compare.ThreeValuedContrast",
+      "definition": "op_infer.compare.ThreeValuedContrast",
+      "fields": [
+        "audited",
+        "favours",
+        "mean_delta",
+        "n_units",
+        "nonfinite_units",
+        "reading",
+        "reason",
+        "se_delta",
+        "separated_bound",
+        "tied_bound"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.compare.ThreeValuedContrast",
+      "workflows": [
+        "docs/unit-refits.md"
+      ],
+      "executed_by": [
+        "tests/test_three_valued_contrast.py"
+      ],
+      "scope": "core; study for intervals"
+    },
+    {
+      "import": "op_infer.compare.UnitPredictiveScores",
+      "definition": "op_infer.compare.UnitPredictiveScores",
+      "fields": [
+        "target",
+        "unit_ids",
+        "unit_kind",
+        "values"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.compare.UnitPredictiveScores",
+      "workflows": [
+        "docs/unit-refits.md"
+      ],
+      "executed_by": [
+        "tests/test_three_valued_contrast.py"
+      ],
+      "scope": "core; study for intervals"
+    },
+    {
+      "import": "op_infer.compare.paired_predictive_contrast",
+      "definition": "op_infer.compare.paired_predictive_contrast",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.compare.paired_predictive_contrast",
+      "workflows": [
+        "docs/unit-refits.md"
+      ],
+      "executed_by": [
+        "tests/test_three_valued_contrast.py"
+      ],
+      "scope": "core; study for intervals"
+    },
+    {
+      "import": "op_infer.compare.three_valued_contrast",
+      "definition": "op_infer.compare.three_valued_contrast",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.compare.three_valued_contrast",
+      "workflows": [
+        "docs/unit-refits.md"
+      ],
+      "executed_by": [
+        "tests/test_three_valued_contrast.py"
+      ],
+      "scope": "core; study for intervals"
+    },
+    {
+      "import": "op_infer.coverage.CoverageRule",
+      "definition": "op_infer.coverage.CoverageRule",
+      "fields": [
+        "lower",
+        "name",
+        "nominal",
+        "upper"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.coverage.CoverageRule",
+      "workflows": [
+        "docs/coverage-planning.md"
+      ],
+      "executed_by": [
+        "tests/test_coverage_planning.py"
+      ],
+      "scope": "study; tarp optional"
+    },
+    {
+      "import": "op_infer.coverage.coverage_operating_characteristics",
+      "definition": "op_infer.coverage.coverage_operating_characteristics",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.coverage.coverage_operating_characteristics",
+      "workflows": [
+        "docs/coverage-planning.md"
+      ],
+      "executed_by": [
+        "tests/test_coverage_planning.py"
+      ],
+      "scope": "study; tarp optional"
+    },
+    {
+      "import": "op_infer.coverage.plan_coverage_replicates",
+      "definition": "op_infer.coverage.plan_coverage_replicates",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.coverage.plan_coverage_replicates",
+      "workflows": [
+        "docs/coverage-planning.md"
+      ],
+      "executed_by": [
+        "tests/test_coverage_planning.py"
+      ],
+      "scope": "study; tarp optional"
+    },
+    {
+      "import": "op_infer.design.DesignConfusion",
+      "definition": "op_infer.design.DesignConfusion",
+      "fields": [
+        "adjustment",
+        "columns",
+        "confidence",
+        "counts",
+        "design",
+        "family_confidence",
+        "intervals",
+        "planned",
+        "rows"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.design.DesignConfusion",
+      "workflows": [
+        "docs/design-studies.md"
+      ],
+      "executed_by": [
+        "tests/test_design_study.py"
+      ],
+      "scope": "study"
+    },
+    {
+      "import": "op_infer.design.DesignDefinition",
+      "definition": "op_infer.design.DesignDefinition",
+      "fields": [
+        "cost",
+        "observe"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.design.DesignDefinition",
+      "workflows": [
+        "docs/design-studies.md"
+      ],
+      "executed_by": [
+        "tests/test_design_study.py"
+      ],
+      "scope": "study"
+    },
+    {
+      "import": "op_infer.design.DesignFit",
+      "definition": "op_infer.design.DesignFit",
+      "fields": [
+        "adequate",
+        "diagnostics",
+        "estimator",
+        "posterior"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.design.DesignFit",
+      "workflows": [
+        "docs/design-studies.md"
+      ],
+      "executed_by": [
+        "tests/test_design_study.py"
+      ],
+      "scope": "study"
+    },
+    {
+      "import": "op_infer.design.DesignGate",
+      "definition": "op_infer.design.DesignGate",
+      "fields": [
+        "calibration",
+        "design",
+        "estimator",
+        "label",
+        "model"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.design.DesignGate",
+      "workflows": [
+        "docs/design-studies.md"
+      ],
+      "executed_by": [
+        "tests/test_design_study.py"
+      ],
+      "scope": "study"
+    },
+    {
+      "import": "op_infer.design.DesignObservation",
+      "definition": "op_infer.design.DesignObservation",
+      "fields": [
+        "held_out",
+        "target",
+        "training"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.design.DesignObservation",
+      "workflows": [
+        "docs/design-studies.md"
+      ],
+      "executed_by": [
+        "tests/test_design_study.py"
+      ],
+      "scope": "study"
+    },
+    {
+      "import": "op_infer.design.DesignReading",
+      "definition": "op_infer.design.DesignReading",
+      "fields": [
+        "diagnostics",
+        "outcome"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.design.DesignReading",
+      "workflows": [
+        "docs/design-studies.md"
+      ],
+      "executed_by": [
+        "tests/test_design_study.py"
+      ],
+      "scope": "study"
+    },
+    {
+      "import": "op_infer.design.DesignReadingContext",
+      "definition": "op_infer.design.DesignReadingContext",
+      "fields": [
+        "alternative",
+        "design",
+        "generator",
+        "replicate_id"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.design.DesignReadingContext",
+      "workflows": [
+        "docs/design-studies.md"
+      ],
+      "executed_by": [
+        "tests/test_design_study.py"
+      ],
+      "scope": "study"
+    },
+    {
+      "import": "op_infer.design.DesignReadingPolicy",
+      "definition": "op_infer.design.DesignReadingPolicy",
+      "fields": [
+        "read",
+        "reference"
+      ],
+      "owned_methods": [
+        "contract",
+        "settings"
+      ],
+      "reference": "api/index.html#op_infer.design.DesignReadingPolicy",
+      "workflows": [
+        "docs/design-studies.md"
+      ],
+      "executed_by": [
+        "tests/test_design_study.py"
+      ],
+      "scope": "study"
+    },
+    {
+      "import": "op_infer.design.DesignStudy",
+      "definition": "op_infer.design.DesignStudy",
+      "fields": [
+        "designs",
+        "fit",
+        "gates",
+        "generate",
+        "models",
+        "provenance",
+        "reading_policy",
+        "score",
+        "threshold_se"
+      ],
+      "owned_methods": [
+        "confusion",
+        "run",
+        "summarize"
+      ],
+      "reference": "api/index.html#op_infer.design.DesignStudy",
+      "workflows": [
+        "docs/design-studies.md"
+      ],
+      "executed_by": [
+        "tests/test_design_study.py"
+      ],
+      "scope": "study"
+    },
+    {
+      "import": "op_infer.ensemble_calibration.LEVELS",
+      "definition": "op_infer.ensemble_calibration.LEVELS",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.ensemble_calibration.LEVELS",
+      "workflows": [
+        "docs/ensemble-calibration.md"
+      ],
+      "executed_by": [
+        "tests/test_ensemble_calibration.py"
+      ],
+      "scope": "core"
+    },
+    {
+      "import": "op_infer.ensemble_calibration.MemberRecords",
+      "definition": "op_infer.ensemble_calibration.MemberRecords",
+      "fields": [
+        "atoms",
+        "member_mean",
+        "member_pit",
+        "member_sd",
+        "mixture_mean",
+        "mixture_pit",
+        "mixture_sd",
+        "truth"
+      ],
+      "owned_methods": [
+        "from_draws"
+      ],
+      "reference": "api/index.html#op_infer.ensemble_calibration.MemberRecords",
+      "workflows": [
+        "docs/ensemble-calibration.md"
+      ],
+      "executed_by": [
+        "tests/test_ensemble_calibration.py"
+      ],
+      "scope": "core"
+    },
+    {
+      "import": "op_infer.ensemble_calibration.member_calibration",
+      "definition": "op_infer.ensemble_calibration.member_calibration",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.ensemble_calibration.member_calibration",
+      "workflows": [
+        "docs/ensemble-calibration.md"
+      ],
+      "executed_by": [
+        "tests/test_ensemble_calibration.py"
+      ],
+      "scope": "core"
+    },
+    {
+      "import": "op_infer.forward.CallableForward",
+      "definition": "op_infer.forward.CallableForward",
+      "fields": [
+        "function",
+        "output_names",
+        "parameter_names",
+        "provenance"
+      ],
+      "owned_methods": [
+        "__call__"
+      ],
+      "reference": "api/index.html#op_infer.forward.CallableForward",
+      "workflows": [
+        "docs/forward-models.md"
+      ],
+      "executed_by": [
+        "tests/test_forward.py"
+      ],
+      "scope": "core"
+    },
+    {
+      "import": "op_infer.forward.ForwardDesign",
+      "definition": "op_infer.forward.ForwardDesign",
+      "fields": [
+        "inputs",
+        "reference"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.forward.ForwardDesign",
+      "workflows": [
+        "docs/forward-models.md"
+      ],
+      "executed_by": [
+        "tests/test_forward.py"
+      ],
+      "scope": "core"
+    },
+    {
+      "import": "op_infer.forward.ForwardModel",
+      "definition": "op_infer.forward.ForwardModel",
+      "fields": [],
+      "owned_methods": [
+        "__call__",
+        "output_names",
+        "parameter_names",
+        "provenance"
+      ],
+      "reference": "api/index.html#op_infer.forward.ForwardModel",
+      "workflows": [
+        "docs/forward-models.md"
+      ],
+      "executed_by": [
+        "tests/test_forward.py"
+      ],
+      "scope": "core"
+    },
+    {
+      "import": "op_infer.forward.ForwardRunReference",
+      "definition": "op_infer.forward.ForwardRunReference",
+      "fields": [
+        "outputs",
+        "provenance"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.forward.ForwardRunReference",
+      "workflows": [
+        "docs/forward-models.md"
+      ],
+      "executed_by": [
+        "tests/test_forward.py"
+      ],
+      "scope": "core"
+    },
+    {
+      "import": "op_infer.gates.Gate",
+      "definition": "op_infer.gates.Gate",
+      "fields": [
+        "lower",
+        "metric",
+        "name",
+        "role",
+        "upper"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.gates.Gate",
+      "workflows": [
+        "docs/gates.md"
+      ],
+      "executed_by": [
+        "tests/test_gates.py"
+      ],
+      "scope": "core"
+    },
+    {
+      "import": "op_infer.gates.GateAmendment",
+      "definition": "op_infer.gates.GateAmendment",
+      "fields": [
+        "reason",
+        "recorded_at",
+        "seen_before_amendment",
+        "supersedes"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.gates.GateAmendment",
+      "workflows": [
+        "docs/gates.md"
+      ],
+      "executed_by": [
+        "tests/test_gates.py"
+      ],
+      "scope": "core"
+    },
+    {
+      "import": "op_infer.gates.GateOutcome",
+      "definition": "op_infer.gates.GateOutcome",
+      "fields": [
+        "name",
+        "value"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.gates.GateOutcome",
+      "workflows": [
+        "docs/gates.md"
+      ],
+      "executed_by": [
+        "tests/test_gates.py"
+      ],
+      "scope": "core"
+    },
+    {
+      "import": "op_infer.gates.GateRecord",
+      "definition": "op_infer.gates.GateRecord",
+      "fields": [
+        "evidence",
+        "outcomes",
+        "specification"
+      ],
+      "owned_methods": [
+        "passed",
+        "readable",
+        "statuses"
+      ],
+      "reference": "api/index.html#op_infer.gates.GateRecord",
+      "workflows": [
+        "docs/gates.md"
+      ],
+      "executed_by": [
+        "tests/test_gates.py"
+      ],
+      "scope": "core"
+    },
+    {
+      "import": "op_infer.gates.GateSet",
+      "definition": "op_infer.gates.GateSet",
+      "fields": [
+        "amendment",
+        "context",
+        "gates",
+        "key",
+        "name",
+        "schema_version",
+        "stage"
+      ],
+      "owned_methods": [
+        "amend",
+        "evaluate",
+        "reference",
+        "write"
+      ],
+      "reference": "api/index.html#op_infer.gates.GateSet",
+      "workflows": [
+        "docs/gates.md"
+      ],
+      "executed_by": [
+        "tests/test_gates.py"
+      ],
+      "scope": "core"
+    },
+    {
+      "import": "op_infer.geometry.GaussianInformation",
+      "definition": "op_infer.geometry.GaussianInformation",
+      "fields": [
+        "context",
+        "matrix",
+        "n_observed",
+        "valid"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.geometry.GaussianInformation",
+      "workflows": [
+        "docs/identifiability.md"
+      ],
+      "executed_by": [
+        "tests/test_identify.py"
+      ],
+      "scope": "core; jax/torch optional"
+    },
+    {
+      "import": "op_infer.geometry.InformationContext",
+      "definition": "op_infer.geometry.InformationContext",
+      "fields": [
+        "coordinates",
+        "design",
+        "initialization",
+        "nuisance_treatment",
+        "numerical",
+        "observable_names",
+        "observation",
+        "parameter_names",
+        "parameter_point",
+        "parameter_units",
+        "qualification",
+        "schema_version",
+        "source_model"
+      ],
+      "owned_methods": [
+        "reference"
+      ],
+      "reference": "api/index.html#op_infer.geometry.InformationContext",
+      "workflows": [
+        "docs/identifiability.md"
+      ],
+      "executed_by": [
+        "tests/test_identify.py"
+      ],
+      "scope": "core; jax/torch optional"
+    },
+    {
+      "import": "op_infer.geometry.InformationLimits",
+      "definition": "op_infer.geometry.InformationLimits",
+      "fields": [
+        "max_elements",
+        "max_parameters"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.geometry.InformationLimits",
+      "workflows": [
+        "docs/identifiability.md"
+      ],
+      "executed_by": [
+        "tests/test_identify.py"
+      ],
+      "scope": "core; jax/torch optional"
+    },
+    {
+      "import": "op_infer.geometry.LocalSpectrum",
+      "definition": "op_infer.geometry.LocalSpectrum",
+      "fields": [
+        "atol",
+        "context",
+        "eigenvalues",
+        "eigenvectors",
+        "local_rank",
+        "n_observed",
+        "rtol",
+        "schema_version",
+        "threshold"
+      ],
+      "owned_methods": [
+        "reference"
+      ],
+      "reference": "api/index.html#op_infer.geometry.LocalSpectrum",
+      "workflows": [
+        "docs/identifiability.md"
+      ],
+      "executed_by": [
+        "tests/test_identify.py"
+      ],
+      "scope": "core; jax/torch optional"
+    },
+    {
+      "import": "op_infer.geometry.ScalingAssessment",
+      "definition": "op_infer.geometry.ScalingAssessment",
+      "fields": [
+        "action_rank",
+        "detection_requested",
+        "generators",
+        "invariant_monomials",
+        "parameter_action_rank",
+        "parameter_bases",
+        "reason",
+        "schema_version",
+        "source_model",
+        "status",
+        "verification"
+      ],
+      "owned_methods": [
+        "reference"
+      ],
+      "reference": "api/index.html#op_infer.geometry.ScalingAssessment",
+      "workflows": [
+        "docs/identifiability.md"
+      ],
+      "executed_by": [
+        "tests/test_identify.py"
+      ],
+      "scope": "core; jax/torch optional"
+    },
+    {
+      "import": "op_infer.geometry.ScalingGenerator",
+      "definition": "op_infer.geometry.ScalingGenerator",
+      "fields": [
+        "name",
+        "parameters",
+        "schema_version",
+        "states"
+      ],
+      "owned_methods": [
+        "reference"
+      ],
+      "reference": "api/index.html#op_infer.geometry.ScalingGenerator",
+      "workflows": [
+        "docs/identifiability.md"
+      ],
+      "executed_by": [
+        "tests/test_identify.py"
+      ],
+      "scope": "core; jax/torch optional"
+    },
+    {
+      "import": "op_infer.geometry.ScalingVerification",
+      "definition": "op_infer.geometry.ScalingVerification",
+      "fields": [
+        "atol",
+        "max_absolute_error",
+        "n_probes",
+        "observables",
+        "rtol",
+        "scales",
+        "schema_version",
+        "seed",
+        "structural_homogeneity_checked"
+      ],
+      "owned_methods": [
+        "reference"
+      ],
+      "reference": "api/index.html#op_infer.geometry.ScalingVerification",
+      "workflows": [
+        "docs/identifiability.md"
+      ],
+      "executed_by": [
+        "tests/test_identify.py"
+      ],
+      "scope": "core; jax/torch optional"
+    },
+    {
+      "import": "op_infer.geometry.gaussian_mean_information",
+      "definition": "op_infer.geometry.gaussian_mean_information",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.geometry.gaussian_mean_information",
+      "workflows": [
+        "docs/identifiability.md"
+      ],
+      "executed_by": [
+        "tests/test_identify.py"
+      ],
+      "scope": "core; jax/torch optional"
+    },
+    {
+      "import": "op_infer.geometry.local_spectrum",
+      "definition": "op_infer.geometry.local_spectrum",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.geometry.local_spectrum",
+      "workflows": [
+        "docs/identifiability.md"
+      ],
+      "executed_by": [
+        "tests/test_identify.py"
+      ],
+      "scope": "core; jax/torch optional"
+    },
+    {
+      "import": "op_infer.hierarchy.NormalHierarchy",
+      "definition": "op_infer.hierarchy.NormalHierarchy",
+      "fields": [
+        "family",
+        "location",
+        "log_scale",
+        "name",
+        "size"
+      ],
+      "owned_methods": [
+        "decode",
+        "latent_prior",
+        "reference"
+      ],
+      "reference": "api/index.html#op_infer.hierarchy.NormalHierarchy",
+      "workflows": [
+        "docs/hierarchical-priors.md"
+      ],
+      "executed_by": [
+        "tests/test_hierarchy.py"
+      ],
+      "scope": "core; numpyro/torch optional"
+    },
+    {
+      "import": "op_infer.hierarchy.PopulationEstimate",
+      "definition": "op_infer.hierarchy.PopulationEstimate",
+      "fields": [
+        "count",
+        "draws",
+        "error",
+        "estimate",
+        "mcse",
+        "observable"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.hierarchy.PopulationEstimate",
+      "workflows": [
+        "docs/hierarchical-priors.md"
+      ],
+      "executed_by": [
+        "tests/test_hierarchy.py"
+      ],
+      "scope": "core; numpyro/torch optional"
+    },
+    {
+      "import": "op_infer.hierarchy.population_indicator_mean",
+      "definition": "op_infer.hierarchy.population_indicator_mean",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.hierarchy.population_indicator_mean",
+      "workflows": [
+        "docs/hierarchical-priors.md"
+      ],
+      "executed_by": [
+        "tests/test_hierarchy.py"
+      ],
+      "scope": "core; numpyro/torch optional"
+    },
+    {
+      "import": "op_infer.identify.GaussianInformation",
+      "definition": "op_infer.geometry.GaussianInformation",
+      "fields": [
+        "context",
+        "matrix",
+        "n_observed",
+        "valid"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.identify.GaussianInformation",
+      "workflows": [
+        "docs/identifiability.md"
+      ],
+      "executed_by": [
+        "tests/test_identify.py"
+      ],
+      "scope": "core; jax/torch optional"
+    },
+    {
+      "import": "op_infer.identify.InformationContext",
+      "definition": "op_infer.geometry.InformationContext",
+      "fields": [
+        "coordinates",
+        "design",
+        "initialization",
+        "nuisance_treatment",
+        "numerical",
+        "observable_names",
+        "observation",
+        "parameter_names",
+        "parameter_point",
+        "parameter_units",
+        "qualification",
+        "schema_version",
+        "source_model"
+      ],
+      "owned_methods": [
+        "reference"
+      ],
+      "reference": "api/index.html#op_infer.identify.InformationContext",
+      "workflows": [
+        "docs/identifiability.md"
+      ],
+      "executed_by": [
+        "tests/test_identify.py"
+      ],
+      "scope": "core; jax/torch optional"
+    },
+    {
+      "import": "op_infer.identify.InformationLimits",
+      "definition": "op_infer.geometry.InformationLimits",
+      "fields": [
+        "max_elements",
+        "max_parameters"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.identify.InformationLimits",
+      "workflows": [
+        "docs/identifiability.md"
+      ],
+      "executed_by": [
+        "tests/test_identify.py"
+      ],
+      "scope": "core; jax/torch optional"
+    },
+    {
+      "import": "op_infer.identify.LocalSpectrum",
+      "definition": "op_infer.geometry.LocalSpectrum",
+      "fields": [
+        "atol",
+        "context",
+        "eigenvalues",
+        "eigenvectors",
+        "local_rank",
+        "n_observed",
+        "rtol",
+        "schema_version",
+        "threshold"
+      ],
+      "owned_methods": [
+        "reference"
+      ],
+      "reference": "api/index.html#op_infer.identify.LocalSpectrum",
+      "workflows": [
+        "docs/identifiability.md"
+      ],
+      "executed_by": [
+        "tests/test_identify.py"
+      ],
+      "scope": "core; jax/torch optional"
+    },
+    {
+      "import": "op_infer.identify.ScalingAssessment",
+      "definition": "op_infer.geometry.ScalingAssessment",
+      "fields": [
+        "action_rank",
+        "detection_requested",
+        "generators",
+        "invariant_monomials",
+        "parameter_action_rank",
+        "parameter_bases",
+        "reason",
+        "schema_version",
+        "source_model",
+        "status",
+        "verification"
+      ],
+      "owned_methods": [
+        "reference"
+      ],
+      "reference": "api/index.html#op_infer.identify.ScalingAssessment",
+      "workflows": [
+        "docs/identifiability.md"
+      ],
+      "executed_by": [
+        "tests/test_identify.py"
+      ],
+      "scope": "core; jax/torch optional"
+    },
+    {
+      "import": "op_infer.identify.ScalingGenerator",
+      "definition": "op_infer.geometry.ScalingGenerator",
+      "fields": [
+        "name",
+        "parameters",
+        "schema_version",
+        "states"
+      ],
+      "owned_methods": [
+        "reference"
+      ],
+      "reference": "api/index.html#op_infer.identify.ScalingGenerator",
+      "workflows": [
+        "docs/identifiability.md"
+      ],
+      "executed_by": [
+        "tests/test_identify.py"
+      ],
+      "scope": "core; jax/torch optional"
+    },
+    {
+      "import": "op_infer.identify.ScalingVerification",
+      "definition": "op_infer.geometry.ScalingVerification",
+      "fields": [
+        "atol",
+        "max_absolute_error",
+        "n_probes",
+        "observables",
+        "rtol",
+        "scales",
+        "schema_version",
+        "seed",
+        "structural_homogeneity_checked"
+      ],
+      "owned_methods": [
+        "reference"
+      ],
+      "reference": "api/index.html#op_infer.identify.ScalingVerification",
+      "workflows": [
+        "docs/identifiability.md"
+      ],
+      "executed_by": [
+        "tests/test_identify.py"
+      ],
+      "scope": "core; jax/torch optional"
+    },
+    {
+      "import": "op_infer.identify.gaussian_mean_information",
+      "definition": "op_infer.geometry.gaussian_mean_information",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.identify.gaussian_mean_information",
+      "workflows": [
+        "docs/identifiability.md"
+      ],
+      "executed_by": [
+        "tests/test_identify.py"
+      ],
+      "scope": "core; jax/torch optional"
+    },
+    {
+      "import": "op_infer.identify.local_spectrum",
+      "definition": "op_infer.geometry.local_spectrum",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.identify.local_spectrum",
+      "workflows": [
+        "docs/identifiability.md"
+      ],
+      "executed_by": [
+        "tests/test_identify.py"
+      ],
+      "scope": "core; jax/torch optional"
+    },
+    {
+      "import": "op_infer.integration.ImportanceEvaluation",
+      "definition": "op_infer.integration.ImportanceEvaluation",
+      "fields": [
+        "component_log_densities",
+        "evaluated_node_count",
+        "log_weights",
+        "mixture_log_density",
+        "nodes",
+        "outcomes",
+        "replicate_identity",
+        "sampling_scheme",
+        "summary",
+        "target_log_values",
+        "unresolved_node_count"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.integration.ImportanceEvaluation",
+      "workflows": [
+        "docs/unit-integration.md"
+      ],
+      "executed_by": [
+        "tests/test_importance_nodes.py"
+      ],
+      "scope": "core; diagnostics optional"
+    },
+    {
+      "import": "op_infer.integration.ImportanceProposal",
+      "definition": "op_infer.integration.ImportanceProposal",
+      "fields": [
+        "identity",
+        "logpdf",
+        "mode_identity",
+        "sample"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.integration.ImportanceProposal",
+      "workflows": [
+        "docs/unit-integration.md"
+      ],
+      "executed_by": [
+        "tests/test_importance_nodes.py"
+      ],
+      "scope": "core; diagnostics optional"
+    },
+    {
+      "import": "op_infer.integration.NumericalIntegrationError",
+      "definition": "op_infer.integration.NumericalIntegrationError",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.integration.NumericalIntegrationError",
+      "workflows": [
+        "docs/unit-integration.md"
+      ],
+      "executed_by": [
+        "tests/test_importance_nodes.py"
+      ],
+      "scope": "core; diagnostics optional"
+    },
+    {
+      "import": "op_infer.integration.UnitIntegrationResult",
+      "definition": "op_infer.integration.UnitIntegrationResult",
+      "fields": [
+        "attempt_id",
+        "completed_draw_count",
+        "defensive_component",
+        "draw_count",
+        "draw_digest",
+        "draw_identity",
+        "ess",
+        "finite_weight_count",
+        "invalid_weight_count",
+        "log_estimate",
+        "mode_identities",
+        "mode_search_identity",
+        "mode_search_status",
+        "parameter_id",
+        "proposal_components",
+        "proposal_identity",
+        "proposal_weights",
+        "reason",
+        "status",
+        "target_identity",
+        "unit_id",
+        "zero_weight_count"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.integration.UnitIntegrationResult",
+      "workflows": [
+        "docs/unit-integration.md"
+      ],
+      "executed_by": [
+        "tests/test_importance_nodes.py"
+      ],
+      "scope": "core; diagnostics optional"
+    },
+    {
+      "import": "op_infer.integration.evaluate_importance_nodes",
+      "definition": "op_infer.integration.evaluate_importance_nodes",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.integration.evaluate_importance_nodes",
+      "workflows": [
+        "docs/unit-integration.md"
+      ],
+      "executed_by": [
+        "tests/test_importance_nodes.py"
+      ],
+      "scope": "core; diagnostics optional"
+    },
+    {
+      "import": "op_infer.integration.integrate_unit_importance",
+      "definition": "op_infer.integration.integrate_unit_importance",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.integration.integrate_unit_importance",
+      "workflows": [
+        "docs/unit-integration.md"
+      ],
+      "executed_by": [
+        "tests/test_importance_nodes.py"
+      ],
+      "scope": "core; diagnostics optional"
+    },
+    {
+      "import": "op_infer.integration_study.CostLedger",
+      "definition": "op_infer.integration_study.CostLedger",
+      "fields": [
+        "compilation_seconds",
+        "evaluation_seconds",
+        "fitting_seconds",
+        "setup_seconds"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.integration_study.CostLedger",
+      "workflows": [
+        "docs/unit-integration.md"
+      ],
+      "executed_by": [
+        "tests/test_integration_study.py"
+      ],
+      "scope": "study"
+    },
+    {
+      "import": "op_infer.integration_study.CostSummary",
+      "definition": "op_infer.integration_study.CostSummary",
+      "fields": [
+        "complete_seconds",
+        "observed_seconds",
+        "reason",
+        "unmeasured_phases"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.integration_study.CostSummary",
+      "workflows": [
+        "docs/unit-integration.md"
+      ],
+      "executed_by": [
+        "tests/test_integration_study.py"
+      ],
+      "scope": "study"
+    },
+    {
+      "import": "op_infer.integration_study.IntegrationTrial",
+      "definition": "op_infer.integration_study.IntegrationTrial",
+      "fields": [
+        "cost",
+        "development_identity",
+        "node_digest",
+        "proposal_identity",
+        "random_identity",
+        "reason",
+        "receipt_identity",
+        "replicate_identity",
+        "sampling_scheme",
+        "status",
+        "transform_identity",
+        "value"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.integration_study.IntegrationTrial",
+      "workflows": [
+        "docs/unit-integration.md"
+      ],
+      "executed_by": [
+        "tests/test_integration_study.py"
+      ],
+      "scope": "study"
+    },
+    {
+      "import": "op_infer.integration_study.PairedIntegrationAssessment",
+      "definition": "op_infer.integration_study.PairedIntegrationAssessment",
+      "fields": [
+        "arithmetic_failed_pairs",
+        "bootstrap_count",
+        "conditional_on_retained_pairs",
+        "confidence",
+        "cost_a",
+        "cost_allocation_identity",
+        "cost_b",
+        "estimand",
+        "independent_replication_identity",
+        "interval",
+        "interval_reason",
+        "method",
+        "one_time_cost_a",
+        "one_time_cost_b",
+        "paired_panel",
+        "pairing_kind",
+        "panel_a",
+        "panel_b",
+        "planned_replicates",
+        "precision_requirement",
+        "receipt_identity",
+        "runtime",
+        "sampling_scheme",
+        "seed",
+        "status_counts_a",
+        "status_counts_b",
+        "study_wall_seconds",
+        "trials_a",
+        "trials_b",
+        "value_kind"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.integration_study.PairedIntegrationAssessment",
+      "workflows": [
+        "docs/unit-integration.md"
+      ],
+      "executed_by": [
+        "tests/test_integration_study.py"
+      ],
+      "scope": "study"
+    },
+    {
+      "import": "op_infer.integration_study.PrecisionPanel",
+      "definition": "op_infer.integration_study.PrecisionPanel",
+      "fields": [
+        "estimated_mcse",
+        "mean",
+        "reason",
+        "replicate_identities",
+        "sample_sd"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.integration_study.PrecisionPanel",
+      "workflows": [
+        "docs/unit-integration.md"
+      ],
+      "executed_by": [
+        "tests/test_integration_study.py"
+      ],
+      "scope": "study"
+    },
+    {
+      "import": "op_infer.integration_study.assess_integration_pair",
+      "definition": "op_infer.integration_study.assess_integration_pair",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.integration_study.assess_integration_pair",
+      "workflows": [
+        "docs/unit-integration.md"
+      ],
+      "executed_by": [
+        "tests/test_integration_study.py"
+      ],
+      "scope": "study"
+    },
+    {
+      "import": "op_infer.laplace.LaplaceModeRecord",
+      "definition": "op_infer.laplace.LaplaceModeRecord",
+      "fields": [
+        "attempt_id",
+        "evaluations",
+        "gradient_norm",
+        "iterations",
+        "optimizer_success",
+        "plan_identity",
+        "precision_condition",
+        "precision_min_eigenvalue",
+        "proposal_identity",
+        "reason",
+        "status"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.laplace.LaplaceModeRecord",
+      "workflows": [
+        "docs/multistart-proposals.md"
+      ],
+      "executed_by": [
+        "tests/test_laplace_multistart.py"
+      ],
+      "scope": "core"
+    },
+    {
+      "import": "op_infer.laplace.LaplaceProposal",
+      "definition": "op_infer.laplace.LaplaceProposal",
+      "fields": [
+        "proposal",
+        "record"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.laplace.LaplaceProposal",
+      "workflows": [
+        "docs/multistart-proposals.md"
+      ],
+      "executed_by": [
+        "tests/test_laplace_multistart.py"
+      ],
+      "scope": "core"
+    },
+    {
+      "import": "op_infer.laplace.MultistartLaplace",
+      "definition": "op_infer.laplace.MultistartLaplace",
+      "fields": [
+        "attempts",
+        "components",
+        "constructions",
+        "elapsed_seconds",
+        "plan_identity",
+        "total_elapsed_seconds"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.laplace.MultistartLaplace",
+      "workflows": [
+        "docs/multistart-proposals.md"
+      ],
+      "executed_by": [
+        "tests/test_laplace_multistart.py"
+      ],
+      "scope": "core"
+    },
+    {
+      "import": "op_infer.laplace.fit_laplace_multistart",
+      "definition": "op_infer.laplace.fit_laplace_multistart",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.laplace.fit_laplace_multistart",
+      "workflows": [
+        "docs/multistart-proposals.md"
+      ],
+      "executed_by": [
+        "tests/test_laplace_multistart.py"
+      ],
+      "scope": "core"
+    },
+    {
+      "import": "op_infer.laplace.fit_laplace_proposal",
+      "definition": "op_infer.laplace.fit_laplace_proposal",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.laplace.fit_laplace_proposal",
+      "workflows": [
+        "docs/multistart-proposals.md"
+      ],
+      "executed_by": [
+        "tests/test_laplace_multistart.py"
+      ],
+      "scope": "core"
+    },
+    {
+      "import": "op_infer.loo.LOOFailureError",
+      "definition": "op_infer.loo.LOOFailureError",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.loo.LOOFailureError",
+      "workflows": [
+        "docs/unit-refits.md"
+      ],
+      "executed_by": [
+        "tests/test_loo.py"
+      ],
+      "scope": "core; study optional"
+    },
+    {
+      "import": "op_infer.loo.LOOFit",
+      "definition": "op_infer.loo.LOOFit",
+      "fields": [
+        "adequate",
+        "artifact",
+        "posterior"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.loo.LOOFit",
+      "workflows": [
+        "docs/unit-refits.md"
+      ],
+      "executed_by": [
+        "tests/test_loo.py"
+      ],
+      "scope": "core; study optional"
+    },
+    {
+      "import": "op_infer.loo.LOORecord",
+      "definition": "op_infer.loo.LOORecord",
+      "fields": [
+        "data_identity",
+        "execution",
+        "fit_artifact",
+        "key",
+        "model",
+        "reason",
+        "score",
+        "score_key",
+        "status",
+        "target",
+        "training_ids",
+        "unit_id"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.loo.LOORecord",
+      "workflows": [
+        "docs/unit-refits.md"
+      ],
+      "executed_by": [
+        "tests/test_loo.py"
+      ],
+      "scope": "core; study optional"
+    },
+    {
+      "import": "op_infer.loo.LOOUnit",
+      "definition": "op_infer.loo.LOOUnit",
+      "fields": [
+        "data",
+        "identity",
+        "unit_id"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.loo.LOOUnit",
+      "workflows": [
+        "docs/unit-refits.md"
+      ],
+      "executed_by": [
+        "tests/test_loo.py"
+      ],
+      "scope": "core; study optional"
+    },
+    {
+      "import": "op_infer.loo.paired_refit_summary",
+      "definition": "op_infer.loo.paired_refit_summary",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.loo.paired_refit_summary",
+      "workflows": [
+        "docs/unit-refits.md"
+      ],
+      "executed_by": [
+        "tests/test_loo.py"
+      ],
+      "scope": "core; study optional"
+    },
+    {
+      "import": "op_infer.loo.run_unit_refits",
+      "definition": "op_infer.loo.run_unit_refits",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.loo.run_unit_refits",
+      "workflows": [
+        "docs/unit-refits.md"
+      ],
+      "executed_by": [
+        "tests/test_loo.py"
+      ],
+      "scope": "core; study optional"
+    },
+    {
+      "import": "op_infer.masked_sbc.MaskedSBCExecution",
+      "definition": "op_infer.masked_sbc.MaskedSBCExecution",
+      "fields": [
+        "contract",
+        "failed",
+        "requested",
+        "resumed",
+        "written"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.masked_sbc.MaskedSBCExecution",
+      "workflows": [
+        "docs/masked-sbc.md"
+      ],
+      "executed_by": [
+        "tests/test_masked_sbc.py"
+      ],
+      "scope": "study"
+    },
+    {
+      "import": "op_infer.masked_sbc.MaskedSBCPlan",
+      "definition": "op_infer.masked_sbc.MaskedSBCPlan",
+      "fields": [
+        "replicate_ids",
+        "seed",
+        "stratum",
+        "units"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.masked_sbc.MaskedSBCPlan",
+      "workflows": [
+        "docs/masked-sbc.md"
+      ],
+      "executed_by": [
+        "tests/test_masked_sbc.py"
+      ],
+      "scope": "study"
+    },
+    {
+      "import": "op_infer.masked_sbc.MaskedUnit",
+      "definition": "op_infer.masked_sbc.MaskedUnit",
+      "fields": [
+        "name",
+        "stratum"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.masked_sbc.MaskedUnit",
+      "workflows": [
+        "docs/masked-sbc.md"
+      ],
+      "executed_by": [
+        "tests/test_masked_sbc.py"
+      ],
+      "scope": "study"
+    },
+    {
+      "import": "op_infer.masked_sbc.run_masked_sbc",
+      "definition": "op_infer.masked_sbc.run_masked_sbc",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.masked_sbc.run_masked_sbc",
+      "workflows": [
+        "docs/masked-sbc.md"
+      ],
+      "executed_by": [
+        "tests/test_masked_sbc.py"
+      ],
+      "scope": "study"
+    },
+    {
+      "import": "op_infer.masked_sbc.summarize_masked_sbc",
+      "definition": "op_infer.masked_sbc.summarize_masked_sbc",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.masked_sbc.summarize_masked_sbc",
+      "workflows": [
+        "docs/masked-sbc.md"
+      ],
+      "executed_by": [
+        "tests/test_masked_sbc.py"
+      ],
+      "scope": "study"
+    },
+    {
+      "import": "op_infer.mixtures.ConstructionRecord",
+      "definition": "op_infer.mixtures.ConstructionRecord",
+      "fields": [
+        "identity",
+        "normalization",
+        "proposal_identity",
+        "reason",
+        "status",
+        "support"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.mixtures.ConstructionRecord",
+      "workflows": [
+        "docs/multistart-proposals.md"
+      ],
+      "executed_by": [
+        "tests/test_mixtures.py"
+      ],
+      "scope": "core"
+    },
+    {
+      "import": "op_infer.mixtures.DevelopmentBinding",
+      "definition": "op_infer.mixtures.DevelopmentBinding",
+      "fields": [
+        "draw_count",
+        "draw_digest",
+        "draw_identity",
+        "fitting_identity",
+        "identity",
+        "original_proposal_identity",
+        "receipt_identity",
+        "replicate_identity",
+        "runtime",
+        "sampling_scheme",
+        "target_identity"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.mixtures.DevelopmentBinding",
+      "workflows": [
+        "docs/multistart-proposals.md"
+      ],
+      "executed_by": [
+        "tests/test_mixtures.py"
+      ],
+      "scope": "core"
+    },
+    {
+      "import": "op_infer.mixtures.FrozenImportanceMixture",
+      "definition": "op_infer.mixtures.FrozenImportanceMixture",
+      "fields": [
+        "components",
+        "constructions",
+        "defensive_component",
+        "development",
+        "dimension",
+        "floors",
+        "measure_identity",
+        "weights"
+      ],
+      "owned_methods": [
+        "identity",
+        "metadata"
+      ],
+      "reference": "api/index.html#op_infer.mixtures.FrozenImportanceMixture",
+      "workflows": [
+        "docs/multistart-proposals.md"
+      ],
+      "executed_by": [
+        "tests/test_mixtures.py"
+      ],
+      "scope": "core"
+    },
+    {
+      "import": "op_infer.mixtures.MixtureWeightFit",
+      "definition": "op_infer.mixtures.MixtureWeightFit",
+      "fields": [
+        "binding",
+        "evaluations",
+        "ftol",
+        "initial",
+        "iterations",
+        "maxiter",
+        "mixture",
+        "native_message",
+        "native_status",
+        "native_weights",
+        "objective",
+        "reason",
+        "status"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.mixtures.MixtureWeightFit",
+      "workflows": [
+        "docs/multistart-proposals.md"
+      ],
+      "executed_by": [
+        "tests/test_mixtures.py"
+      ],
+      "scope": "core"
+    },
+    {
+      "import": "op_infer.mixtures.fit_defensive_mixture",
+      "definition": "op_infer.mixtures.fit_defensive_mixture",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.mixtures.fit_defensive_mixture",
+      "workflows": [
+        "docs/multistart-proposals.md"
+      ],
+      "executed_by": [
+        "tests/test_mixtures.py"
+      ],
+      "scope": "core"
+    },
+    {
+      "import": "op_infer.observe.AR1NormalObservation",
+      "definition": "op_infer.observe.AR1NormalObservation",
+      "fields": [
+        "offset",
+        "rho",
+        "scale",
+        "slope"
+      ],
+      "owned_methods": [
+        "log_prob",
+        "reference",
+        "sample"
+      ],
+      "reference": "api/index.html#op_infer.observe.AR1NormalObservation",
+      "workflows": [
+        "docs/statistical-models.md"
+      ],
+      "executed_by": [
+        "tests/test_observe.py"
+      ],
+      "scope": "core; jax/torch optional"
+    },
+    {
+      "import": "op_infer.observe.BinnedNormalObservation",
+      "definition": "op_infer.observe.BinnedNormalObservation",
+      "fields": [
+        "cutpoints",
+        "offset",
+        "scale",
+        "slope"
+      ],
+      "owned_methods": [
+        "log_prob",
+        "reference",
+        "sample"
+      ],
+      "reference": "api/index.html#op_infer.observe.BinnedNormalObservation",
+      "workflows": [
+        "docs/statistical-models.md"
+      ],
+      "executed_by": [
+        "tests/test_observe.py"
+      ],
+      "scope": "core; jax/torch optional"
+    },
+    {
+      "import": "op_infer.observe.IIDObservation",
+      "definition": "op_infer.observe.IIDObservation",
+      "fields": [
+        "concentration",
+        "family",
+        "lower_limit",
+        "offset",
+        "scale",
+        "sensitivity",
+        "slope",
+        "specificity",
+        "trials",
+        "upper_limit"
+      ],
+      "owned_methods": [
+        "log_prob",
+        "reference",
+        "sample"
+      ],
+      "reference": "api/index.html#op_infer.observe.IIDObservation",
+      "workflows": [
+        "docs/statistical-models.md"
+      ],
+      "executed_by": [
+        "tests/test_observe.py"
+      ],
+      "scope": "core; jax/torch optional"
+    },
+    {
+      "import": "op_infer.observe.ObservationModel",
+      "definition": "op_infer.observe.ObservationModel",
+      "fields": [],
+      "owned_methods": [
+        "log_prob",
+        "reference",
+        "sample"
+      ],
+      "reference": "api/index.html#op_infer.observe.ObservationModel",
+      "workflows": [
+        "docs/statistical-models.md"
+      ],
+      "executed_by": [
+        "tests/test_observe.py"
+      ],
+      "scope": "core; jax/torch optional"
+    },
+    {
+      "import": "op_infer.posterior.ArtifactReference",
+      "definition": "op_infer.posterior.ArtifactReference",
+      "fields": [
+        "digest",
+        "kind"
+      ],
+      "owned_methods": [
+        "from_bytes"
+      ],
+      "reference": "api/index.html#op_infer.posterior.ArtifactReference",
+      "workflows": [
+        "docs/posteriors.md"
+      ],
+      "executed_by": [
+        "tests/test_posterior.py"
+      ],
+      "scope": "core; arviz optional"
+    },
+    {
+      "import": "op_infer.posterior.BackendVersion",
+      "definition": "op_infer.posterior.BackendVersion",
+      "fields": [
+        "name",
+        "version"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.posterior.BackendVersion",
+      "workflows": [
+        "docs/posteriors.md"
+      ],
+      "executed_by": [
+        "tests/test_posterior.py"
+      ],
+      "scope": "core; arviz optional"
+    },
+    {
+      "import": "op_infer.posterior.Coordinate",
+      "definition": "op_infer.posterior.Coordinate",
+      "fields": [
+        "labels",
+        "name"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.posterior.Coordinate",
+      "workflows": [
+        "docs/posteriors.md"
+      ],
+      "executed_by": [
+        "tests/test_posterior.py"
+      ],
+      "scope": "core; arviz optional"
+    },
+    {
+      "import": "op_infer.posterior.DerivativeContract",
+      "definition": "op_infer.posterior.DerivativeContract",
+      "fields": [
+        "adaptive_path",
+        "graph_scope",
+        "mode",
+        "parameters",
+        "qualification"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.posterior.DerivativeContract",
+      "workflows": [
+        "docs/posteriors.md"
+      ],
+      "executed_by": [
+        "tests/test_posterior.py"
+      ],
+      "scope": "core; arviz optional"
+    },
+    {
+      "import": "op_infer.posterior.ErrorComponent",
+      "definition": "op_infer.posterior.ErrorComponent",
+      "fields": [
+        "controls",
+        "evidence",
+        "kind",
+        "reason",
+        "status"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.posterior.ErrorComponent",
+      "workflows": [
+        "docs/posteriors.md"
+      ],
+      "executed_by": [
+        "tests/test_posterior.py"
+      ],
+      "scope": "core; arviz optional"
+    },
+    {
+      "import": "op_infer.posterior.LikelihoodTargetReference",
+      "definition": "op_infer.posterior.LikelihoodTargetReference",
+      "fields": [
+        "evaluated",
+        "intended",
+        "kind",
+        "qualification"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.posterior.LikelihoodTargetReference",
+      "workflows": [
+        "docs/posteriors.md"
+      ],
+      "executed_by": [
+        "tests/test_posterior.py"
+      ],
+      "scope": "core; arviz optional"
+    },
+    {
+      "import": "op_infer.posterior.NumericalExecution",
+      "definition": "op_infer.posterior.NumericalExecution",
+      "fields": [
+        "derivative",
+        "errors",
+        "field_prior",
+        "geometry",
+        "mesh_policy",
+        "observation",
+        "qualification",
+        "replay",
+        "solver",
+        "spatial_mesh",
+        "time_mesh",
+        "topology"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.posterior.NumericalExecution",
+      "workflows": [
+        "docs/posteriors.md"
+      ],
+      "executed_by": [
+        "tests/test_posterior.py"
+      ],
+      "scope": "core; arviz optional"
+    },
+    {
+      "import": "op_infer.posterior.Posterior",
+      "definition": "op_infer.posterior.Posterior",
+      "fields": [
+        "coordinates",
+        "draws",
+        "log_likelihood",
+        "provenance",
+        "sample_axis",
+        "sample_stats"
+      ],
+      "owned_methods": [
+        "estimator_stage",
+        "validate"
+      ],
+      "reference": "api/index.html#op_infer.posterior.Posterior",
+      "workflows": [
+        "docs/posteriors.md"
+      ],
+      "executed_by": [
+        "tests/test_posterior.py"
+      ],
+      "scope": "core; arviz optional"
+    },
+    {
+      "import": "op_infer.posterior.Provenance",
+      "definition": "op_infer.posterior.Provenance",
+      "fields": [
+        "backend_versions",
+        "commit",
+        "design",
+        "estimator_settings",
+        "estimator_stage",
+        "numerical",
+        "prior",
+        "schema_version",
+        "simulator",
+        "structural_model",
+        "target"
+      ],
+      "owned_methods": [
+        "identity",
+        "load_json",
+        "require_match",
+        "with_structural_model"
+      ],
+      "reference": "api/index.html#op_infer.posterior.Provenance",
+      "workflows": [
+        "docs/posteriors.md"
+      ],
+      "executed_by": [
+        "tests/test_posterior.py"
+      ],
+      "scope": "core; arviz optional"
+    },
+    {
+      "import": "op_infer.posterior.Qualification",
+      "definition": "op_infer.posterior.Qualification",
+      "fields": [
+        "evidence",
+        "reason",
+        "scope",
+        "status"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.posterior.Qualification",
+      "workflows": [
+        "docs/posteriors.md"
+      ],
+      "executed_by": [
+        "tests/test_posterior.py"
+      ],
+      "scope": "core; arviz optional"
+    },
+    {
+      "import": "op_infer.posterior.SampledVariable",
+      "definition": "op_infer.posterior.SampledVariable",
+      "fields": [
+        "dims",
+        "name",
+        "values"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.posterior.SampledVariable",
+      "workflows": [
+        "docs/posteriors.md"
+      ],
+      "executed_by": [
+        "tests/test_posterior.py"
+      ],
+      "scope": "core; arviz optional"
+    },
+    {
+      "import": "op_infer.priors.Beta",
+      "definition": "op_infer.priors.Beta",
+      "fields": [
+        "concentration0",
+        "concentration1",
+        "family"
+      ],
+      "owned_methods": [
+        "numpyro",
+        "reference",
+        "scipy",
+        "torch"
+      ],
+      "reference": "api/index.html#op_infer.priors.Beta",
+      "workflows": [
+        "docs/statistical-models.md"
+      ],
+      "executed_by": [
+        "tests/test_priors.py"
+      ],
+      "scope": "core; numpyro/torch optional"
+    },
+    {
+      "import": "op_infer.priors.Gamma",
+      "definition": "op_infer.priors.Gamma",
+      "fields": [
+        "concentration",
+        "family",
+        "rate"
+      ],
+      "owned_methods": [
+        "numpyro",
+        "reference",
+        "scipy",
+        "torch"
+      ],
+      "reference": "api/index.html#op_infer.priors.Gamma",
+      "workflows": [
+        "docs/statistical-models.md"
+      ],
+      "executed_by": [
+        "tests/test_priors.py"
+      ],
+      "scope": "core; numpyro/torch optional"
+    },
+    {
+      "import": "op_infer.priors.JointPrior",
+      "definition": "op_infer.priors.JointPrior",
+      "fields": [
+        "parameters",
+        "schema_version"
+      ],
+      "owned_methods": [
+        "log_prob",
+        "numpyro_sites",
+        "parameter_names",
+        "reference",
+        "sample",
+        "torch_normal_vector",
+        "torch_sites"
+      ],
+      "reference": "api/index.html#op_infer.priors.JointPrior",
+      "workflows": [
+        "docs/statistical-models.md"
+      ],
+      "executed_by": [
+        "tests/test_priors.py"
+      ],
+      "scope": "core; numpyro/torch optional"
+    },
+    {
+      "import": "op_infer.priors.LogNormal",
+      "definition": "op_infer.priors.LogNormal",
+      "fields": [
+        "family",
+        "loc",
+        "scale"
+      ],
+      "owned_methods": [
+        "numpyro",
+        "reference",
+        "scipy",
+        "torch"
+      ],
+      "reference": "api/index.html#op_infer.priors.LogNormal",
+      "workflows": [
+        "docs/statistical-models.md"
+      ],
+      "executed_by": [
+        "tests/test_priors.py"
+      ],
+      "scope": "core; numpyro/torch optional"
+    },
+    {
+      "import": "op_infer.priors.Normal",
+      "definition": "op_infer.priors.Normal",
+      "fields": [
+        "family",
+        "loc",
+        "scale"
+      ],
+      "owned_methods": [
+        "numpyro",
+        "reference",
+        "scipy",
+        "torch"
+      ],
+      "reference": "api/index.html#op_infer.priors.Normal",
+      "workflows": [
+        "docs/statistical-models.md"
+      ],
+      "executed_by": [
+        "tests/test_priors.py"
+      ],
+      "scope": "core; numpyro/torch optional"
+    },
+    {
+      "import": "op_infer.priors.PriorParameter",
+      "definition": "op_infer.priors.PriorParameter",
+      "fields": [
+        "distribution",
+        "name",
+        "shape"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.priors.PriorParameter",
+      "workflows": [
+        "docs/statistical-models.md"
+      ],
+      "executed_by": [
+        "tests/test_priors.py"
+      ],
+      "scope": "core; numpyro/torch optional"
+    },
+    {
+      "import": "op_infer.priors.Uniform",
+      "definition": "op_infer.priors.Uniform",
+      "fields": [
+        "family",
+        "high",
+        "low"
+      ],
+      "owned_methods": [
+        "numpyro",
+        "reference",
+        "scipy",
+        "torch"
+      ],
+      "reference": "api/index.html#op_infer.priors.Uniform",
+      "workflows": [
+        "docs/statistical-models.md"
+      ],
+      "executed_by": [
+        "tests/test_priors.py"
+      ],
+      "scope": "core; numpyro/torch optional"
+    },
+    {
+      "import": "op_infer.proposal_geometry.MixtureGeometryFit",
+      "definition": "op_infer.proposal_geometry.MixtureGeometryFit",
+      "fields": [
+        "binding",
+        "derivative_method",
+        "elapsed_seconds",
+        "final_objective",
+        "gradient_calls",
+        "initial_objective",
+        "log_objective_offset",
+        "mixture",
+        "native_status",
+        "objective",
+        "objective_calls",
+        "reason",
+        "status"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.proposal_geometry.MixtureGeometryFit",
+      "workflows": [
+        "docs/development-geometry.md"
+      ],
+      "executed_by": [
+        "tests/test_proposal_geometry.py"
+      ],
+      "scope": "core"
+    },
+    {
+      "import": "op_infer.proposal_geometry.fit_mixture_geometry",
+      "definition": "op_infer.proposal_geometry.fit_mixture_geometry",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.proposal_geometry.fit_mixture_geometry",
+      "workflows": [
+        "docs/development-geometry.md"
+      ],
+      "executed_by": [
+        "tests/test_proposal_geometry.py"
+      ],
+      "scope": "core"
+    },
+    {
+      "import": "op_infer.readings.CalibrationEvidence",
+      "definition": "op_infer.readings.CalibrationEvidence",
+      "fields": [
+        "context",
+        "failures",
+        "metrics",
+        "schema_version",
+        "source",
+        "usable"
+      ],
+      "owned_methods": [
+        "reference"
+      ],
+      "reference": "api/index.html#op_infer.readings.CalibrationEvidence",
+      "workflows": [
+        "docs/calibration-readings.md"
+      ],
+      "executed_by": [
+        "tests/test_readings.py"
+      ],
+      "scope": "core"
+    },
+    {
+      "import": "op_infer.readings.CalibrationPolicy",
+      "definition": "op_infer.readings.CalibrationPolicy",
+      "fields": [
+        "amendment",
+        "context",
+        "governing",
+        "max_failed_quantities",
+        "max_failure_fraction",
+        "minimum_usable",
+        "must_pass",
+        "name",
+        "rationale",
+        "replicate_ids",
+        "rules",
+        "schema_version"
+      ],
+      "owned_methods": [
+        "evaluate",
+        "reference",
+        "write"
+      ],
+      "reference": "api/index.html#op_infer.readings.CalibrationPolicy",
+      "workflows": [
+        "docs/calibration-readings.md"
+      ],
+      "executed_by": [
+        "tests/test_readings.py"
+      ],
+      "scope": "core"
+    },
+    {
+      "import": "op_infer.readings.CalibrationRecord",
+      "definition": "op_infer.readings.CalibrationRecord",
+      "fields": [
+        "evidence",
+        "policy",
+        "schema_version"
+      ],
+      "owned_methods": [
+        "governing_reading",
+        "readings",
+        "reference"
+      ],
+      "reference": "api/index.html#op_infer.readings.CalibrationRecord",
+      "workflows": [
+        "docs/calibration-readings.md"
+      ],
+      "executed_by": [
+        "tests/test_readings.py"
+      ],
+      "scope": "core"
+    },
+    {
+      "import": "op_infer.readings.CalibrationRule",
+      "definition": "op_infer.readings.CalibrationRule",
+      "fields": [
+        "applies_to",
+        "lower",
+        "method",
+        "metric",
+        "name",
+        "quantity",
+        "schema_version",
+        "upper",
+        "view"
+      ],
+      "owned_methods": [
+        "reference"
+      ],
+      "reference": "api/index.html#op_infer.readings.CalibrationRule",
+      "workflows": [
+        "docs/calibration-readings.md"
+      ],
+      "executed_by": [
+        "tests/test_readings.py"
+      ],
+      "scope": "core"
+    },
+    {
+      "import": "op_infer.readings.MetricEstimate",
+      "definition": "op_infer.readings.MetricEstimate",
+      "fields": [
+        "lower",
+        "method",
+        "metric",
+        "n_usable",
+        "point",
+        "quantity",
+        "schema_version",
+        "upper"
+      ],
+      "owned_methods": [
+        "reference"
+      ],
+      "reference": "api/index.html#op_infer.readings.MetricEstimate",
+      "workflows": [
+        "docs/calibration-readings.md"
+      ],
+      "executed_by": [
+        "tests/test_readings.py"
+      ],
+      "scope": "core"
+    },
+    {
+      "import": "op_infer.readings.Reading",
+      "definition": "op_infer.readings.Reading",
+      "fields": [
+        "failed_quantities",
+        "name",
+        "outcomes",
+        "reasons",
+        "schema_version",
+        "state"
+      ],
+      "owned_methods": [
+        "reference"
+      ],
+      "reference": "api/index.html#op_infer.readings.Reading",
+      "workflows": [
+        "docs/calibration-readings.md"
+      ],
+      "executed_by": [
+        "tests/test_readings.py"
+      ],
+      "scope": "core"
+    },
+    {
+      "import": "op_infer.readings.ReplicateFailure",
+      "definition": "op_infer.readings.ReplicateFailure",
+      "fields": [
+        "evidence",
+        "reason",
+        "replicate",
+        "schema_version"
+      ],
+      "owned_methods": [
+        "reference"
+      ],
+      "reference": "api/index.html#op_infer.readings.ReplicateFailure",
+      "workflows": [
+        "docs/calibration-readings.md"
+      ],
+      "executed_by": [
+        "tests/test_readings.py"
+      ],
+      "scope": "core"
+    },
+    {
+      "import": "op_infer.readings.RuleOutcome",
+      "definition": "op_infer.readings.RuleOutcome",
+      "fields": [
+        "lower",
+        "rule",
+        "schema_version",
+        "status",
+        "upper"
+      ],
+      "owned_methods": [
+        "reference"
+      ],
+      "reference": "api/index.html#op_infer.readings.RuleOutcome",
+      "workflows": [
+        "docs/calibration-readings.md"
+      ],
+      "executed_by": [
+        "tests/test_readings.py"
+      ],
+      "scope": "core"
+    },
+    {
+      "import": "op_infer.readings.wilson_coverage",
+      "definition": "op_infer.readings.wilson_coverage",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.readings.wilson_coverage",
+      "workflows": [
+        "docs/calibration-readings.md"
+      ],
+      "executed_by": [
+        "tests/test_readings.py"
+      ],
+      "scope": "core"
+    },
+    {
+      "import": "op_infer.readings.wilson_method",
+      "definition": "op_infer.readings.wilson_method",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.readings.wilson_method",
+      "workflows": [
+        "docs/calibration-readings.md"
+      ],
+      "executed_by": [
+        "tests/test_readings.py"
+      ],
+      "scope": "core"
+    },
+    {
+      "import": "op_infer.reporting.DirectionalRecord",
+      "definition": "op_infer.reporting.DirectionalRecord",
+      "fields": [
+        "estimate",
+        "selected",
+        "status",
+        "trial_id",
+        "truth"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.reporting.DirectionalRecord",
+      "workflows": [
+        "docs/calibration-reporting.md"
+      ],
+      "executed_by": [
+        "tests/test_reporting.py"
+      ],
+      "scope": "study; diagnostics optional"
+    },
+    {
+      "import": "op_infer.reporting.ECDFBand",
+      "definition": "op_infer.reporting.ECDFBand",
+      "fields": [
+        "confidence",
+        "difference",
+        "grid",
+        "key_json",
+        "lower",
+        "method",
+        "n",
+        "null_cdf",
+        "pointwise_probability",
+        "simulations",
+        "support_size",
+        "upper"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.reporting.ECDFBand",
+      "workflows": [
+        "docs/calibration-reporting.md"
+      ],
+      "executed_by": [
+        "tests/test_reporting.py"
+      ],
+      "scope": "study; diagnostics optional"
+    },
+    {
+      "import": "op_infer.reporting.directional_summary",
+      "definition": "op_infer.reporting.directional_summary",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.reporting.directional_summary",
+      "workflows": [
+        "docs/calibration-reporting.md"
+      ],
+      "executed_by": [
+        "tests/test_reporting.py"
+      ],
+      "scope": "study; diagnostics optional"
+    },
+    {
+      "import": "op_infer.reporting.simultaneous_ecdf_band",
+      "definition": "op_infer.reporting.simultaneous_ecdf_band",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.reporting.simultaneous_ecdf_band",
+      "workflows": [
+        "docs/calibration-reporting.md"
+      ],
+      "executed_by": [
+        "tests/test_reporting.py"
+      ],
+      "scope": "study; diagnostics optional"
+    },
+    {
+      "import": "op_infer.reporting.variance_reduction",
+      "definition": "op_infer.reporting.variance_reduction",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.reporting.variance_reduction",
+      "workflows": [
+        "docs/calibration-reporting.md"
+      ],
+      "executed_by": [
+        "tests/test_reporting.py"
+      ],
+      "scope": "study; diagnostics optional"
+    },
+    {
+      "import": "op_infer.rng.RandomKey",
+      "definition": "op_infer.rng.RandomKey",
+      "fields": [
+        "index",
+        "schema_version",
+        "seed",
+        "stream"
+      ],
+      "owned_methods": [
+        "numpy_generator",
+        "seed_sequence"
+      ],
+      "reference": "api/index.html#op_infer.rng.RandomKey",
+      "workflows": [
+        "docs/random-streams.md"
+      ],
+      "executed_by": [
+        "tests/test_rng.py"
+      ],
+      "scope": "core"
+    },
+    {
+      "import": "op_infer.rng.SimulationStreams",
+      "definition": "op_infer.rng.SimulationStreams",
+      "fields": [
+        "index",
+        "schema_version",
+        "seed"
+      ],
+      "owned_methods": [
+        "parameters",
+        "simulation"
+      ],
+      "reference": "api/index.html#op_infer.rng.SimulationStreams",
+      "workflows": [
+        "docs/random-streams.md"
+      ],
+      "executed_by": [
+        "tests/test_rng.py"
+      ],
+      "scope": "core"
+    },
+    {
+      "import": "op_infer.sbc.SBCDataQuantity",
+      "definition": "op_infer.sbc.SBCDataQuantity",
+      "fields": [
+        "atoms",
+        "value"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.sbc.SBCDataQuantity",
+      "workflows": [
+        "docs/sbc-runner.md"
+      ],
+      "executed_by": [
+        "tests/test_sbc_runner.py"
+      ],
+      "scope": "study"
+    },
+    {
+      "import": "op_infer.sbc.SBCEstimand",
+      "definition": "op_infer.sbc.SBCEstimand",
+      "fields": [
+        "atoms",
+        "prior_sd",
+        "value"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.sbc.SBCEstimand",
+      "workflows": [
+        "docs/sbc-runner.md"
+      ],
+      "executed_by": [
+        "tests/test_sbc_runner.py"
+      ],
+      "scope": "study"
+    },
+    {
+      "import": "op_infer.sbc.SBCExecution",
+      "definition": "op_infer.sbc.SBCExecution",
+      "fields": [
+        "failed",
+        "requested",
+        "resumed",
+        "written"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.sbc.SBCExecution",
+      "workflows": [
+        "docs/sbc-runner.md"
+      ],
+      "executed_by": [
+        "tests/test_sbc_runner.py"
+      ],
+      "scope": "study"
+    },
+    {
+      "import": "op_infer.sbc.SBCFit",
+      "definition": "op_infer.sbc.SBCFit",
+      "fields": [
+        "adequate",
+        "diagnostics",
+        "draws",
+        "effective_sample_size",
+        "kind"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.sbc.SBCFit",
+      "workflows": [
+        "docs/sbc-runner.md"
+      ],
+      "executed_by": [
+        "tests/test_sbc_runner.py"
+      ],
+      "scope": "study"
+    },
+    {
+      "import": "op_infer.sbc.run_sbc",
+      "definition": "op_infer.sbc.run_sbc",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.sbc.run_sbc",
+      "workflows": [
+        "docs/sbc-runner.md"
+      ],
+      "executed_by": [
+        "tests/test_sbc_runner.py"
+      ],
+      "scope": "study"
+    },
+    {
+      "import": "op_infer.simulation.ObservationChannel",
+      "definition": "op_infer.simulation.ObservationChannel",
+      "fields": [
+        "latent_output",
+        "model",
+        "name"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.simulation.ObservationChannel",
+      "workflows": [
+        "docs/statistical-models.md"
+      ],
+      "executed_by": [
+        "tests/test_simulation.py"
+      ],
+      "scope": "core; jax/torch optional"
+    },
+    {
+      "import": "op_infer.simulation.SimulationResult",
+      "definition": "op_infer.simulation.SimulationResult",
+      "fields": [
+        "latent",
+        "measurements",
+        "parameters",
+        "pipeline",
+        "streams"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.simulation.SimulationResult",
+      "workflows": [
+        "docs/statistical-models.md"
+      ],
+      "executed_by": [
+        "tests/test_simulation.py"
+      ],
+      "scope": "core; jax/torch optional"
+    },
+    {
+      "import": "op_infer.simulation.StatisticalModel",
+      "definition": "op_infer.simulation.StatisticalModel",
+      "fields": [
+        "channels",
+        "forward",
+        "prior"
+      ],
+      "owned_methods": [
+        "log_prob",
+        "reference",
+        "sample_numpy",
+        "simulate"
+      ],
+      "reference": "api/index.html#op_infer.simulation.StatisticalModel",
+      "workflows": [
+        "docs/statistical-models.md"
+      ],
+      "executed_by": [
+        "tests/test_simulation.py"
+      ],
+      "scope": "core; jax/torch optional"
+    },
+    {
+      "import": "op_infer.stress.StressSpec",
+      "definition": "op_infer.stress.StressSpec",
+      "fields": [
+        "description",
+        "name",
+        "settings"
+      ],
+      "owned_methods": [
+        "record"
+      ],
+      "reference": "api/index.html#op_infer.stress.StressSpec",
+      "workflows": [
+        "docs/stability-audit.md"
+      ],
+      "executed_by": [
+        "tests/test_stress_sbc.py"
+      ],
+      "scope": "study"
+    },
+    {
+      "import": "op_infer.stress.stress_verdict",
+      "definition": "op_infer.stress.stress_verdict",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.stress.stress_verdict",
+      "workflows": [
+        "docs/stability-audit.md"
+      ],
+      "executed_by": [
+        "tests/test_stress_sbc.py"
+      ],
+      "scope": "study"
+    }
+  ]
+}

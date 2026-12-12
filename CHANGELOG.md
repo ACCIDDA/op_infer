@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Check the public core export/record/method inventory and rendered reference; document local information record fields and execute the actual guide and shared-default examples. The broader API/provider field audit remains ongoing.
+
 - Add explicit static-map composition to the unrolled compiled fixed forward,
   with post-map observations, split-mesh budgets and schedule-bound provenance
   while preserving no-event identities and default map refusal (#58).
