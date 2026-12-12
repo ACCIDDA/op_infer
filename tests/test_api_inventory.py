@@ -92,11 +92,15 @@ def test_published_default_constants() -> None:
     exec(compile(blocks[0], "docs/api.md", "exec"), {})  # noqa: S102
 
 
-def test_geometry_record_attributes_cover_actual_layout() -> None:
-    """Every geometry field, including the inherited schema, has explicit prose."""
-    model = griffe.load("op_infer.geometry", search_paths=[str(ROOT / "src")])
+@pytest.mark.parametrize("module", ["geometry", "integration", "integration_study"])
+def test_record_attributes_cover_actual_layout(module: str) -> None:
+    """Every audited record field, including inherited schema, has explicit prose."""
+    model = griffe.load("op_infer." + module, search_paths=[str(ROOT / "src")])
     for row in discover(ROOT):
-        if not str(row["import"]).startswith("op_infer.geometry.") or not row["fields"]:
+        if (
+            not str(row["import"]).startswith("op_infer." + module + ".")
+            or not row["fields"]
+        ):
             continue
         obj = model.members[str(row["import"]).rsplit(".", 1)[1]]
         assert obj.docstring is not None
@@ -109,29 +113,39 @@ def test_geometry_record_attributes_cover_actual_layout() -> None:
         assert sorted(fields) == row["fields"], row["import"]
 
 
-def test_render_guard_rejects_missing_stale_and_private(tmp_path: Path) -> None:
+@pytest.mark.parametrize(
+    ("module", "record", "field"),
+    [
+        ("geometry", "InformationLimits", "max_parameters"),
+        ("integration", "UnitIntegrationResult", "draw_count"),
+        ("integration_study", "CostSummary", "complete_seconds"),
+    ],
+)
+def test_render_guard_rejects_missing_stale_and_private(
+    tmp_path: Path, module: str, record: str, field: str
+) -> None:
     """A minimal real-layout fixture tests each rendered-reference failure mode."""
     (tmp_path / "scripts").mkdir()
     shutil.copytree(ROOT / "src", tmp_path / "src")
     row = {
-        "import": "op_infer.geometry.InformationLimits",
-        "reference": "api/index.html#op_infer.geometry.InformationLimits",
+        "import": f"op_infer.{module}.{record}",
+        "reference": f"api/index.html#op_infer.{module}.{record}",
         "owned_methods": [],
     }
     (tmp_path / "scripts/api_inventory.json").write_text(json.dumps({"entries": [row]}))
     page = tmp_path / "site/api/index.html"
     page.parent.mkdir(parents=True)
-    page.write_text('<h2 id="op_infer.geometry.InformationLimits"></h2>')
+    page.write_text(f'<h2 id="op_infer.{module}.{record}"></h2>')
     findings = check_render(tmp_path, tmp_path / "site")
-    assert "Stale field description: InformationLimits.max_parameters" in findings
+    assert f"Stale field description: {record}.{field}" in findings
     page.write_text('<h2 id="op_infer.geometry._private"></h2>')
     findings = check_render(tmp_path, tmp_path / "site")
-    assert "Missing reference: op_infer.geometry.InformationLimits" in findings
+    assert f"Missing reference: op_infer.{module}.{record}" in findings
     assert "Private reference: op_infer.geometry._private" in findings
     row["owned_methods"] = ["missing_method"]
     (tmp_path / "scripts/api_inventory.json").write_text(json.dumps({"entries": [row]}))
-    page.write_text('<h2 id="op_infer.geometry.InformationLimits"></h2>')
+    page.write_text(f'<h2 id="op_infer.{module}.{record}"></h2>')
     assert (
-        "Missing reference: op_infer.geometry.InformationLimits.missing_method"
+        f"Missing reference: op_infer.{module}.{record}.missing_method"
         in check_render(tmp_path, tmp_path / "site")
     )

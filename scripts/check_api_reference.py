@@ -28,14 +28,14 @@ def check_surface(root: Path) -> list[str]:
 
 
 def check_render(root: Path, site: Path) -> list[str]:
-    """Reject absent public objects/methods, stale geometry prose and private APIs.
+    """Reject absent public objects/methods, stale record prose and private APIs.
 
     Args:
         root: Source checkout used to build the reference.
         site: Complete MkDocs output from that checkout.
 
     Returns:
-        Reference findings. Other record contracts remain under the wider audit;
+        Reference findings. Unchecked record contracts remain under the wider audit;
         this guard does not declare all existing field prose complete.
     """
     entries = json.loads((root / "scripts/api_inventory.json").read_text())["entries"]
@@ -66,13 +66,17 @@ def check_render(root: Path, site: Path) -> list[str]:
             for part in anchor.split(".")
         )
     )
-    return errors + _geometry_errors(root, rendered)
+    return errors + [
+        error
+        for module in ("geometry", "integration", "integration_study")
+        for error in _record_errors(root, rendered, module)
+    ]
 
 
-def _geometry_errors(root: Path, rendered: str) -> list[str]:
+def _record_errors(root: Path, rendered: str, module: str) -> list[str]:
     """Compare actual rendered class attributes with their source descriptions."""
     errors: list[str] = []
-    model = griffe.load("op_infer.geometry", search_paths=[str(root / "src")])
+    model = griffe.load("op_infer." + module, search_paths=[str(root / "src")])
     for name, obj in model.members.items():
         if (
             name.startswith("_")
@@ -81,11 +85,15 @@ def _geometry_errors(root: Path, rendered: str) -> list[str]:
             or obj.docstring is None
         ):
             continue
-        marker = f'id="op_infer.geometry.{name}"'
+        marker = f'id="op_infer.{module}.{name}"'
         if marker not in rendered:
             continue
         section = rendered.split(marker, 1)[1]
-        section = re.split(r'id="op_infer\.geometry\.[^.\"]+"', section, maxsplit=1)[0]
+        section = re.split(
+            r'id="op_infer\.' + re.escape(module) + r'\.[^.\"]+"',
+            section,
+            maxsplit=1,
+        )[0]
         plain = _plain(section)
         for group in obj.docstring.parse("google"):
             if group.kind.value == "attributes":
@@ -114,7 +122,7 @@ def main() -> None:
     errors = check_surface(root) + check_render(root, root / "site")
     if errors:
         raise SystemExit("\n".join(errors))
-    print("Public export/method references and geometry field contracts verified")  # noqa: T201
+    print("Public export/method references and audited record field contracts verified")  # noqa: T201
 
 
 if __name__ == "__main__":
