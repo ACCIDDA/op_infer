@@ -8,7 +8,7 @@ libraries. Stands alone; ``flepimop2-op-infer`` exposes it to flepimop2.
 Examples:
     >>> import op_infer
     >>> op_infer.__version__
-    '0.0.1'
+    '0.0.2'
 """
 
 from importlib.metadata import PackageNotFoundError, version

@@ -1,12 +1,12 @@
 # Releases, versioned documentation and archiving
 
-The initial core and provider candidates are 0.0.1, with pre-alpha maturity.
+Core and provider release metadata is 0.0.2, with pre-alpha maturity.
 Only implemented interfaces in the capability guide belong in the release
 claims. Reserved extras and placeholder modules remain planned work.
 
 The MIT `op-infer` core and GPL `flepimop2-op-infer` provider are separate
-release units. Their tags are `v0.0.1` and `flepimop2-op_infer-v0.0.1`.
-Publish the core first: the provider requires `op_infer[study]==0.0.1`.
+release units. Their tags are `v0.0.2` and `flepimop2-op_infer-v0.0.2`.
+Publish the core first: the provider requires `op_infer[study]==0.0.2`.
 
 ## GitHub source release without PyPI
 
@@ -76,9 +76,9 @@ runs fetch it and refuse to overwrite an existing exact release version.
 The selector uses Mike's version metadata. Verify the root redirect, `dev`, the
 exact release URL and its alias before announcing a release.
 
-## Zenodo setup before the first release
+## Zenodo linkage and archive verification
 
-Enable `ACCIDDA/op_infer` through the authorized maintainer's linked GitHub
+For a new repository linkage, enable it through the authorized maintainer's linked GitHub
 account in [Zenodo's repository settings](https://help.zenodo.org/docs/vcs/enable-repository/).
 Sync organization access, enable this specific public repository and verify the
 active release webhook. A release workflow cannot create that account linkage.

@@ -14,10 +14,10 @@ authors:
   - family-names: Macdonald
     given-names: Joshua
     email: jmacdo16@jh.edu
-version: "0.0.1"
-date-released: "2026-12-10"
+version: "0.0.2"
+date-released: "2026-12-12"
 license: MIT
-repository-artifact: "https://github.com/ACCIDDA/op_infer/releases/tag/v0.0.1"
+repository-artifact: "https://github.com/ACCIDDA/op_infer/releases/tag/v0.0.2"
 repository-code: "https://github.com/ACCIDDA/op_infer"
 keywords:
   - Bayesian inference

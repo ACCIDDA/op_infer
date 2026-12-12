@@ -51,8 +51,8 @@ def test_release_docs_permissions_and_existing_tag_guard() -> None:
         assert "exit 1" in guard["run"]
         if name == "release.yaml":
             permissions = workflow["jobs"]["deploy-docs"]["permissions"]
-            assert permissions == {
-                "contents": "write",
-                "pages": "write",
-                "id-token": "write",
-            }
+            docs = yaml.safe_load(
+                Path(".github/workflows/docs-pages.yml").read_text(encoding="utf-8")
+            )
+            # GitHub validates even conditionally skipped reusable jobs at startup.
+            assert permissions == docs["jobs"]["deploy"]["permissions"]

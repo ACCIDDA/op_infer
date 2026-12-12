@@ -2,19 +2,21 @@
 
 [![Core/provider CI](https://github.com/ACCIDDA/op_infer/actions/workflows/ci.yaml/badge.svg?branch=main)](https://github.com/ACCIDDA/op_infer/actions/workflows/ci.yaml)
 [![Docs](https://github.com/ACCIDDA/op_infer/actions/workflows/docs-pages.yml/badge.svg?branch=main)](https://accidda.github.io/op_infer/dev/)
-[![Status: unpublished](https://img.shields.io/badge/status-unpublished-orange)](https://accidda.github.io/op_infer/dev/releasing/)
+[![Status: pre-alpha](https://img.shields.io/badge/status-pre--alpha-orange)](https://accidda.github.io/op_infer/dev/releasing/)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](https://github.com/ACCIDDA/op_infer/blob/main/flepimop2-op_infer/LICENSE)
 
 ## Install and choose documentation
 
-Core and provider source both declare `0.0.1`; neither distribution is published
-on PyPI. The core GitHub source release uses `v0.0.1`; the provider has no
-separate release. Use the same core tag or pinned public revision for both;
-the provider's exact core dependency is not publication evidence. From the repository root, run
-`just provider-sync` for the isolated provider development environment.
+Core and provider release metadata is `0.0.2`; the provider requires exactly
+`op_infer[study]==0.0.2`. The earlier `v0.0.1` was a core source release,
+independently of PyPI. Check distribution availability before installing
+`flepimop2-op-infer==0.0.2`. For source installs, use the same core tag or
+pinned public revision for both packages. The exact dependency does not prove
+publication. From the repository root, run `just provider-sync` for the
+isolated provider development environment.
 [Development documentation](https://accidda.github.io/op_infer/dev/) follows
-public `main`; numeric `0.0.1` docs and `latest` accompany the core GitHub
-source release independently of PyPI.
+public `main`; each core release has numeric docs and a final version updates
+`latest`, independently of PyPI publication.
 
 Start with the [stack workflow](https://accidda.github.io/op_infer/dev/op-stack-workflow/),
 [capability index](https://accidda.github.io/op_infer/dev/capabilities/), and

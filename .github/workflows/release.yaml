@@ -185,6 +185,7 @@ jobs:
       }}
     permissions:
       contents: 'write'
+      actions: 'read'
       pages: 'write'
       id-token: 'write'
     uses: './.github/workflows/docs-pages.yml'
