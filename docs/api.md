@@ -22,6 +22,16 @@ respective libraries. The [capability map](capabilities.md) distinguishes the
 available bounded interfaces from reserved extensions and links the actual
 executable controls.
 
+## Package version
+
+<span id="op_infer.__version__"></span>
+
+`op_infer.__version__` is the installed distribution version string. It does
+not assert publication status or qualification of an optional extra. The
+package doctest and installed-wheel checks execute this import.
+
+::: op_infer.geometry
+
 ::: op_infer.params
 
 ::: op_infer.priors
@@ -112,3 +122,26 @@ executable controls.
 ## Learning and directional reporting
 
 ::: op_infer.reporting
+
+## Shared reporting defaults
+
+<span id="op_infer.calibrate.MAX_FAILED_FRACTION"></span>
+<span id="op_infer.calibrate.POWER_FLOOR"></span>
+<span id="op_infer.ensemble_calibration.LEVELS"></span>
+
+The legacy calibration defaults are `MAX_FAILED_FRACTION=0.10` (fraction of
+planned replicates) and `POWER_FLOOR=200` (replicate count). Neither establishes
+power or a universally appropriate failure budget. Declare the application rule
+and qualification separately. `ensemble_calibration.LEVELS=(0.5, 0.9)` gives the
+nominal central coverage probabilities used by its descriptive member panels.
+
+```python
+from op_infer import __version__
+from op_infer.calibrate import MAX_FAILED_FRACTION, POWER_FLOOR
+from op_infer.ensemble_calibration import LEVELS
+
+assert isinstance(__version__, str) and __version__
+assert MAX_FAILED_FRACTION == 0.10
+assert POWER_FLOOR == 200
+assert LEVELS == (0.5, 0.9)
+```

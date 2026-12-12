@@ -15,6 +15,7 @@ pytest:
 
 docs:
 	uv run mkdocs build --strict
+	uv run python -m scripts.check_api_reference
 
 # Fixed policy qualification, including independent exact finite-sample references.
 qualify-readings:
@@ -97,6 +98,7 @@ ci:
 	uv run mypy
 	uv run pytest
 	uv run mkdocs build --strict
+	uv run python -m scripts.check_api_reference
 
 # Source checks plus standalone wheels; no source path or core test fixtures leak in.
 qualify-process-provider:
