@@ -195,3 +195,15 @@ def test_design_process_executes_native_core_workflow(tmp_path: Path) -> None:
     records = list(tmp_path.glob("*.json"))
     assert len(records) == 6
     assert all(json.loads(p.read_text())["outcome"] != "failed" for p in records)
+
+
+def test_actual_documented_provider_plan() -> None:
+    """Run the literal public dry-run block against real framework discovery."""
+    import re  # noqa: PLC0415
+
+    source = Path(__file__).resolve().parents[2] / "docs/provider.md"
+    if not source.exists():
+        source = Path(__file__).with_name("provider-guide.md")
+    blocks = re.findall(r"```python\n(.*?)```", source.read_text(), re.DOTALL)
+    assert len(blocks) == 1
+    exec(compile(blocks[0], str(source), "exec"), {})  # noqa: S102

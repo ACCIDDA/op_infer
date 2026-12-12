@@ -2,9 +2,11 @@
 
 ## [Unreleased]
 
+- Complete the core/provider record-field and operation contracts, repair public execution mappings, execute complete published guide blocks and guard source layouts, tutorial classifications and rendered content (#127).
+
 - Document all raw-importance and paired precision/cost record fields and check their rendered descriptions against source, preserving failure, denominator, ownership and uncertainty distinctions.
 
-- Check the public core export/record/method inventory and rendered reference; document local information record fields and execute the actual guide and shared-default examples. The broader API/provider field audit remains ongoing.
+- Check the public core export/record/method inventory and rendered reference; document local information record fields and execute the actual guide and shared-default examples.
 
 - Add explicit static-map composition to the unrolled compiled fixed forward,
   with post-map observations, split-mesh budgets and schedule-bound provenance

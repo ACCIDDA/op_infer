@@ -13,6 +13,8 @@ from op_infer.identify import (
     InformationContext,
     InformationLimits,
     ScalingAssessment,
+    ScalingGenerator,
+    ScalingVerification,
     gaussian_mean_information,
     local_spectrum,
 )
@@ -211,3 +213,45 @@ def test_numerical_range_is_not_mistaken_for_valid_information() -> None:
         )
     assert not bool(overflow.valid)
     assert np.isnan(_host(overflow.matrix)).all()
+
+
+def test_report_references_retain_type_and_changed_content() -> None:
+    """Read real scoped records without promoting producer declarations to proofs."""
+    generator = ScalingGenerator(name="scale", states=(("state", 1.0),), parameters=())
+    verification = ScalingVerification(
+        seed=7,
+        n_probes=2,
+        scales=(0.5, 2.0),
+        rtol=1e-8,
+        atol=1e-10,
+        max_absolute_error=0.0,
+        observables=("measurement",),
+        structural_homogeneity_checked=False,
+    )
+    assessment = ScalingAssessment(
+        source_model=_ref("model"),
+        status="reported",
+        reason="Manufactured producer declaration",
+        generators=(generator,),
+        action_rank=1,
+        parameter_action_rank=0,
+        verification=verification,
+    )
+    for record in (generator, verification, assessment):
+        reference = record.reference
+        assert reference.kind == f"op-infer-{type(record).__name__}-v1"
+        assert (
+            type(record).model_validate_json(record.model_dump_json()).reference
+            == reference
+        )
+    assert (
+        generator.model_copy(update={"name": "changed"}).reference
+        != generator.reference
+    )
+    assert (
+        verification.model_copy(update={"seed": 8}).reference != verification.reference
+    )
+    assert (
+        assessment.model_copy(update={"reason": "Different scope"}).reference
+        != assessment.reference
+    )

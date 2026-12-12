@@ -139,6 +139,8 @@ python examples/npe_training.py /tmp/npe-memory --rows 8192 --units 256 --featur
 
 To train in chunks, hold `settings` and its provenance fixed for the entire run:
 
+Contextual fragment: Contextual fragment requiring exact ordered training bank, prior, settings and provenance; the linked complete consumer tests the operation.
+
 ```python
 fit = fit_npe(
     theta,

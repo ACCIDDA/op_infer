@@ -25,18 +25,33 @@ no public exports and supply no implementation merely by existing.
 | Run calibration and design studies | [SBC](sbc-runner.md), [reading rules](calibration-readings.md), [design studies](design-studies.md); current/minimum study jobs execute existing source examples and fixtures. Their small illustrative banks do not certify application calibration or power. |
 | Use native libraries | [Capabilities](capabilities.md) names required optional jobs and their actual examples. Imports are required by qualification recipes; a core test's optional skip is not native qualification. Provider tests retain their separate GPL distribution and framework scope. |
 
-`just docs` and `just ci` check source inventory equality and rendered public
-object/method anchors. They reject stale geometry, raw-importance and paired precision/cost field descriptions and
-rendered private lifecycle members. Core tests execute the actual information
-guide and shared-constant reference block. Negative controls change source
-exports, fields and methods and supply missing/stale/private rendered fixtures.
-No shared typing object is mutated to manufacture documentation.
+The [record field tables](api-records/mixtures.md) supplement source Attributes
+for every remaining core record and the [separate GPL provider](provider.md).
+The [operation contracts](api-operations.md) clarify native inputs, return values,
+callback responsibilities and failure behavior where concise source docstrings
+need more context. Record layouts, parameter signatures and actual rendered
+table cells are checked against their manifests; all other core record fields
+must have explicit source Attributes. Runtime source is unchanged by these
+supplements, preserving existing source-bound numerical illustration receipts.
 
-This is an inventory and a growing set of enforced record contracts. The broader
-[field and example audit in #127](https://github.com/ACCIDDA/op_infer/issues/127)
-remains open: remaining core records, provider field/lifecycle documentation,
-all actual tutorial sources and optional-extra mappings still need semantic
-review. A path mapping or rendered anchor alone does not establish that every
-operation is illustrated correctly. Scientific thresholds, numerical
-qualification, inference adequacy and application-specific uncertainty rules
-remain separate from documentation completeness.
+`just docs` and `just ci` reject changed exports/owned methods, stale source
+Attributes or supplemental table text, and private lifecycle anchors. Tests
+exercise missing export/field/method, missing/stale/private rendered fixtures and
+missing/changed supplemental tables. The actual information guide, shared
+constants, complete core/study guide blocks and provider dry-run execute from
+their published sources with known-answer or invariant checks.
+
+`scripts/tutorial_inventory.json` classifies every Python fence by its exact
+source digest. Self-contained blocks execute in page order; the study and native
+RNG blocks run in the corresponding required optional jobs. Contextual fragments
+are labeled with their required project artifacts and mapped to complete tested
+consumers. This mapping does not claim that a contextual fragment ran as a
+standalone program. The CUDA recipe retains a separate device requirement;
+CPU execution is not CUDA qualification. Included retained output files remain
+checked by their existing illustration-producer tests.
+
+The documentation audit does not establish new numerical qualification,
+inference adequacy, application calibration or a performance improvement.
+Scientific thresholds and application-specific uncertainty rules remain the
+consumer's responsibility. Publication and version promotion use the separate
+release workflow after review and validation.

@@ -115,6 +115,7 @@ qualify-process-provider:
 	uv venv --python 3.12 "${INFER_CLEANROOM}/venv"
 	uv pip install --python "${INFER_CLEANROOM}/venv/bin/python" --find-links "${INFER_CLEANROOM}/dist" 'flepimop2-op-infer==0.0.1' "${FLEPIMOP2_SPEC:-flepimop2==0.3.0}" pytest
 	cp -R flepimop2-op_infer/tests "${INFER_CLEANROOM}/tests"
+	cp docs/provider.md "${INFER_CLEANROOM}/tests/provider-guide.md"
 	cd "${INFER_CLEANROOM}"
 	unset PYTHONPATH
 	"${INFER_CLEANROOM}/venv/bin/python" -c 'from pathlib import Path; import op_infer, flepimop2.process.op_infer as provider; assert ".venv" not in str(Path.cwd()); assert "site-packages" in str(op_infer.__file__); assert "site-packages" in str(provider.__file__)'
@@ -127,7 +128,7 @@ doctest:
 # Requires the study extra; do not accept a skipped example as qualification.
 qualify-study:
 	uv run --no-sync python -c 'import trade_study'
-	uv run --no-sync pytest tests/test_documentation.py tests/test_sbc_runner.py tests/test_design_study.py tests/test_design_reading_policy.py tests/test_amortized_design.py tests/test_coverage.py tests/test_data_sbc.py tests/test_integration_study.py
+	uv run --no-sync pytest tests/test_documented_blocks.py tests/test_documentation.py tests/test_sbc_runner.py tests/test_design_study.py tests/test_design_reading_policy.py tests/test_amortized_design.py tests/test_coverage.py tests/test_data_sbc.py tests/test_integration_study.py
 	just figures-check
 	just qualify-masked
 

@@ -25,6 +25,8 @@ retain the transformation, alignment rule and draw selection in that referenced
 definition. The function reads supplied quantities; it does not align, transform,
 thin or choose them. Retain any definition payload with its reference.
 
+Contextual fragment: Contextual fragment requiring posterior and reported-quantity definition; the linked complete consumer tests the operation.
+
 ```python
 from op_infer.adapters.arviz import diagnose_mcmc
 
@@ -99,6 +101,8 @@ diagnostics may be calculated after fitting in a different environment.
 Each successfully copied quantity includes a digest of its original host dtype's
 canonical little-endian C-order bytes, before float64 calculation. A failed host
 conversion has no input digest and an unknown nonfinite count.
+
+Contextual fragment: Contextual fragment requiring posterior and reported-quantity definition; the linked complete consumer tests the operation.
 
 ```python
 from op_infer.adapters.arviz import MCMCDiagnostics

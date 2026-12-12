@@ -20,6 +20,7 @@ plugins:
   - mkdocstrings:
       handlers:
         python:
+          paths: [src, flepimop2-op_infer/src]
           options:
             docstring_style: google
             filters: ["!^_", "^__call__$"]
@@ -85,6 +86,33 @@ nav:
       - Execution roadmap: design/execution-roadmap.md
       - Architecture and planned interfaces: design/proposal.md
       - Releases and archiving: releasing.md
+  - Record field contracts:
+      - Mixtures: api-records/mixtures.md
+      - Laplace: api-records/laplace.md
+      - Proposal geometry: api-records/proposal_geometry.md
+      - Priors: api-records/priors.md
+      - Hierarchy: api-records/hierarchy.md
+      - Observe: api-records/observe.md
+      - Simulation: api-records/simulation.md
+      - Posterior: api-records/posterior.md
+      - adapters.sbi: api-records/adapters-sbi.md
+      - adapters.arviz: api-records/adapters-arviz.md
+      - adapters.psis: api-records/adapters-psis.md
+      - adapters.sensitivity: api-records/adapters-sensitivity.md
+      - loo: api-records/loo.md
+      - compare: api-records/compare.md
+      - Audit: api-records/audit.md
+      - Coverage: api-records/coverage.md
+      - Gates: api-records/gates.md
+      - Design: api-records/design.md
+      - Ensemble calibration: api-records/ensemble_calibration.md
+      - Masked sbc: api-records/masked_sbc.md
+      - Sbc: api-records/sbc.md
+      - Stress: api-records/stress.md
+      - Reporting: api-records/reporting.md
+      - Calibration readings: api-records/readings.md
+  - Operation contracts: api-operations.md
+  - FlepiMoP provider: provider.md
   - API: api.md
 
 extra_javascript:
@@ -92,4 +120,5 @@ extra_javascript:
   - https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js
   - javascripts/katex.js
 extra_css:
+  - stylesheets/reference.css
   - https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css

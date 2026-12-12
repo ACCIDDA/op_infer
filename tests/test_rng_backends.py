@@ -136,3 +136,17 @@ def test_torch_explicit_cpu_device_keeps_existing_addressed_stream() -> None:
     )
     with pytest.raises(ValueError, match="CPU and CUDA"):
         torch_generators((), device="meta")
+
+
+def test_actual_documented_native_keys() -> None:
+    """Execute the actual shared page namespace with required JAX and Torch."""
+    import re  # noqa: PLC0415
+    from pathlib import Path  # noqa: PLC0415
+
+    pytest.importorskip("jax")
+    pytest.importorskip("torch")
+    path = Path(__file__).resolve().parents[1] / "docs/random-streams.md"
+    namespace: dict[str, object] = {}
+    for block in re.findall(r"```python\n(.*?)```", path.read_text(), re.DOTALL):
+        exec(compile(block, str(path), "exec"), namespace)  # noqa: S102
+    assert namespace["native_key"] is not None

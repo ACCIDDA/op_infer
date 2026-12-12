@@ -65,6 +65,9 @@ information = gaussian_mean_information(
 assert np.allclose(information.matrix, np.eye(2) / 2)
 report = local_spectrum(information, rtol=1e-8, atol=1e-12)
 assert report.local_rank == 2
+# Content references bind these complete typed reports, not a global proof.
+assert context.reference.kind == "op-infer-InformationContext-v1"
+assert report.reference.kind == "op-infer-LocalSpectrum-v1"
 print(information.matrix.tolist())
 print(report.local_rank, int(information.n_observed))
 ```

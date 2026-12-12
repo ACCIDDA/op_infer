@@ -1,0 +1,257 @@
+{
+  "schema_version": 1,
+  "blocks": [
+    {
+      "page": "docs/api.md",
+      "block": 0,
+      "sha256": "2095752b862f1cc57247738069a367e363dd69747f273ca8cec69598356d94ad",
+      "mode": "core",
+      "executed_by": "tests/test_documented_blocks.py",
+      "test": "test_complete_core_guide_blocks",
+      "scope": "Self-contained block, or continuation in this page with the same namespace."
+    },
+    {
+      "page": "docs/ar1-observations.md",
+      "block": 0,
+      "sha256": "f3d48e58fdb7ad8856a46081ee9518299f8047c024472476323484401eb1520e",
+      "mode": "core",
+      "executed_by": "tests/test_documented_blocks.py",
+      "test": "test_complete_core_guide_blocks",
+      "scope": "Self-contained block, or continuation in this page with the same namespace."
+    },
+    {
+      "page": "docs/calibration.md",
+      "block": 0,
+      "sha256": "5b6f40ff25249502a5ceec95f216e5e47b79c25de25f391b51f2062a12715c60",
+      "mode": "context",
+      "executed_by": "tests/test_sbc_runner.py",
+      "test": "test_exact_conjugate_bank_is_calibrated_and_contract_is_retained",
+      "scope": "Contextual fragment requiring supplied posterior draws, truths and prior SD; the linked complete consumer tests the operation."
+    },
+    {
+      "page": "docs/calibration.md",
+      "block": 1,
+      "sha256": "a4937199364841c8b3296804dcb724418d0b539a41f51c110b0a034495107277",
+      "mode": "context",
+      "executed_by": "tests/test_sbc_runner.py",
+      "test": "test_exact_conjugate_bank_is_calibrated_and_contract_is_retained",
+      "scope": "Contextual fragment requiring supplied posterior draws, truths and prior SD; the linked complete consumer tests the operation."
+    },
+    {
+      "page": "docs/coverage-planning.md",
+      "block": 0,
+      "sha256": "8a923c17da629f71d41eeafb0593d9f06f54004c4f778dadd3fe6f67ea1eca99",
+      "mode": "study",
+      "executed_by": "tests/test_documented_blocks.py",
+      "test": "test_complete_core_guide_blocks",
+      "scope": "Complete study-extra guide block; the study qualification executes this literal source."
+    },
+    {
+      "page": "docs/coverage-planning.md",
+      "block": 1,
+      "sha256": "306e8dd1522cca4713a0fdb043d6e98a8fb29d4e09521c29562d061b10e82df1",
+      "mode": "context",
+      "executed_by": "tests/test_tarp.py",
+      "test": "test_named_actual_reference_and_input_identity",
+      "scope": "Contextual fragment requiring complete original posterior bank and its independently constructed metadata; the linked complete consumer tests the operation."
+    },
+    {
+      "page": "docs/cuda-qualification.md",
+      "block": 0,
+      "sha256": "45a077715dc207c5a1178bf79094c81fa065025070599542eaebb1d6d7de3224",
+      "mode": "device",
+      "executed_by": "tests/test_rng_backends.py",
+      "test": "test_torch_explicit_cpu_device_keeps_existing_addressed_stream",
+      "scope": "Device-specific CUDA recipe. Hardware availability and CUDA qualification are separate; CPU replay is not a CUDA execution claim."
+    },
+    {
+      "page": "docs/data-sensitivity.md",
+      "block": 0,
+      "sha256": "525d5ceafbddcc4c4c2723f03a57b774ecd5a8373bd571a5f37c4fadbd621367",
+      "mode": "core",
+      "executed_by": "tests/test_documented_blocks.py",
+      "test": "test_complete_core_guide_blocks",
+      "scope": "Self-contained block, or continuation in this page with the same namespace."
+    },
+    {
+      "page": "docs/design/numerical-provenance.md",
+      "block": 0,
+      "sha256": "1436ed2d50755d82aa05b80ca1b271185da5cf1632e4b202ece70b1718550450",
+      "mode": "core",
+      "executed_by": "tests/test_documented_blocks.py",
+      "test": "test_complete_core_guide_blocks",
+      "scope": "Self-contained block, or continuation in this page with the same namespace."
+    },
+    {
+      "page": "docs/design/numerical-provenance.md",
+      "block": 1,
+      "sha256": "6d0c668100f5b9b628c122b648957f8abeb19b622c7b3390859baba4984d983e",
+      "mode": "context",
+      "executed_by": "tests/test_provenance.py",
+      "test": "test_guarded_round_trip_and_forward_reference",
+      "scope": "Contextual fragment requiring independently constructed expected provenance; the linked complete consumer tests the operation."
+    },
+    {
+      "page": "docs/ensemble-calibration.md",
+      "block": 0,
+      "sha256": "b2643da96882a9248851ea4ba7da68a5c7fbcf1b185d7743bd2f5e70719d4fd9",
+      "mode": "study",
+      "executed_by": "tests/test_documented_blocks.py",
+      "test": "test_complete_core_guide_blocks",
+      "scope": "Complete study-extra guide block; the study qualification executes this literal source."
+    },
+    {
+      "page": "docs/hierarchical-priors.md",
+      "block": 0,
+      "sha256": "e6870171d5205dea7e7c3be1a08c632a5ff91298afb571823165a8a00c9e346a",
+      "mode": "core",
+      "executed_by": "tests/test_documented_blocks.py",
+      "test": "test_complete_core_guide_blocks",
+      "scope": "Self-contained block, or continuation in this page with the same namespace."
+    },
+    {
+      "page": "docs/identifiability.md",
+      "block": 0,
+      "sha256": "f768a3b008e5dd6a87ef70d691ea9c4f22bc9d53f20fb393760858433320c0a1",
+      "mode": "core",
+      "executed_by": "tests/test_documented_blocks.py",
+      "test": "test_complete_core_guide_blocks",
+      "scope": "Self-contained block, or continuation in this page with the same namespace."
+    },
+    {
+      "page": "docs/masked-sbc.md",
+      "block": 0,
+      "sha256": "fbaad7f079d6c9c103ad13accebc6e0643e22e72111e1d06a7f34a3c657bf144",
+      "mode": "context",
+      "executed_by": "tests/test_masked_sbc.py",
+      "test": "test_calibrated_masked_bank_and_stratum_informativeness",
+      "scope": "Contextual fragment requiring project callbacks, observations, estimands and provenance; the linked complete consumer tests the operation."
+    },
+    {
+      "page": "docs/mcmc-diagnostics.md",
+      "block": 0,
+      "sha256": "c1e6763d3ce85d389d4449f747b21f42b23307a14f946c33d3075e04e5c12100",
+      "mode": "context",
+      "executed_by": "tests/test_mcmc_diagnostics.py",
+      "test": "test_named_vector_axes_reference_and_snapshot_identity",
+      "scope": "Contextual fragment requiring posterior and reported-quantity definition; the linked complete consumer tests the operation."
+    },
+    {
+      "page": "docs/mcmc-diagnostics.md",
+      "block": 1,
+      "sha256": "bc00ec683189a7ac47240d77913e17d2a3ddc65fe5c2e361a9c8b918c6a3135c",
+      "mode": "context",
+      "executed_by": "tests/test_mcmc_diagnostics.py",
+      "test": "test_named_vector_axes_reference_and_snapshot_identity",
+      "scope": "Contextual fragment requiring posterior and reported-quantity definition; the linked complete consumer tests the operation."
+    },
+    {
+      "page": "docs/numpyro.md",
+      "block": 0,
+      "sha256": "9e6c347544050c6fb73225d034c4ccdb6f2b389a6d16a441ab6dba5fa7b3b209",
+      "mode": "core",
+      "executed_by": "tests/test_documented_blocks.py",
+      "test": "test_complete_core_guide_blocks",
+      "scope": "Complete settings-only example; native fitting is the linked contextual consumer."
+    },
+    {
+      "page": "docs/numpyro.md",
+      "block": 1,
+      "sha256": "4373e1011cffa07798b0e69f671049121838513dcff30fba7ff061cbc3c746e6",
+      "mode": "context",
+      "executed_by": "tests/test_numpyro_nuts.py",
+      "test": "test_analytic_gaussian_posterior_and_native_boundary",
+      "scope": "Contextual fragment requiring trusted native model, data and fit provenance; the linked complete consumer tests the operation."
+    },
+    {
+      "page": "docs/posteriors.md",
+      "block": 0,
+      "sha256": "0fd17aeedb5cb5a19380bd3f6e6bb5765843eb4286ef07520687c67cdc741ab2",
+      "mode": "context",
+      "executed_by": "tests/test_posterior_arviz.py",
+      "test": "test_round_trip_preserves_all_groups_and_unit_failures",
+      "scope": "Contextual fragment requiring complete independently constructed provenance; the linked complete consumer tests the operation."
+    },
+    {
+      "page": "docs/posteriors.md",
+      "block": 1,
+      "sha256": "d9310abae4d0f66a02a9d5db8dc0ee4a1ffa5b02eff54878644d23eeae18d6f4",
+      "mode": "context",
+      "executed_by": "tests/test_posterior_arviz.py",
+      "test": "test_round_trip_preserves_all_groups_and_unit_failures",
+      "scope": "Contextual fragment requiring complete independently constructed provenance; the linked complete consumer tests the operation."
+    },
+    {
+      "page": "docs/provider.md",
+      "block": 0,
+      "sha256": "cd401328dfbafe37516dbb5ced93b6a376c667ee449f6cd3eaf38f43742bd33b",
+      "mode": "provider",
+      "executed_by": "flepimop2-op_infer/tests/test_provider_scaffold.py",
+      "test": "test_actual_documented_provider_plan",
+      "scope": "Complete real provider dry-run; installed provider qualification executes this literal source."
+    },
+    {
+      "page": "docs/random-streams.md",
+      "block": 0,
+      "sha256": "6b5c96f1ff8d88cb89e7e8e428f7449e186bbdd851618c8b2c6bd6ab9f652383",
+      "mode": "core",
+      "executed_by": "tests/test_documented_blocks.py",
+      "test": "test_complete_core_guide_blocks",
+      "scope": "Self-contained block, or continuation in this page with the same namespace."
+    },
+    {
+      "page": "docs/random-streams.md",
+      "block": 1,
+      "sha256": "5e9a0fb4b96058b74470be961ddf56c14e32a50c336b21a43d4f5e70f60188ce",
+      "mode": "core",
+      "executed_by": "tests/test_documented_blocks.py",
+      "test": "test_complete_core_guide_blocks",
+      "scope": "Self-contained block, or continuation in this page with the same namespace."
+    },
+    {
+      "page": "docs/random-streams.md",
+      "block": 2,
+      "sha256": "8c0fa2f99146d5db83c87e7528aa02dd700816a5f69374db0a92c50a036d09c9",
+      "mode": "native-rng",
+      "executed_by": "tests/test_rng_backends.py",
+      "test": "test_actual_documented_native_keys",
+      "scope": "Complete continuation of the page requiring both native JAX and Torch; required native job executes it."
+    },
+    {
+      "page": "docs/sbi-npe.md",
+      "block": 0,
+      "sha256": "5209ad606c063a96ec64a822ce0eecdf3cef54f970aa56c540d1df3989e191e6",
+      "mode": "context",
+      "executed_by": "tests/test_sbi_training.py",
+      "test": "test_checkpoint_continuation_matches_uninterrupted_native_training",
+      "scope": "Contextual fragment requiring exact ordered training bank, prior, settings and provenance; the linked complete consumer tests the operation."
+    },
+    {
+      "page": "docs/statistical-models.md",
+      "block": 0,
+      "sha256": "6bf8130c2ad8084b2e1cb436552e052b8fbe61fd5cb7dff9728b9fefd20e278a",
+      "mode": "core",
+      "executed_by": "tests/test_documented_blocks.py",
+      "test": "test_complete_core_guide_blocks",
+      "scope": "Self-contained block, or continuation in this page with the same namespace."
+    },
+    {
+      "page": "docs/statistical-models.md",
+      "block": 1,
+      "sha256": "0cbdaa5e0f9d64bcc2cf6624e1da84aaf73d3e00baf43002bf1ebe2e434c449e",
+      "mode": "core",
+      "executed_by": "tests/test_documented_blocks.py",
+      "test": "test_complete_core_guide_blocks",
+      "scope": "Self-contained block, or continuation in this page with the same namespace."
+    },
+    {
+      "page": "docs/statistical-models.md",
+      "block": 2,
+      "sha256": "2970b2e91e056d68eecf3e956cc8c81b9373a0aef492a92db4008db6a91d040f",
+      "mode": "core",
+      "executed_by": "tests/test_documented_blocks.py",
+      "test": "test_complete_core_guide_blocks",
+      "scope": "Self-contained block, or continuation in this page with the same namespace."
+    }
+  ]
+}

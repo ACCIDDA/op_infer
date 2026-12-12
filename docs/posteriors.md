@@ -13,6 +13,8 @@ the same member/draw coordinates and one native array backend. Event dimensions
 follow those axes. Coordinates are required explicitly, are ordered and unique,
 and cannot be silently sorted, aligned, flattened or broadcast.
 
+Contextual fragment: Contextual fragment requiring complete independently constructed provenance; the linked complete consumer tests the operation.
+
 ```python
 import numpy as np
 from op_infer.posterior import Coordinate, Posterior, SampledVariable
@@ -64,6 +66,8 @@ One stored likelihood variable is not automatically a qualified comparison score
 Install `op_infer[arviz]`. Core imports and native data-model use need none of
 ArviZ, xarray, netCDF4, JAX, Torch or flepimop2. Only the optional adapter imports
 I/O libraries when used.
+
+Contextual fragment: Contextual fragment requiring complete independently constructed provenance; the linked complete consumer tests the operation.
 
 ```python
 from op_infer.adapters.arviz import from_arviz, load_netcdf, to_arviz
