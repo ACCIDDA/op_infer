@@ -1714,6 +1714,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#read-the-retained-attempt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Read the retained attempt
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2189,6 +2200,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#read-the-retained-attempt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Read the retained attempt
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2369,6 +2391,28 @@ interface with a retained node bank when raw evaluation artifacts are required.<
 for a retained common-node bounded-target control. The nodes are deterministic
 controls, so the example claims arithmetic equivalence and no Monte Carlo
 uncertainty or applied-model qualification.</p>
+<h3 id="read-the-retained-attempt">Read the retained attempt</h3>
+<p>The <a href="../api/#op_infer.integration.ImportanceEvaluation">raw evaluation record</a>
+and <a href="../api/#op_infer.integration.UnitIntegrationResult">attempt summary</a> document
+all fields, including owned raw stages and unavailable estimates. For the first
+attempt in the supplied-node example, selected fields of <code>result.json.summary</code>
+are:</p>
+<pre><code class="language-json">{
+  &quot;status&quot;: &quot;estimated&quot;,
+  &quot;draw_count&quot;: 4,
+  &quot;completed_draw_count&quot;: 4,
+  &quot;finite_weight_count&quot;: 2,
+  &quot;zero_weight_count&quot;: 2,
+  &quot;invalid_weight_count&quot;: 0,
+  &quot;ess&quot;: 2.0
+}
+</code></pre>
+<p>All four nodes remain in the mean; two have exact zero target weight. The raw
+ESS of two and the <code>estimated</code> status give no accuracy or mode-coverage verdict.
+The existing example test reads this excerpt and checks it against the actual
+saved attempt. The <a href="../api/#op_infer.integration_study.PairedIntegrationAssessment">paired assessment fields</a>
+likewise distinguish planned rows, side-specific successes, retained pairs,
+unavailable intervals and complete versus observed cost.</p>
 <h2 id="frozen-defensive-mixtures">Frozen defensive mixtures</h2>
 <p><code>mixtures.FrozenImportanceMixture</code> binds ordered native proposal callbacks, exact
 weights, strictly positive component floors, coordinate/base-measure identity,

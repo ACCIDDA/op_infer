@@ -22096,6 +22096,68 @@ over units. Importance diagnostics and target validity are separate requirements
         <p>Disjoint measured task-phase seconds; None means unmeasured, never zero.</p>
 
 
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration_study.CostLedger.fitting_seconds">fitting_seconds</span></code></td>
+            <td>
+                  <code><span title="float">float</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Disjoint nonnegative finite task seconds spent
+fitting/construction, or None when unmeasured.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration_study.CostLedger.setup_seconds">setup_seconds</span></code></td>
+            <td>
+                  <code><span title="float">float</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Disjoint nonnegative finite setup task seconds, or None when
+unmeasured.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration_study.CostLedger.compilation_seconds">compilation_seconds</span></code></td>
+            <td>
+                  <code><span title="float">float</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Disjoint nonnegative finite lowering/compilation task
+seconds, or None when unmeasured.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration_study.CostLedger.evaluation_seconds">evaluation_seconds</span></code></td>
+            <td>
+                  <code><span title="float">float</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Disjoint nonnegative finite evaluation task seconds,
+including unsuccessful work where charged, or None when unmeasured.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
 
 
 
@@ -22127,9 +22189,31 @@ over units. Importance diagnostics and target validity are separate requirements
 <span class="normal">49</span>
 <span class="normal">50</span>
 <span class="normal">51</span>
-<span class="normal">52</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="normal">52</span>
+<span class="normal">53</span>
+<span class="normal">54</span>
+<span class="normal">55</span>
+<span class="normal">56</span>
+<span class="normal">57</span>
+<span class="normal">58</span>
+<span class="normal">59</span>
+<span class="normal">60</span>
+<span class="normal">61</span>
+<span class="normal">62</span>
+<span class="normal">63</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">CostLedger</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Disjoint measured task-phase seconds; None means unmeasured, never zero."""</span>
+<span class="w">    </span><span class="sd">"""Disjoint measured task-phase seconds; None means unmeasured, never zero.</span>
+
+<span class="sd">    Attributes:</span>
+<span class="sd">        fitting_seconds: Disjoint nonnegative finite task seconds spent</span>
+<span class="sd">            fitting/construction, or None when unmeasured.</span>
+<span class="sd">        setup_seconds: Disjoint nonnegative finite setup task seconds, or None when</span>
+<span class="sd">            unmeasured.</span>
+<span class="sd">        compilation_seconds: Disjoint nonnegative finite lowering/compilation task</span>
+<span class="sd">            seconds, or None when unmeasured.</span>
+<span class="sd">        evaluation_seconds: Disjoint nonnegative finite evaluation task seconds,</span>
+<span class="sd">            including unsuccessful work where charged, or None when unmeasured.</span>
+<span class="sd">    """</span>
 
     <span class="n">fitting_seconds</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span>
     <span class="n">setup_seconds</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span>
@@ -22197,6 +22281,70 @@ over units. Importance diagnostics and target validity are separate requirements
         <p>All charged task seconds, distinct from whole-study wall time.</p>
 
 
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration_study.CostSummary.complete_seconds">complete_seconds</span></code></td>
+            <td>
+                  <code><span title="float">float</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Sum of all charged one-time and planned-trial phase task
+seconds only when every phase is measured and the sum is representable;
+otherwise None.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration_study.CostSummary.observed_seconds">observed_seconds</span></code></td>
+            <td>
+                  <code><span title="float">float</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Representable subtotal of measured phase seconds, or None on
+arithmetic failure. A zero subtotal with unmeasured phases is not zero
+complete cost.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration_study.CostSummary.unmeasured_phases">unmeasured_phases</span></code></td>
+            <td>
+                  <code><span title="tuple">tuple</span>[<span title="str">str</span>, ...]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Ordered one_time/phase or replicate/phase addresses whose
+ledger entries were None, including failed/not-run work.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration_study.CostSummary.reason">reason</span></code></td>
+            <td>
+                  <code><span title="str">str</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Explanation for incomplete/nonrepresentable cost, or None when complete.
+Summed task seconds are distinct from elapsed study wall time.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
 
 
 
@@ -22205,16 +22353,42 @@ over units. Importance diagnostics and target validity are separate requirements
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/op_infer/integration_study.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">121</span>
-<span class="normal">122</span>
-<span class="normal">123</span>
-<span class="normal">124</span>
-<span class="normal">125</span>
-<span class="normal">126</span>
-<span class="normal">127</span>
-<span class="normal">128</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">177</span>
+<span class="normal">178</span>
+<span class="normal">179</span>
+<span class="normal">180</span>
+<span class="normal">181</span>
+<span class="normal">182</span>
+<span class="normal">183</span>
+<span class="normal">184</span>
+<span class="normal">185</span>
+<span class="normal">186</span>
+<span class="normal">187</span>
+<span class="normal">188</span>
+<span class="normal">189</span>
+<span class="normal">190</span>
+<span class="normal">191</span>
+<span class="normal">192</span>
+<span class="normal">193</span>
+<span class="normal">194</span>
+<span class="normal">195</span>
+<span class="normal">196</span>
+<span class="normal">197</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">CostSummary</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""All charged task seconds, distinct from whole-study wall time."""</span>
+<span class="w">    </span><span class="sd">"""All charged task seconds, distinct from whole-study wall time.</span>
+
+<span class="sd">    Attributes:</span>
+<span class="sd">        complete_seconds: Sum of all charged one-time and planned-trial phase task</span>
+<span class="sd">            seconds only when every phase is measured and the sum is representable;</span>
+<span class="sd">            otherwise None.</span>
+<span class="sd">        observed_seconds: Representable subtotal of measured phase seconds, or None on</span>
+<span class="sd">            arithmetic failure. A zero subtotal with unmeasured phases is not zero</span>
+<span class="sd">            complete cost.</span>
+<span class="sd">        unmeasured_phases: Ordered one_time/phase or replicate/phase addresses whose</span>
+<span class="sd">            ledger entries were None, including failed/not-run work.</span>
+<span class="sd">        reason: Explanation for incomplete/nonrepresentable cost, or None when complete.</span>
+<span class="sd">            Summed task seconds are distinct from elapsed study wall time.</span>
+<span class="sd">    """</span>
 
     <span class="n">complete_seconds</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span>
     <span class="n">observed_seconds</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span>
@@ -22266,6 +22440,171 @@ over units. Importance diagnostics and target validity are separate requirements
         <p>One planned complete evaluation or scramble, including unsuccessful attempts.</p>
 
 
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration_study.IntegrationTrial.replicate_identity">replicate_identity</span></code></td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Identity of one planned complete evaluation or whole
+independent scramble, not a node-level replicate.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration_study.IntegrationTrial.status">status</span></code></td>
+            <td>
+                  <code><span title="typing.Literal">Literal</span>[&#39;estimated&#39;, &#39;failed&#39;, &#39;unreadable&#39;, &#39;not_run&#39;]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Estimated, failed, unreadable or not_run. Every planned identity still
+needs a row on each side.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration_study.IntegrationTrial.value">value</span></code></td>
+            <td>
+                  <code><span title="float">float</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Finite usable declared estimand value only for estimated status; None for
+every other status. Diagnostic fallback values cannot occupy this field.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration_study.IntegrationTrial.sampling_scheme">sampling_scheme</span></code></td>
+            <td>
+                  <code><span title="op_infer.integration.SamplingScheme">SamplingScheme</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Declared bank-construction scheme; assessment accepts
+homogeneous iid, randomized_qmc or deterministic panels, not dependent
+panels.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration_study.IntegrationTrial.proposal_identity">proposal_identity</span></code></td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Frozen proposal identity used by this side; all its planned
+rows must agree.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration_study.IntegrationTrial.development_identity">development_identity</span></code></td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Frozen development-bank/construction identity used by this
+side; all its planned rows must agree.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration_study.IntegrationTrial.random_identity">random_identity</span></code></td>
+            <td>
+                  <code><span title="str">str</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Distinct complete-evaluation bank/address identity for each
+estimated row on a side, or None if unavailable. Coupling across sides
+follows pairing_kind.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration_study.IntegrationTrial.node_digest">node_digest</span></code></td>
+            <td>
+                  <code><span title="str">str</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Optional physical-node digest; matching nonempty digests are
+required for estimated physical_nodes pairs.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration_study.IntegrationTrial.transform_identity">transform_identity</span></code></td>
+            <td>
+                  <code><span title="str">str</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Optional base-address-to-node transformation identity; both
+sides require it for estimated base_addresses pairs.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration_study.IntegrationTrial.cost">cost</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="CostLedger
+
+
+  
+      dataclass
+   (op_infer.integration_study.CostLedger)" href="#op_infer.integration_study.CostLedger">CostLedger</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Disjoint measured/unknown phase ledger, retained for failed and not-run
+rows too; unknown is not zero.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration_study.IntegrationTrial.receipt_identity">receipt_identity</span></code></td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Caller identity of the retained attempt receipt and its
+declared provenance.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration_study.IntegrationTrial.reason">reason</span></code></td>
+            <td>
+                  <code><span title="str">str</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Nonempty explanation required for unsuccessful status; optional
+explanatory text for estimated rows.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
 
 
 
@@ -22274,18 +22613,7 @@ over units. Importance diagnostics and target validity are separate requirements
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/op_infer/integration_study.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 55</span>
-<span class="normal"> 56</span>
-<span class="normal"> 57</span>
-<span class="normal"> 58</span>
-<span class="normal"> 59</span>
-<span class="normal"> 60</span>
-<span class="normal"> 61</span>
-<span class="normal"> 62</span>
-<span class="normal"> 63</span>
-<span class="normal"> 64</span>
-<span class="normal"> 65</span>
-<span class="normal"> 66</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 66</span>
 <span class="normal"> 67</span>
 <span class="normal"> 68</span>
 <span class="normal"> 69</span>
@@ -22326,9 +22654,78 @@ over units. Importance diagnostics and target validity are separate requirements
 <span class="normal">104</span>
 <span class="normal">105</span>
 <span class="normal">106</span>
-<span class="normal">107</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="normal">107</span>
+<span class="normal">108</span>
+<span class="normal">109</span>
+<span class="normal">110</span>
+<span class="normal">111</span>
+<span class="normal">112</span>
+<span class="normal">113</span>
+<span class="normal">114</span>
+<span class="normal">115</span>
+<span class="normal">116</span>
+<span class="normal">117</span>
+<span class="normal">118</span>
+<span class="normal">119</span>
+<span class="normal">120</span>
+<span class="normal">121</span>
+<span class="normal">122</span>
+<span class="normal">123</span>
+<span class="normal">124</span>
+<span class="normal">125</span>
+<span class="normal">126</span>
+<span class="normal">127</span>
+<span class="normal">128</span>
+<span class="normal">129</span>
+<span class="normal">130</span>
+<span class="normal">131</span>
+<span class="normal">132</span>
+<span class="normal">133</span>
+<span class="normal">134</span>
+<span class="normal">135</span>
+<span class="normal">136</span>
+<span class="normal">137</span>
+<span class="normal">138</span>
+<span class="normal">139</span>
+<span class="normal">140</span>
+<span class="normal">141</span>
+<span class="normal">142</span>
+<span class="normal">143</span>
+<span class="normal">144</span>
+<span class="normal">145</span>
+<span class="normal">146</span>
+<span class="normal">147</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">IntegrationTrial</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""One planned complete evaluation or scramble, including unsuccessful attempts."""</span>
+<span class="w">    </span><span class="sd">"""One planned complete evaluation or scramble, including unsuccessful attempts.</span>
+
+<span class="sd">    Attributes:</span>
+<span class="sd">        replicate_identity: Identity of one planned complete evaluation or whole</span>
+<span class="sd">            independent scramble, not a node-level replicate.</span>
+<span class="sd">        status: Estimated, failed, unreadable or not_run. Every planned identity still</span>
+<span class="sd">            needs a row on each side.</span>
+<span class="sd">        value: Finite usable declared estimand value only for estimated status; None for</span>
+<span class="sd">            every other status. Diagnostic fallback values cannot occupy this field.</span>
+<span class="sd">        sampling_scheme: Declared bank-construction scheme; assessment accepts</span>
+<span class="sd">            homogeneous iid, randomized_qmc or deterministic panels, not dependent</span>
+<span class="sd">            panels.</span>
+<span class="sd">        proposal_identity: Frozen proposal identity used by this side; all its planned</span>
+<span class="sd">            rows must agree.</span>
+<span class="sd">        development_identity: Frozen development-bank/construction identity used by this</span>
+<span class="sd">            side; all its planned rows must agree.</span>
+<span class="sd">        random_identity: Distinct complete-evaluation bank/address identity for each</span>
+<span class="sd">            estimated row on a side, or None if unavailable. Coupling across sides</span>
+<span class="sd">            follows pairing_kind.</span>
+<span class="sd">        node_digest: Optional physical-node digest; matching nonempty digests are</span>
+<span class="sd">            required for estimated physical_nodes pairs.</span>
+<span class="sd">        transform_identity: Optional base-address-to-node transformation identity; both</span>
+<span class="sd">            sides require it for estimated base_addresses pairs.</span>
+<span class="sd">        cost: Disjoint measured/unknown phase ledger, retained for failed and not-run</span>
+<span class="sd">            rows too; unknown is not zero.</span>
+<span class="sd">        receipt_identity: Caller identity of the retained attempt receipt and its</span>
+<span class="sd">            declared provenance.</span>
+<span class="sd">        reason: Nonempty explanation required for unsuccessful status; optional</span>
+<span class="sd">            explanatory text for estimated rows.</span>
+<span class="sd">    """</span>
 
     <span class="n">replicate_identity</span><span class="p">:</span> <span class="nb">str</span>
     <span class="n">status</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"estimated"</span><span class="p">,</span> <span class="s2">"failed"</span><span class="p">,</span> <span class="s2">"unreadable"</span><span class="p">,</span> <span class="s2">"not_run"</span><span class="p">]</span>
@@ -22425,6 +22822,426 @@ over units. Importance diagnostics and target validity are separate requirements
         <p>Complete attempts and conditional summaries, with no precision pass/fail rule.</p>
 
 
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration_study.PairedIntegrationAssessment.planned_replicates">planned_replicates</span></code></td>
+            <td>
+                  <code><span title="tuple">tuple</span>[<span title="str">str</span>, ...]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Complete nonempty ordered planned evaluation IDs shared by
+both sides.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration_study.PairedIntegrationAssessment.trials_a">trials_a</span></code></td>
+            <td>
+                  <code><span title="tuple">tuple</span>[<a class="autorefs autorefs-internal" title="IntegrationTrial
+
+
+  
+      dataclass
+   (op_infer.integration_study.IntegrationTrial)" href="#op_infer.integration_study.IntegrationTrial">IntegrationTrial</a>, ...]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>One side-A row per planned ID in planned order, retaining unsuccessful
+attempts and costs.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration_study.PairedIntegrationAssessment.trials_b">trials_b</span></code></td>
+            <td>
+                  <code><span title="tuple">tuple</span>[<a class="autorefs autorefs-internal" title="IntegrationTrial
+
+
+  
+      dataclass
+   (op_infer.integration_study.IntegrationTrial)" href="#op_infer.integration_study.IntegrationTrial">IntegrationTrial</a>, ...]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>One side-B row per planned ID in planned order, retaining unsuccessful
+attempts and costs.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration_study.PairedIntegrationAssessment.estimand">estimand</span></code></td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Caller-declared target quantity; no automatic check of its scientific
+equivalence is performed.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration_study.PairedIntegrationAssessment.value_kind">value_kind</span></code></td>
+            <td>
+                  <code><span title="op_infer.integration_study.ValueKind">ValueKind</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Integral, log_integral or reference_error interpretation of the
+trial values. A mean of log estimates is not log evidence.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration_study.PairedIntegrationAssessment.sampling_scheme">sampling_scheme</span></code></td>
+            <td>
+                  <code><span title="op_infer.integration.SamplingScheme">SamplingScheme</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Homogeneous iid, randomized_qmc or deterministic panel
+construction; RQMC replication is over whole independent scrambles.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration_study.PairedIntegrationAssessment.pairing_kind">pairing_kind</span></code></td>
+            <td>
+                  <code><span title="op_infer.integration_study.PairingKind">PairingKind</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Physical_nodes, base_addresses or independent cross-side coupling
+declaration, checked against completed row identities/digests.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration_study.PairedIntegrationAssessment.independent_replication_identity">independent_replication_identity</span></code></td>
+            <td>
+                  <code><span title="str">str</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Required caller declaration of
+complete-replicate independence for stochastic panels; optional for
+deterministic panels. It is not an authenticated independence certificate.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration_study.PairedIntegrationAssessment.precision_requirement">precision_requirement</span></code></td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Caller-declared precision requirement identity/text; the
+assessment does not automatically decide attainment.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration_study.PairedIntegrationAssessment.cost_allocation_identity">cost_allocation_identity</span></code></td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Caller identity of the rule assigning shared and
+disjoint costs; no automatic double-charge detection is supplied.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration_study.PairedIntegrationAssessment.receipt_identity">receipt_identity</span></code></td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Caller identity of the complete retained study receipt.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration_study.PairedIntegrationAssessment.one_time_cost_a">one_time_cost_a</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="CostLedger
+
+
+  
+      dataclass
+   (op_infer.integration_study.CostLedger)" href="#op_infer.integration_study.CostLedger">CostLedger</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Side-A construction/setup/compilation/evaluation phase ledger
+charged once, separate from per-trial ledgers.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration_study.PairedIntegrationAssessment.one_time_cost_b">one_time_cost_b</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="CostLedger
+
+
+  
+      dataclass
+   (op_infer.integration_study.CostLedger)" href="#op_infer.integration_study.CostLedger">CostLedger</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Side-B one-time phase ledger; shared costs must follow the
+declared allocation rule.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration_study.PairedIntegrationAssessment.study_wall_seconds">study_wall_seconds</span></code></td>
+            <td>
+                  <code><span title="float">float</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Optional finite nonnegative elapsed wall seconds, distinct
+from summed task seconds.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration_study.PairedIntegrationAssessment.panel_a">panel_a</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="PrecisionPanel
+
+
+  
+      dataclass
+   (op_infer.integration_study.PrecisionPanel)" href="#op_infer.integration_study.PrecisionPanel">PrecisionPanel</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Side-A summary using its own successful value IDs and
+complete-evaluation spread.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration_study.PairedIntegrationAssessment.panel_b">panel_b</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="PrecisionPanel
+
+
+  
+      dataclass
+   (op_infer.integration_study.PrecisionPanel)" href="#op_infer.integration_study.PrecisionPanel">PrecisionPanel</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Side-B summary using its own successful value IDs, which may differ
+from side A.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration_study.PairedIntegrationAssessment.paired_panel">paired_panel</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="PrecisionPanel
+
+
+  
+      dataclass
+   (op_infer.integration_study.PrecisionPanel)" href="#op_infer.integration_study.PrecisionPanel">PrecisionPanel</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>A-minus-B summary on the successful intersection, with no
+automatic deletion of nonrepresentable paired differences.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration_study.PairedIntegrationAssessment.status_counts_a">status_counts_a</span></code></td>
+            <td>
+                  <code><span title="tuple">tuple</span>[<span title="tuple">tuple</span>[<span title="str">str</span>, <span title="int">int</span>], ...]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Estimated/failed/unreadable/not_run counts over all planned
+side-A rows.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration_study.PairedIntegrationAssessment.status_counts_b">status_counts_b</span></code></td>
+            <td>
+                  <code><span title="tuple">tuple</span>[<span title="tuple">tuple</span>[<span title="str">str</span>, <span title="int">int</span>], ...]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Estimated/failed/unreadable/not_run counts over all planned
+side-B rows.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration_study.PairedIntegrationAssessment.cost_a">cost_a</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="CostSummary
+
+
+  
+      dataclass
+   (op_infer.integration_study.CostSummary)" href="#op_infer.integration_study.CostSummary">CostSummary</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Cost summary including side-A one-time and all planned-trial costs, not
+only successful pairs.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration_study.PairedIntegrationAssessment.cost_b">cost_b</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="CostSummary
+
+
+  
+      dataclass
+   (op_infer.integration_study.CostSummary)" href="#op_infer.integration_study.CostSummary">CostSummary</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Corresponding complete/subtotal/unknown cost summary for side B.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration_study.PairedIntegrationAssessment.conditional_on_retained_pairs">conditional_on_retained_pairs</span></code></td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>True exactly when the successful pair count
+differs from the planned count. Arithmetic failures are tracked separately
+and do not silently reduce this count.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration_study.PairedIntegrationAssessment.arithmetic_failed_pairs">arithmetic_failed_pairs</span></code></td>
+            <td>
+                  <code><span title="tuple">tuple</span>[<span title="str">str</span>, ...]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>IDs whose finite side values produced nonrepresentable
+A-minus-B differences; any such failure suppresses the paired
+summary/interval without dropping IDs.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration_study.PairedIntegrationAssessment.interval">interval</span></code></td>
+            <td>
+                  <code><span title="tuple">tuple</span>[<span title="float">float</span>, <span title="float">float</span>] | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Native trade-study conditional paired mean-difference (lower, upper)
+interval, or None when unavailable. No Monte Carlo interval is supplied for
+deterministic panels.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration_study.PairedIntegrationAssessment.interval_reason">interval_reason</span></code></td>
+            <td>
+                  <code><span title="str">str</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Assumption/conditionality explanation when available, or the
+reason an interval is absent; not an adequacy verdict.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration_study.PairedIntegrationAssessment.method">method</span></code></td>
+            <td>
+                  <code><span title="typing.Literal">Literal</span>[&#39;bootstrap&#39;, &#39;t&#39;]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Requested native bootstrap or t paired interval method.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration_study.PairedIntegrationAssessment.confidence">confidence</span></code></td>
+            <td>
+                  <code><span title="float">float</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Requested interval probability strictly between zero and one; not a
+probability of application adequacy.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration_study.PairedIntegrationAssessment.bootstrap_count">bootstrap_count</span></code></td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Declared bootstrap count, an integer at least two; retained
+even when the t method is selected.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration_study.PairedIntegrationAssessment.seed">seed</span></code></td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Nonnegative integer native interval seed, independent of the caller-owned
+evaluation bank construction.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration_study.PairedIntegrationAssessment.runtime">runtime</span></code></td>
+            <td>
+                  <code><span title="tuple">tuple</span>[<span title="tuple">tuple</span>[<span title="str">str</span>, <span title="str">str</span>], ...]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Snapshot of module SHA256, Python and op-infer/NumPy/SciPy/trade-study
+versions used by the assessment.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
 
 
 
@@ -22433,42 +23250,170 @@ over units. Importance diagnostics and target validity are separate requirements
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/op_infer/integration_study.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">131</span>
-<span class="normal">132</span>
-<span class="normal">133</span>
-<span class="normal">134</span>
-<span class="normal">135</span>
-<span class="normal">136</span>
-<span class="normal">137</span>
-<span class="normal">138</span>
-<span class="normal">139</span>
-<span class="normal">140</span>
-<span class="normal">141</span>
-<span class="normal">142</span>
-<span class="normal">143</span>
-<span class="normal">144</span>
-<span class="normal">145</span>
-<span class="normal">146</span>
-<span class="normal">147</span>
-<span class="normal">148</span>
-<span class="normal">149</span>
-<span class="normal">150</span>
-<span class="normal">151</span>
-<span class="normal">152</span>
-<span class="normal">153</span>
-<span class="normal">154</span>
-<span class="normal">155</span>
-<span class="normal">156</span>
-<span class="normal">157</span>
-<span class="normal">158</span>
-<span class="normal">159</span>
-<span class="normal">160</span>
-<span class="normal">161</span>
-<span class="normal">162</span>
-<span class="normal">163</span>
-<span class="normal">164</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">200</span>
+<span class="normal">201</span>
+<span class="normal">202</span>
+<span class="normal">203</span>
+<span class="normal">204</span>
+<span class="normal">205</span>
+<span class="normal">206</span>
+<span class="normal">207</span>
+<span class="normal">208</span>
+<span class="normal">209</span>
+<span class="normal">210</span>
+<span class="normal">211</span>
+<span class="normal">212</span>
+<span class="normal">213</span>
+<span class="normal">214</span>
+<span class="normal">215</span>
+<span class="normal">216</span>
+<span class="normal">217</span>
+<span class="normal">218</span>
+<span class="normal">219</span>
+<span class="normal">220</span>
+<span class="normal">221</span>
+<span class="normal">222</span>
+<span class="normal">223</span>
+<span class="normal">224</span>
+<span class="normal">225</span>
+<span class="normal">226</span>
+<span class="normal">227</span>
+<span class="normal">228</span>
+<span class="normal">229</span>
+<span class="normal">230</span>
+<span class="normal">231</span>
+<span class="normal">232</span>
+<span class="normal">233</span>
+<span class="normal">234</span>
+<span class="normal">235</span>
+<span class="normal">236</span>
+<span class="normal">237</span>
+<span class="normal">238</span>
+<span class="normal">239</span>
+<span class="normal">240</span>
+<span class="normal">241</span>
+<span class="normal">242</span>
+<span class="normal">243</span>
+<span class="normal">244</span>
+<span class="normal">245</span>
+<span class="normal">246</span>
+<span class="normal">247</span>
+<span class="normal">248</span>
+<span class="normal">249</span>
+<span class="normal">250</span>
+<span class="normal">251</span>
+<span class="normal">252</span>
+<span class="normal">253</span>
+<span class="normal">254</span>
+<span class="normal">255</span>
+<span class="normal">256</span>
+<span class="normal">257</span>
+<span class="normal">258</span>
+<span class="normal">259</span>
+<span class="normal">260</span>
+<span class="normal">261</span>
+<span class="normal">262</span>
+<span class="normal">263</span>
+<span class="normal">264</span>
+<span class="normal">265</span>
+<span class="normal">266</span>
+<span class="normal">267</span>
+<span class="normal">268</span>
+<span class="normal">269</span>
+<span class="normal">270</span>
+<span class="normal">271</span>
+<span class="normal">272</span>
+<span class="normal">273</span>
+<span class="normal">274</span>
+<span class="normal">275</span>
+<span class="normal">276</span>
+<span class="normal">277</span>
+<span class="normal">278</span>
+<span class="normal">279</span>
+<span class="normal">280</span>
+<span class="normal">281</span>
+<span class="normal">282</span>
+<span class="normal">283</span>
+<span class="normal">284</span>
+<span class="normal">285</span>
+<span class="normal">286</span>
+<span class="normal">287</span>
+<span class="normal">288</span>
+<span class="normal">289</span>
+<span class="normal">290</span>
+<span class="normal">291</span>
+<span class="normal">292</span>
+<span class="normal">293</span>
+<span class="normal">294</span>
+<span class="normal">295</span>
+<span class="normal">296</span>
+<span class="normal">297</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">PairedIntegrationAssessment</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Complete attempts and conditional summaries, with no precision pass/fail rule."""</span>
+<span class="w">    </span><span class="sd">"""Complete attempts and conditional summaries, with no precision pass/fail rule.</span>
+
+<span class="sd">    Attributes:</span>
+<span class="sd">        planned_replicates: Complete nonempty ordered planned evaluation IDs shared by</span>
+<span class="sd">            both sides.</span>
+<span class="sd">        trials_a: One side-A row per planned ID in planned order, retaining unsuccessful</span>
+<span class="sd">            attempts and costs.</span>
+<span class="sd">        trials_b: One side-B row per planned ID in planned order, retaining unsuccessful</span>
+<span class="sd">            attempts and costs.</span>
+<span class="sd">        estimand: Caller-declared target quantity; no automatic check of its scientific</span>
+<span class="sd">            equivalence is performed.</span>
+<span class="sd">        value_kind: Integral, log_integral or reference_error interpretation of the</span>
+<span class="sd">            trial values. A mean of log estimates is not log evidence.</span>
+<span class="sd">        sampling_scheme: Homogeneous iid, randomized_qmc or deterministic panel</span>
+<span class="sd">            construction; RQMC replication is over whole independent scrambles.</span>
+<span class="sd">        pairing_kind: Physical_nodes, base_addresses or independent cross-side coupling</span>
+<span class="sd">            declaration, checked against completed row identities/digests.</span>
+<span class="sd">        independent_replication_identity: Required caller declaration of</span>
+<span class="sd">            complete-replicate independence for stochastic panels; optional for</span>
+<span class="sd">            deterministic panels. It is not an authenticated independence certificate.</span>
+<span class="sd">        precision_requirement: Caller-declared precision requirement identity/text; the</span>
+<span class="sd">            assessment does not automatically decide attainment.</span>
+<span class="sd">        cost_allocation_identity: Caller identity of the rule assigning shared and</span>
+<span class="sd">            disjoint costs; no automatic double-charge detection is supplied.</span>
+<span class="sd">        receipt_identity: Caller identity of the complete retained study receipt.</span>
+<span class="sd">        one_time_cost_a: Side-A construction/setup/compilation/evaluation phase ledger</span>
+<span class="sd">            charged once, separate from per-trial ledgers.</span>
+<span class="sd">        one_time_cost_b: Side-B one-time phase ledger; shared costs must follow the</span>
+<span class="sd">            declared allocation rule.</span>
+<span class="sd">        study_wall_seconds: Optional finite nonnegative elapsed wall seconds, distinct</span>
+<span class="sd">            from summed task seconds.</span>
+<span class="sd">        panel_a: Side-A summary using its own successful value IDs and</span>
+<span class="sd">            complete-evaluation spread.</span>
+<span class="sd">        panel_b: Side-B summary using its own successful value IDs, which may differ</span>
+<span class="sd">            from side A.</span>
+<span class="sd">        paired_panel: A-minus-B summary on the successful intersection, with no</span>
+<span class="sd">            automatic deletion of nonrepresentable paired differences.</span>
+<span class="sd">        status_counts_a: Estimated/failed/unreadable/not_run counts over all planned</span>
+<span class="sd">            side-A rows.</span>
+<span class="sd">        status_counts_b: Estimated/failed/unreadable/not_run counts over all planned</span>
+<span class="sd">            side-B rows.</span>
+<span class="sd">        cost_a: Cost summary including side-A one-time and all planned-trial costs, not</span>
+<span class="sd">            only successful pairs.</span>
+<span class="sd">        cost_b: Corresponding complete/subtotal/unknown cost summary for side B.</span>
+<span class="sd">        conditional_on_retained_pairs: True exactly when the successful pair count</span>
+<span class="sd">            differs from the planned count. Arithmetic failures are tracked separately</span>
+<span class="sd">            and do not silently reduce this count.</span>
+<span class="sd">        arithmetic_failed_pairs: IDs whose finite side values produced nonrepresentable</span>
+<span class="sd">            A-minus-B differences; any such failure suppresses the paired</span>
+<span class="sd">            summary/interval without dropping IDs.</span>
+<span class="sd">        interval: Native trade-study conditional paired mean-difference (lower, upper)</span>
+<span class="sd">            interval, or None when unavailable. No Monte Carlo interval is supplied for</span>
+<span class="sd">            deterministic panels.</span>
+<span class="sd">        interval_reason: Assumption/conditionality explanation when available, or the</span>
+<span class="sd">            reason an interval is absent; not an adequacy verdict.</span>
+<span class="sd">        method: Requested native bootstrap or t paired interval method.</span>
+<span class="sd">        confidence: Requested interval probability strictly between zero and one; not a</span>
+<span class="sd">            probability of application adequacy.</span>
+<span class="sd">        bootstrap_count: Declared bootstrap count, an integer at least two; retained</span>
+<span class="sd">            even when the t method is selected.</span>
+<span class="sd">        seed: Nonnegative integer native interval seed, independent of the caller-owned</span>
+<span class="sd">            evaluation bank construction.</span>
+<span class="sd">        runtime: Snapshot of module SHA256, Python and op-infer/NumPy/SciPy/trade-study</span>
+<span class="sd">            versions used by the assessment.</span>
+<span class="sd">    """</span>
 
     <span class="n">planned_replicates</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
     <span class="n">trials_a</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">IntegrationTrial</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
@@ -22546,6 +23491,83 @@ over units. Importance diagnostics and target validity are separate requirements
         <p>Descriptive ddof=1 spread under independent finite-variance replication.</p>
 
 
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration_study.PrecisionPanel.replicate_identities">replicate_identities</span></code></td>
+            <td>
+                  <code><span title="tuple">tuple</span>[<span title="str">str</span>, ...]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Actual retained IDs for this side or paired successful
+intersection; paired arithmetic failure retains all intersecting IDs rather
+than dropping the offending pair.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration_study.PrecisionPanel.mean">mean</span></code></td>
+            <td>
+                  <code><span title="float">float</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Mean of retained declared values or paired A-minus-B differences; None for
+no successes or nonrepresentable arithmetic.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration_study.PrecisionPanel.sample_sd">sample_sd</span></code></td>
+            <td>
+                  <code><span title="float">float</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>ddof=1 sample spread in the declared value units; None for fewer than
+two values or nonrepresentable arithmetic. Deterministic spread is
+descriptive.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration_study.PrecisionPanel.estimated_mcse">estimated_mcse</span></code></td>
+            <td>
+                  <code><span title="float">float</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>sample_sd/sqrt(retained count), conditional on fixed proposals
+and independent finite-variance complete evaluations. None for deterministic
+or unavailable spread; zero empirical spread is no precision guarantee.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration_study.PrecisionPanel.reason">reason</span></code></td>
+            <td>
+                  <code><span title="str">str</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Explanation of assumptions or unavailable arithmetic; it may be
+populated even when summaries are available.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
 
 
 
@@ -22554,17 +23576,49 @@ over units. Importance diagnostics and target validity are separate requirements
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/op_infer/integration_study.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">110</span>
-<span class="normal">111</span>
-<span class="normal">112</span>
-<span class="normal">113</span>
-<span class="normal">114</span>
-<span class="normal">115</span>
-<span class="normal">116</span>
-<span class="normal">117</span>
-<span class="normal">118</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">150</span>
+<span class="normal">151</span>
+<span class="normal">152</span>
+<span class="normal">153</span>
+<span class="normal">154</span>
+<span class="normal">155</span>
+<span class="normal">156</span>
+<span class="normal">157</span>
+<span class="normal">158</span>
+<span class="normal">159</span>
+<span class="normal">160</span>
+<span class="normal">161</span>
+<span class="normal">162</span>
+<span class="normal">163</span>
+<span class="normal">164</span>
+<span class="normal">165</span>
+<span class="normal">166</span>
+<span class="normal">167</span>
+<span class="normal">168</span>
+<span class="normal">169</span>
+<span class="normal">170</span>
+<span class="normal">171</span>
+<span class="normal">172</span>
+<span class="normal">173</span>
+<span class="normal">174</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">PrecisionPanel</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Descriptive ddof=1 spread under independent finite-variance replication."""</span>
+<span class="w">    </span><span class="sd">"""Descriptive ddof=1 spread under independent finite-variance replication.</span>
+
+<span class="sd">    Attributes:</span>
+<span class="sd">        replicate_identities: Actual retained IDs for this side or paired successful</span>
+<span class="sd">            intersection; paired arithmetic failure retains all intersecting IDs rather</span>
+<span class="sd">            than dropping the offending pair.</span>
+<span class="sd">        mean: Mean of retained declared values or paired A-minus-B differences; None for</span>
+<span class="sd">            no successes or nonrepresentable arithmetic.</span>
+<span class="sd">        sample_sd: ddof=1 sample spread in the declared value units; None for fewer than</span>
+<span class="sd">            two values or nonrepresentable arithmetic. Deterministic spread is</span>
+<span class="sd">            descriptive.</span>
+<span class="sd">        estimated_mcse: sample_sd/sqrt(retained count), conditional on fixed proposals</span>
+<span class="sd">            and independent finite-variance complete evaluations. None for deterministic</span>
+<span class="sd">            or unavailable spread; zero empirical spread is no precision guarantee.</span>
+<span class="sd">        reason: Explanation of assumptions or unavailable arithmetic; it may be</span>
+<span class="sd">            populated even when summaries are available.</span>
+<span class="sd">    """</span>
 
     <span class="n">replicate_identities</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
     <span class="n">mean</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span>
@@ -22707,140 +23761,7 @@ automatic attainment of the caller's precision requirement is supplied.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/integration_study.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">285</span>
-<span class="normal">286</span>
-<span class="normal">287</span>
-<span class="normal">288</span>
-<span class="normal">289</span>
-<span class="normal">290</span>
-<span class="normal">291</span>
-<span class="normal">292</span>
-<span class="normal">293</span>
-<span class="normal">294</span>
-<span class="normal">295</span>
-<span class="normal">296</span>
-<span class="normal">297</span>
-<span class="normal">298</span>
-<span class="normal">299</span>
-<span class="normal">300</span>
-<span class="normal">301</span>
-<span class="normal">302</span>
-<span class="normal">303</span>
-<span class="normal">304</span>
-<span class="normal">305</span>
-<span class="normal">306</span>
-<span class="normal">307</span>
-<span class="normal">308</span>
-<span class="normal">309</span>
-<span class="normal">310</span>
-<span class="normal">311</span>
-<span class="normal">312</span>
-<span class="normal">313</span>
-<span class="normal">314</span>
-<span class="normal">315</span>
-<span class="normal">316</span>
-<span class="normal">317</span>
-<span class="normal">318</span>
-<span class="normal">319</span>
-<span class="normal">320</span>
-<span class="normal">321</span>
-<span class="normal">322</span>
-<span class="normal">323</span>
-<span class="normal">324</span>
-<span class="normal">325</span>
-<span class="normal">326</span>
-<span class="normal">327</span>
-<span class="normal">328</span>
-<span class="normal">329</span>
-<span class="normal">330</span>
-<span class="normal">331</span>
-<span class="normal">332</span>
-<span class="normal">333</span>
-<span class="normal">334</span>
-<span class="normal">335</span>
-<span class="normal">336</span>
-<span class="normal">337</span>
-<span class="normal">338</span>
-<span class="normal">339</span>
-<span class="normal">340</span>
-<span class="normal">341</span>
-<span class="normal">342</span>
-<span class="normal">343</span>
-<span class="normal">344</span>
-<span class="normal">345</span>
-<span class="normal">346</span>
-<span class="normal">347</span>
-<span class="normal">348</span>
-<span class="normal">349</span>
-<span class="normal">350</span>
-<span class="normal">351</span>
-<span class="normal">352</span>
-<span class="normal">353</span>
-<span class="normal">354</span>
-<span class="normal">355</span>
-<span class="normal">356</span>
-<span class="normal">357</span>
-<span class="normal">358</span>
-<span class="normal">359</span>
-<span class="normal">360</span>
-<span class="normal">361</span>
-<span class="normal">362</span>
-<span class="normal">363</span>
-<span class="normal">364</span>
-<span class="normal">365</span>
-<span class="normal">366</span>
-<span class="normal">367</span>
-<span class="normal">368</span>
-<span class="normal">369</span>
-<span class="normal">370</span>
-<span class="normal">371</span>
-<span class="normal">372</span>
-<span class="normal">373</span>
-<span class="normal">374</span>
-<span class="normal">375</span>
-<span class="normal">376</span>
-<span class="normal">377</span>
-<span class="normal">378</span>
-<span class="normal">379</span>
-<span class="normal">380</span>
-<span class="normal">381</span>
-<span class="normal">382</span>
-<span class="normal">383</span>
-<span class="normal">384</span>
-<span class="normal">385</span>
-<span class="normal">386</span>
-<span class="normal">387</span>
-<span class="normal">388</span>
-<span class="normal">389</span>
-<span class="normal">390</span>
-<span class="normal">391</span>
-<span class="normal">392</span>
-<span class="normal">393</span>
-<span class="normal">394</span>
-<span class="normal">395</span>
-<span class="normal">396</span>
-<span class="normal">397</span>
-<span class="normal">398</span>
-<span class="normal">399</span>
-<span class="normal">400</span>
-<span class="normal">401</span>
-<span class="normal">402</span>
-<span class="normal">403</span>
-<span class="normal">404</span>
-<span class="normal">405</span>
-<span class="normal">406</span>
-<span class="normal">407</span>
-<span class="normal">408</span>
-<span class="normal">409</span>
-<span class="normal">410</span>
-<span class="normal">411</span>
-<span class="normal">412</span>
-<span class="normal">413</span>
-<span class="normal">414</span>
-<span class="normal">415</span>
-<span class="normal">416</span>
-<span class="normal">417</span>
-<span class="normal">418</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">418</span>
 <span class="normal">419</span>
 <span class="normal">420</span>
 <span class="normal">421</span>
@@ -22990,7 +23911,140 @@ automatic attainment of the caller's precision requirement is supplied.</p>
 <span class="normal">565</span>
 <span class="normal">566</span>
 <span class="normal">567</span>
-<span class="normal">568</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">assess_integration_pair</span><span class="p">(</span>  <span class="c1"># noqa: C901, PLR0912, PLR0913, PLR0915 - explicit study ledger and readings</span>
+<span class="normal">568</span>
+<span class="normal">569</span>
+<span class="normal">570</span>
+<span class="normal">571</span>
+<span class="normal">572</span>
+<span class="normal">573</span>
+<span class="normal">574</span>
+<span class="normal">575</span>
+<span class="normal">576</span>
+<span class="normal">577</span>
+<span class="normal">578</span>
+<span class="normal">579</span>
+<span class="normal">580</span>
+<span class="normal">581</span>
+<span class="normal">582</span>
+<span class="normal">583</span>
+<span class="normal">584</span>
+<span class="normal">585</span>
+<span class="normal">586</span>
+<span class="normal">587</span>
+<span class="normal">588</span>
+<span class="normal">589</span>
+<span class="normal">590</span>
+<span class="normal">591</span>
+<span class="normal">592</span>
+<span class="normal">593</span>
+<span class="normal">594</span>
+<span class="normal">595</span>
+<span class="normal">596</span>
+<span class="normal">597</span>
+<span class="normal">598</span>
+<span class="normal">599</span>
+<span class="normal">600</span>
+<span class="normal">601</span>
+<span class="normal">602</span>
+<span class="normal">603</span>
+<span class="normal">604</span>
+<span class="normal">605</span>
+<span class="normal">606</span>
+<span class="normal">607</span>
+<span class="normal">608</span>
+<span class="normal">609</span>
+<span class="normal">610</span>
+<span class="normal">611</span>
+<span class="normal">612</span>
+<span class="normal">613</span>
+<span class="normal">614</span>
+<span class="normal">615</span>
+<span class="normal">616</span>
+<span class="normal">617</span>
+<span class="normal">618</span>
+<span class="normal">619</span>
+<span class="normal">620</span>
+<span class="normal">621</span>
+<span class="normal">622</span>
+<span class="normal">623</span>
+<span class="normal">624</span>
+<span class="normal">625</span>
+<span class="normal">626</span>
+<span class="normal">627</span>
+<span class="normal">628</span>
+<span class="normal">629</span>
+<span class="normal">630</span>
+<span class="normal">631</span>
+<span class="normal">632</span>
+<span class="normal">633</span>
+<span class="normal">634</span>
+<span class="normal">635</span>
+<span class="normal">636</span>
+<span class="normal">637</span>
+<span class="normal">638</span>
+<span class="normal">639</span>
+<span class="normal">640</span>
+<span class="normal">641</span>
+<span class="normal">642</span>
+<span class="normal">643</span>
+<span class="normal">644</span>
+<span class="normal">645</span>
+<span class="normal">646</span>
+<span class="normal">647</span>
+<span class="normal">648</span>
+<span class="normal">649</span>
+<span class="normal">650</span>
+<span class="normal">651</span>
+<span class="normal">652</span>
+<span class="normal">653</span>
+<span class="normal">654</span>
+<span class="normal">655</span>
+<span class="normal">656</span>
+<span class="normal">657</span>
+<span class="normal">658</span>
+<span class="normal">659</span>
+<span class="normal">660</span>
+<span class="normal">661</span>
+<span class="normal">662</span>
+<span class="normal">663</span>
+<span class="normal">664</span>
+<span class="normal">665</span>
+<span class="normal">666</span>
+<span class="normal">667</span>
+<span class="normal">668</span>
+<span class="normal">669</span>
+<span class="normal">670</span>
+<span class="normal">671</span>
+<span class="normal">672</span>
+<span class="normal">673</span>
+<span class="normal">674</span>
+<span class="normal">675</span>
+<span class="normal">676</span>
+<span class="normal">677</span>
+<span class="normal">678</span>
+<span class="normal">679</span>
+<span class="normal">680</span>
+<span class="normal">681</span>
+<span class="normal">682</span>
+<span class="normal">683</span>
+<span class="normal">684</span>
+<span class="normal">685</span>
+<span class="normal">686</span>
+<span class="normal">687</span>
+<span class="normal">688</span>
+<span class="normal">689</span>
+<span class="normal">690</span>
+<span class="normal">691</span>
+<span class="normal">692</span>
+<span class="normal">693</span>
+<span class="normal">694</span>
+<span class="normal">695</span>
+<span class="normal">696</span>
+<span class="normal">697</span>
+<span class="normal">698</span>
+<span class="normal">699</span>
+<span class="normal">700</span>
+<span class="normal">701</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">assess_integration_pair</span><span class="p">(</span>  <span class="c1"># noqa: C901, PLR0912, PLR0913, PLR0915 - explicit study ledger and readings</span>
     <span class="n">planned_replicates</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span>
     <span class="n">trials_a</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">IntegrationTrial</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span>
     <span class="n">trials_b</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">IntegrationTrial</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span>
@@ -27185,6 +28239,159 @@ retain a partial trailing record as evidence rather than silently rewriting it.<
 Unavailable stages are None. No confidence interval or adequacy is inferred.</p>
 
 
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration.ImportanceEvaluation.summary">summary</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="UnitIntegrationResult
+
+
+  
+      dataclass
+   (op_infer.integration.UnitIntegrationResult)" href="#op_infer.integration.UnitIntegrationResult">UnitIntegrationResult</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Complete planned-attempt result, including unavailable estimates and
+diagnostic-only ESS.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration.ImportanceEvaluation.sampling_scheme">sampling_scheme</span></code></td>
+            <td>
+                  <code><span title="op_infer.integration.SamplingScheme">SamplingScheme</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Caller-declared iid, randomized_qmc, deterministic or dependent
+bank construction. This declaration supplies no independence or
+confidence-interval guarantee.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration.ImportanceEvaluation.replicate_identity">replicate_identity</span></code></td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Caller identity of the complete evaluation or whole
+scramble, separate from individual node addresses.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration.ImportanceEvaluation.nodes">nodes</span></code></td>
+            <td>
+                  <code><span title="op_infer.integration.Points">Points</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Owned read-only float64 (count, dimension) copy in integration
+coordinates; persisted before callbacks when a fresh directory is supplied.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration.ImportanceEvaluation.target_log_values">target_log_values</span></code></td>
+            <td>
+                  <code><span title="op_infer.integration.Points">Points</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Owned read-only float64 (count,) target log values, including
+nonfinite values, or None when unavailable.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration.ImportanceEvaluation.component_log_densities">component_log_densities</span></code></td>
+            <td>
+                  <code><span title="tuple">tuple</span>[<span title="op_infer.integration.Points">Points</span>, ...]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Tuple of owned read-only float64 (count,) component
+density arrays for completed stages, in component order. It can be an empty
+or partial prefix after numerical refusal.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration.ImportanceEvaluation.mixture_log_density">mixture_log_density</span></code></td>
+            <td>
+                  <code><span title="op_infer.integration.Points">Points</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Owned read-only float64 (count,) whole-mixture log density,
+or None before that stage.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration.ImportanceEvaluation.log_weights">log_weights</span></code></td>
+            <td>
+                  <code><span title="op_infer.integration.Points">Points</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Owned read-only float64 (count,) raw target-minus-mixture log
+weights, including nonfinite outputs, or None before that stage.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration.ImportanceEvaluation.outcomes">outcomes</span></code></td>
+            <td>
+                  <code><span title="tuple">tuple</span>[<span title="str">str</span>, ...]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>One label per node: finite, zero, invalid or unresolved. Numerical
+refusal before weight construction leaves all nodes unresolved.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration.ImportanceEvaluation.evaluated_node_count">evaluated_node_count</span></code></td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Full node count if log weights were constructed, including
+invalid rows; otherwise zero. It is not a successful finite-weight count.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration.ImportanceEvaluation.unresolved_node_count">unresolved_node_count</span></code></td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Full node count when weight construction was unavailable;
+otherwise zero. Unresolved nodes are not likelihood zeros.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
 
 
 
@@ -27193,30 +28400,82 @@ Unavailable stages are None. No confidence interval or adequacy is inferred.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/op_infer/integration.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">293</span>
-<span class="normal">294</span>
-<span class="normal">295</span>
-<span class="normal">296</span>
-<span class="normal">297</span>
-<span class="normal">298</span>
-<span class="normal">299</span>
-<span class="normal">300</span>
-<span class="normal">301</span>
-<span class="normal">302</span>
-<span class="normal">303</span>
-<span class="normal">304</span>
-<span class="normal">305</span>
-<span class="normal">306</span>
-<span class="normal">307</span>
-<span class="normal">308</span>
-<span class="normal">309</span>
-<span class="normal">310</span>
-<span class="normal">311</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">353</span>
+<span class="normal">354</span>
+<span class="normal">355</span>
+<span class="normal">356</span>
+<span class="normal">357</span>
+<span class="normal">358</span>
+<span class="normal">359</span>
+<span class="normal">360</span>
+<span class="normal">361</span>
+<span class="normal">362</span>
+<span class="normal">363</span>
+<span class="normal">364</span>
+<span class="normal">365</span>
+<span class="normal">366</span>
+<span class="normal">367</span>
+<span class="normal">368</span>
+<span class="normal">369</span>
+<span class="normal">370</span>
+<span class="normal">371</span>
+<span class="normal">372</span>
+<span class="normal">373</span>
+<span class="normal">374</span>
+<span class="normal">375</span>
+<span class="normal">376</span>
+<span class="normal">377</span>
+<span class="normal">378</span>
+<span class="normal">379</span>
+<span class="normal">380</span>
+<span class="normal">381</span>
+<span class="normal">382</span>
+<span class="normal">383</span>
+<span class="normal">384</span>
+<span class="normal">385</span>
+<span class="normal">386</span>
+<span class="normal">387</span>
+<span class="normal">388</span>
+<span class="normal">389</span>
+<span class="normal">390</span>
+<span class="normal">391</span>
+<span class="normal">392</span>
+<span class="normal">393</span>
+<span class="normal">394</span>
+<span class="normal">395</span>
+<span class="normal">396</span>
+<span class="normal">397</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">ImportanceEvaluation</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Raw equal-weight evaluation; declared sampling does not certify independence.</span>
 
 <span class="sd">    Arrays are owned read-only copies, including partial/nonfinite outputs.</span>
 <span class="sd">    Unavailable stages are None. No confidence interval or adequacy is inferred.</span>
+
+<span class="sd">    Attributes:</span>
+<span class="sd">        summary: Complete planned-attempt result, including unavailable estimates and</span>
+<span class="sd">            diagnostic-only ESS.</span>
+<span class="sd">        sampling_scheme: Caller-declared iid, randomized_qmc, deterministic or dependent</span>
+<span class="sd">            bank construction. This declaration supplies no independence or</span>
+<span class="sd">            confidence-interval guarantee.</span>
+<span class="sd">        replicate_identity: Caller identity of the complete evaluation or whole</span>
+<span class="sd">            scramble, separate from individual node addresses.</span>
+<span class="sd">        nodes: Owned read-only float64 (count, dimension) copy in integration</span>
+<span class="sd">            coordinates; persisted before callbacks when a fresh directory is supplied.</span>
+<span class="sd">        target_log_values: Owned read-only float64 (count,) target log values, including</span>
+<span class="sd">            nonfinite values, or None when unavailable.</span>
+<span class="sd">        component_log_densities: Tuple of owned read-only float64 (count,) component</span>
+<span class="sd">            density arrays for completed stages, in component order. It can be an empty</span>
+<span class="sd">            or partial prefix after numerical refusal.</span>
+<span class="sd">        mixture_log_density: Owned read-only float64 (count,) whole-mixture log density,</span>
+<span class="sd">            or None before that stage.</span>
+<span class="sd">        log_weights: Owned read-only float64 (count,) raw target-minus-mixture log</span>
+<span class="sd">            weights, including nonfinite outputs, or None before that stage.</span>
+<span class="sd">        outcomes: One label per node: finite, zero, invalid or unresolved. Numerical</span>
+<span class="sd">            refusal before weight construction leaves all nodes unresolved.</span>
+<span class="sd">        evaluated_node_count: Full node count if log weights were constructed, including</span>
+<span class="sd">            invalid rows; otherwise zero. It is not a successful finite-weight count.</span>
+<span class="sd">        unresolved_node_count: Full node count when weight construction was unavailable;</span>
+<span class="sd">            otherwise zero. Unresolved nodes are not likelihood zeros.</span>
 <span class="sd">    """</span>
 
     <span class="n">summary</span><span class="p">:</span> <span class="n">UnitIntegrationResult</span>
@@ -27276,6 +28535,69 @@ Unavailable stages are None. No confidence interval or adequacy is inferred.</p>
         <p>Caller-qualified normalized sampler/density pair in integration coordinates.</p>
 
 
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration.ImportanceProposal.identity">identity</span></code></td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Nonempty caller-assigned component identity, unique within a mixture.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration.ImportanceProposal.sample">sample</span></code></td>
+            <td>
+                  <code><span title="collections.abc.Callable">Callable</span>[[<span title="numpy.random.Generator">Generator</span>, <span title="int">int</span>], <span title="op_infer.integration.Points">Points</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Caller-owned sampler taking a NumPy Generator and positive count;
+returns finite floating (count, dimension) nodes in integration coordinates.
+The evaluator does not call it when nodes are supplied.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration.ImportanceProposal.logpdf">logpdf</span></code></td>
+            <td>
+                  <code><span title="op_infer.integration.LogTarget">LogTarget</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Caller-owned normalized component log density; accepts (count,
+dimension) nodes and returns one real floating log density per node.
+Normalization, coordinate measure and support remain caller qualifications.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration.ImportanceProposal.mode_identity">mode_identity</span></code></td>
+            <td>
+                  <code><span title="str">str</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Optional caller-assigned local-mode identity; None declares no
+such identity and does not assert global mode coverage.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
 
 
 
@@ -27291,9 +28613,33 @@ Unavailable stages are None. No confidence interval or adequacy is inferred.</p>
 <span class="normal">34</span>
 <span class="normal">35</span>
 <span class="normal">36</span>
-<span class="normal">37</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="normal">37</span>
+<span class="normal">38</span>
+<span class="normal">39</span>
+<span class="normal">40</span>
+<span class="normal">41</span>
+<span class="normal">42</span>
+<span class="normal">43</span>
+<span class="normal">44</span>
+<span class="normal">45</span>
+<span class="normal">46</span>
+<span class="normal">47</span>
+<span class="normal">48</span>
+<span class="normal">49</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">ImportanceProposal</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Caller-qualified normalized sampler/density pair in integration coordinates."""</span>
+<span class="w">    </span><span class="sd">"""Caller-qualified normalized sampler/density pair in integration coordinates.</span>
+
+<span class="sd">    Attributes:</span>
+<span class="sd">        identity: Nonempty caller-assigned component identity, unique within a mixture.</span>
+<span class="sd">        sample: Caller-owned sampler taking a NumPy Generator and positive count;</span>
+<span class="sd">            returns finite floating (count, dimension) nodes in integration coordinates.</span>
+<span class="sd">            The evaluator does not call it when nodes are supplied.</span>
+<span class="sd">        logpdf: Caller-owned normalized component log density; accepts (count,</span>
+<span class="sd">            dimension) nodes and returns one real floating log density per node.</span>
+<span class="sd">            Normalization, coordinate measure and support remain caller qualifications.</span>
+<span class="sd">        mode_identity: Optional caller-assigned local-mode identity; None declares no</span>
+<span class="sd">            such identity and does not assert global mode coverage.</span>
+<span class="sd">    """</span>
 
     <span class="n">identity</span><span class="p">:</span> <span class="nb">str</span>
     <span class="n">sample</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">Generator</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span> <span class="n">Points</span><span class="p">]</span>
@@ -27351,8 +28697,8 @@ Unavailable stages are None. No confidence interval or adequacy is inferred.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/op_infer/integration.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">286</span>
-<span class="normal">287</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">NumericalIntegrationError</span><span class="p">(</span><span class="ne">Exception</span><span class="p">):</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">346</span>
+<span class="normal">347</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">NumericalIntegrationError</span><span class="p">(</span><span class="ne">Exception</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Explicit expected numerical refusal; ordinary programming faults propagate."""</span>
 </code></pre></div></td></tr></table></div>
               </details>
@@ -27383,6 +28729,285 @@ Unavailable stages are None. No confidence interval or adequacy is inferred.</p>
         <p>One planned attempt; an estimate and raw ESS never establish adequacy.</p>
 
 
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration.UnitIntegrationResult.status">status</span></code></td>
+            <td>
+                  <code><span title="typing.Literal">Literal</span>[&#39;estimated&#39;, &#39;unreadable&#39;, &#39;failed&#39;]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Estimated, unreadable or failed. Estimated means raw arithmetic yielded
+a usable log estimate, not adequate integration or finite variance.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration.UnitIntegrationResult.unit_id">unit_id</span></code></td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Caller identity of the integrated unit.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration.UnitIntegrationResult.parameter_id">parameter_id</span></code></td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Caller identity of the conditioning parameter point.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration.UnitIntegrationResult.attempt_id">attempt_id</span></code></td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Caller identity of this planned attempt, including unsuccessful
+attempts.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration.UnitIntegrationResult.draw_identity">draw_identity</span></code></td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Caller identity of the planned random or deterministic node bank.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration.UnitIntegrationResult.target_identity">target_identity</span></code></td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Caller identity of the target density, coordinate measure,
+support and included factors; metadata do not authenticate the target
+callback.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration.UnitIntegrationResult.proposal_identity">proposal_identity</span></code></td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Caller identity of the complete proposal construction,
+separate from component identities.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration.UnitIntegrationResult.defensive_component">defensive_component</span></code></td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Identity of the declared defensive component; its positive
+weight alone does not certify support.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration.UnitIntegrationResult.proposal_components">proposal_components</span></code></td>
+            <td>
+                  <code><span title="tuple">tuple</span>[<span title="str">str</span>, ...]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Ordered identities of all mixture components.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration.UnitIntegrationResult.proposal_weights">proposal_weights</span></code></td>
+            <td>
+                  <code><span title="tuple">tuple</span>[<span title="float">float</span>, ...]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Positive normalized component probabilities in component
+order. Raw weights use the whole-mixture density.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration.UnitIntegrationResult.mode_identities">mode_identities</span></code></td>
+            <td>
+                  <code><span title="tuple">tuple</span>[<span title="str">str</span> | None, ...]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Optional mode identity for each component, in component order.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration.UnitIntegrationResult.mode_search_identity">mode_search_identity</span></code></td>
+            <td>
+                  <code><span title="str">str</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Caller identity for a used mode search, or None when not
+used.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration.UnitIntegrationResult.mode_search_status">mode_search_status</span></code></td>
+            <td>
+                  <code><span title="typing.Literal">Literal</span>[&#39;not_used&#39;, &#39;succeeded&#39;, &#39;failed&#39;]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Not_used, succeeded or failed as declared by the caller;
+failed search yields a failed attempt without an estimate.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration.UnitIntegrationResult.draw_count">draw_count</span></code></td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Complete planned node count; supplied-node evaluation uses the
+number of supplied nodes.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration.UnitIntegrationResult.completed_draw_count">completed_draw_count</span></code></td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Number of nodes successfully supplied/generated, not the
+number with valid target weights. Supplied-node evaluation retains the full
+count even if a later callback refuses.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration.UnitIntegrationResult.draw_digest">draw_digest</span></code></td>
+            <td>
+                  <code><span title="str">str</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>SHA256 of node shape, float64/little-endian declaration and bytes,
+or None if a complete sampled bank was not available.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration.UnitIntegrationResult.log_estimate">log_estimate</span></code></td>
+            <td>
+                  <code><span title="float">float</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Log of the raw equal-weight importance mean, or None for
+unsuccessful/unreadable attempts. It is not a mean log weight or a smoothed
+evidence estimate.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration.UnitIntegrationResult.ess">ess</span></code></td>
+            <td>
+                  <code><span title="float">float</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Raw Kish weight ESS when available; zero for an all-zero unreadable bank
+and None for invalid/unavailable weights. It is descriptive and establishes
+no adequacy.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration.UnitIntegrationResult.finite_weight_count">finite_weight_count</span></code></td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Count of valid finite log weights when weight
+classification completed; zero if that stage was not reached.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration.UnitIntegrationResult.zero_weight_count">zero_weight_count</span></code></td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Count of valid negative-infinity log weights, representing
+exact zero weight; zero if classification was unavailable.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration.UnitIntegrationResult.invalid_weight_count">invalid_weight_count</span></code></td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Count of invalid weights/densities when classification
+completed. Invalid rows are retained and make the estimate unreadable; no
+finite-subset estimate replaces it.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.integration.UnitIntegrationResult.reason">reason</span></code></td>
+            <td>
+                  <code><span title="str">str</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Explanation for unreadable/failed status, or None for an estimated
+result. Unexpected programming faults propagate rather than becoming this
+result.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
 
 
 
@@ -27391,34 +29016,130 @@ Unavailable stages are None. No confidence interval or adequacy is inferred.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/op_infer/integration.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">40</span>
-<span class="normal">41</span>
-<span class="normal">42</span>
-<span class="normal">43</span>
-<span class="normal">44</span>
-<span class="normal">45</span>
-<span class="normal">46</span>
-<span class="normal">47</span>
-<span class="normal">48</span>
-<span class="normal">49</span>
-<span class="normal">50</span>
-<span class="normal">51</span>
-<span class="normal">52</span>
-<span class="normal">53</span>
-<span class="normal">54</span>
-<span class="normal">55</span>
-<span class="normal">56</span>
-<span class="normal">57</span>
-<span class="normal">58</span>
-<span class="normal">59</span>
-<span class="normal">60</span>
-<span class="normal">61</span>
-<span class="normal">62</span>
-<span class="normal">63</span>
-<span class="normal">64</span>
-<span class="normal">65</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 52</span>
+<span class="normal"> 53</span>
+<span class="normal"> 54</span>
+<span class="normal"> 55</span>
+<span class="normal"> 56</span>
+<span class="normal"> 57</span>
+<span class="normal"> 58</span>
+<span class="normal"> 59</span>
+<span class="normal"> 60</span>
+<span class="normal"> 61</span>
+<span class="normal"> 62</span>
+<span class="normal"> 63</span>
+<span class="normal"> 64</span>
+<span class="normal"> 65</span>
+<span class="normal"> 66</span>
+<span class="normal"> 67</span>
+<span class="normal"> 68</span>
+<span class="normal"> 69</span>
+<span class="normal"> 70</span>
+<span class="normal"> 71</span>
+<span class="normal"> 72</span>
+<span class="normal"> 73</span>
+<span class="normal"> 74</span>
+<span class="normal"> 75</span>
+<span class="normal"> 76</span>
+<span class="normal"> 77</span>
+<span class="normal"> 78</span>
+<span class="normal"> 79</span>
+<span class="normal"> 80</span>
+<span class="normal"> 81</span>
+<span class="normal"> 82</span>
+<span class="normal"> 83</span>
+<span class="normal"> 84</span>
+<span class="normal"> 85</span>
+<span class="normal"> 86</span>
+<span class="normal"> 87</span>
+<span class="normal"> 88</span>
+<span class="normal"> 89</span>
+<span class="normal"> 90</span>
+<span class="normal"> 91</span>
+<span class="normal"> 92</span>
+<span class="normal"> 93</span>
+<span class="normal"> 94</span>
+<span class="normal"> 95</span>
+<span class="normal"> 96</span>
+<span class="normal"> 97</span>
+<span class="normal"> 98</span>
+<span class="normal"> 99</span>
+<span class="normal">100</span>
+<span class="normal">101</span>
+<span class="normal">102</span>
+<span class="normal">103</span>
+<span class="normal">104</span>
+<span class="normal">105</span>
+<span class="normal">106</span>
+<span class="normal">107</span>
+<span class="normal">108</span>
+<span class="normal">109</span>
+<span class="normal">110</span>
+<span class="normal">111</span>
+<span class="normal">112</span>
+<span class="normal">113</span>
+<span class="normal">114</span>
+<span class="normal">115</span>
+<span class="normal">116</span>
+<span class="normal">117</span>
+<span class="normal">118</span>
+<span class="normal">119</span>
+<span class="normal">120</span>
+<span class="normal">121</span>
+<span class="normal">122</span>
+<span class="normal">123</span>
+<span class="normal">124</span>
+<span class="normal">125</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">UnitIntegrationResult</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""One planned attempt; an estimate and raw ESS never establish adequacy."""</span>
+<span class="w">    </span><span class="sd">"""One planned attempt; an estimate and raw ESS never establish adequacy.</span>
+
+<span class="sd">    Attributes:</span>
+<span class="sd">        status: Estimated, unreadable or failed. Estimated means raw arithmetic yielded</span>
+<span class="sd">            a usable log estimate, not adequate integration or finite variance.</span>
+<span class="sd">        unit_id: Caller identity of the integrated unit.</span>
+<span class="sd">        parameter_id: Caller identity of the conditioning parameter point.</span>
+<span class="sd">        attempt_id: Caller identity of this planned attempt, including unsuccessful</span>
+<span class="sd">            attempts.</span>
+<span class="sd">        draw_identity: Caller identity of the planned random or deterministic node bank.</span>
+<span class="sd">        target_identity: Caller identity of the target density, coordinate measure,</span>
+<span class="sd">            support and included factors; metadata do not authenticate the target</span>
+<span class="sd">            callback.</span>
+<span class="sd">        proposal_identity: Caller identity of the complete proposal construction,</span>
+<span class="sd">            separate from component identities.</span>
+<span class="sd">        defensive_component: Identity of the declared defensive component; its positive</span>
+<span class="sd">            weight alone does not certify support.</span>
+<span class="sd">        proposal_components: Ordered identities of all mixture components.</span>
+<span class="sd">        proposal_weights: Positive normalized component probabilities in component</span>
+<span class="sd">            order. Raw weights use the whole-mixture density.</span>
+<span class="sd">        mode_identities: Optional mode identity for each component, in component order.</span>
+<span class="sd">        mode_search_identity: Caller identity for a used mode search, or None when not</span>
+<span class="sd">            used.</span>
+<span class="sd">        mode_search_status: Not_used, succeeded or failed as declared by the caller;</span>
+<span class="sd">            failed search yields a failed attempt without an estimate.</span>
+<span class="sd">        draw_count: Complete planned node count; supplied-node evaluation uses the</span>
+<span class="sd">            number of supplied nodes.</span>
+<span class="sd">        completed_draw_count: Number of nodes successfully supplied/generated, not the</span>
+<span class="sd">            number with valid target weights. Supplied-node evaluation retains the full</span>
+<span class="sd">            count even if a later callback refuses.</span>
+<span class="sd">        draw_digest: SHA256 of node shape, float64/little-endian declaration and bytes,</span>
+<span class="sd">            or None if a complete sampled bank was not available.</span>
+<span class="sd">        log_estimate: Log of the raw equal-weight importance mean, or None for</span>
+<span class="sd">            unsuccessful/unreadable attempts. It is not a mean log weight or a smoothed</span>
+<span class="sd">            evidence estimate.</span>
+<span class="sd">        ess: Raw Kish weight ESS when available; zero for an all-zero unreadable bank</span>
+<span class="sd">            and None for invalid/unavailable weights. It is descriptive and establishes</span>
+<span class="sd">            no adequacy.</span>
+<span class="sd">        finite_weight_count: Count of valid finite log weights when weight</span>
+<span class="sd">            classification completed; zero if that stage was not reached.</span>
+<span class="sd">        zero_weight_count: Count of valid negative-infinity log weights, representing</span>
+<span class="sd">            exact zero weight; zero if classification was unavailable.</span>
+<span class="sd">        invalid_weight_count: Count of invalid weights/densities when classification</span>
+<span class="sd">            completed. Invalid rows are retained and make the estimate unreadable; no</span>
+<span class="sd">            finite-subset estimate replaces it.</span>
+<span class="sd">        reason: Explanation for unreadable/failed status, or None for an estimated</span>
+<span class="sd">            result. Unexpected programming faults propagate rather than becoming this</span>
+<span class="sd">            result.</span>
+<span class="sd">    """</span>
 
     <span class="n">status</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"estimated"</span><span class="p">,</span> <span class="s2">"unreadable"</span><span class="p">,</span> <span class="s2">"failed"</span><span class="p">]</span>
     <span class="n">unit_id</span><span class="p">:</span> <span class="nb">str</span>
@@ -27562,93 +29283,7 @@ retain nonfinite values, while JSON summaries contain finite numbers or null.</p
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/integration.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">426</span>
-<span class="normal">427</span>
-<span class="normal">428</span>
-<span class="normal">429</span>
-<span class="normal">430</span>
-<span class="normal">431</span>
-<span class="normal">432</span>
-<span class="normal">433</span>
-<span class="normal">434</span>
-<span class="normal">435</span>
-<span class="normal">436</span>
-<span class="normal">437</span>
-<span class="normal">438</span>
-<span class="normal">439</span>
-<span class="normal">440</span>
-<span class="normal">441</span>
-<span class="normal">442</span>
-<span class="normal">443</span>
-<span class="normal">444</span>
-<span class="normal">445</span>
-<span class="normal">446</span>
-<span class="normal">447</span>
-<span class="normal">448</span>
-<span class="normal">449</span>
-<span class="normal">450</span>
-<span class="normal">451</span>
-<span class="normal">452</span>
-<span class="normal">453</span>
-<span class="normal">454</span>
-<span class="normal">455</span>
-<span class="normal">456</span>
-<span class="normal">457</span>
-<span class="normal">458</span>
-<span class="normal">459</span>
-<span class="normal">460</span>
-<span class="normal">461</span>
-<span class="normal">462</span>
-<span class="normal">463</span>
-<span class="normal">464</span>
-<span class="normal">465</span>
-<span class="normal">466</span>
-<span class="normal">467</span>
-<span class="normal">468</span>
-<span class="normal">469</span>
-<span class="normal">470</span>
-<span class="normal">471</span>
-<span class="normal">472</span>
-<span class="normal">473</span>
-<span class="normal">474</span>
-<span class="normal">475</span>
-<span class="normal">476</span>
-<span class="normal">477</span>
-<span class="normal">478</span>
-<span class="normal">479</span>
-<span class="normal">480</span>
-<span class="normal">481</span>
-<span class="normal">482</span>
-<span class="normal">483</span>
-<span class="normal">484</span>
-<span class="normal">485</span>
-<span class="normal">486</span>
-<span class="normal">487</span>
-<span class="normal">488</span>
-<span class="normal">489</span>
-<span class="normal">490</span>
-<span class="normal">491</span>
-<span class="normal">492</span>
-<span class="normal">493</span>
-<span class="normal">494</span>
-<span class="normal">495</span>
-<span class="normal">496</span>
-<span class="normal">497</span>
-<span class="normal">498</span>
-<span class="normal">499</span>
-<span class="normal">500</span>
-<span class="normal">501</span>
-<span class="normal">502</span>
-<span class="normal">503</span>
-<span class="normal">504</span>
-<span class="normal">505</span>
-<span class="normal">506</span>
-<span class="normal">507</span>
-<span class="normal">508</span>
-<span class="normal">509</span>
-<span class="normal">510</span>
-<span class="normal">511</span>
-<span class="normal">512</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">512</span>
 <span class="normal">513</span>
 <span class="normal">514</span>
 <span class="normal">515</span>
@@ -27757,7 +29392,93 @@ retain nonfinite values, while JSON summaries contain finite numbers or null.</p
 <span class="normal">618</span>
 <span class="normal">619</span>
 <span class="normal">620</span>
-<span class="normal">621</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">evaluate_importance_nodes</span><span class="p">(</span>  <span class="c1"># noqa: C901, PLR0913, PLR0915 - ordered artifact lifecycle</span>
+<span class="normal">621</span>
+<span class="normal">622</span>
+<span class="normal">623</span>
+<span class="normal">624</span>
+<span class="normal">625</span>
+<span class="normal">626</span>
+<span class="normal">627</span>
+<span class="normal">628</span>
+<span class="normal">629</span>
+<span class="normal">630</span>
+<span class="normal">631</span>
+<span class="normal">632</span>
+<span class="normal">633</span>
+<span class="normal">634</span>
+<span class="normal">635</span>
+<span class="normal">636</span>
+<span class="normal">637</span>
+<span class="normal">638</span>
+<span class="normal">639</span>
+<span class="normal">640</span>
+<span class="normal">641</span>
+<span class="normal">642</span>
+<span class="normal">643</span>
+<span class="normal">644</span>
+<span class="normal">645</span>
+<span class="normal">646</span>
+<span class="normal">647</span>
+<span class="normal">648</span>
+<span class="normal">649</span>
+<span class="normal">650</span>
+<span class="normal">651</span>
+<span class="normal">652</span>
+<span class="normal">653</span>
+<span class="normal">654</span>
+<span class="normal">655</span>
+<span class="normal">656</span>
+<span class="normal">657</span>
+<span class="normal">658</span>
+<span class="normal">659</span>
+<span class="normal">660</span>
+<span class="normal">661</span>
+<span class="normal">662</span>
+<span class="normal">663</span>
+<span class="normal">664</span>
+<span class="normal">665</span>
+<span class="normal">666</span>
+<span class="normal">667</span>
+<span class="normal">668</span>
+<span class="normal">669</span>
+<span class="normal">670</span>
+<span class="normal">671</span>
+<span class="normal">672</span>
+<span class="normal">673</span>
+<span class="normal">674</span>
+<span class="normal">675</span>
+<span class="normal">676</span>
+<span class="normal">677</span>
+<span class="normal">678</span>
+<span class="normal">679</span>
+<span class="normal">680</span>
+<span class="normal">681</span>
+<span class="normal">682</span>
+<span class="normal">683</span>
+<span class="normal">684</span>
+<span class="normal">685</span>
+<span class="normal">686</span>
+<span class="normal">687</span>
+<span class="normal">688</span>
+<span class="normal">689</span>
+<span class="normal">690</span>
+<span class="normal">691</span>
+<span class="normal">692</span>
+<span class="normal">693</span>
+<span class="normal">694</span>
+<span class="normal">695</span>
+<span class="normal">696</span>
+<span class="normal">697</span>
+<span class="normal">698</span>
+<span class="normal">699</span>
+<span class="normal">700</span>
+<span class="normal">701</span>
+<span class="normal">702</span>
+<span class="normal">703</span>
+<span class="normal">704</span>
+<span class="normal">705</span>
+<span class="normal">706</span>
+<span class="normal">707</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">evaluate_importance_nodes</span><span class="p">(</span>  <span class="c1"># noqa: C901, PLR0913, PLR0915 - ordered artifact lifecycle</span>
     <span class="n">target</span><span class="p">:</span> <span class="n">LogTarget</span><span class="p">,</span>
     <span class="n">proposals</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">ImportanceProposal</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span>
     <span class="n">weights</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span>
@@ -28041,67 +29762,7 @@ weights. Unexpected exceptions propagate to the caller's attempt ledger.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/integration.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">144</span>
-<span class="normal">145</span>
-<span class="normal">146</span>
-<span class="normal">147</span>
-<span class="normal">148</span>
-<span class="normal">149</span>
-<span class="normal">150</span>
-<span class="normal">151</span>
-<span class="normal">152</span>
-<span class="normal">153</span>
-<span class="normal">154</span>
-<span class="normal">155</span>
-<span class="normal">156</span>
-<span class="normal">157</span>
-<span class="normal">158</span>
-<span class="normal">159</span>
-<span class="normal">160</span>
-<span class="normal">161</span>
-<span class="normal">162</span>
-<span class="normal">163</span>
-<span class="normal">164</span>
-<span class="normal">165</span>
-<span class="normal">166</span>
-<span class="normal">167</span>
-<span class="normal">168</span>
-<span class="normal">169</span>
-<span class="normal">170</span>
-<span class="normal">171</span>
-<span class="normal">172</span>
-<span class="normal">173</span>
-<span class="normal">174</span>
-<span class="normal">175</span>
-<span class="normal">176</span>
-<span class="normal">177</span>
-<span class="normal">178</span>
-<span class="normal">179</span>
-<span class="normal">180</span>
-<span class="normal">181</span>
-<span class="normal">182</span>
-<span class="normal">183</span>
-<span class="normal">184</span>
-<span class="normal">185</span>
-<span class="normal">186</span>
-<span class="normal">187</span>
-<span class="normal">188</span>
-<span class="normal">189</span>
-<span class="normal">190</span>
-<span class="normal">191</span>
-<span class="normal">192</span>
-<span class="normal">193</span>
-<span class="normal">194</span>
-<span class="normal">195</span>
-<span class="normal">196</span>
-<span class="normal">197</span>
-<span class="normal">198</span>
-<span class="normal">199</span>
-<span class="normal">200</span>
-<span class="normal">201</span>
-<span class="normal">202</span>
-<span class="normal">203</span>
-<span class="normal">204</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">204</span>
 <span class="normal">205</span>
 <span class="normal">206</span>
 <span class="normal">207</span>
@@ -28180,7 +29841,67 @@ weights. Unexpected exceptions propagate to the caller's attempt ledger.</p>
 <span class="normal">280</span>
 <span class="normal">281</span>
 <span class="normal">282</span>
-<span class="normal">283</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">integrate_unit_importance</span><span class="p">(</span>  <span class="c1"># noqa: PLR0913 - explicit target/attempt identities</span>
+<span class="normal">283</span>
+<span class="normal">284</span>
+<span class="normal">285</span>
+<span class="normal">286</span>
+<span class="normal">287</span>
+<span class="normal">288</span>
+<span class="normal">289</span>
+<span class="normal">290</span>
+<span class="normal">291</span>
+<span class="normal">292</span>
+<span class="normal">293</span>
+<span class="normal">294</span>
+<span class="normal">295</span>
+<span class="normal">296</span>
+<span class="normal">297</span>
+<span class="normal">298</span>
+<span class="normal">299</span>
+<span class="normal">300</span>
+<span class="normal">301</span>
+<span class="normal">302</span>
+<span class="normal">303</span>
+<span class="normal">304</span>
+<span class="normal">305</span>
+<span class="normal">306</span>
+<span class="normal">307</span>
+<span class="normal">308</span>
+<span class="normal">309</span>
+<span class="normal">310</span>
+<span class="normal">311</span>
+<span class="normal">312</span>
+<span class="normal">313</span>
+<span class="normal">314</span>
+<span class="normal">315</span>
+<span class="normal">316</span>
+<span class="normal">317</span>
+<span class="normal">318</span>
+<span class="normal">319</span>
+<span class="normal">320</span>
+<span class="normal">321</span>
+<span class="normal">322</span>
+<span class="normal">323</span>
+<span class="normal">324</span>
+<span class="normal">325</span>
+<span class="normal">326</span>
+<span class="normal">327</span>
+<span class="normal">328</span>
+<span class="normal">329</span>
+<span class="normal">330</span>
+<span class="normal">331</span>
+<span class="normal">332</span>
+<span class="normal">333</span>
+<span class="normal">334</span>
+<span class="normal">335</span>
+<span class="normal">336</span>
+<span class="normal">337</span>
+<span class="normal">338</span>
+<span class="normal">339</span>
+<span class="normal">340</span>
+<span class="normal">341</span>
+<span class="normal">342</span>
+<span class="normal">343</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">integrate_unit_importance</span><span class="p">(</span>  <span class="c1"># noqa: PLR0913 - explicit target/attempt identities</span>
     <span class="n">target</span><span class="p">:</span> <span class="n">LogTarget</span><span class="p">,</span>
     <span class="n">proposals</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">ImportanceProposal</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span>
     <span class="n">weights</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span>
