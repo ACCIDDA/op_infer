@@ -4,6 +4,8 @@
 
 ## [0.0.2] - 2026-12-12
 
+- Forward the documentation job's read-only Actions permission through the release caller so reusable-workflow validation can start nonpublishing preflights and release documentation.
+
 - Complete the core/provider record-field and operation contracts, repair public execution mappings, execute complete published guide blocks and guard source layouts, tutorial classifications and rendered content (#127).
 
 - Document all raw-importance and paired precision/cost record fields and check their rendered descriptions against source, preserving failure, denominator, ownership and uncertainty distinctions.
