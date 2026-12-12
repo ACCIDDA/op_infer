@@ -1,6 +1,7 @@
 """Supplied-node references and staged failure persistence."""
 
 import json
+import re
 import subprocess
 import sys
 from collections.abc import Callable
@@ -266,6 +267,14 @@ def test_example_retains_complete_arrays(tmp_path: Path) -> None:
         directory = tmp_path / "bank" / f"attempt-{index}"
         assert (directory / "result.json").exists()
         assert np.load(directory / "log-weights.npy").shape == (4,)
+    guide = (Path(__file__).parents[1] / "docs/unit-integration.md").read_text()
+    excerpts = re.findall(r"```json\n(.*?)```", guide, re.DOTALL)
+    assert len(excerpts) == 1
+    expected = json.loads(excerpts[0])
+    summary = json.loads((tmp_path / "bank/attempt-0/result.json").read_text())[
+        "summary"
+    ]
+    assert {name: summary[name] for name in expected} == expected
 
 
 @pytest.mark.parametrize(

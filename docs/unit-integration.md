@@ -159,6 +159,33 @@ for a retained common-node bounded-target control. The nodes are deterministic
 controls, so the example claims arithmetic equivalence and no Monte Carlo
 uncertainty or applied-model qualification.
 
+### Read the retained attempt
+
+The [raw evaluation record](api.md#op_infer.integration.ImportanceEvaluation)
+and [attempt summary](api.md#op_infer.integration.UnitIntegrationResult) document
+all fields, including owned raw stages and unavailable estimates. For the first
+attempt in the supplied-node example, selected fields of `result.json.summary`
+are:
+
+```json
+{
+  "status": "estimated",
+  "draw_count": 4,
+  "completed_draw_count": 4,
+  "finite_weight_count": 2,
+  "zero_weight_count": 2,
+  "invalid_weight_count": 0,
+  "ess": 2.0
+}
+```
+
+All four nodes remain in the mean; two have exact zero target weight. The raw
+ESS of two and the `estimated` status give no accuracy or mode-coverage verdict.
+The existing example test reads this excerpt and checks it against the actual
+saved attempt. The [paired assessment fields](api.md#op_infer.integration_study.PairedIntegrationAssessment)
+likewise distinguish planned rows, side-specific successes, retained pairs,
+unavailable intervals and complete versus observed cost.
+
 ## Frozen defensive mixtures
 
 `mixtures.FrozenImportanceMixture` binds ordered native proposal callbacks, exact

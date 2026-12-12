@@ -3,32 +3,32 @@
   "planned_policies": 16,
   "planned_evaluation_banks": 64,
   "estimated_evaluations": 64,
-  "campaign_seconds": 2.4575858630005314,
+  "campaign_seconds": 2.025530639999488,
   "cost_scope": "all setup/development/fitting/evaluation/persistence before this receipt; imports excluded",
   "shared_development_costs": [
     {
       "scenario": "normal",
       "status": "estimated",
-      "setup_seconds": 0.001978776000214566,
-      "development_seconds": 0.012613789000170073
+      "setup_seconds": 0.00198682500194991,
+      "development_seconds": 0.012124248998588882
     },
     {
       "scenario": "unequal",
       "status": "estimated",
-      "setup_seconds": 0.0024768070006757625,
-      "development_seconds": 0.012944333000632469
+      "setup_seconds": 0.0024474769961670972,
+      "development_seconds": 0.012427068999386393
     },
     {
       "scenario": "missed",
       "status": "estimated",
-      "setup_seconds": 0.0019129299998894567,
-      "development_seconds": 0.011801141999967513
+      "setup_seconds": 0.0019509329940774478,
+      "development_seconds": 0.011779455999203492
     },
     {
       "scenario": "heavy_tail",
       "status": "estimated",
-      "setup_seconds": 0.0019039890003114124,
-      "development_seconds": 0.011598386000514438
+      "setup_seconds": 0.002023827997618355,
+      "development_seconds": 0.012442278995877132
     }
   ]
 }

@@ -28,7 +28,18 @@ __all__ = [
 
 @dataclass(frozen=True)
 class CostLedger:
-    """Disjoint measured task-phase seconds; None means unmeasured, never zero."""
+    """Disjoint measured task-phase seconds; None means unmeasured, never zero.
+
+    Attributes:
+        fitting_seconds: Disjoint nonnegative finite task seconds spent
+            fitting/construction, or None when unmeasured.
+        setup_seconds: Disjoint nonnegative finite setup task seconds, or None when
+            unmeasured.
+        compilation_seconds: Disjoint nonnegative finite lowering/compilation task
+            seconds, or None when unmeasured.
+        evaluation_seconds: Disjoint nonnegative finite evaluation task seconds,
+            including unsuccessful work where charged, or None when unmeasured.
+    """
 
     fitting_seconds: float | None
     setup_seconds: float | None
@@ -54,7 +65,36 @@ class CostLedger:
 
 @dataclass(frozen=True)
 class IntegrationTrial:
-    """One planned complete evaluation or scramble, including unsuccessful attempts."""
+    """One planned complete evaluation or scramble, including unsuccessful attempts.
+
+    Attributes:
+        replicate_identity: Identity of one planned complete evaluation or whole
+            independent scramble, not a node-level replicate.
+        status: Estimated, failed, unreadable or not_run. Every planned identity still
+            needs a row on each side.
+        value: Finite usable declared estimand value only for estimated status; None for
+            every other status. Diagnostic fallback values cannot occupy this field.
+        sampling_scheme: Declared bank-construction scheme; assessment accepts
+            homogeneous iid, randomized_qmc or deterministic panels, not dependent
+            panels.
+        proposal_identity: Frozen proposal identity used by this side; all its planned
+            rows must agree.
+        development_identity: Frozen development-bank/construction identity used by this
+            side; all its planned rows must agree.
+        random_identity: Distinct complete-evaluation bank/address identity for each
+            estimated row on a side, or None if unavailable. Coupling across sides
+            follows pairing_kind.
+        node_digest: Optional physical-node digest; matching nonempty digests are
+            required for estimated physical_nodes pairs.
+        transform_identity: Optional base-address-to-node transformation identity; both
+            sides require it for estimated base_addresses pairs.
+        cost: Disjoint measured/unknown phase ledger, retained for failed and not-run
+            rows too; unknown is not zero.
+        receipt_identity: Caller identity of the retained attempt receipt and its
+            declared provenance.
+        reason: Nonempty explanation required for unsuccessful status; optional
+            explanatory text for estimated rows.
+    """
 
     replicate_identity: str
     status: Literal["estimated", "failed", "unreadable", "not_run"]
@@ -109,7 +149,23 @@ class IntegrationTrial:
 
 @dataclass(frozen=True)
 class PrecisionPanel:
-    """Descriptive ddof=1 spread under independent finite-variance replication."""
+    """Descriptive ddof=1 spread under independent finite-variance replication.
+
+    Attributes:
+        replicate_identities: Actual retained IDs for this side or paired successful
+            intersection; paired arithmetic failure retains all intersecting IDs rather
+            than dropping the offending pair.
+        mean: Mean of retained declared values or paired A-minus-B differences; None for
+            no successes or nonrepresentable arithmetic.
+        sample_sd: ddof=1 sample spread in the declared value units; None for fewer than
+            two values or nonrepresentable arithmetic. Deterministic spread is
+            descriptive.
+        estimated_mcse: sample_sd/sqrt(retained count), conditional on fixed proposals
+            and independent finite-variance complete evaluations. None for deterministic
+            or unavailable spread; zero empirical spread is no precision guarantee.
+        reason: Explanation of assumptions or unavailable arithmetic; it may be
+            populated even when summaries are available.
+    """
 
     replicate_identities: tuple[str, ...]
     mean: float | None
@@ -120,7 +176,20 @@ class PrecisionPanel:
 
 @dataclass(frozen=True)
 class CostSummary:
-    """All charged task seconds, distinct from whole-study wall time."""
+    """All charged task seconds, distinct from whole-study wall time.
+
+    Attributes:
+        complete_seconds: Sum of all charged one-time and planned-trial phase task
+            seconds only when every phase is measured and the sum is representable;
+            otherwise None.
+        observed_seconds: Representable subtotal of measured phase seconds, or None on
+            arithmetic failure. A zero subtotal with unmeasured phases is not zero
+            complete cost.
+        unmeasured_phases: Ordered one_time/phase or replicate/phase addresses whose
+            ledger entries were None, including failed/not-run work.
+        reason: Explanation for incomplete/nonrepresentable cost, or None when complete.
+            Summed task seconds are distinct from elapsed study wall time.
+    """
 
     complete_seconds: float | None
     observed_seconds: float | None
@@ -130,7 +199,71 @@ class CostSummary:
 
 @dataclass(frozen=True)
 class PairedIntegrationAssessment:
-    """Complete attempts and conditional summaries, with no precision pass/fail rule."""
+    """Complete attempts and conditional summaries, with no precision pass/fail rule.
+
+    Attributes:
+        planned_replicates: Complete nonempty ordered planned evaluation IDs shared by
+            both sides.
+        trials_a: One side-A row per planned ID in planned order, retaining unsuccessful
+            attempts and costs.
+        trials_b: One side-B row per planned ID in planned order, retaining unsuccessful
+            attempts and costs.
+        estimand: Caller-declared target quantity; no automatic check of its scientific
+            equivalence is performed.
+        value_kind: Integral, log_integral or reference_error interpretation of the
+            trial values. A mean of log estimates is not log evidence.
+        sampling_scheme: Homogeneous iid, randomized_qmc or deterministic panel
+            construction; RQMC replication is over whole independent scrambles.
+        pairing_kind: Physical_nodes, base_addresses or independent cross-side coupling
+            declaration, checked against completed row identities/digests.
+        independent_replication_identity: Required caller declaration of
+            complete-replicate independence for stochastic panels; optional for
+            deterministic panels. It is not an authenticated independence certificate.
+        precision_requirement: Caller-declared precision requirement identity/text; the
+            assessment does not automatically decide attainment.
+        cost_allocation_identity: Caller identity of the rule assigning shared and
+            disjoint costs; no automatic double-charge detection is supplied.
+        receipt_identity: Caller identity of the complete retained study receipt.
+        one_time_cost_a: Side-A construction/setup/compilation/evaluation phase ledger
+            charged once, separate from per-trial ledgers.
+        one_time_cost_b: Side-B one-time phase ledger; shared costs must follow the
+            declared allocation rule.
+        study_wall_seconds: Optional finite nonnegative elapsed wall seconds, distinct
+            from summed task seconds.
+        panel_a: Side-A summary using its own successful value IDs and
+            complete-evaluation spread.
+        panel_b: Side-B summary using its own successful value IDs, which may differ
+            from side A.
+        paired_panel: A-minus-B summary on the successful intersection, with no
+            automatic deletion of nonrepresentable paired differences.
+        status_counts_a: Estimated/failed/unreadable/not_run counts over all planned
+            side-A rows.
+        status_counts_b: Estimated/failed/unreadable/not_run counts over all planned
+            side-B rows.
+        cost_a: Cost summary including side-A one-time and all planned-trial costs, not
+            only successful pairs.
+        cost_b: Corresponding complete/subtotal/unknown cost summary for side B.
+        conditional_on_retained_pairs: True exactly when the successful pair count
+            differs from the planned count. Arithmetic failures are tracked separately
+            and do not silently reduce this count.
+        arithmetic_failed_pairs: IDs whose finite side values produced nonrepresentable
+            A-minus-B differences; any such failure suppresses the paired
+            summary/interval without dropping IDs.
+        interval: Native trade-study conditional paired mean-difference (lower, upper)
+            interval, or None when unavailable. No Monte Carlo interval is supplied for
+            deterministic panels.
+        interval_reason: Assumption/conditionality explanation when available, or the
+            reason an interval is absent; not an adequacy verdict.
+        method: Requested native bootstrap or t paired interval method.
+        confidence: Requested interval probability strictly between zero and one; not a
+            probability of application adequacy.
+        bootstrap_count: Declared bootstrap count, an integer at least two; retained
+            even when the t method is selected.
+        seed: Nonnegative integer native interval seed, independent of the caller-owned
+            evaluation bank construction.
+        runtime: Snapshot of module SHA256, Python and op-infer/NumPy/SciPy/trade-study
+            versions used by the assessment.
+    """
 
     planned_replicates: tuple[str, ...]
     trials_a: tuple[IntegrationTrial, ...]

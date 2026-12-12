@@ -29,7 +29,19 @@ __all__ = [
 
 @dataclass(frozen=True)
 class ImportanceProposal:
-    """Caller-qualified normalized sampler/density pair in integration coordinates."""
+    """Caller-qualified normalized sampler/density pair in integration coordinates.
+
+    Attributes:
+        identity: Nonempty caller-assigned component identity, unique within a mixture.
+        sample: Caller-owned sampler taking a NumPy Generator and positive count;
+            returns finite floating (count, dimension) nodes in integration coordinates.
+            The evaluator does not call it when nodes are supplied.
+        logpdf: Caller-owned normalized component log density; accepts (count,
+            dimension) nodes and returns one real floating log density per node.
+            Normalization, coordinate measure and support remain caller qualifications.
+        mode_identity: Optional caller-assigned local-mode identity; None declares no
+            such identity and does not assert global mode coverage.
+    """
 
     identity: str
     sample: Callable[[np.random.Generator, int], Points]
@@ -39,7 +51,55 @@ class ImportanceProposal:
 
 @dataclass(frozen=True)
 class UnitIntegrationResult:
-    """One planned attempt; an estimate and raw ESS never establish adequacy."""
+    """One planned attempt; an estimate and raw ESS never establish adequacy.
+
+    Attributes:
+        status: Estimated, unreadable or failed. Estimated means raw arithmetic yielded
+            a usable log estimate, not adequate integration or finite variance.
+        unit_id: Caller identity of the integrated unit.
+        parameter_id: Caller identity of the conditioning parameter point.
+        attempt_id: Caller identity of this planned attempt, including unsuccessful
+            attempts.
+        draw_identity: Caller identity of the planned random or deterministic node bank.
+        target_identity: Caller identity of the target density, coordinate measure,
+            support and included factors; metadata do not authenticate the target
+            callback.
+        proposal_identity: Caller identity of the complete proposal construction,
+            separate from component identities.
+        defensive_component: Identity of the declared defensive component; its positive
+            weight alone does not certify support.
+        proposal_components: Ordered identities of all mixture components.
+        proposal_weights: Positive normalized component probabilities in component
+            order. Raw weights use the whole-mixture density.
+        mode_identities: Optional mode identity for each component, in component order.
+        mode_search_identity: Caller identity for a used mode search, or None when not
+            used.
+        mode_search_status: Not_used, succeeded or failed as declared by the caller;
+            failed search yields a failed attempt without an estimate.
+        draw_count: Complete planned node count; supplied-node evaluation uses the
+            number of supplied nodes.
+        completed_draw_count: Number of nodes successfully supplied/generated, not the
+            number with valid target weights. Supplied-node evaluation retains the full
+            count even if a later callback refuses.
+        draw_digest: SHA256 of node shape, float64/little-endian declaration and bytes,
+            or None if a complete sampled bank was not available.
+        log_estimate: Log of the raw equal-weight importance mean, or None for
+            unsuccessful/unreadable attempts. It is not a mean log weight or a smoothed
+            evidence estimate.
+        ess: Raw Kish weight ESS when available; zero for an all-zero unreadable bank
+            and None for invalid/unavailable weights. It is descriptive and establishes
+            no adequacy.
+        finite_weight_count: Count of valid finite log weights when weight
+            classification completed; zero if that stage was not reached.
+        zero_weight_count: Count of valid negative-infinity log weights, representing
+            exact zero weight; zero if classification was unavailable.
+        invalid_weight_count: Count of invalid weights/densities when classification
+            completed. Invalid rows are retained and make the estimate unreadable; no
+            finite-subset estimate replaces it.
+        reason: Explanation for unreadable/failed status, or None for an estimated
+            result. Unexpected programming faults propagate rather than becoming this
+            result.
+    """
 
     status: Literal["estimated", "unreadable", "failed"]
     unit_id: str
@@ -296,6 +356,32 @@ class ImportanceEvaluation:
 
     Arrays are owned read-only copies, including partial/nonfinite outputs.
     Unavailable stages are None. No confidence interval or adequacy is inferred.
+
+    Attributes:
+        summary: Complete planned-attempt result, including unavailable estimates and
+            diagnostic-only ESS.
+        sampling_scheme: Caller-declared iid, randomized_qmc, deterministic or dependent
+            bank construction. This declaration supplies no independence or
+            confidence-interval guarantee.
+        replicate_identity: Caller identity of the complete evaluation or whole
+            scramble, separate from individual node addresses.
+        nodes: Owned read-only float64 (count, dimension) copy in integration
+            coordinates; persisted before callbacks when a fresh directory is supplied.
+        target_log_values: Owned read-only float64 (count,) target log values, including
+            nonfinite values, or None when unavailable.
+        component_log_densities: Tuple of owned read-only float64 (count,) component
+            density arrays for completed stages, in component order. It can be an empty
+            or partial prefix after numerical refusal.
+        mixture_log_density: Owned read-only float64 (count,) whole-mixture log density,
+            or None before that stage.
+        log_weights: Owned read-only float64 (count,) raw target-minus-mixture log
+            weights, including nonfinite outputs, or None before that stage.
+        outcomes: One label per node: finite, zero, invalid or unresolved. Numerical
+            refusal before weight construction leaves all nodes unresolved.
+        evaluated_node_count: Full node count if log weights were constructed, including
+            invalid rows; otherwise zero. It is not a successful finite-weight count.
+        unresolved_node_count: Full node count when weight construction was unavailable;
+            otherwise zero. Unresolved nodes are not likelihood zeros.
     """
 
     summary: UnitIntegrationResult
