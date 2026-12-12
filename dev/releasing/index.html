@@ -2050,10 +2050,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#zenodo-setup-before-the-first-release" class="md-nav__link">
+  <a href="#zenodo-linkage-and-archive-verification" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Zenodo setup before the first release
+        Zenodo linkage and archive verification
       
     </span>
   </a>
@@ -2954,10 +2954,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#zenodo-setup-before-the-first-release" class="md-nav__link">
+  <a href="#zenodo-linkage-and-archive-verification" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Zenodo setup before the first release
+        Zenodo linkage and archive verification
       
     </span>
   </a>
@@ -2982,12 +2982,12 @@
 
 
 <h1 id="releases-versioned-documentation-and-archiving">Releases, versioned documentation and archiving</h1>
-<p>The initial core and provider candidates are 0.0.1, with pre-alpha maturity.
+<p>Core and provider release metadata is 0.0.2, with pre-alpha maturity.
 Only implemented interfaces in the capability guide belong in the release
 claims. Reserved extras and placeholder modules remain planned work.</p>
 <p>The MIT <code>op-infer</code> core and GPL <code>flepimop2-op-infer</code> provider are separate
-release units. Their tags are <code>v0.0.1</code> and <code>flepimop2-op_infer-v0.0.1</code>.
-Publish the core first: the provider requires <code>op_infer[study]==0.0.1</code>.</p>
+release units. Their tags are <code>v0.0.2</code> and <code>flepimop2-op_infer-v0.0.2</code>.
+Publish the core first: the provider requires <code>op_infer[study]==0.0.2</code>.</p>
 <h2 id="github-source-release-without-pypi">GitHub source release without PyPI</h2>
 <p>A core GitHub release and its exact-tag documentation can precede PyPI. After
 review, all local gates, hosted CI and merge to authoritative main, dispatch:</p>
@@ -3058,8 +3058,8 @@ tree to Actions Pages. The first deployment creates that branch. Subsequent
 runs fetch it and refuse to overwrite an existing exact release version.
 The selector uses Mike's version metadata. Verify the root redirect, <code>dev</code>, the
 exact release URL and its alias before announcing a release.</p>
-<h2 id="zenodo-setup-before-the-first-release">Zenodo setup before the first release</h2>
-<p>Enable <code>ACCIDDA/op_infer</code> through the authorized maintainer's linked GitHub
+<h2 id="zenodo-linkage-and-archive-verification">Zenodo linkage and archive verification</h2>
+<p>For a new repository linkage, enable it through the authorized maintainer's linked GitHub
 account in <a href="https://help.zenodo.org/docs/vcs/enable-repository/">Zenodo's repository settings</a>.
 Sync organization access, enable this specific public repository and verify the
 active release webhook. A release workflow cannot create that account linkage.
