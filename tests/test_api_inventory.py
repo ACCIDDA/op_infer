@@ -81,6 +81,7 @@ def test_published_information_guide(capsys: CaptureFixture[str]) -> None:
     assert capsys.readouterr().out == "[[0.5, 0.0], [0.0, 0.5]]\n2 2\n"
     information = namespace["information"]
     assert isinstance(information, GaussianInformation)
+    assert isinstance(information.matrix, np.ndarray)
     np.testing.assert_array_equal(information.matrix, np.eye(2) / 2)
 
 
