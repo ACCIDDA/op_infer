@@ -14,7 +14,7 @@ import pytest
 
 from op_infer.geometry import GaussianInformation
 from scripts.api_surface import discover
-from scripts.check_api_reference import check_render, check_surface
+from scripts.check_api_reference import check_render, check_surface, check_workflows
 
 if TYPE_CHECKING:
     from _pytest.capture import CaptureFixture
@@ -149,3 +149,20 @@ def test_render_guard_rejects_missing_stale_and_private(
         f"Missing reference: op_infer.{module}.{record}.missing_method"
         in check_render(tmp_path, tmp_path / "site")
     )
+
+
+def test_missing_public_execution_mapping_fails(tmp_path: Path) -> None:
+    """A documented anchor cannot replace a missing actual consumer mapping."""
+    (tmp_path / "scripts").mkdir()
+    (tmp_path / "guide.md").write_text("Existing task guide")
+    row = {"import": "op_infer.example", "workflows": ["guide.md"], "executed_by": []}
+    manifest = tmp_path / "scripts/api_inventory.json"
+    manifest.write_text(json.dumps({"entries": [row]}))
+    assert check_workflows(tmp_path) == [
+        "Missing public example: op_infer.example (executed_by)"
+    ]
+    row["executed_by"] = ["missing-test.py"]
+    manifest.write_text(json.dumps({"entries": [row]}))
+    assert check_workflows(tmp_path) == [
+        "Missing public example: op_infer.example (executed_by)"
+    ]

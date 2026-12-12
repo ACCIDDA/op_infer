@@ -94,6 +94,9 @@ def main() -> None:
             )
         else:
             shutil.copytree(source / "tests", clean / "tests")
+            shutil.copyfile(
+                root / "docs/provider.md", clean / "tests/provider-guide.md"
+            )
             subprocess.run(
                 [
                     str(python),

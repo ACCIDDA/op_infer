@@ -1,0 +1,1018 @@
+{
+  "schema_version": 1,
+  "records": {
+    "op_infer.mixtures.ConstructionRecord": {
+      "fields": {
+        "identity": "Caller-assigned unique construction-attempt identity, including failed and excluded attempts.",
+        "proposal_identity": "Identity of the candidate proposal; absent for failed construction and required for retained or excluded candidates.",
+        "status": "retained, failed or excluded. Excluded candidates must not remain active mixture components.",
+        "reason": "Nonempty explanation required for failure or exclusion; optional for a retained construction.",
+        "normalization": "Caller-qualified normalization declaration required for a retained proposal; this text does not numerically verify normalization.",
+        "support": "Caller-qualified proposal-support declaration required for retention; search bounds do not truncate a Gaussian proposal."
+      },
+      "reference": "api-records/mixtures/index.html#constructionrecord"
+    },
+    "op_infer.mixtures.DevelopmentBinding": {
+      "fields": {
+        "identity": "Identity of the development bank, distinct from the fitting-operation identity.",
+        "fitting_identity": "Identity of the development-only fitting operation.",
+        "receipt_identity": "Caller-owned receipt binding the development operation; a declaration does not prove stream independence.",
+        "target_identity": "Identity of the target used to evaluate the original development bank.",
+        "original_proposal_identity": "Identity of the sampling proposal for the original bank; fitting does not relabel its sampling law.",
+        "draw_identity": "Declared identity of the original node bank.",
+        "draw_digest": "Digest retained by the original importance evaluation for its native nodes.",
+        "sampling_scheme": "Declared node-generation scheme, retained without treating dependent nodes as independent replicates.",
+        "replicate_identity": "Original evaluation replicate identity.",
+        "draw_count": "Original planned node count, including nodes that did not yield finite target contributions.",
+        "runtime": "Tuple of runtime name/value pairs, including module SHA-256, Python and distribution versions."
+      },
+      "reference": "api-records/mixtures/index.html#developmentbinding"
+    },
+    "op_infer.mixtures.FrozenImportanceMixture": {
+      "fields": {
+        "components": "Ordered tuple of normalized ImportanceProposal callbacks. Tuple ownership does not freeze callback closures.",
+        "weights": "Fixed normalized probabilities in component order; every probability must meet its declared positive floor.",
+        "floors": "Positive componentwise lower probability bounds, with matching length and sum at most one.",
+        "defensive_component": "Identity of the declared defensive component among components; support remains caller-qualified.",
+        "dimension": "Positive number of integration coordinates per node.",
+        "measure_identity": "Nonempty identity of the common integration coordinates and base measure.",
+        "constructions": "Complete tuple of uniquely identified retained, failed and excluded attempts; each active component must have exactly one retained construction.",
+        "development": "Optional original-bank fitting binding; absent for a mixture frozen without development fitting."
+      },
+      "reference": "api-records/mixtures/index.html#frozenimportancemixture"
+    },
+    "op_infer.mixtures.MixtureWeightFit": {
+      "fields": {
+        "status": "fitted, unreadable or failed. Only fitted outcomes supply a replacement mixture.",
+        "initial": "Original frozen mixture before development-only weight fitting.",
+        "binding": "Original development-bank and fitting-operation binding.",
+        "maxiter": "Prospectively fixed native optimizer iteration limit.",
+        "ftol": "Native objective convergence tolerance supplied to the optimizer.",
+        "mixture": "Replacement frozen mixture on successful fitting; absent on unreadable or failed fitting.",
+        "native_status": "Raw native optimizer status code when available; absent if fitting did not reach that stage.",
+        "native_message": "Native optimizer message when available.",
+        "iterations": "Native optimizer iteration count when available.",
+        "evaluations": "Native optimizer objective-evaluation count when available.",
+        "objective": "Final development cross-entropy objective when available; not an independent evaluation result.",
+        "reason": "Explanation of an unreadable or failed outcome, or optional successful-outcome context.",
+        "native_weights": "Raw native optimizer weights when available, retained even when rejected; no silent projection supplies an accepted fit."
+      },
+      "reference": "api-records/mixtures/index.html#mixtureweightfit"
+    },
+    "op_infer.laplace.LaplaceModeRecord": {
+      "fields": {
+        "attempt_id": "Caller-assigned identity of this search attempt.",
+        "plan_identity": "Digest identity of the immutable search plan written before callbacks.",
+        "status": "constructed or failed; successful optimization alone is insufficient for construction.",
+        "reason": "Retained construction or refusal explanation.",
+        "optimizer_success": "Native optimizer success flag when reached; otherwise absent.",
+        "iterations": "Native optimizer iteration count when available.",
+        "evaluations": "Native optimizer function-evaluation count when available.",
+        "gradient_norm": "Infinity norm of the full gradient of negative log target at the candidate, in declared coordinates, when available.",
+        "precision_min_eigenvalue": "Smallest eigenvalue of the checked negative-log-target Hessian when available; construction requires positive definiteness.",
+        "precision_condition": "Condition number of the checked precision matrix when available; construction requires the planned bound.",
+        "proposal_identity": "Identity of the constructed normalized full-space Gaussian; absent after refusal."
+      },
+      "reference": "api-records/laplace/index.html#laplacemoderecord"
+    },
+    "op_infer.laplace.LaplaceProposal": {
+      "fields": {
+        "record": "Retained search outcome, including refusal history.",
+        "proposal": "Normalized ImportanceProposal on all real integration coordinates when constructed; absent on failure. Finite search bounds do not truncate its support."
+      },
+      "reference": "api-records/laplace/index.html#laplaceproposal"
+    },
+    "op_infer.laplace.MultistartLaplace": {
+      "fields": {
+        "plan_identity": "Identity of the immutable ordered multistart plan.",
+        "attempts": "All completed LaplaceProposal attempts in start order, including constructed candidates later excluded as duplicates.",
+        "components": "Retained normalized proposal components after the declared distance-based exclusion rule.",
+        "constructions": "Complete construction history with retained, failed and excluded statuses for mixture assembly.",
+        "elapsed_seconds": "Per-attempt elapsed wall times in seconds, in attempt order, including failed and excluded attempts.",
+        "total_elapsed_seconds": "Total multistart construction wall time in seconds, including orchestration; not merely successful-component time."
+      },
+      "reference": "api-records/laplace/index.html#multistartlaplace"
+    },
+    "op_infer.proposal_geometry.MixtureGeometryFit": {
+      "fields": {
+        "status": "fitted, unreadable or failed; only fitted outcomes supply a replacement mixture.",
+        "mixture": "Frozen fitted mixture on success; absent for failed or unreadable outcomes.",
+        "binding": "Original development bank and fitting-operation identities; evaluation data are not a fitting bank.",
+        "objective": "Declared development objective: cross-entropy or log second moment, evaluated under the original bank sampling law.",
+        "initial_objective": "Objective at the initial geometry when available, in the recorded objective convention.",
+        "final_objective": "Accepted final objective when available; absent after unreadable or failed fitting, including a finite native result refused by bounds or floor checks.",
+        "log_objective_offset": "For log_second_moment, twice the maximum development target log value; add this offset to stored centred initial/final objectives to recover the uncentred log second moment. Zero for cross_entropy.",
+        "objective_calls": "Number of persisted objective evaluations, including failed evaluations recorded before refusal; the rejected call beyond the fixed work cap is not counted.",
+        "native_status": "Native optimizer status code when available.",
+        "reason": "Retained native outcome or refusal explanation.",
+        "elapsed_seconds": "Elapsed fitting wall time in seconds, including unsuccessful work.",
+        "gradient_calls": "Number of gradient callback evaluations, separate from objective calls.",
+        "derivative_method": "Declared derivative implementation used during fitting, such as analytic gradients."
+      },
+      "reference": "api-records/proposal_geometry/index.html#mixturegeometryfit"
+    },
+    "op_infer.priors.Normal": {
+      "fields": {
+        "family": "Fixed discriminator normal.",
+        "loc": "Finite Normal mean in parameter coordinates.",
+        "scale": "Positive Normal standard deviation, not variance."
+      },
+      "reference": "api-records/priors/index.html#normal"
+    },
+    "op_infer.priors.LogNormal": {
+      "fields": {
+        "family": "Fixed discriminator lognormal.",
+        "loc": "Mean of the underlying Normal logarithm.",
+        "scale": "Positive standard deviation of the underlying Normal logarithm."
+      },
+      "reference": "api-records/priors/index.html#lognormal"
+    },
+    "op_infer.priors.Uniform": {
+      "fields": {
+        "family": "Fixed discriminator uniform.",
+        "low": "Finite inclusive lower support endpoint.",
+        "high": "Finite exclusive upper support endpoint, strictly greater than low."
+      },
+      "reference": "api-records/priors/index.html#uniform"
+    },
+    "op_infer.priors.Gamma": {
+      "fields": {
+        "family": "Fixed discriminator gamma.",
+        "concentration": "Positive shape parameter; mean is concentration/rate.",
+        "rate": "Positive inverse-scale parameter, not the SciPy scale."
+      },
+      "reference": "api-records/priors/index.html#gamma"
+    },
+    "op_infer.priors.Beta": {
+      "fields": {
+        "family": "Fixed discriminator beta.",
+        "concentration1": "Positive first shape parameter; mean is concentration1/(concentration1+concentration0).",
+        "concentration0": "Positive second shape parameter on support [0,1]."
+      },
+      "reference": "api-records/priors/index.html#beta"
+    },
+    "op_infer.priors.PriorParameter": {
+      "fields": {
+        "name": "Unique named site using the declared identifier syntax.",
+        "distribution": "Immutable scalar distribution declaration for each independent coordinate.",
+        "shape": "Tuple of positive event-axis sizes; empty denotes a scalar. Every cell is iid; sample_shape supplies leading draw axes."
+      },
+      "reference": "api-records/priors/index.html#priorparameter"
+    },
+    "op_infer.priors.JointPrior": {
+      "fields": {
+        "parameters": "Nonempty ordered tuple of independent named declarations; names and order define the native site layout.",
+        "schema_version": "Integer serialization schema version, currently 1; distinct from the distribution version."
+      },
+      "reference": "api-records/priors/index.html#jointprior"
+    },
+    "op_infer.hierarchy.NormalHierarchy": {
+      "fields": {
+        "name": "Identifier prefix for location, log-scale and standard-Normal individual sites.",
+        "size": "Positive number of individual effects on the final decoded axis.",
+        "location": "Normal hyperprior on population location; logarithmic location for lognormal effects.",
+        "log_scale": "Normal hyperprior on the logarithm of population standard deviation.",
+        "family": "normal for an affine non-centred map or lognormal for its exponential; not a correlated hierarchy."
+      },
+      "reference": "api-records/hierarchy/index.html#normalhierarchy"
+    },
+    "op_infer.hierarchy.PopulationEstimate": {
+      "fields": {
+        "estimate": "Mean of the fixed one-dimensional iid binary indicator bank.",
+        "mcse": "Empirical sample standard deviation divided by square root of count; an estimated SE, not a guaranteed error bound.",
+        "count": "Total number of retained binary draws, at least two; no filtering or retry.",
+        "draws": "Caller-supplied artifact reference identifying population draws.",
+        "observable": "Artifact reference identifying the binary population observable.",
+        "error": "Monte Carlo ErrorComponent retaining controls and actual indicator evidence; zero empirical variance does not establish zero error."
+      },
+      "reference": "api-records/hierarchy/index.html#populationestimate"
+    },
+    "op_infer.observe.IIDObservation": {
+      "fields": {
+        "family": "One of the qualified iid observation families; parameters retain family-specific meaning.",
+        "scale": "Positive measurement SD for Normal or log-SD for LogNormal; not a variance.",
+        "concentration": "Positive NB2 dispersion k (variance mu plus mu squared divided by k), or beta-binomial concentration k (alpha=p times k, beta=(1-p) times k).",
+        "trials": "Nonnegative integer binomial or beta-binomial trial count.",
+        "sensitivity": "Probability of a positive Bernoulli measurement when the true state is positive.",
+        "specificity": "Probability of a negative Bernoulli measurement when the true state is negative.",
+        "offset": "Finite intercept of the affine latent-to-observation map.",
+        "slope": "Finite coefficient of that affine map; the mapped value has the selected family mean/probability/log-location interpretation.",
+        "lower_limit": "Optional finite Normal left-censoring limit; the limit scores probability mass rather than a density. Other families reject censoring.",
+        "upper_limit": "Optional finite Normal right-censoring limit, strictly above a supplied lower limit; absent means no upper censoring."
+      },
+      "reference": "api-records/observe/index.html#iidobservation"
+    },
+    "op_infer.observe.BinnedNormalObservation": {
+      "fields": {
+        "cutpoints": "Nonempty strictly increasing finite measurement-coordinate thresholds. K thresholds define integer codes 0 through K, left-closed/right-open interior intervals and infinite end tails.",
+        "scale": "Positive Normal measurement standard deviation.",
+        "offset": "Finite intercept of mean=offset+slope*latent.",
+        "slope": "Finite latent coefficient in the Normal measurement mean."
+      },
+      "reference": "api-records/observe/index.html#binnednormalobservation"
+    },
+    "op_infer.observe.AR1NormalObservation": {
+      "fields": {
+        "rho": "Fixed stationary lag-one residual correlation strictly between -1 and 1 on the equally spaced final-axis grid.",
+        "scale": "Positive marginal residual SD; innovation SD is scale*sqrt(1-rho\u00b2).",
+        "offset": "Finite intercept of the marginal/latent mean offset+slope*latent; conditional factors additionally include the previous observed residual over its original time gap.",
+        "slope": "Finite latent coefficient in mean=offset+slope*latent. Missing cells are marginalized over original time gaps."
+      },
+      "reference": "api-records/observe/index.html#ar1normalobservation"
+    },
+    "op_infer.simulation.ObservationChannel": {
+      "fields": {
+        "name": "Unique nonempty measurement-channel name used to address its observation-noise stream.",
+        "latent_output": "Name of a declared forward output consumed by this channel.",
+        "model": "ObservationModel implementing the declared sampling and scoring law; its reference enters pipeline identity."
+      },
+      "reference": "api-records/simulation/index.html#observationchannel"
+    },
+    "op_infer.simulation.SimulationResult": {
+      "fields": {
+        "parameters": "Borrowed mapping of native parameter arrays used by the forward.",
+        "latent": "Borrowed native outputs keyed by declared forward-output names.",
+        "measurements": "Native random measurements keyed by channel names, separate from latent values.",
+        "streams": "Addressed parameter, simulation and related random-stream declarations for this replicate.",
+        "pipeline": "ArtifactReference identifying ordered pipeline declarations and execution provenance; it is not a digest of these result arrays."
+      },
+      "reference": "api-records/simulation/index.html#simulationresult"
+    },
+    "op_infer.simulation.StatisticalModel": {
+      "fields": {
+        "forward": "Identified ForwardModel with parameter/output layout and provenance.",
+        "prior": "Ordered JointPrior whose identity and parameter order must match forward provenance.",
+        "channels": "Nonempty tuple of unique observation channels selecting declared latent outputs. Per-cell log probabilities need a caller-chosen unit/event reduction."
+      },
+      "reference": "api-records/simulation/index.html#statisticalmodel"
+    },
+    "op_infer.posterior.BackendVersion": {
+      "fields": {
+        "name": "Distribution/backend name used by the native operation.",
+        "version": "Installed version string retained for reproducibility; not an API compatibility guarantee."
+      },
+      "reference": "api-records/posterior/index.html#backendversion"
+    },
+    "op_infer.adapters.sbi.NpeSettings": {
+      "fields": {
+        "key": "Addressed training randomness; ensemble members require distinct effective seeds.",
+        "parameter_names": "Distinct nonempty names in the scalar parameter-vector order; no implicit bounded-coordinate transform.",
+        "n_max": "Positive maximum number of whole design units in the padded cohort.",
+        "feature_dim": "Positive feature count per present unit; a present unit cannot contain a partially NaN feature row.",
+        "latent_dim": "Positive dimension of the per-unit learned latent representation.",
+        "embedding_dim": "Positive dimension of the aggregated cohort embedding.",
+        "hidden_features": "Positive hidden-layer width used by the embedding and native density architecture.",
+        "num_transforms": "Positive number of native masked autoregressive transforms.",
+        "mask_probability": "Probability in [0,1] of training-time whole-unit masking, separate from within-unit missing observations.",
+        "batch_size": "Training batch size, at least two simulations.",
+        "validation_fraction": "Fraction strictly between zero and one reserved for native validation.",
+        "max_epochs": "Positive fixed maximum training epoch count.",
+        "stop_after_epochs": "Positive native validation early-stopping patience in epochs.",
+        "learning_rate": "Positive finite optimizer learning rate.",
+        "model": "Supported native density architecture discriminator, currently maf.",
+        "device": "cpu or an explicit cuda:index declaration. Availability and qualification must be verified; documentation does not certify GPU execution."
+      },
+      "reference": "api-records/adapters-sbi/index.html#npesettings"
+    },
+    "op_infer.adapters.sbi.NpeFit": {
+      "fields": {
+        "estimator": "Borrowed native trained density estimator; the frozen container does not make its weights immutable.",
+        "settings": "Exact architecture, training and device controls used by this fit.",
+        "provenance": "Fit-bound model, design, prior, code, settings and native runtime declarations; not a calibration verdict.",
+        "n_simulations": "Number of aligned simulations in the supplied training bank.",
+        "epochs": "Native completed training epoch count."
+      },
+      "reference": "api-records/adapters-sbi/index.html#npefit"
+    },
+    "op_infer.adapters.sbi.NpeEnsemble": {
+      "fields": {
+        "members": "Nonempty immutable tuple of equal-weight fits, sharing scientific provenance and settings except training key. These members are seeds, not MCMC chains."
+      },
+      "reference": "api-records/adapters-sbi/index.html#npeensemble"
+    },
+    "op_infer.adapters.arviz.DiagnosticValue": {
+      "fields": {
+        "method": "Named native method: rank R-hat, bulk ESS or tail ESS.",
+        "value": "Finite positive result when available; otherwise absent. Absolute ESS can exceed the draw count for antithetic samples.",
+        "status": "available, unavailable or undefined; no adequacy threshold is applied.",
+        "reason": "Absent for an available result; nonempty explanation otherwise."
+      },
+      "reference": "api-records/adapters-arviz/index.html#diagnosticvalue"
+    },
+    "op_infer.adapters.arviz.DiagnosticComponent": {
+      "fields": {
+        "index": "Tuple of event-coordinate positions in the original named event dimensions, empty for a scalar.",
+        "nonfinite_values": "Number of nonfinite input cells for this event component, or absent when host conversion is unavailable.",
+        "rank_rhat": "Native rank-normalized split/folded R-hat outcome.",
+        "bulk_ess": "Native absolute bulk effective sample size outcome.",
+        "tail_ess": "Native absolute tail effective sample size outcome at the fixed tail probabilities."
+      },
+      "reference": "api-records/adapters-arviz/index.html#diagnosticcomponent"
+    },
+    "op_infer.adapters.arviz.DiagnosticQuantity": {
+      "fields": {
+        "name": "Selected reported variable name.",
+        "dims": "Original named event dimensions, excluding chain/seed and draw axes.",
+        "source_dtype": "Declared native source dtype before host transfer.",
+        "host_dtype": "Original host-copy dtype, or absent if conversion failed.",
+        "content": "ArtifactReference hashing the original host copy before float64 calculation; absent after failed conversion.",
+        "components": "All event elements in coordinate order, including unavailable or undefined outcomes; no failed element is dropped."
+      },
+      "reference": "api-records/adapters-arviz/index.html#diagnosticquantity"
+    },
+    "op_infer.adapters.arviz.MCMCDiagnostics": {
+      "fields": {
+        "schema_version": "Integer diagnostic serialization schema, currently 1.",
+        "provenance": "Posterior scientific and execution provenance.",
+        "definition": "Caller reference defining reported or aligned transformations.",
+        "implementation_reference": "Content reference identifying the diagnostic implementation.",
+        "coordinates": "Original named coordinates, including the original sample and draw axes.",
+        "sample_axis": "chain or seed; retains their distinction rather than inventing independent chains.",
+        "backend_versions": "Exact installed backend names and versions.",
+        "quantities": "Nonempty distinct named quantities with every event component retained.",
+        "implementation": "Native implementation discriminator arviz_stats.base.array_stats.",
+        "diagnostic_dtype": "float64 diagnostic computation dtype, separate from source and host dtypes.",
+        "tail_probabilities": "Fixed tail ESS quantiles (0.05, 0.95).",
+        "relative_ess": "False: ESS values are absolute, not divided by draw count."
+      },
+      "reference": "api-records/adapters-arviz/index.html#mcmcdiagnostics"
+    },
+    "op_infer.adapters.psis.PSISContext": {
+      "fields": {
+        "unit_id": "Identity of the complete held-out independent unit or cluster.",
+        "training_ids": "Distinct nonempty complementary training-unit identities, excluding unit_id; completeness remains a caller declaration.",
+        "model": "ArtifactReference of the fitted model.",
+        "target": "Reference defining predictive observable, window and complete-unit likelihood factorization.",
+        "data_identity": "Identity of the complete dataset and its preprocessing.",
+        "execution": "Execution contract reference for this PSIS attempt.",
+        "posterior": "Identity of the assessed full-data posterior fit.",
+        "posterior_qualification": "Qualified evidence scoped to that exact full-data posterior; references do not authenticate external artifacts."
+      },
+      "reference": "api-records/adapters-psis/index.html#psiscontext"
+    },
+    "op_infer.adapters.psis.PSISAttempt": {
+      "fields": {
+        "context": "Complete unit, target, data and qualified full-posterior context.",
+        "log_likelihood": "Content reference for original complete-unit log likelihood inputs.",
+        "implementation": "Content reference identifying the native PSIS wrapper implementation.",
+        "controls": "Reference identifying prespecified PSIS controls.",
+        "backend_versions": "Exact installed native backend versions.",
+        "sample_shape": "Original (chain, draw) input shape: at least one chain, four draws per chain and 25 total draws; no samples are discarded.",
+        "n_nonfinite": "Count of nonfinite or nonrepresentable float64 likelihoods over all planned samples.",
+        "status": "usable, failed, nonfinite or undefined. Only usable supplies an accepted predictive score.",
+        "reason": "Nonempty failure explanation, absent for usable outcomes.",
+        "max_pareto_k": "Prespecified finite positive acceptance threshold strictly below one.",
+        "relative_efficiency": "Positive relative-efficiency control passed to the native kernel.",
+        "raw_log_predictive": "Plain-importance predictive diagnostic outcome; never a fallback usable score after failure.",
+        "smoothed_log_predictive": "Native smoothed predictive diagnostic outcome, retained independently of acceptance.",
+        "pareto_k": "Native tail diagnostic outcome; availability alone does not imply acceptance.",
+        "weights": "Content reference of normalized native weights when available, even if diagnostic only.",
+        "usable_log_predictive": "Finite smoothed log predictive score only after successful native checks; absent for every unsuccessful attempt."
+      },
+      "reference": "api-records/adapters-psis/index.html#psisattempt"
+    },
+    "op_infer.adapters.psis.PSISResult": {
+      "fields": {
+        "weights": "Owned read-only normalized float64 weights when computed; absent when unavailable and diagnostic only if record is unsuccessful.",
+        "record": "Complete immutable successful or unsuccessful attempt record; caller retains original inputs and returned arrays."
+      },
+      "reference": "api-records/adapters-psis/index.html#psisresult"
+    },
+    "op_infer.adapters.psis.PSISRefitRecovery": {
+      "fields": {
+        "original": "Original unsuccessful PSIS attempt retained without replacing its failure history.",
+        "refit": "Scored independent complementary-unit refit matching unit, training identities, model, target and dataset.",
+        "qualification": "Qualified evidence scoped to the actual refit artifact, distinct from the original full-data-fit qualification."
+      },
+      "reference": "api-records/adapters-psis/index.html#psisrefitrecovery"
+    },
+    "op_infer.adapters.sensitivity.SensitivityValue": {
+      "fields": {
+        "method": "Nonempty name identifying the native calculation.",
+        "status": "available or undefined; this is not an inference-adequacy decision.",
+        "value": "Finite result for available status, otherwise absent.",
+        "reason": "Nonempty explanation for undefined status, absent for available status."
+      },
+      "reference": "api-records/adapters-sensitivity/index.html#sensitivityvalue"
+    },
+    "op_infer.adapters.sensitivity.PowerSensitivityRecord": {
+      "fields": {
+        "quantity": "Content reference for the original selected quantity array.",
+        "log_component": "Content reference for the original log prior or log likelihood component array.",
+        "definition": "Caller reference identifying the component, coordinates and density base measure.",
+        "controls": "Reference binding the declared perturbation controls.",
+        "implementation": "Content reference identifying the native adapter implementation.",
+        "backend_versions": "Exact native backend names and versions.",
+        "sample_shape": "Original aligned (chain, draw) shape: at least one chain, four draws per chain and 25 total draws, without filtering.",
+        "quantity_dtype": "Original selected quantity array dtype.",
+        "log_component_dtype": "Original log component array dtype.",
+        "alphas": "Ordered perturbation powers (lower, upper), satisfying 0 < lower < 1 < upper.",
+        "relative_efficiency": "Positive relative-efficiency control for native smoothing.",
+        "sensitivity": "Native power-scaling sensitivity outcome; not a thresholded adequacy judgment.",
+        "lower_raw_tail": "Raw tail diagnostic at the lower perturbation.",
+        "upper_raw_tail": "Raw tail diagnostic at the upper perturbation.",
+        "lower_weights": "Content reference for actual retained lower-perturbation native weights, including undefined nonfinite or empty outcomes.",
+        "upper_weights": "Content reference for actual retained upper-perturbation native weights, including undefined nonfinite or empty outcomes."
+      },
+      "reference": "api-records/adapters-sensitivity/index.html#powersensitivityrecord"
+    },
+    "op_infer.adapters.sensitivity.PowerSensitivityResult": {
+      "fields": {
+        "lower_weights": "Owned read-only float64 native lower-perturbation smoothed weights. Undefined native outcomes can retain nonfinite or empty arrays; inspect record.sensitivity.status before use.",
+        "upper_weights": "Owned read-only float64 native upper-perturbation smoothed weights. Undefined native outcomes can retain nonfinite or empty arrays; inspect record.sensitivity.status before use.",
+        "record": "Content-bound diagnostic record; this helper does not refit or write input artifacts."
+      },
+      "reference": "api-records/adapters-sensitivity/index.html#powersensitivityresult"
+    },
+    "op_infer.loo.LOOUnit": {
+      "fields": {
+        "unit_id": "Unique complete independent unit or cluster identity.",
+        "data": "Caller-owned unit data passed to fit and scoring callbacks.",
+        "identity": "ArtifactReference binding the unit data declaration."
+      },
+      "reference": "api-records/loo/index.html#loounit"
+    },
+    "op_infer.loo.LOOFit": {
+      "fields": {
+        "posterior": "Caller-owned native fit consumed by the scoring callback.",
+        "adequate": "Explicit caller assessment controlling whether scoring may proceed; no automatic sampler certification.",
+        "artifact": "Reference to the retained fit artifact."
+      },
+      "reference": "api-records/loo/index.html#loofit"
+    },
+    "op_infer.loo.LOORecord": {
+      "fields": {
+        "unit_id": "Identity of this planned held-out unit.",
+        "training_ids": "Complete complementary training IDs in declared order, excluding the held-out unit.",
+        "model": "Model artifact identity.",
+        "target": "Predictive observable/window and scoring-definition identity.",
+        "data_identity": "Complete dataset identity used to bind cached and paired attempts.",
+        "execution": "Fit and scoring execution contract reference.",
+        "key": "Addressed fit random key.",
+        "score_key": "Separately addressed scoring random key.",
+        "status": "scored, inadequate, nonfinite or failed. Unsuccessful attempts have no usable score.",
+        "score": "Finite held-out log predictive score only for scored status; otherwise absent.",
+        "fit_artifact": "Retained fit reference when available; required for scored outcomes.",
+        "reason": "Optional explanation retaining inadequate, numerical or expected-failure history."
+      },
+      "reference": "api-records/loo/index.html#loorecord"
+    },
+    "op_infer.compare.UnitPredictiveScores": {
+      "fields": {
+        "values": "Borrowed one-dimensional ArrayLike of shape (n_units,), one caller-computed held-out log predictive density per declared independent unit/cluster; the frozen container does not copy mutable values.",
+        "unit_ids": "Unique IDs aligning the value vector across models; input order may differ.",
+        "target": "Common observable/window scoring target reference required for comparison.",
+        "unit_kind": "independent_unit or independent_cluster; the caller qualifies the independence assumption."
+      },
+      "reference": "api-records/compare/index.html#unitpredictivescores"
+    },
+    "op_infer.compare.PredictiveContrast": {
+      "fields": {
+        "outcome": "generator, alternative, indistinguishable or failed under the fixed reading rule.",
+        "mean_delta": "Mean paired generator-minus-alternative log score, or absent when comparison is unavailable.",
+        "se_delta": "Empirical standard error of paired unit differences, or absent when unavailable; no exact testing-level guarantee.",
+        "n_units": "Total declared paired unit count, with no nonfinite units discarded.",
+        "nonfinite_units": "Number of units having a nonfinite score on either side; any such unit makes this comparison unavailable.",
+        "reason": "Optional explanation of a failed or unavailable comparison."
+      },
+      "reference": "api-records/compare/index.html#predictivecontrast"
+    },
+    "op_infer.compare.ThreeValuedContrast": {
+      "fields": {
+        "reading": "separated, borderline, tied or not_assessable under the declared practical-floor and multiplicity rule.",
+        "favours": "Side with larger mean score for separated or borderline readings; otherwise absent.",
+        "mean_delta": "Mean generator-minus-alternative paired log score when assessable.",
+        "se_delta": "Empirical SE of paired differences when assessable.",
+        "n_units": "Total paired independent unit/cluster count.",
+        "nonfinite_units": "Count of units with nonfinite scores on either side; no finite-subset replacement.",
+        "tied_bound": "Fixed threshold max(floor,z_base*se_delta), or absent when not assessable.",
+        "separated_bound": "Fixed threshold max(floor,z_multiplicity*se_delta), or absent when not assessable.",
+        "audited": "Whether the caller supplied a stability-audit outcome, distinct from whether the contrast is separated.",
+        "reason": "Optional explanation of a non-assessable or stability-limited result."
+      },
+      "reference": "api-records/compare/index.html#threevaluedcontrast"
+    },
+    "op_infer.audit.AuditSample": {
+      "fields": {
+        "units": "Selected zero-based unit indices, sampled without replacement within each diagnostic stratum.",
+        "strata": "Stratum index for each selected unit, aligned with units.",
+        "sizes": "Full population sizes in stratum order.",
+        "taken": "Actual sample counts in each stratum, capped by its population size.",
+        "seed": "Random seed used for the stratified selection.",
+        "edges": "Ordered diagnostic thresholds defining strata."
+      },
+      "reference": "api-records/audit/index.html#auditsample"
+    },
+    "op_infer.audit.StabilityEstimate": {
+      "fields": {
+        "shift": "Estimated audit-minus-original difference of full totals, expanded over strata; NaN when insufficient.",
+        "shift_se": "Sampling SE of the expanded shift, including finite-population correction; NaN when insufficient.",
+        "mc_sd": "Conservative SD estimate for full-total Monte Carlo noise under independent audit/original errors and keys and independent per-unit errors; NaN when insufficient. Failure extrapolation assumes missing-at-random within each stratum.",
+        "n_failed": "Number of sampled units with nonfinite audit-minus-original differences, including subtraction overflow from individually finite scores.",
+        "n_sampled": "Total audited sample size before excluding unusable values from variance estimation.",
+        "insufficient": "True if a nonempty stratum lacks two usable audited units; the missing variance estimate cannot establish stability."
+      },
+      "reference": "api-records/audit/index.html#stabilityestimate"
+    },
+    "op_infer.coverage.CoverageRule": {
+      "fields": {
+        "name": "Identifier of an estimand/nominal-level criterion.",
+        "nominal": "Declared calibrated coverage probability strictly between zero and one.",
+        "lower": "Inclusive empirical-coverage lower bound in [0,1], no greater than nominal.",
+        "upper": "Inclusive empirical-coverage upper bound in [0,1], no smaller than nominal. Bounds are declared before the fixed replicate bank."
+      },
+      "reference": "api-records/coverage/index.html#coveragerule"
+    },
+    "op_infer.gates.Gate": {
+      "fields": {
+        "name": "Unique criterion name within the specification.",
+        "metric": "Separately named scalar input metric read by this criterion.",
+        "role": "adequacy controls readability; decision controls the substantive pass after adequacy.",
+        "lower": "Optional inclusive finite lower bound; at least one bound is required.",
+        "upper": "Optional inclusive finite upper bound, no smaller than lower. Missing/nonfinite metrics cannot pass."
+      },
+      "reference": "api-records/gates/index.html#gate"
+    },
+    "op_infer.gates.GateAmendment": {
+      "fields": {
+        "supersedes": "Artifact reference identifying the previous saved decision contract.",
+        "recorded_at": "Caller-supplied timezone-aware amendment timestamp; the library does not authenticate chronology.",
+        "reason": "Nonempty explanation for the prospective change.",
+        "seen_before_amendment": "Tuple of result-artifact references already seen; empty explicitly declares none were seen."
+      },
+      "reference": "api-records/gates/index.html#gateamendment"
+    },
+    "op_infer.gates.GateSet": {
+      "fields": {
+        "schema_version": "Integer gate specification serialization version, currently 1.",
+        "name": "Nonempty specification identifier.",
+        "stage": "Declared workflow stage for these criteria.",
+        "context": "Reference identifying estimator/design/prior or other decision context.",
+        "key": "Immutable addressed key passed to the seeded evaluator; the callback owns actual native RNG use.",
+        "gates": "Ordered nonempty criteria; saved before evaluation and checked again on load.",
+        "amendment": "Optional prospective revision disclosure retaining the superseded contract and already-seen evidence."
+      },
+      "reference": "api-records/gates/index.html#gateset"
+    },
+    "op_infer.gates.GateOutcome": {
+      "fields": {
+        "name": "Criterion name matching its position in the specification.",
+        "value": "Finite scalar metric read for this criterion, or absent when unavailable."
+      },
+      "reference": "api-records/gates/index.html#gateoutcome"
+    },
+    "op_infer.gates.GateRecord": {
+      "fields": {
+        "specification": "Saved immutable GateSet used for evaluation.",
+        "evidence": "Reference identifying the exact diagnostic inputs.",
+        "outcomes": "One retained scalar outcome per criterion in specification order, including unavailable and failed values."
+      },
+      "reference": "api-records/gates/index.html#gaterecord"
+    },
+    "op_infer.design.DesignObservation": {
+      "fields": {
+        "training": "Caller-owned fitting data projected from the generated cohort.",
+        "held_out": "Separate caller-owned scoring data for the same declared predictive target.",
+        "target": "Reference identifying the held-out observable/window and scoring definition."
+      },
+      "reference": "api-records/design/index.html#designobservation"
+    },
+    "op_infer.design.DesignDefinition": {
+      "fields": {
+        "observe": "Callback projecting a shared full cohort to separated training/held-out data.",
+        "cost": "Declared finite nonnegative design burden/cost in caller-chosen units; fitting/compilation cost needs separate accounting."
+      },
+      "reference": "api-records/design/index.html#designdefinition"
+    },
+    "op_infer.design.DesignGate": {
+      "fields": {
+        "design": "Name of the design whose estimator was assessed.",
+        "model": "Name of the fitted candidate model.",
+        "estimator": "Reference identifying the assessed estimator.",
+        "calibration": "Reference to retained calibration evidence.",
+        "label": "pass, fail or underpowered pass. Only pass satisfies the replicated study prerequisite."
+      },
+      "reference": "api-records/design/index.html#designgate"
+    },
+    "op_infer.design.DesignFit": {
+      "fields": {
+        "posterior": "Caller-owned reporting fit, potentially including joint latent draws.",
+        "estimator": "Identity of the actual reporting estimator.",
+        "adequate": "Explicit caller-supplied fit adequacy verdict required before scoring.",
+        "diagnostics": "Retained fit diagnostic mapping, separate from the posterior and scientific reading."
+      },
+      "reference": "api-records/design/index.html#designfit"
+    },
+    "op_infer.design.DesignReadingContext": {
+      "fields": {
+        "design": "Design name for this oriented paired reading.",
+        "generator": "Generating model name, defining the positive orientation.",
+        "alternative": "Compared candidate model name.",
+        "replicate_id": "Planned independent cohort address; not an individual observation count."
+      },
+      "reference": "api-records/design/index.html#designreadingcontext"
+    },
+    "op_infer.design.DesignReading": {
+      "fields": {
+        "outcome": "generator, alternative, indistinguishable or failed. Failed includes unresolved/borderline or unavailable audits; indistinguishable is not equivalence.",
+        "diagnostics": "Finite JSON diagnostics from the declared reader; native mean/SE/unit counts remain supplied by the study."
+      },
+      "reference": "api-records/design/index.html#designreading"
+    },
+    "op_infer.design.DesignReadingPolicy": {
+      "fields": {
+        "reference": "Artifact reference identifying the declared reading callback; does not authenticate the callable or certify its statistical adequacy.",
+        "read": "Callback receiving separate copied read-only NumPy score vectors aligned to the left unit IDs, fresh detached finite JSON settings and the paired context. Callable identity/statistical adequacy remain caller-qualified."
+      },
+      "reference": "api-records/design/index.html#designreadingpolicy"
+    },
+    "op_infer.design.DesignStudy": {
+      "fields": {
+        "models": "Prespecified candidate/generating model names.",
+        "designs": "Named DesignDefinition mapping, applied to the same generated cohort for common random numbers.",
+        "generate": "Callback taking model name and separate parameter/simulation keys to generate one independent cohort.",
+        "fit": "Callback fitting a candidate model/design to training data with its addressed key.",
+        "score": "Callback returning complete-unit predictive scores for the held-out target with a separate key.",
+        "gates": "Complete design/model calibration prerequisite mapping.",
+        "provenance": "Scientific and execution identity binding this study and resume contract.",
+        "threshold_se": "Positive fixed SE multiplier for the default paired reading, not an exact testing-level guarantee.",
+        "reading_policy": "Optional provenance-bound custom reader with frozen finite JSON settings; absent selects the native reading."
+      },
+      "reference": "api-records/design/index.html#designstudy"
+    },
+    "op_infer.design.DesignConfusion": {
+      "fields": {
+        "design": "Design name summarized by this table.",
+        "rows": "Generating-model labels in row order.",
+        "columns": "Verdict labels in column order: favor:model labels, then indistinguishable and failed.",
+        "counts": "Integer matrix indexed by generating-model row and verdict column over all planned cohorts; missing records enter failed.",
+        "intervals": "Matching matrix of trade-study Wilson proportion intervals at confidence.",
+        "planned": "Planned cohort count per generating-model row; every count row sums to this value.",
+        "confidence": "Per-cell interval confidence, adjusted when requested.",
+        "family_confidence": "Requested within-row family confidence before adjustment.",
+        "adjustment": "bonferroni or absent; Bonferroni confidence is 1-(1-family_confidence)/number_of_columns."
+      },
+      "reference": "api-records/design/index.html#designconfusion"
+    },
+    "op_infer.ensemble_calibration.MemberRecords": {
+      "fields": {
+        "truth": "Truth vector of shape (R,) over independent replicates.",
+        "member_mean": "Per-member posterior means of shape (M,R).",
+        "member_sd": "Per-member posterior SDs of shape (M,R); may be zero for atomic estimands.",
+        "member_pit": "Per-member PITs in [0,1], shape (M,R), randomized when atoms is true.",
+        "mixture_mean": "Equal-weight mixture means of shape (R,).",
+        "mixture_sd": "Mixture posterior SDs of shape (R,), including between-member variation.",
+        "mixture_pit": "Mixture PITs in [0,1], shape (R,), distinct from a pooled member pass verdict.",
+        "atoms": "Whether the estimand has atoms; standardized-error quantities are undefined for that case."
+      },
+      "reference": "api-records/ensemble_calibration/index.html#memberrecords"
+    },
+    "op_infer.masked_sbc.MaskedUnit": {
+      "fields": {
+        "name": "Ordered unit name on the observation first axis.",
+        "stratum": "Declared sampling stratum for this unit."
+      },
+      "reference": "api-records/masked_sbc/index.html#maskedunit"
+    },
+    "op_infer.masked_sbc.MaskedSBCPlan": {
+      "fields": {
+        "units": "Complete ordered tuple of named units declared before shards.",
+        "replicate_ids": "Complete fixed bank of unique planned replicate addresses.",
+        "seed": "Nonnegative addressed RNG seed below 2**128.",
+        "stratum": "Optional restriction to eligible observed units in one stratum; modulo allocation is shard-order independent but arbitrary ID subsets need not balance units."
+      },
+      "reference": "api-records/masked_sbc/index.html#maskedsbcplan"
+    },
+    "op_infer.masked_sbc.MaskedSBCExecution": {
+      "fields": {
+        "contract": "Independently retainable full-bank artifact reference.",
+        "requested": "Number of replicate IDs requested in this invocation, including unsuccessful attempts.",
+        "written": "Number of new replicate records written by this invocation.",
+        "resumed": "Number of matching existing replicate records reused without recomputation.",
+        "failed": "Number of unsuccessful requested replicate outcomes, retained in planned denominators rather than dropped."
+      },
+      "reference": "api-records/masked_sbc/index.html#maskedsbcexecution"
+    },
+    "op_infer.sbc.SBCEstimand": {
+      "fields": {
+        "value": "Callback mapping parameter truth or posterior arrays to one scalar estimand or one value per draw.",
+        "prior_sd": "Finite positive caller-supplied prior SD in the same estimand units for contraction reporting.",
+        "atoms": "Whether randomized tie/atom handling is required for ranks."
+      },
+      "reference": "api-records/sbc/index.html#sbcestimand"
+    },
+    "op_infer.sbc.SBCDataQuantity": {
+      "fields": {
+        "value": "Callback evaluated at truth and posterior parameters on the exact same simulated dataset; caller owns masks and likelihood factorization.",
+        "atoms": "Whether data-dependent quantity ranks require randomized atom handling. No fixed prior-SD contraction is manufactured."
+      },
+      "reference": "api-records/sbc/index.html#sbcdataquantity"
+    },
+    "op_infer.sbc.SBCFit": {
+      "fields": {
+        "draws": "Caller-owned mapping of scalar parameter-variable arrays of shape (S,), sharing one posterior draw dimension; the record does not freeze array buffers.",
+        "diagnostics": "Retained per-fit diagnostic mapping.",
+        "kind": "independent or mcmc; seed members are not implicitly independent MCMC draws.",
+        "effective_sample_size": "Finite supplied ESS required for MCMC bookkeeping, otherwise optional. Evenly spaced selection up to floor(ESS) does not prove independence.",
+        "adequate": "Explicit adequacy verdict required for MCMC fits; the runner does not qualify the diagnostic itself."
+      },
+      "reference": "api-records/sbc/index.html#sbcfit"
+    },
+    "op_infer.sbc.SBCExecution": {
+      "fields": {
+        "requested": "Number of replicate IDs requested in this invocation, including unsuccessful attempts.",
+        "written": "Number of new replicate records written by this invocation.",
+        "resumed": "Number of matching existing replicate records reused without recomputation.",
+        "failed": "Number of unsuccessful requested replicate outcomes, retained in planned denominators rather than dropped."
+      },
+      "reference": "api-records/sbc/index.html#sbcexecution"
+    },
+    "op_infer.stress.StressSpec": {
+      "fields": {
+        "name": "Portable perturbation identifier, distinct from its control run.",
+        "description": "Caller explanation of the generator perturbation; included in immutable run identity.",
+        "settings": "JSON-serializable plain-Python generator settings; record() returns a dict copy but does not deep-freeze nested callback state."
+      },
+      "reference": "api-records/stress/index.html#stressspec"
+    },
+    "op_infer.reporting.DirectionalRecord": {
+      "fields": {
+        "trial_id": "Unique planned independent replicate identity.",
+        "truth": "Finite known truth, including zero-valued null cases.",
+        "estimate": "Finite successful estimate, or absent after failure. Selected estimates must assert a nonzero direction.",
+        "selected": "Prespecified successful selection decision, or absent after failure; failed selection remains unknown in denominators.",
+        "status": "succeeded or failed; failed attempts retain truth but cannot supply an estimate or selection decision."
+      },
+      "reference": "api-records/reporting/index.html#directionalrecord"
+    },
+    "op_infer.reporting.ECDFBand": {
+      "fields": {
+        "n": "Number of independent input ranks/PIT values.",
+        "confidence": "Requested simultaneous envelope confidence for one estimand on the declared grid.",
+        "support_size": "Number of equally likely discrete ranks when declared; absent uses a continuous Uniform(0,1) null.",
+        "grid": "Fixed evaluation grid selected before inspecting values.",
+        "null_cdf": "Declared null CDF evaluated at grid positions.",
+        "difference": "Observed ECDF minus null CDF at each grid position.",
+        "lower": "Simulated simultaneous lower difference envelope on the same grid.",
+        "upper": "Simulated simultaneous upper difference envelope on the same grid.",
+        "pointwise_probability": "Simulated calibrated pointwise interval probability underlying the simultaneous envelope.",
+        "simulations": "Number of native calibration simulations; simulation uncertainty remains.",
+        "key_json": "Serialized addressed random key for envelope calibration.",
+        "method": "Versioned simulated-binomial-envelope method identifier; not a replacement for adjusted testing across estimands."
+      },
+      "reference": "api-records/reporting/index.html#ecdfband"
+    },
+    "op_infer.readings.MetricEstimate": {
+      "fields": {
+        "quantity": "Consumer-defined estimand/quantity name.",
+        "metric": "Named scalar metric for that quantity.",
+        "method": "Reference identifying formula, assumptions, interval family/level and clipping/options.",
+        "n_usable": "Complete usable cohort size; zero forbids any point or interval value.",
+        "point": "Finite metric estimate or absent when unavailable.",
+        "lower": "Optional finite lower interval endpoint; both endpoints must be present together.",
+        "upper": "Optional finite upper endpoint no smaller than lower.",
+        "schema_version": "Integer inherited typed serialization schema version, currently 1."
+      },
+      "reference": "api-records/readings/index.html#metricestimate"
+    },
+    "op_infer.readings.CalibrationRule": {
+      "fields": {
+        "name": "Unique criterion identifier within the policy.",
+        "quantity": "Quantity to which this criterion applies.",
+        "metric": "Named metric selected from evidence.",
+        "method": "Expected metric-method reference; must match evidence.",
+        "lower": "Optional inclusive finite acceptable lower bound; at least one bound is required.",
+        "upper": "Optional inclusive finite acceptable upper bound, no smaller than lower.",
+        "view": "band uses point in the point panel and interval overlap in the interval panel; point/lower/upper always select that fixed metric value.",
+        "applies_to": "Nonempty unique tuple of point and/or interval reading names; both panels must cover the same quantity set.",
+        "schema_version": "Integer inherited typed serialization schema version, currently 1."
+      },
+      "reference": "api-records/readings/index.html#calibrationrule"
+    },
+    "op_infer.readings.ReplicateFailure": {
+      "fields": {
+        "replicate": "Planned replicate identity retained as unsuccessful.",
+        "reason": "Nonempty failure explanation.",
+        "evidence": "Diagnostic artifact reference for the unsuccessful attempt.",
+        "schema_version": "Integer inherited typed serialization schema version, currently 1."
+      },
+      "reference": "api-records/readings/index.html#replicatefailure"
+    },
+    "op_infer.readings.CalibrationEvidence": {
+      "fields": {
+        "context": "Scientific and estimator/design context reference, matching policy.",
+        "source": "Reference to the exact retained source bank.",
+        "usable": "Unique usable replicate identities; combined with failures must cover the complete planned bank.",
+        "failures": "Distinct failed replicate records, disjoint from usable identities.",
+        "metrics": "Unique quantity/metric estimates all calculated on the same complete usable cohort; producer owns correctness and independence.",
+        "schema_version": "Integer inherited typed serialization schema version, currently 1."
+      },
+      "reference": "api-records/readings/index.html#calibrationevidence"
+    },
+    "op_infer.readings.CalibrationPolicy": {
+      "fields": {
+        "name": "Nonempty registered policy identifier.",
+        "context": "Expected scientific and estimator/design context reference.",
+        "governing": "Prespecified point or interval panel controlling the reported conclusion.",
+        "rationale": "Nonempty explanation for the governing choice.",
+        "replicate_ids": "Complete fixed nonempty bank of unique planned replicate identities.",
+        "minimum_usable": "Positive usable-replicate floor, at most planned bank size; falling below it prevents a pass.",
+        "max_failure_fraction": "Allowed failed-replicate fraction in [0,1] over the complete planned bank.",
+        "max_failed_quantities": "Allowed count of distinct failed quantities, not individual failed criteria.",
+        "must_pass": "Distinct declared quantities that must pass regardless of failure allowance.",
+        "rules": "Nonempty unique named rules covering the same quantities in both panels and one method per named metric.",
+        "amendment": "Optional prospective amendment disclosure; local registration alone cannot authenticate chronology.",
+        "schema_version": "Integer inherited typed serialization schema version, currently 1."
+      },
+      "reference": "api-records/readings/index.html#calibrationpolicy"
+    },
+    "op_infer.readings.RuleOutcome": {
+      "fields": {
+        "rule": "Criterion identifier.",
+        "lower": "Actual finite lower input read by the rule, or absent if unavailable; equals upper for every fixed scalar view (point, lower or upper).",
+        "upper": "Actual finite upper input read by the rule, or absent if unavailable.",
+        "status": "pass, fail or unavailable; interval-band pass means overlap with acceptable bounds, not equivalence.",
+        "schema_version": "Integer inherited typed serialization schema version, currently 1."
+      },
+      "reference": "api-records/readings/index.html#ruleoutcome"
+    },
+    "op_infer.readings.Reading": {
+      "fields": {
+        "name": "point or interval alternative panel.",
+        "state": "pass, fail or insufficient_evidence after replicate/failure floors and rule accounting.",
+        "reasons": "Retained adequacy or reading explanations.",
+        "failed_quantities": "Distinct quantities with failed criteria, used for the quantity-level failure budget.",
+        "outcomes": "All applicable criterion inputs and verdicts, including unavailable evidence.",
+        "schema_version": "Integer inherited typed serialization schema version, currently 1."
+      },
+      "reference": "api-records/readings/index.html#reading"
+    },
+    "op_infer.readings.CalibrationRecord": {
+      "fields": {
+        "policy": "Complete saved criteria and governing-panel choice.",
+        "evidence": "Complete matching bank identities, failures and metric estimates; panels are derived on load, not mutable stored verdicts.",
+        "schema_version": "Integer inherited typed serialization schema version, currently 1."
+      },
+      "reference": "api-records/readings/index.html#calibrationrecord"
+    },
+    "flepimop2.process.op_infer.SBCWorkflow": {
+      "fields": {
+        "prior_sampler": "Callback drawing one named parameter mapping from its addressed RandomKey.",
+        "simulator": "Callback generating measurements from the supplied parameters on the separate simulation key.",
+        "estimator": "Callback returning SBCFit from simulated data and its addressed fitting key.",
+        "estimands": "Named scalar SBCEstimand callbacks and prior-SD/atom declarations.",
+        "observed": "Caller-owned observed-data array defining the SBC data layout.",
+        "provenance": "Exact scientific and execution declarations for this workflow; factory owns system/engine bindings.",
+        "mask": "Optional true-is-observed mask aligned with observed data; absent delegates to run_sbc, which derives the mask from finite observed cells."
+      },
+      "reference": "provider/index.html#sbcworkflow"
+    },
+    "flepimop2.process.op_infer.InferProcess": {
+      "fields": {
+        "operation": "sbc, design or calibrate; selects core runner delegation or complete-bank reporting.",
+        "directory": "Replicate-artifact directory with immutable core resume contract.",
+        "replicate_ids": "Nonempty distinct planned replicate addresses, validated through RandomKey.",
+        "seed": "Nonnegative addressed seed below 2**128.",
+        "factory": "Importable module:callable returning SBCWorkflow or DesignStudy; required for sbc/design and forbidden for calibrate. Dry-run never imports it.",
+        "parameters": "Keyword arguments passed to the project factory; caller owns JSON/configuration and callback semantics.",
+        "n_jobs": "Worker count delegated to the core study runner; not a native sampling-thread control.",
+        "report": "Required calibrate output path whose immediate parent differs from the replicate directory; nested subdirectories are permitted by this check. Otherwise optional.",
+        "provenance": "Expected complete-bank provenance required for calibrate; workflow factories supply their own provenance for sbc/design.",
+        "bins": "Histogram bin count for calibration aggregation, at least two.",
+        "power_floor": "Positive usable-replicate power floor for report labeling; default 1000, independent of replicate_ids length.",
+        "alpha": "Calibration testing level strictly between zero and one.",
+        "max_flagged": "Nonnegative allowed flagged-quantity count for the calibration gate.",
+        "must_pass": "Named quantities required to pass the calibration gate.",
+        "max_failed_fraction": "Allowed failed-attempt fraction in [0,1] for the complete planned bank."
+      },
+      "reference": "provider/index.html#inferprocess"
+    }
+  },
+  "operations": {
+    "op_infer.simulation.StatisticalModel.simulate": {
+      "parameters": [
+        "design",
+        "parameters",
+        "streams"
+      ],
+      "fields": {
+        "parameters": "Native mapping with exactly the forward parameter names and declared native layouts; no implicit backend transfer.",
+        "design": "ForwardDesign supplying identified execution inputs to the forward.",
+        "streams": "Validated SimulationStreams for the replicate; its simulation key drives the forward, while observation keys use a stream formed from simulation/observation/ followed by the hex-encoded channel name with the same seed/index.",
+        "Return value": "SimulationResult retaining borrowed parameters, latent outputs, per-channel random measurements, stream addresses and pipeline reference; not an immutable array snapshot.",
+        "Failures": "Invalid stream declarations or forward parameter/output/layout contracts raise validation errors. Callback/native exceptions propagate; no retry or filtering."
+      },
+      "reference": "api-operations/index.html#simulationstatisticalmodelsimulate"
+    },
+    "op_infer.simulation.StatisticalModel.sample_numpy": {
+      "parameters": [
+        "design",
+        "streams"
+      ],
+      "fields": {
+        "design": "Identified inputs for the NumPy-compatible forward.",
+        "streams": "Separate parameter and simulation/noise addresses; parameters are drawn through streams.parameters.",
+        "Return value": "SimulationResult from one declared prior draw and simulate; arrays remain native borrowed values.",
+        "Failures": "NumPy compatibility is a caller requirement, not a universal namespace-refusal check in StatisticalModel. Use simulate with explicitly supplied native parameters for another backend; callback/layout errors propagate and no retry occurs."
+      },
+      "reference": "api-operations/index.html#simulationstatisticalmodelsample_numpy"
+    },
+    "op_infer.simulation.StatisticalModel.log_prob": {
+      "parameters": [
+        "design",
+        "key",
+        "masks",
+        "observed",
+        "parameters"
+      ],
+      "fields": {
+        "parameters": "Native parameter mapping consumed by the forward.",
+        "design": "Identified forward execution inputs for the observation target.",
+        "key": "Explicit RandomKey passed to the forward evaluation, not an instruction to draw observation noise.",
+        "observed": "Mapping whose keys exactly match all declared observation channel names; values use each law\u2019s native broadcast layout.",
+        "masks": "Optional mapping with exactly the same channel keys, each true-is-observed mask following its observation law; absent delegates the law\u2019s unmasked scoring.",
+        "Return value": "Dictionary of per-channel native per-cell log probability terms. Caller chooses unit/event reductions; AR1 factors require the time-axis sum for a joint marginal.",
+        "Failures": "Observed/mask key mismatch raises ValueError before evaluation. Native law/layout failures propagate; impossible observations may contribute negative infinity under that law."
+      },
+      "reference": "api-operations/index.html#simulationstatisticalmodellog_prob"
+    },
+    "op_infer.adapters.op.fixed_forward_settings_reference": {
+      "parameters": [
+        "settings"
+      ],
+      "fields": {
+        "settings": "Validated FixedForwardSettings containing the declared method, output times, step/work bounds, dtype and optional impulses.",
+        "Return value": "ArtifactReference of serialized solver settings; no planned step arrays or actual result values. Empty impulse_times is omitted to preserve legacy identity bytes; nonempty impulses bind post-event observation phase.",
+        "Failures": "This helper serializes validated settings and does not invoke the optional compiler or engine. Input/JSON serialization failures propagate; actual optional planner imports belong to the mesh-reference helper."
+      },
+      "reference": "api-operations/index.html#adaptersopfixed_forward_settings_reference"
+    },
+    "op_infer.adapters.op.fixed_forward_mesh_reference": {
+      "parameters": [
+        "settings"
+      ],
+      "fields": {
+        "settings": "Validated output-time grid, maximum step and explicit setup step budget, with optional impulse boundaries.",
+        "Return value": "ArtifactReference of actual engine-planned per-output-interval step tuples and requested observation times; event declarations bind post-event observation phase.",
+        "Failures": "Planning invokes the optional engine and raises ValueError if requested setup exceeds max_internal_steps; it does not solve the ODE."
+      },
+      "reference": "api-operations/index.html#adaptersopfixed_forward_mesh_reference"
+    },
+    "op_infer.adapters.op.compiled_observation_reference": {
+      "parameters": [
+        "compiled",
+        "output_names"
+      ],
+      "fields": {
+        "compiled": "Compiler object accepted by structural_model_reference; the resulting identity binds the structural model.",
+        "output_names": "Caller-supplied ordered latent-output selection on stored solver nodes. This helper hashes names without checking their existence or evaluating outputs; compiled_forward validates its selection separately.",
+        "Return value": "ArtifactReference binding structural identity, supplied ordered names and stored-nodes/no-interpolation declaration; no measurement likelihood, observed data or output arrays are included.",
+        "Failures": "Structural-reference construction errors propagate. A content reference does not authenticate callback behavior or certify a selected observation law."
+      },
+      "reference": "api-operations/index.html#adaptersopcompiled_observation_reference"
+    },
+    "op_infer.gates.GateSet.evaluate": {
+      "parameters": [
+        "context",
+        "evaluator",
+        "evidence",
+        "path"
+      ],
+      "fields": {
+        "path": "Existing saved GateSet specification, loaded and compared with self before the callback.",
+        "evaluator": "Callback receiving the declared RandomKey and returning a mapping from metric names to finite scalars or None. The callback owns RNG lowering and all stochastic diagnostics; do not ignore the key or depend on mutable external RNG state.",
+        "evidence": "Reference identifying exact diagnostic input artifacts; caller retains their actual payloads.",
+        "context": "Expected evidence context, required to equal the saved specification context.",
+        "Return value": "GateRecord retaining one finite-or-unavailable outcome per criterion in specification order; original nonfinite inputs become None rather than being preserved raw. Readability, pass and statuses are derived.",
+        "Failures": "Missing file raises FileNotFoundError; changed specification/context raises ValueError before callback. Evaluator exceptions propagate and cannot produce a successful record."
+      },
+      "reference": "api-operations/index.html#gatesgatesetevaluate"
+    },
+    "op_infer.adapters.sbi.save_npe": {
+      "parameters": [
+        "fit",
+        "path"
+      ],
+      "fields": {
+        "fit": "Native fit with exact settings/runtime provenance and current tensor state.",
+        "path": "Inference-snapshot destination; parent directories are created. A sibling temporary tensor file is atomically replaced into the destination, replacing an existing snapshot.",
+        "Return value": "None; saves state tensors and primitive metadata, not a pickled estimator. This inference snapshot is distinct from a resumable training checkpoint.",
+        "Failures": "Provenance/runtime mismatch, native serialization or filesystem errors propagate; temporary files are removed, and a failed replacement does not authorize relabeling another snapshot."
+      },
+      "reference": "api-operations/index.html#adapterssbisave_npe"
+    },
+    "op_infer.adapters.sbi.load_npe": {
+      "parameters": [
+        "expected",
+        "path"
+      ],
+      "fields": {
+        "path": "Tensor-only inference snapshot read with weights_only=True and initial CPU placement.",
+        "expected": "Independently supplied complete Provenance required to match saved settings, scientific identity and exact runtime.",
+        "Return value": "Reconstructed NpeFit with native estimator in evaluation mode on its declared available device; not a resumed training optimizer.",
+        "Failures": "Schema, provenance/runtime/settings or tensor-state integrity mismatches raise ValueError; native load/filesystem errors propagate. A matching digest does not establish calibration."
+      },
+      "reference": "api-operations/index.html#adapterssbiload_npe"
+    }
+  }
+}

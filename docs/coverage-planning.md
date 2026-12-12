@@ -90,6 +90,8 @@ curve with out-of-range probabilities or edges is unavailable.
 There is no inference-library or plotting dependency in this extra. It declares
 the reference package's otherwise missing `deprecation` and `tqdm` imports.
 
+Contextual fragment: Contextual fragment requiring complete original posterior bank and its independently constructed metadata; the linked complete consumer tests the operation.
+
 ```python
 from op_infer.adapters.tarp import tarp_coverage
 

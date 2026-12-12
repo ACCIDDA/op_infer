@@ -57,6 +57,8 @@ source and numerical identities; the adapter does not infer their scientific tru
 from a Python callable or hash arbitrary dynamic model inputs. Use independently
 verified source/data manifests when scientific claims require them.
 
+Contextual fragment: Contextual fragment requiring trusted native model, data and fit provenance; the linked complete consumer tests the operation.
+
 ```python
 from op_infer.adapters.numpyro import fit_nuts
 

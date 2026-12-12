@@ -9,6 +9,7 @@ from pathlib import Path
 
 import griffe
 
+from scripts.api_record_notes import check_notes
 from scripts.api_surface import discover
 
 
@@ -25,6 +26,24 @@ def check_surface(root: Path) -> list[str]:
     keys = ("import", "definition", "fields", "owned_methods")
     recorded = [{key: row[key] for key in keys} for row in entries]
     return [] if discover(root) == recorded else ["Public API inventory differs"]
+
+
+def check_workflows(root: Path) -> list[str]:
+    """Require real source/test paths for every public example mapping.
+
+    Args:
+        root: Checkout containing the source-bound inventory.
+
+    Returns:
+        Missing execution or workflow findings; semantic mapping is reviewed separately.
+    """
+    entries = json.loads((root / "scripts/api_inventory.json").read_text())["entries"]
+    return [
+        f"Missing public example: {row['import']} ({kind})"
+        for row in entries
+        for kind in ("workflows", "executed_by")
+        if not row.get(kind) or not all((root / path).is_file() for path in row[kind])
+    ]
 
 
 def check_render(root: Path, site: Path) -> list[str]:
@@ -66,17 +85,26 @@ def check_render(root: Path, site: Path) -> list[str]:
             for part in anchor.split(".")
         )
     )
+    model = griffe.load("op_infer", search_paths=[str(root / "src")])
     return errors + [
         error
-        for module in ("geometry", "integration", "integration_study")
-        for error in _record_errors(root, rendered, module)
+        for module in sorted(
+            {
+                row.get("definition", row["import"])
+                .removeprefix("op_infer.")
+                .rsplit(".", 1)[0]
+                for row in entries
+                if row["import"].startswith("op_infer.")
+                and row.get("definition", row["import"]).count(".") > 1
+            }
+        )
+        for error in _record_errors(rendered, module, model.get_member(module))
     ]
 
 
-def _record_errors(root: Path, rendered: str, module: str) -> list[str]:
+def _record_errors(rendered: str, module: str, model: griffe.Object) -> list[str]:
     """Compare actual rendered class attributes with their source descriptions."""
     errors: list[str] = []
-    model = griffe.load("op_infer." + module, search_paths=[str(root / "src")])
     for name, obj in model.members.items():
         if (
             name.startswith("_")
@@ -119,7 +147,12 @@ def main() -> None:
         SystemExit: A supported export/method or checked field contract differs.
     """
     root = Path(__file__).resolve().parents[1]
-    errors = check_surface(root) + check_render(root, root / "site")
+    errors = (
+        check_surface(root)
+        + check_workflows(root)
+        + check_render(root, root / "site")
+        + check_notes(root, root / "site")
+    )
     if errors:
         raise SystemExit("\n".join(errors))
     print("Public export/method references and audited record field contracts verified")  # noqa: T201

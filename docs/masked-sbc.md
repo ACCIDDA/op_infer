@@ -6,6 +6,8 @@ The full prespecified bank retains every planned ID; disjoint shards share one
 contract. Summaries report overall and per-stratum calibration and posterior
 widths, with separate counts for unavailable cross-method comparisons.
 
+Contextual fragment: Contextual fragment requiring project callbacks, observations, estimands and provenance; the linked complete consumer tests the operation.
+
 ```python
 from op_infer.masked_sbc import (
     MaskedSBCPlan,

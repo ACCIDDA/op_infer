@@ -69,6 +69,8 @@ identity. A semantic equivalence claim needs separate qualification; the guard r
 
 Given a constructed expected `Provenance` supplied independently by the caller:
 
+Contextual fragment: Contextual fragment requiring independently constructed expected provenance; the linked complete consumer tests the operation.
+
 ```python
 from op_infer.posterior import Provenance
 

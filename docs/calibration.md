@@ -89,6 +89,8 @@ and array tasks can share a directory.
 
 ## Use
 
+Contextual fragment: Contextual fragment requiring supplied posterior draws, truths and prior SD; the linked complete consumer tests the operation.
+
 ```python
 import numpy as np
 
@@ -129,6 +131,8 @@ Install `op_infer[study]` and pass the same successful replicate bank to
 `coverage_summary`. Failures remain in the attempt count and failure fraction.
 Coverage intervals describe successful fits; they do not silently treat failed
 fits as posterior draws. A bank with no successes has unavailable coverage.
+
+Contextual fragment: Contextual fragment requiring supplied posterior draws, truths and prior SD; the linked complete consumer tests the operation.
 
 ```python
 from op_infer.calibrate import coverage_summary
