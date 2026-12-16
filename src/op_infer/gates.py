@@ -291,10 +291,7 @@ class GateSet(_Record):
         if not isinstance(upstream, tuple) or not isinstance(remedies, tuple):
             msg = "Upstream records and remedies must be immutable tuples"
             raise TypeError(msg)
-        upstream = tuple(
-            GateRecord.model_validate_json(record.model_dump_json())
-            for record in upstream
-        )
+        upstream = tuple(GateRecord.model_validate(record) for record in upstream)
         remedies = tuple(
             None if remedy is None else ArtifactReference.model_validate(remedy)
             for remedy in remedies

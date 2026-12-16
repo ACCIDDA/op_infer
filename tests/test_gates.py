@@ -500,6 +500,16 @@ def test_copied_invalid_or_mutable_evidence_is_revalidated_before_use(
     nonfinite = passing.outcomes[0].model_copy(update={"value": float("inf")})
     forged = passing.model_copy(update={"outcomes": (nonfinite, *passing.outcomes[1:])})
     with pytest.raises(ValidationError):
+        downstream.evaluate(
+            path,
+            evaluate,
+            evidence=reference("output"),
+            context=downstream.context,
+            upstream=(forged,),
+            remedies=(None,),
+        )
+    assert calls == []
+    with pytest.raises(ValidationError):
         GateRecord(
             specification=downstream,
             evidence=reference("output"),
@@ -507,6 +517,33 @@ def test_copied_invalid_or_mutable_evidence_is_revalidated_before_use(
             upstream=(forged,),
             remedies=(None,),
         )
+
+    unrelated = passing.model_copy(
+        update={
+            "outcomes": (
+                *passing.outcomes[:-1],
+                passing.outcomes[-1].model_copy(update={"value": float("inf")}),
+            )
+        }
+    )
+    adequacy = GatePrecondition(
+        gate_set=base.reference(), gate="adequate", on_fail="block"
+    )
+    alternate = GateSet(
+        **(base.model_dump() | {"stage": "alternate", "preconditions": (adequacy,)})
+    )
+    alternate_path = tmp_path / "alternate.json"
+    alternate.write(alternate_path)
+    with pytest.raises(ValidationError):
+        alternate.evaluate(
+            alternate_path,
+            evaluate,
+            evidence=reference("output"),
+            context=alternate.context,
+            upstream=(unrelated,),
+            remedies=(None,),
+        )
+    assert calls == []
 
 
 def test_nested_gate_records_round_trip_and_remain_readable() -> None:
