@@ -26,7 +26,7 @@ MODULES = [
 
 def test_version() -> None:
     """The package exposes its version."""
-    assert op_infer.__version__ == "0.0.2"
+    assert op_infer.__version__ == "0.0.3"
 
 
 @pytest.mark.parametrize("name", MODULES)

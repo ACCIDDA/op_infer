@@ -1,7 +1,7 @@
 # op_infer
 
 `op_infer` connects scientific simulators to inference libraries and calibration
-checks. Core and provider release metadata is `0.0.2`; the earlier `v0.0.1`
+checks. Core and provider release metadata is `0.0.3`; the earlier `v0.0.1`
 was a core GitHub source release. Verify PyPI availability separately.
 See the [release process](releasing.md), and start with the
 [implemented capabilities and executable examples](capabilities.md); the

@@ -1,6 +1,6 @@
 # Implemented capabilities and executable examples
 
-`op_infer` is pre-alpha; core and provider release metadata is 0.0.2. The architecture note describes the
+`op_infer` is pre-alpha; core and provider release metadata is 0.0.3. The architecture note describes the
 intended statistical layer; the table below describes the implementation.
 Adapters wrap native libraries and the `study` extra delegates orchestration to
 trade-study. No sampler, scoring-rule library or executor is reimplemented here.
@@ -26,7 +26,7 @@ trade-study. No sampler, scoring-rule library or executor is reimplemented here.
 | Masked-cohort NPE | `adapters.sbi`, `NpeSettings`, `NpeEnsemble`, guarded native save/load | `sbi` extra; CPU or one explicit CUDA device, declared masks/counts, full real-vector support; see [NPE](sbi-npe.md). |
 | Large NPE banks and training resume | `fit_npe` borrowed-bank/checkpoint options | Borrowed CPU banks can feed CPU or single-device CUDA training at the qualified sbi 0.27.0/0.28.0 CPU boundaries (CUDA retains separate qualification). Resumable training checkpoints remain CPU-only and retain exact bank/runtime guards. |
 | Fixed-work NPE profiling | `examples/benchmark_npe_pipeline.py` | Fresh-process CPU/CUDA, storage, phase, memory and CPU-resume records for a bounded synthetic pilot; descriptive evidence only, with cross-node/shared-storage work still open. |
-| Seeded criteria | `gates.Gate`, `GateSet`, `GateRecord` (also in `calibrate`) | [Saved gate records](gates.md): adequacy versus decision criteria, context checks, seeded callbacks and amendment disclosures. |
+| Seeded criteria | `gates.Gate`, `GateSet`, `GateRecord` (also in `calibrate`) | [Saved gate records](gates.md): adequacy versus decision criteria, upstream preconditions, context checks, seeded callbacks and amendment disclosures. |
 | Calibration readings | `readings.CalibrationPolicy`, `CalibrationEvidence`, `CalibrationRecord` | [Saved policies](calibration-readings.md): fixed cohorts, point/interval panels, usable floors, failure budgets and required quantities. |
 | Coverage summaries | `calibrate.coverage_summary` | `study` extra; central-interval coverage, marginal Wilson intervals and explicit failed-attempt counts. |
 | Coverage-rule planning | `CoverageRule`, `coverage_operating_characteristics`, `plan_coverage_replicates` | [Coverage planning](coverage-planning.md); fixed successful bank, inclusive bounds and a conservative union bound over the full supplied family. |
@@ -36,7 +36,7 @@ trade-study. No sampler, scoring-rule library or executor is reimplemented here.
 | Robustness under a perturbed generator | `stress.StressSpec`, `stress.stress_verdict`, `run_sbc(..., stress=)` | `study` extra; [runner](sbc-runner.md#robustness-under-a-perturbed-generator): paired control bank, Wilson coverage, counted failures, caller-supplied floor and drop; a robustness reading, not calibration. |
 | Monte Carlo stability audit | `audit.audit_sample`, `stability_estimate`, `stability_label` | [Stability audit](stability-audit.md): diagnostics-only stratified sample, shift and Monte Carlo noise of a contrast total, `stable` or `not_assessable` with caller-supplied ratios; scoring stays with the caller. |
 | Three-valued paired contrast | `compare.three_valued_contrast`, `ThreeValuedContrast` | [Stability audit](stability-audit.md#reading-a-paired-contrast): separated, borderline, tied or not assessable from a caller-supplied floor and multiplicity quantile; a failed stability check is never tied. |
-| Per-member ensemble calibration | `ensemble_calibration.member_calibration`, `MemberRecords` | [Per-member report](ensemble-calibration.md): member and mixture standardised-error SD, 50/90% coverage, width gap, member agreement, rank-flag counts and validation-loss spread; descriptive, nothing gated. |
+| Per-member ensemble calibration | `ensemble_calibration.member_calibration`, `MemberRecords` | [Per-member report](ensemble-calibration.md): member and mixture standardised-error SD, 50/90% coverage, width gap, per-replicate member disagreement, an observed-data reference comparison, rank-flag counts and validation-loss spread; descriptive, nothing gated. |
 | Masked-unit SBC | `masked_sbc.MaskedSBCPlan`, `run_masked_sbc`, `summarize_masked_sbc` | `study` extra; [masked banks](masked-sbc.md), complete planned IDs, strata and independent-baseline width comparisons. No automatic informativeness verdict. |
 | Held-out pipeline recovery and confusion table | `design.DesignStudy` (`summarize`, `confusion`), optional provenance-bound `DesignReadingPolicy` and `compare.paired_predictive_contrast` | `study` extra; [design studies](design-studies.md), real refits, aligned units, supplied gate evidence and fixed independent cohorts. |
 | Numerical likelihood/gradient checks | Provenance records and optional synthetic reference tests | [Numerical provenance](design/numerical-provenance.md); limited to declared references/backends and tolerances. |
