@@ -507,3 +507,32 @@ def test_copied_invalid_or_mutable_evidence_is_revalidated_before_use(
             upstream=(forged,),
             remedies=(None,),
         )
+
+
+def test_nested_gate_records_round_trip_and_remain_readable() -> None:
+    """A chain retains and revalidates all upstream criteria on replay."""
+    base = specification()
+    outcomes = tuple(
+        GateOutcome(name=gate.name, value=value)
+        for gate, value in zip(base.gates, (500.0, 1000.0, 0.0), strict=True)
+    )
+    result = GateRecord(
+        specification=base, evidence=reference("evidence"), outcomes=outcomes
+    )
+    for index in range(8):
+        condition = GatePrecondition(
+            gate_set=result.specification.reference(), gate="bias", on_fail="block"
+        )
+        current = GateSet(
+            **(base.model_dump() | {"stage": str(index), "preconditions": (condition,)})
+        )
+        result = GateRecord(
+            specification=current,
+            evidence=reference("evidence"),
+            outcomes=outcomes,
+            upstream=(result,),
+            remedies=(None,),
+        )
+    restored = GateRecord.model_validate_json(result.model_dump_json())
+    assert restored == result
+    assert restored.passed

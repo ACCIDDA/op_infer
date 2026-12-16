@@ -367,11 +367,11 @@ class GateRecord(_Record):
     @property
     def readable(self) -> bool:
         """Whether all declared adequacy criteria pass."""
-        _check_preconditions(self.specification, self.upstream, self.remedies)
+        validated = GateRecord.model_validate_json(self.model_dump_json())
         return all(
             status == "pass"
             for gate, status in zip(
-                self.specification.gates, self.statuses(), strict=True
+                validated.specification.gates, validated.statuses(), strict=True
             )
             if gate.role == "adequacy"
         )
@@ -398,22 +398,21 @@ def _check_preconditions(
     ):
         if remedy is not None:
             ArtifactReference.model_validate(remedy)
-        validated = GateRecord.model_validate_json(record.model_dump_json())
-        if validated.specification.reference() != condition.gate_set:
+        if record.specification.reference() != condition.gate_set:
             msg = "Upstream specification identity differs"
             raise ValueError(msg)
-        names = tuple(g.name for g in validated.specification.gates)
+        names = tuple(g.name for g in record.specification.gates)
         if condition.gate not in names:
             msg = "Upstream criterion is absent"
             raise ValueError(msg)
         index = names.index(condition.gate)
-        statuses = validated.statuses()
+        statuses = record.statuses()
         status = statuses[index]
         # Other failed adequacy criteria make this criterion unreadable.
         if any(
             gate.role == "adequacy" and i != index and state != "pass"
             for i, (gate, state) in enumerate(
-                zip(validated.specification.gates, statuses, strict=True)
+                zip(record.specification.gates, statuses, strict=True)
             )
         ):
             msg = "Upstream record is unreadable"
