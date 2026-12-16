@@ -4,11 +4,11 @@
 [`op_system`](https://github.com/ACCIDDA/op_system) (model specification),
 [`op_engine`](https://github.com/ACCIDDA/op_engine) (simulation engines) and
 [`trade-study`](https://github.com/jcm-sci/trade-study) (experiment orchestration).
-The package is pre-alpha. Core and provider release metadata is `0.0.2`.
+The package is pre-alpha. Core and provider release metadata is `0.0.3`.
 The earlier `v0.0.1` was a core GitHub source release, independently of PyPI.
-After publication, install the exact core with `pip install "op-infer==0.0.2"`;
+After publication, install the exact core with `pip install "op-infer==0.0.3"`;
 for source installation use
-`pip install "op-infer @ git+https://github.com/ACCIDDA/op_infer.git@v0.0.2"`
+`pip install "op-infer @ git+https://github.com/ACCIDDA/op_infer.git@v0.0.3"`
 once that tag exists. Check distribution availability and the exact release
 before installing. A GitHub release alone does not establish PyPI publication
 or Zenodo ingestion. The [release guide](https://accidda.github.io/op_infer/dev/releasing/) records verification.

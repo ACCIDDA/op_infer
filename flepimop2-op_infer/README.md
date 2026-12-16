@@ -7,10 +7,10 @@
 
 ## Install and choose documentation
 
-Core and provider release metadata is `0.0.2`; the provider requires exactly
-`op_infer[study]==0.0.2`. The earlier `v0.0.1` was a core source release,
+Core and provider release metadata is `0.0.3`; the provider requires exactly
+`op_infer[study]==0.0.3`. The earlier `v0.0.1` was a core source release,
 independently of PyPI. Check distribution availability before installing
-`flepimop2-op-infer==0.0.2`. For source installs, use the same core tag or
+`flepimop2-op-infer==0.0.3`. For source installs, use the same core tag or
 pinned public revision for both packages. The exact dependency does not prove
 publication. From the repository root, run `just provider-sync` for the
 isolated provider development environment.

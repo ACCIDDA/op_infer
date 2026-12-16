@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.0.3] - 2026-12-16
+
 - Retain per-replicate ensemble disagreement and compare observed draws with a matched reference bank, reporting inclusive tail probabilities and failed counts (#135).
 
 - Add saved cross-stage gate preconditions and retained outcome/remedy evidence, checked before evaluation and on record loading (#136).

@@ -1,12 +1,12 @@
 # Releases, versioned documentation and archiving
 
-Core and provider release metadata is 0.0.2, with pre-alpha maturity.
+Core and provider release metadata is 0.0.3, with pre-alpha maturity.
 Only implemented interfaces in the capability guide belong in the release
 claims. Reserved extras and placeholder modules remain planned work.
 
 The MIT `op-infer` core and GPL `flepimop2-op-infer` provider are separate
-release units. Their tags are `v0.0.2` and `flepimop2-op_infer-v0.0.2`.
-Publish the core first: the provider requires `op_infer[study]==0.0.2`.
+release units. Their respective release tags are `v0.0.3` and `flepimop2-op_infer-v0.0.3` when created.
+Publish the core first: the provider requires `op_infer[study]==0.0.3`.
 
 ## GitHub source release without PyPI
 
