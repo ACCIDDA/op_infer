@@ -1,0 +1,26 @@
+[
+  {
+    "scenario": "normal",
+    "status": "estimated",
+    "setup_seconds": 0.00198682500194991,
+    "development_seconds": 0.012124248998588882
+  },
+  {
+    "scenario": "unequal",
+    "status": "estimated",
+    "setup_seconds": 0.0024474769961670972,
+    "development_seconds": 0.012427068999386393
+  },
+  {
+    "scenario": "missed",
+    "status": "estimated",
+    "setup_seconds": 0.0019509329940774478,
+    "development_seconds": 0.011779455999203492
+  },
+  {
+    "scenario": "heavy_tail",
+    "status": "estimated",
+    "setup_seconds": 0.002023827997618355,
+    "development_seconds": 0.012442278995877132
+  }
+]

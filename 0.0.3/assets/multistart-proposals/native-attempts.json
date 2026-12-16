@@ -1,0 +1,1918 @@
+[
+  {
+    "name": "separated-complete",
+    "status": "completed",
+    "construction_status": "completed",
+    "banks": [
+      "estimated",
+      "estimated",
+      "estimated",
+      "estimated",
+      "estimated",
+      "estimated",
+      "estimated",
+      "estimated"
+    ],
+    "summaries": [
+      {
+        "status": "estimated",
+        "unit_id": "known-mixture",
+        "parameter_id": "fixed",
+        "attempt_id": "separated-complete:0",
+        "draw_identity": "independent-evaluation:True:0",
+        "target_identity": "analytic-mixture:94023593f0168efd585f69ce21db7c97d8f7b34dc9dc023d428985bf3904dd61separated",
+        "proposal_identity": "11c41bc27350b4025a628921c4a4c70ed7a02071a0187a996398ff9f6e6dcbe0",
+        "defensive_component": "student-t3-scale3",
+        "proposal_components": [
+          "sha256:98fee3586a072b5a25fd45315143532c64750d2bac169901615061e1430f637b",
+          "sha256:23a2ba16eddda81308add9e39dc1742120b4c56d928f4a8cc797be649bb9ab8d",
+          "sha256:37673f89ca6cee3df72411aaa278695edb02b15f2d86e8e726c2cfd61c3b090d",
+          "student-t3-scale3"
+        ],
+        "proposal_weights": [
+          0.333,
+          0.333,
+          0.333,
+          0.001
+        ],
+        "mode_identities": [
+          "sha256:e3bf81b1f95eac2d9208235643ca5739ffe7e965a57376a47fae9c1feccf9381",
+          "sha256:862051070115077c0c1e747f0651a4f7db484f2adf23adf1703466aeb0a8789c",
+          "sha256:53b45b6d8f07cf3c519d9a25830b8bccca6f92b0f514d6c65da955c7f0b99c60",
+          null
+        ],
+        "mode_search_identity": "sha256:da8f0af7caf23874adde405cfe200c8d49db75e28e82e2b0debc2b166d4a40ae",
+        "mode_search_status": "succeeded",
+        "draw_count": 2048,
+        "completed_draw_count": 2048,
+        "draw_digest": "7f2426f33204a3120dd952467d434a21fb1672bc5aca3206b560d7c318d764f9",
+        "log_estimate": 0.0003744047297254702,
+        "ess": 2047.9577290359036,
+        "finite_weight_count": 2048,
+        "zero_weight_count": 0,
+        "invalid_weight_count": 0,
+        "reason": null
+      },
+      {
+        "status": "estimated",
+        "unit_id": "known-mixture",
+        "parameter_id": "fixed",
+        "attempt_id": "separated-complete:1",
+        "draw_identity": "independent-evaluation:True:1",
+        "target_identity": "analytic-mixture:94023593f0168efd585f69ce21db7c97d8f7b34dc9dc023d428985bf3904dd61separated",
+        "proposal_identity": "11c41bc27350b4025a628921c4a4c70ed7a02071a0187a996398ff9f6e6dcbe0",
+        "defensive_component": "student-t3-scale3",
+        "proposal_components": [
+          "sha256:98fee3586a072b5a25fd45315143532c64750d2bac169901615061e1430f637b",
+          "sha256:23a2ba16eddda81308add9e39dc1742120b4c56d928f4a8cc797be649bb9ab8d",
+          "sha256:37673f89ca6cee3df72411aaa278695edb02b15f2d86e8e726c2cfd61c3b090d",
+          "student-t3-scale3"
+        ],
+        "proposal_weights": [
+          0.333,
+          0.333,
+          0.333,
+          0.001
+        ],
+        "mode_identities": [
+          "sha256:e3bf81b1f95eac2d9208235643ca5739ffe7e965a57376a47fae9c1feccf9381",
+          "sha256:862051070115077c0c1e747f0651a4f7db484f2adf23adf1703466aeb0a8789c",
+          "sha256:53b45b6d8f07cf3c519d9a25830b8bccca6f92b0f514d6c65da955c7f0b99c60",
+          null
+        ],
+        "mode_search_identity": "sha256:da8f0af7caf23874adde405cfe200c8d49db75e28e82e2b0debc2b166d4a40ae",
+        "mode_search_status": "succeeded",
+        "draw_count": 2048,
+        "completed_draw_count": 2048,
+        "draw_digest": "63aed41c5810df12923513df3675853db4736a0ba12cc9b190ee453a3988f4b7",
+        "log_estimate": -0.00020111576040549506,
+        "ess": 2046.9588467701344,
+        "finite_weight_count": 2048,
+        "zero_weight_count": 0,
+        "invalid_weight_count": 0,
+        "reason": null
+      },
+      {
+        "status": "estimated",
+        "unit_id": "known-mixture",
+        "parameter_id": "fixed",
+        "attempt_id": "separated-complete:2",
+        "draw_identity": "independent-evaluation:True:2",
+        "target_identity": "analytic-mixture:94023593f0168efd585f69ce21db7c97d8f7b34dc9dc023d428985bf3904dd61separated",
+        "proposal_identity": "11c41bc27350b4025a628921c4a4c70ed7a02071a0187a996398ff9f6e6dcbe0",
+        "defensive_component": "student-t3-scale3",
+        "proposal_components": [
+          "sha256:98fee3586a072b5a25fd45315143532c64750d2bac169901615061e1430f637b",
+          "sha256:23a2ba16eddda81308add9e39dc1742120b4c56d928f4a8cc797be649bb9ab8d",
+          "sha256:37673f89ca6cee3df72411aaa278695edb02b15f2d86e8e726c2cfd61c3b090d",
+          "student-t3-scale3"
+        ],
+        "proposal_weights": [
+          0.333,
+          0.333,
+          0.333,
+          0.001
+        ],
+        "mode_identities": [
+          "sha256:e3bf81b1f95eac2d9208235643ca5739ffe7e965a57376a47fae9c1feccf9381",
+          "sha256:862051070115077c0c1e747f0651a4f7db484f2adf23adf1703466aeb0a8789c",
+          "sha256:53b45b6d8f07cf3c519d9a25830b8bccca6f92b0f514d6c65da955c7f0b99c60",
+          null
+        ],
+        "mode_search_identity": "sha256:da8f0af7caf23874adde405cfe200c8d49db75e28e82e2b0debc2b166d4a40ae",
+        "mode_search_status": "succeeded",
+        "draw_count": 2048,
+        "completed_draw_count": 2048,
+        "draw_digest": "46eb7b0dcf2e93b8290fde263d8ea2ae35a55199a68f01da588b0348235c024a",
+        "log_estimate": -0.0001903062743662822,
+        "ess": 2046.9631945050673,
+        "finite_weight_count": 2048,
+        "zero_weight_count": 0,
+        "invalid_weight_count": 0,
+        "reason": null
+      },
+      {
+        "status": "estimated",
+        "unit_id": "known-mixture",
+        "parameter_id": "fixed",
+        "attempt_id": "separated-complete:3",
+        "draw_identity": "independent-evaluation:True:3",
+        "target_identity": "analytic-mixture:94023593f0168efd585f69ce21db7c97d8f7b34dc9dc023d428985bf3904dd61separated",
+        "proposal_identity": "11c41bc27350b4025a628921c4a4c70ed7a02071a0187a996398ff9f6e6dcbe0",
+        "defensive_component": "student-t3-scale3",
+        "proposal_components": [
+          "sha256:98fee3586a072b5a25fd45315143532c64750d2bac169901615061e1430f637b",
+          "sha256:23a2ba16eddda81308add9e39dc1742120b4c56d928f4a8cc797be649bb9ab8d",
+          "sha256:37673f89ca6cee3df72411aaa278695edb02b15f2d86e8e726c2cfd61c3b090d",
+          "student-t3-scale3"
+        ],
+        "proposal_weights": [
+          0.333,
+          0.333,
+          0.333,
+          0.001
+        ],
+        "mode_identities": [
+          "sha256:e3bf81b1f95eac2d9208235643ca5739ffe7e965a57376a47fae9c1feccf9381",
+          "sha256:862051070115077c0c1e747f0651a4f7db484f2adf23adf1703466aeb0a8789c",
+          "sha256:53b45b6d8f07cf3c519d9a25830b8bccca6f92b0f514d6c65da955c7f0b99c60",
+          null
+        ],
+        "mode_search_identity": "sha256:da8f0af7caf23874adde405cfe200c8d49db75e28e82e2b0debc2b166d4a40ae",
+        "mode_search_status": "succeeded",
+        "draw_count": 2048,
+        "completed_draw_count": 2048,
+        "draw_digest": "b6214444190894ccd1a834e3d861d50c8df727174d70740a4a2da67d05e52fe2",
+        "log_estimate": -0.00012354814060322136,
+        "ess": 2047.1518291909365,
+        "finite_weight_count": 2048,
+        "zero_weight_count": 0,
+        "invalid_weight_count": 0,
+        "reason": null
+      },
+      {
+        "status": "estimated",
+        "unit_id": "known-mixture",
+        "parameter_id": "fixed",
+        "attempt_id": "separated-complete:4",
+        "draw_identity": "independent-evaluation:True:4",
+        "target_identity": "analytic-mixture:94023593f0168efd585f69ce21db7c97d8f7b34dc9dc023d428985bf3904dd61separated",
+        "proposal_identity": "11c41bc27350b4025a628921c4a4c70ed7a02071a0187a996398ff9f6e6dcbe0",
+        "defensive_component": "student-t3-scale3",
+        "proposal_components": [
+          "sha256:98fee3586a072b5a25fd45315143532c64750d2bac169901615061e1430f637b",
+          "sha256:23a2ba16eddda81308add9e39dc1742120b4c56d928f4a8cc797be649bb9ab8d",
+          "sha256:37673f89ca6cee3df72411aaa278695edb02b15f2d86e8e726c2cfd61c3b090d",
+          "student-t3-scale3"
+        ],
+        "proposal_weights": [
+          0.333,
+          0.333,
+          0.333,
+          0.001
+        ],
+        "mode_identities": [
+          "sha256:e3bf81b1f95eac2d9208235643ca5739ffe7e965a57376a47fae9c1feccf9381",
+          "sha256:862051070115077c0c1e747f0651a4f7db484f2adf23adf1703466aeb0a8789c",
+          "sha256:53b45b6d8f07cf3c519d9a25830b8bccca6f92b0f514d6c65da955c7f0b99c60",
+          null
+        ],
+        "mode_search_identity": "sha256:da8f0af7caf23874adde405cfe200c8d49db75e28e82e2b0debc2b166d4a40ae",
+        "mode_search_status": "succeeded",
+        "draw_count": 2048,
+        "completed_draw_count": 2048,
+        "draw_digest": "7a919bebb952226e12138f01d82c8563760b995d7f38342535960f984dcd9997",
+        "log_estimate": 0.0003519975831713122,
+        "ess": 2047.9666411987444,
+        "finite_weight_count": 2048,
+        "zero_weight_count": 0,
+        "invalid_weight_count": 0,
+        "reason": null
+      },
+      {
+        "status": "estimated",
+        "unit_id": "known-mixture",
+        "parameter_id": "fixed",
+        "attempt_id": "separated-complete:5",
+        "draw_identity": "independent-evaluation:True:5",
+        "target_identity": "analytic-mixture:94023593f0168efd585f69ce21db7c97d8f7b34dc9dc023d428985bf3904dd61separated",
+        "proposal_identity": "11c41bc27350b4025a628921c4a4c70ed7a02071a0187a996398ff9f6e6dcbe0",
+        "defensive_component": "student-t3-scale3",
+        "proposal_components": [
+          "sha256:98fee3586a072b5a25fd45315143532c64750d2bac169901615061e1430f637b",
+          "sha256:23a2ba16eddda81308add9e39dc1742120b4c56d928f4a8cc797be649bb9ab8d",
+          "sha256:37673f89ca6cee3df72411aaa278695edb02b15f2d86e8e726c2cfd61c3b090d",
+          "student-t3-scale3"
+        ],
+        "proposal_weights": [
+          0.333,
+          0.333,
+          0.333,
+          0.001
+        ],
+        "mode_identities": [
+          "sha256:e3bf81b1f95eac2d9208235643ca5739ffe7e965a57376a47fae9c1feccf9381",
+          "sha256:862051070115077c0c1e747f0651a4f7db484f2adf23adf1703466aeb0a8789c",
+          "sha256:53b45b6d8f07cf3c519d9a25830b8bccca6f92b0f514d6c65da955c7f0b99c60",
+          null
+        ],
+        "mode_search_identity": "sha256:da8f0af7caf23874adde405cfe200c8d49db75e28e82e2b0debc2b166d4a40ae",
+        "mode_search_status": "succeeded",
+        "draw_count": 2048,
+        "completed_draw_count": 2048,
+        "draw_digest": "b2a3ed9eb69bfe0ba43d1856bec00cb54bcd76a1dac1cb850186050c3a8ca2ab",
+        "log_estimate": 5.902787433276473e-07,
+        "ess": 2046.9943204469785,
+        "finite_weight_count": 2048,
+        "zero_weight_count": 0,
+        "invalid_weight_count": 0,
+        "reason": null
+      },
+      {
+        "status": "estimated",
+        "unit_id": "known-mixture",
+        "parameter_id": "fixed",
+        "attempt_id": "separated-complete:6",
+        "draw_identity": "independent-evaluation:True:6",
+        "target_identity": "analytic-mixture:94023593f0168efd585f69ce21db7c97d8f7b34dc9dc023d428985bf3904dd61separated",
+        "proposal_identity": "11c41bc27350b4025a628921c4a4c70ed7a02071a0187a996398ff9f6e6dcbe0",
+        "defensive_component": "student-t3-scale3",
+        "proposal_components": [
+          "sha256:98fee3586a072b5a25fd45315143532c64750d2bac169901615061e1430f637b",
+          "sha256:23a2ba16eddda81308add9e39dc1742120b4c56d928f4a8cc797be649bb9ab8d",
+          "sha256:37673f89ca6cee3df72411aaa278695edb02b15f2d86e8e726c2cfd61c3b090d",
+          "student-t3-scale3"
+        ],
+        "proposal_weights": [
+          0.333,
+          0.333,
+          0.333,
+          0.001
+        ],
+        "mode_identities": [
+          "sha256:e3bf81b1f95eac2d9208235643ca5739ffe7e965a57376a47fae9c1feccf9381",
+          "sha256:862051070115077c0c1e747f0651a4f7db484f2adf23adf1703466aeb0a8789c",
+          "sha256:53b45b6d8f07cf3c519d9a25830b8bccca6f92b0f514d6c65da955c7f0b99c60",
+          null
+        ],
+        "mode_search_identity": "sha256:da8f0af7caf23874adde405cfe200c8d49db75e28e82e2b0debc2b166d4a40ae",
+        "mode_search_status": "succeeded",
+        "draw_count": 2048,
+        "completed_draw_count": 2048,
+        "draw_digest": "136c95481d798bbe9360f929facb0ede441661fe0f6ec741c8919cc6e3e9a35d",
+        "log_estimate": 0.00017401356603930396,
+        "ess": 2047.9124380112348,
+        "finite_weight_count": 2048,
+        "zero_weight_count": 0,
+        "invalid_weight_count": 0,
+        "reason": null
+      },
+      {
+        "status": "estimated",
+        "unit_id": "known-mixture",
+        "parameter_id": "fixed",
+        "attempt_id": "separated-complete:7",
+        "draw_identity": "independent-evaluation:True:7",
+        "target_identity": "analytic-mixture:94023593f0168efd585f69ce21db7c97d8f7b34dc9dc023d428985bf3904dd61separated",
+        "proposal_identity": "11c41bc27350b4025a628921c4a4c70ed7a02071a0187a996398ff9f6e6dcbe0",
+        "defensive_component": "student-t3-scale3",
+        "proposal_components": [
+          "sha256:98fee3586a072b5a25fd45315143532c64750d2bac169901615061e1430f637b",
+          "sha256:23a2ba16eddda81308add9e39dc1742120b4c56d928f4a8cc797be649bb9ab8d",
+          "sha256:37673f89ca6cee3df72411aaa278695edb02b15f2d86e8e726c2cfd61c3b090d",
+          "student-t3-scale3"
+        ],
+        "proposal_weights": [
+          0.333,
+          0.333,
+          0.333,
+          0.001
+        ],
+        "mode_identities": [
+          "sha256:e3bf81b1f95eac2d9208235643ca5739ffe7e965a57376a47fae9c1feccf9381",
+          "sha256:862051070115077c0c1e747f0651a4f7db484f2adf23adf1703466aeb0a8789c",
+          "sha256:53b45b6d8f07cf3c519d9a25830b8bccca6f92b0f514d6c65da955c7f0b99c60",
+          null
+        ],
+        "mode_search_identity": "sha256:da8f0af7caf23874adde405cfe200c8d49db75e28e82e2b0debc2b166d4a40ae",
+        "mode_search_status": "succeeded",
+        "draw_count": 2048,
+        "completed_draw_count": 2048,
+        "draw_digest": "2190632e20a9b75d4325bfba586ff033851f577084a74aa4a77548bc26e82fe5",
+        "log_estimate": -0.0005778106887016426,
+        "ess": 2046.0928892649385,
+        "finite_weight_count": 2048,
+        "zero_weight_count": 0,
+        "invalid_weight_count": 0,
+        "reason": null
+      }
+    ],
+    "reason": null
+  },
+  {
+    "name": "separated-missed",
+    "status": "completed",
+    "construction_status": "completed",
+    "banks": [
+      "estimated",
+      "estimated",
+      "estimated",
+      "estimated",
+      "estimated",
+      "estimated",
+      "estimated",
+      "estimated"
+    ],
+    "summaries": [
+      {
+        "status": "estimated",
+        "unit_id": "known-mixture",
+        "parameter_id": "fixed",
+        "attempt_id": "separated-missed:0",
+        "draw_identity": "independent-evaluation:False:0",
+        "target_identity": "analytic-mixture:94023593f0168efd585f69ce21db7c97d8f7b34dc9dc023d428985bf3904dd61separated",
+        "proposal_identity": "7b0cbbfb337362482e92406944582d99a4cadaf8a67a71a00e6ff0e5ea12cd29",
+        "defensive_component": "student-t3-scale3",
+        "proposal_components": [
+          "sha256:04059e8d82b913115b117aab7fb2c966e21337eb1d8f0e871c9c28790be36479",
+          "sha256:b7dbaf1062a0b4e6bac9a5756f8ebc1360b9ea01eec55a832a2f7cace150ef86",
+          "student-t3-scale3"
+        ],
+        "proposal_weights": [
+          0.4995,
+          0.4995,
+          0.001
+        ],
+        "mode_identities": [
+          "sha256:38dfd8edaa3798db654908105ef654f812947a2f5f5dbd647ac6fe573dca648d",
+          "sha256:dc9f12c136e9f0e09350fe011acd67dddf460579a244e8b87e2d485eab8825b7",
+          null
+        ],
+        "mode_search_identity": "sha256:c11b3dc7686281b6611b38da3706cf60cbb46bcd9b5463960fb114f16733cdfb",
+        "mode_search_status": "succeeded",
+        "draw_count": 2048,
+        "completed_draw_count": 2048,
+        "draw_digest": "72ccfbd24dec01377578473f16c5af29f892b826ef64939b08e19b2ce2c352a4",
+        "log_estimate": -0.4049241778045175,
+        "ess": 2047.982785076399,
+        "finite_weight_count": 2048,
+        "zero_weight_count": 0,
+        "invalid_weight_count": 0,
+        "reason": null
+      },
+      {
+        "status": "estimated",
+        "unit_id": "known-mixture",
+        "parameter_id": "fixed",
+        "attempt_id": "separated-missed:1",
+        "draw_identity": "independent-evaluation:False:1",
+        "target_identity": "analytic-mixture:94023593f0168efd585f69ce21db7c97d8f7b34dc9dc023d428985bf3904dd61separated",
+        "proposal_identity": "7b0cbbfb337362482e92406944582d99a4cadaf8a67a71a00e6ff0e5ea12cd29",
+        "defensive_component": "student-t3-scale3",
+        "proposal_components": [
+          "sha256:04059e8d82b913115b117aab7fb2c966e21337eb1d8f0e871c9c28790be36479",
+          "sha256:b7dbaf1062a0b4e6bac9a5756f8ebc1360b9ea01eec55a832a2f7cace150ef86",
+          "student-t3-scale3"
+        ],
+        "proposal_weights": [
+          0.4995,
+          0.4995,
+          0.001
+        ],
+        "mode_identities": [
+          "sha256:38dfd8edaa3798db654908105ef654f812947a2f5f5dbd647ac6fe573dca648d",
+          "sha256:dc9f12c136e9f0e09350fe011acd67dddf460579a244e8b87e2d485eab8825b7",
+          null
+        ],
+        "mode_search_identity": "sha256:c11b3dc7686281b6611b38da3706cf60cbb46bcd9b5463960fb114f16733cdfb",
+        "mode_search_status": "succeeded",
+        "draw_count": 2048,
+        "completed_draw_count": 2048,
+        "draw_digest": "bef3de2902b7f9140084126a60de227e4057020947dc00a80da597f88a59780a",
+        "log_estimate": -0.40541403321141994,
+        "ess": 2046.9956873395693,
+        "finite_weight_count": 2048,
+        "zero_weight_count": 0,
+        "invalid_weight_count": 0,
+        "reason": null
+      },
+      {
+        "status": "estimated",
+        "unit_id": "known-mixture",
+        "parameter_id": "fixed",
+        "attempt_id": "separated-missed:2",
+        "draw_identity": "independent-evaluation:False:2",
+        "target_identity": "analytic-mixture:94023593f0168efd585f69ce21db7c97d8f7b34dc9dc023d428985bf3904dd61separated",
+        "proposal_identity": "7b0cbbfb337362482e92406944582d99a4cadaf8a67a71a00e6ff0e5ea12cd29",
+        "defensive_component": "student-t3-scale3",
+        "proposal_components": [
+          "sha256:04059e8d82b913115b117aab7fb2c966e21337eb1d8f0e871c9c28790be36479",
+          "sha256:b7dbaf1062a0b4e6bac9a5756f8ebc1360b9ea01eec55a832a2f7cace150ef86",
+          "student-t3-scale3"
+        ],
+        "proposal_weights": [
+          0.4995,
+          0.4995,
+          0.001
+        ],
+        "mode_identities": [
+          "sha256:38dfd8edaa3798db654908105ef654f812947a2f5f5dbd647ac6fe573dca648d",
+          "sha256:dc9f12c136e9f0e09350fe011acd67dddf460579a244e8b87e2d485eab8825b7",
+          null
+        ],
+        "mode_search_identity": "sha256:c11b3dc7686281b6611b38da3706cf60cbb46bcd9b5463960fb114f16733cdfb",
+        "mode_search_status": "succeeded",
+        "draw_count": 2048,
+        "completed_draw_count": 2048,
+        "draw_digest": "fce70f6ac2f6010e6d3f8738bab950ec99a75626e6349a548d0a08ca2da61213",
+        "log_estimate": -0.4049231841256367,
+        "ess": 2047.9913737626537,
+        "finite_weight_count": 2048,
+        "zero_weight_count": 0,
+        "invalid_weight_count": 0,
+        "reason": null
+      },
+      {
+        "status": "estimated",
+        "unit_id": "known-mixture",
+        "parameter_id": "fixed",
+        "attempt_id": "separated-missed:3",
+        "draw_identity": "independent-evaluation:False:3",
+        "target_identity": "analytic-mixture:94023593f0168efd585f69ce21db7c97d8f7b34dc9dc023d428985bf3904dd61separated",
+        "proposal_identity": "7b0cbbfb337362482e92406944582d99a4cadaf8a67a71a00e6ff0e5ea12cd29",
+        "defensive_component": "student-t3-scale3",
+        "proposal_components": [
+          "sha256:04059e8d82b913115b117aab7fb2c966e21337eb1d8f0e871c9c28790be36479",
+          "sha256:b7dbaf1062a0b4e6bac9a5756f8ebc1360b9ea01eec55a832a2f7cace150ef86",
+          "student-t3-scale3"
+        ],
+        "proposal_weights": [
+          0.4995,
+          0.4995,
+          0.001
+        ],
+        "mode_identities": [
+          "sha256:38dfd8edaa3798db654908105ef654f812947a2f5f5dbd647ac6fe573dca648d",
+          "sha256:dc9f12c136e9f0e09350fe011acd67dddf460579a244e8b87e2d485eab8825b7",
+          null
+        ],
+        "mode_search_identity": "sha256:c11b3dc7686281b6611b38da3706cf60cbb46bcd9b5463960fb114f16733cdfb",
+        "mode_search_status": "succeeded",
+        "draw_count": 2048,
+        "completed_draw_count": 2048,
+        "draw_digest": "a08642972868ce4adb7c7d780c5eeac6aabc82bd83d59a54afad2a61fa3b881c",
+        "log_estimate": -0.3886968749784887,
+        "ess": 1304.835045352845,
+        "finite_weight_count": 2048,
+        "zero_weight_count": 0,
+        "invalid_weight_count": 0,
+        "reason": null
+      },
+      {
+        "status": "estimated",
+        "unit_id": "known-mixture",
+        "parameter_id": "fixed",
+        "attempt_id": "separated-missed:4",
+        "draw_identity": "independent-evaluation:False:4",
+        "target_identity": "analytic-mixture:94023593f0168efd585f69ce21db7c97d8f7b34dc9dc023d428985bf3904dd61separated",
+        "proposal_identity": "7b0cbbfb337362482e92406944582d99a4cadaf8a67a71a00e6ff0e5ea12cd29",
+        "defensive_component": "student-t3-scale3",
+        "proposal_components": [
+          "sha256:04059e8d82b913115b117aab7fb2c966e21337eb1d8f0e871c9c28790be36479",
+          "sha256:b7dbaf1062a0b4e6bac9a5756f8ebc1360b9ea01eec55a832a2f7cace150ef86",
+          "student-t3-scale3"
+        ],
+        "proposal_weights": [
+          0.4995,
+          0.4995,
+          0.001
+        ],
+        "mode_identities": [
+          "sha256:38dfd8edaa3798db654908105ef654f812947a2f5f5dbd647ac6fe573dca648d",
+          "sha256:dc9f12c136e9f0e09350fe011acd67dddf460579a244e8b87e2d485eab8825b7",
+          null
+        ],
+        "mode_search_identity": "sha256:c11b3dc7686281b6611b38da3706cf60cbb46bcd9b5463960fb114f16733cdfb",
+        "mode_search_status": "succeeded",
+        "draw_count": 2048,
+        "completed_draw_count": 2048,
+        "draw_digest": "0fba8e4df04cef5b2e725e51bf5b9d322a07df21213a9d54c45ed0bf5a1032eb",
+        "log_estimate": -0.2924308811539982,
+        "ess": 82.65289935506681,
+        "finite_weight_count": 2048,
+        "zero_weight_count": 0,
+        "invalid_weight_count": 0,
+        "reason": null
+      },
+      {
+        "status": "estimated",
+        "unit_id": "known-mixture",
+        "parameter_id": "fixed",
+        "attempt_id": "separated-missed:5",
+        "draw_identity": "independent-evaluation:False:5",
+        "target_identity": "analytic-mixture:94023593f0168efd585f69ce21db7c97d8f7b34dc9dc023d428985bf3904dd61separated",
+        "proposal_identity": "7b0cbbfb337362482e92406944582d99a4cadaf8a67a71a00e6ff0e5ea12cd29",
+        "defensive_component": "student-t3-scale3",
+        "proposal_components": [
+          "sha256:04059e8d82b913115b117aab7fb2c966e21337eb1d8f0e871c9c28790be36479",
+          "sha256:b7dbaf1062a0b4e6bac9a5756f8ebc1360b9ea01eec55a832a2f7cace150ef86",
+          "student-t3-scale3"
+        ],
+        "proposal_weights": [
+          0.4995,
+          0.4995,
+          0.001
+        ],
+        "mode_identities": [
+          "sha256:38dfd8edaa3798db654908105ef654f812947a2f5f5dbd647ac6fe573dca648d",
+          "sha256:dc9f12c136e9f0e09350fe011acd67dddf460579a244e8b87e2d485eab8825b7",
+          null
+        ],
+        "mode_search_identity": "sha256:c11b3dc7686281b6611b38da3706cf60cbb46bcd9b5463960fb114f16733cdfb",
+        "mode_search_status": "succeeded",
+        "draw_count": 2048,
+        "completed_draw_count": 2048,
+        "draw_digest": "b4a94e6a8a2cbdfce7a4209108b037c8fb26da5bd1660c1404dda48ea809ce0c",
+        "log_estimate": -0.40513261829704394,
+        "ess": 2047.8420835920515,
+        "finite_weight_count": 2048,
+        "zero_weight_count": 0,
+        "invalid_weight_count": 0,
+        "reason": null
+      },
+      {
+        "status": "estimated",
+        "unit_id": "known-mixture",
+        "parameter_id": "fixed",
+        "attempt_id": "separated-missed:6",
+        "draw_identity": "independent-evaluation:False:6",
+        "target_identity": "analytic-mixture:94023593f0168efd585f69ce21db7c97d8f7b34dc9dc023d428985bf3904dd61separated",
+        "proposal_identity": "7b0cbbfb337362482e92406944582d99a4cadaf8a67a71a00e6ff0e5ea12cd29",
+        "defensive_component": "student-t3-scale3",
+        "proposal_components": [
+          "sha256:04059e8d82b913115b117aab7fb2c966e21337eb1d8f0e871c9c28790be36479",
+          "sha256:b7dbaf1062a0b4e6bac9a5756f8ebc1360b9ea01eec55a832a2f7cace150ef86",
+          "student-t3-scale3"
+        ],
+        "proposal_weights": [
+          0.4995,
+          0.4995,
+          0.001
+        ],
+        "mode_identities": [
+          "sha256:38dfd8edaa3798db654908105ef654f812947a2f5f5dbd647ac6fe573dca648d",
+          "sha256:dc9f12c136e9f0e09350fe011acd67dddf460579a244e8b87e2d485eab8825b7",
+          null
+        ],
+        "mode_search_identity": "sha256:c11b3dc7686281b6611b38da3706cf60cbb46bcd9b5463960fb114f16733cdfb",
+        "mode_search_status": "succeeded",
+        "draw_count": 2048,
+        "completed_draw_count": 2048,
+        "draw_digest": "60824a40a3b97621a17e6550ebce3acaa4b303f4077dcc2e09a43ec3f890c705",
+        "log_estimate": -0.40542082673354746,
+        "ess": 2047.2621733489236,
+        "finite_weight_count": 2048,
+        "zero_weight_count": 0,
+        "invalid_weight_count": 0,
+        "reason": null
+      },
+      {
+        "status": "estimated",
+        "unit_id": "known-mixture",
+        "parameter_id": "fixed",
+        "attempt_id": "separated-missed:7",
+        "draw_identity": "independent-evaluation:False:7",
+        "target_identity": "analytic-mixture:94023593f0168efd585f69ce21db7c97d8f7b34dc9dc023d428985bf3904dd61separated",
+        "proposal_identity": "7b0cbbfb337362482e92406944582d99a4cadaf8a67a71a00e6ff0e5ea12cd29",
+        "defensive_component": "student-t3-scale3",
+        "proposal_components": [
+          "sha256:04059e8d82b913115b117aab7fb2c966e21337eb1d8f0e871c9c28790be36479",
+          "sha256:b7dbaf1062a0b4e6bac9a5756f8ebc1360b9ea01eec55a832a2f7cace150ef86",
+          "student-t3-scale3"
+        ],
+        "proposal_weights": [
+          0.4995,
+          0.4995,
+          0.001
+        ],
+        "mode_identities": [
+          "sha256:38dfd8edaa3798db654908105ef654f812947a2f5f5dbd647ac6fe573dca648d",
+          "sha256:dc9f12c136e9f0e09350fe011acd67dddf460579a244e8b87e2d485eab8825b7",
+          null
+        ],
+        "mode_search_identity": "sha256:c11b3dc7686281b6611b38da3706cf60cbb46bcd9b5463960fb114f16733cdfb",
+        "mode_search_status": "succeeded",
+        "draw_count": 2048,
+        "completed_draw_count": 2048,
+        "draw_digest": "0846bd8f8f2f33aa7e2e3c865a960270b006fc0694c3f660c50a2aa48c9b1db2",
+        "log_estimate": -0.4048927820766538,
+        "ess": 2047.9972087945955,
+        "finite_weight_count": 2048,
+        "zero_weight_count": 0,
+        "invalid_weight_count": 0,
+        "reason": null
+      }
+    ],
+    "reason": null
+  },
+  {
+    "name": "unequal-complete",
+    "status": "completed",
+    "construction_status": "completed",
+    "banks": [
+      "estimated",
+      "estimated",
+      "estimated",
+      "estimated",
+      "estimated",
+      "estimated",
+      "estimated",
+      "estimated"
+    ],
+    "summaries": [
+      {
+        "status": "estimated",
+        "unit_id": "known-mixture",
+        "parameter_id": "fixed",
+        "attempt_id": "unequal-complete:0",
+        "draw_identity": "independent-evaluation:True:0",
+        "target_identity": "analytic-mixture:94023593f0168efd585f69ce21db7c97d8f7b34dc9dc023d428985bf3904dd61unequal",
+        "proposal_identity": "1b6ce1fa5552c5928df31df0950cea4a5d4f667c2b597eca5a84c80aa4daae8e",
+        "defensive_component": "student-t3-scale3",
+        "proposal_components": [
+          "sha256:5601e547905ab729e6ad07806fdd39ea0d8ca5030219e9bee7159c5c63b0c353",
+          "sha256:1cd6c6a7efbeda07e74a8039d4c164008051d7a23d2212d4e4ceb18cae502d93",
+          "sha256:e5109462fff44903fd800446cac94b3e2b2172ed696e80e1e225b7a652146bc9",
+          "student-t3-scale3"
+        ],
+        "proposal_weights": [
+          0.333,
+          0.333,
+          0.333,
+          0.001
+        ],
+        "mode_identities": [
+          "sha256:8768a9e109bd1830c4a9837befd34f29415bcabc6d1c1c25f97e5beda450c4ac",
+          "sha256:d772f89606e06579af1a7e4395f3ebad48b7f98bc4662f358b6190ecae557f61",
+          "sha256:5d8d14040edf907542fc8def50712f06b7d3837e70d7730770ca62aa2123a6f4",
+          null
+        ],
+        "mode_search_identity": "sha256:3145b57fc3e44dd775f0b39948b0efff41ce86f78a294af70239bae6e7b20e78",
+        "mode_search_status": "succeeded",
+        "draw_count": 2048,
+        "completed_draw_count": 2048,
+        "draw_digest": "7f2426f33204a3120dd952467d434a21fb1672bc5aca3206b560d7c318d764f9",
+        "log_estimate": -0.0036942861981570374,
+        "ess": 1482.5434886955716,
+        "finite_weight_count": 2048,
+        "zero_weight_count": 0,
+        "invalid_weight_count": 0,
+        "reason": null
+      },
+      {
+        "status": "estimated",
+        "unit_id": "known-mixture",
+        "parameter_id": "fixed",
+        "attempt_id": "unequal-complete:1",
+        "draw_identity": "independent-evaluation:True:1",
+        "target_identity": "analytic-mixture:94023593f0168efd585f69ce21db7c97d8f7b34dc9dc023d428985bf3904dd61unequal",
+        "proposal_identity": "1b6ce1fa5552c5928df31df0950cea4a5d4f667c2b597eca5a84c80aa4daae8e",
+        "defensive_component": "student-t3-scale3",
+        "proposal_components": [
+          "sha256:5601e547905ab729e6ad07806fdd39ea0d8ca5030219e9bee7159c5c63b0c353",
+          "sha256:1cd6c6a7efbeda07e74a8039d4c164008051d7a23d2212d4e4ceb18cae502d93",
+          "sha256:e5109462fff44903fd800446cac94b3e2b2172ed696e80e1e225b7a652146bc9",
+          "student-t3-scale3"
+        ],
+        "proposal_weights": [
+          0.333,
+          0.333,
+          0.333,
+          0.001
+        ],
+        "mode_identities": [
+          "sha256:8768a9e109bd1830c4a9837befd34f29415bcabc6d1c1c25f97e5beda450c4ac",
+          "sha256:d772f89606e06579af1a7e4395f3ebad48b7f98bc4662f358b6190ecae557f61",
+          "sha256:5d8d14040edf907542fc8def50712f06b7d3837e70d7730770ca62aa2123a6f4",
+          null
+        ],
+        "mode_search_identity": "sha256:3145b57fc3e44dd775f0b39948b0efff41ce86f78a294af70239bae6e7b20e78",
+        "mode_search_status": "succeeded",
+        "draw_count": 2048,
+        "completed_draw_count": 2048,
+        "draw_digest": "63aed41c5810df12923513df3675853db4736a0ba12cc9b190ee453a3988f4b7",
+        "log_estimate": 0.02485643488582312,
+        "ess": 1498.4015911739525,
+        "finite_weight_count": 2048,
+        "zero_weight_count": 0,
+        "invalid_weight_count": 0,
+        "reason": null
+      },
+      {
+        "status": "estimated",
+        "unit_id": "known-mixture",
+        "parameter_id": "fixed",
+        "attempt_id": "unequal-complete:2",
+        "draw_identity": "independent-evaluation:True:2",
+        "target_identity": "analytic-mixture:94023593f0168efd585f69ce21db7c97d8f7b34dc9dc023d428985bf3904dd61unequal",
+        "proposal_identity": "1b6ce1fa5552c5928df31df0950cea4a5d4f667c2b597eca5a84c80aa4daae8e",
+        "defensive_component": "student-t3-scale3",
+        "proposal_components": [
+          "sha256:5601e547905ab729e6ad07806fdd39ea0d8ca5030219e9bee7159c5c63b0c353",
+          "sha256:1cd6c6a7efbeda07e74a8039d4c164008051d7a23d2212d4e4ceb18cae502d93",
+          "sha256:e5109462fff44903fd800446cac94b3e2b2172ed696e80e1e225b7a652146bc9",
+          "student-t3-scale3"
+        ],
+        "proposal_weights": [
+          0.333,
+          0.333,
+          0.333,
+          0.001
+        ],
+        "mode_identities": [
+          "sha256:8768a9e109bd1830c4a9837befd34f29415bcabc6d1c1c25f97e5beda450c4ac",
+          "sha256:d772f89606e06579af1a7e4395f3ebad48b7f98bc4662f358b6190ecae557f61",
+          "sha256:5d8d14040edf907542fc8def50712f06b7d3837e70d7730770ca62aa2123a6f4",
+          null
+        ],
+        "mode_search_identity": "sha256:3145b57fc3e44dd775f0b39948b0efff41ce86f78a294af70239bae6e7b20e78",
+        "mode_search_status": "succeeded",
+        "draw_count": 2048,
+        "completed_draw_count": 2048,
+        "draw_digest": "46eb7b0dcf2e93b8290fde263d8ea2ae35a55199a68f01da588b0348235c024a",
+        "log_estimate": -0.007302332987688898,
+        "ess": 1479.938691490548,
+        "finite_weight_count": 2048,
+        "zero_weight_count": 0,
+        "invalid_weight_count": 0,
+        "reason": null
+      },
+      {
+        "status": "estimated",
+        "unit_id": "known-mixture",
+        "parameter_id": "fixed",
+        "attempt_id": "unequal-complete:3",
+        "draw_identity": "independent-evaluation:True:3",
+        "target_identity": "analytic-mixture:94023593f0168efd585f69ce21db7c97d8f7b34dc9dc023d428985bf3904dd61unequal",
+        "proposal_identity": "1b6ce1fa5552c5928df31df0950cea4a5d4f667c2b597eca5a84c80aa4daae8e",
+        "defensive_component": "student-t3-scale3",
+        "proposal_components": [
+          "sha256:5601e547905ab729e6ad07806fdd39ea0d8ca5030219e9bee7159c5c63b0c353",
+          "sha256:1cd6c6a7efbeda07e74a8039d4c164008051d7a23d2212d4e4ceb18cae502d93",
+          "sha256:e5109462fff44903fd800446cac94b3e2b2172ed696e80e1e225b7a652146bc9",
+          "student-t3-scale3"
+        ],
+        "proposal_weights": [
+          0.333,
+          0.333,
+          0.333,
+          0.001
+        ],
+        "mode_identities": [
+          "sha256:8768a9e109bd1830c4a9837befd34f29415bcabc6d1c1c25f97e5beda450c4ac",
+          "sha256:d772f89606e06579af1a7e4395f3ebad48b7f98bc4662f358b6190ecae557f61",
+          "sha256:5d8d14040edf907542fc8def50712f06b7d3837e70d7730770ca62aa2123a6f4",
+          null
+        ],
+        "mode_search_identity": "sha256:3145b57fc3e44dd775f0b39948b0efff41ce86f78a294af70239bae6e7b20e78",
+        "mode_search_status": "succeeded",
+        "draw_count": 2048,
+        "completed_draw_count": 2048,
+        "draw_digest": "b6214444190894ccd1a834e3d861d50c8df727174d70740a4a2da67d05e52fe2",
+        "log_estimate": 0.01032263179869164,
+        "ess": 1496.722105681396,
+        "finite_weight_count": 2048,
+        "zero_weight_count": 0,
+        "invalid_weight_count": 0,
+        "reason": null
+      },
+      {
+        "status": "estimated",
+        "unit_id": "known-mixture",
+        "parameter_id": "fixed",
+        "attempt_id": "unequal-complete:4",
+        "draw_identity": "independent-evaluation:True:4",
+        "target_identity": "analytic-mixture:94023593f0168efd585f69ce21db7c97d8f7b34dc9dc023d428985bf3904dd61unequal",
+        "proposal_identity": "1b6ce1fa5552c5928df31df0950cea4a5d4f667c2b597eca5a84c80aa4daae8e",
+        "defensive_component": "student-t3-scale3",
+        "proposal_components": [
+          "sha256:5601e547905ab729e6ad07806fdd39ea0d8ca5030219e9bee7159c5c63b0c353",
+          "sha256:1cd6c6a7efbeda07e74a8039d4c164008051d7a23d2212d4e4ceb18cae502d93",
+          "sha256:e5109462fff44903fd800446cac94b3e2b2172ed696e80e1e225b7a652146bc9",
+          "student-t3-scale3"
+        ],
+        "proposal_weights": [
+          0.333,
+          0.333,
+          0.333,
+          0.001
+        ],
+        "mode_identities": [
+          "sha256:8768a9e109bd1830c4a9837befd34f29415bcabc6d1c1c25f97e5beda450c4ac",
+          "sha256:d772f89606e06579af1a7e4395f3ebad48b7f98bc4662f358b6190ecae557f61",
+          "sha256:5d8d14040edf907542fc8def50712f06b7d3837e70d7730770ca62aa2123a6f4",
+          null
+        ],
+        "mode_search_identity": "sha256:3145b57fc3e44dd775f0b39948b0efff41ce86f78a294af70239bae6e7b20e78",
+        "mode_search_status": "succeeded",
+        "draw_count": 2048,
+        "completed_draw_count": 2048,
+        "draw_digest": "7a919bebb952226e12138f01d82c8563760b995d7f38342535960f984dcd9997",
+        "log_estimate": 0.004842550968842563,
+        "ess": 1486.4831667417684,
+        "finite_weight_count": 2048,
+        "zero_weight_count": 0,
+        "invalid_weight_count": 0,
+        "reason": null
+      },
+      {
+        "status": "estimated",
+        "unit_id": "known-mixture",
+        "parameter_id": "fixed",
+        "attempt_id": "unequal-complete:5",
+        "draw_identity": "independent-evaluation:True:5",
+        "target_identity": "analytic-mixture:94023593f0168efd585f69ce21db7c97d8f7b34dc9dc023d428985bf3904dd61unequal",
+        "proposal_identity": "1b6ce1fa5552c5928df31df0950cea4a5d4f667c2b597eca5a84c80aa4daae8e",
+        "defensive_component": "student-t3-scale3",
+        "proposal_components": [
+          "sha256:5601e547905ab729e6ad07806fdd39ea0d8ca5030219e9bee7159c5c63b0c353",
+          "sha256:1cd6c6a7efbeda07e74a8039d4c164008051d7a23d2212d4e4ceb18cae502d93",
+          "sha256:e5109462fff44903fd800446cac94b3e2b2172ed696e80e1e225b7a652146bc9",
+          "student-t3-scale3"
+        ],
+        "proposal_weights": [
+          0.333,
+          0.333,
+          0.333,
+          0.001
+        ],
+        "mode_identities": [
+          "sha256:8768a9e109bd1830c4a9837befd34f29415bcabc6d1c1c25f97e5beda450c4ac",
+          "sha256:d772f89606e06579af1a7e4395f3ebad48b7f98bc4662f358b6190ecae557f61",
+          "sha256:5d8d14040edf907542fc8def50712f06b7d3837e70d7730770ca62aa2123a6f4",
+          null
+        ],
+        "mode_search_identity": "sha256:3145b57fc3e44dd775f0b39948b0efff41ce86f78a294af70239bae6e7b20e78",
+        "mode_search_status": "succeeded",
+        "draw_count": 2048,
+        "completed_draw_count": 2048,
+        "draw_digest": "b2a3ed9eb69bfe0ba43d1856bec00cb54bcd76a1dac1cb850186050c3a8ca2ab",
+        "log_estimate": -0.009313603473419252,
+        "ess": 1479.895606960648,
+        "finite_weight_count": 2048,
+        "zero_weight_count": 0,
+        "invalid_weight_count": 0,
+        "reason": null
+      },
+      {
+        "status": "estimated",
+        "unit_id": "known-mixture",
+        "parameter_id": "fixed",
+        "attempt_id": "unequal-complete:6",
+        "draw_identity": "independent-evaluation:True:6",
+        "target_identity": "analytic-mixture:94023593f0168efd585f69ce21db7c97d8f7b34dc9dc023d428985bf3904dd61unequal",
+        "proposal_identity": "1b6ce1fa5552c5928df31df0950cea4a5d4f667c2b597eca5a84c80aa4daae8e",
+        "defensive_component": "student-t3-scale3",
+        "proposal_components": [
+          "sha256:5601e547905ab729e6ad07806fdd39ea0d8ca5030219e9bee7159c5c63b0c353",
+          "sha256:1cd6c6a7efbeda07e74a8039d4c164008051d7a23d2212d4e4ceb18cae502d93",
+          "sha256:e5109462fff44903fd800446cac94b3e2b2172ed696e80e1e225b7a652146bc9",
+          "student-t3-scale3"
+        ],
+        "proposal_weights": [
+          0.333,
+          0.333,
+          0.333,
+          0.001
+        ],
+        "mode_identities": [
+          "sha256:8768a9e109bd1830c4a9837befd34f29415bcabc6d1c1c25f97e5beda450c4ac",
+          "sha256:d772f89606e06579af1a7e4395f3ebad48b7f98bc4662f358b6190ecae557f61",
+          "sha256:5d8d14040edf907542fc8def50712f06b7d3837e70d7730770ca62aa2123a6f4",
+          null
+        ],
+        "mode_search_identity": "sha256:3145b57fc3e44dd775f0b39948b0efff41ce86f78a294af70239bae6e7b20e78",
+        "mode_search_status": "succeeded",
+        "draw_count": 2048,
+        "completed_draw_count": 2048,
+        "draw_digest": "136c95481d798bbe9360f929facb0ede441661fe0f6ec741c8919cc6e3e9a35d",
+        "log_estimate": 0.008157419097461927,
+        "ess": 1486.663124731567,
+        "finite_weight_count": 2048,
+        "zero_weight_count": 0,
+        "invalid_weight_count": 0,
+        "reason": null
+      },
+      {
+        "status": "estimated",
+        "unit_id": "known-mixture",
+        "parameter_id": "fixed",
+        "attempt_id": "unequal-complete:7",
+        "draw_identity": "independent-evaluation:True:7",
+        "target_identity": "analytic-mixture:94023593f0168efd585f69ce21db7c97d8f7b34dc9dc023d428985bf3904dd61unequal",
+        "proposal_identity": "1b6ce1fa5552c5928df31df0950cea4a5d4f667c2b597eca5a84c80aa4daae8e",
+        "defensive_component": "student-t3-scale3",
+        "proposal_components": [
+          "sha256:5601e547905ab729e6ad07806fdd39ea0d8ca5030219e9bee7159c5c63b0c353",
+          "sha256:1cd6c6a7efbeda07e74a8039d4c164008051d7a23d2212d4e4ceb18cae502d93",
+          "sha256:e5109462fff44903fd800446cac94b3e2b2172ed696e80e1e225b7a652146bc9",
+          "student-t3-scale3"
+        ],
+        "proposal_weights": [
+          0.333,
+          0.333,
+          0.333,
+          0.001
+        ],
+        "mode_identities": [
+          "sha256:8768a9e109bd1830c4a9837befd34f29415bcabc6d1c1c25f97e5beda450c4ac",
+          "sha256:d772f89606e06579af1a7e4395f3ebad48b7f98bc4662f358b6190ecae557f61",
+          "sha256:5d8d14040edf907542fc8def50712f06b7d3837e70d7730770ca62aa2123a6f4",
+          null
+        ],
+        "mode_search_identity": "sha256:3145b57fc3e44dd775f0b39948b0efff41ce86f78a294af70239bae6e7b20e78",
+        "mode_search_status": "succeeded",
+        "draw_count": 2048,
+        "completed_draw_count": 2048,
+        "draw_digest": "2190632e20a9b75d4325bfba586ff033851f577084a74aa4a77548bc26e82fe5",
+        "log_estimate": -0.010204280020662648,
+        "ess": 1481.8427025185317,
+        "finite_weight_count": 2048,
+        "zero_weight_count": 0,
+        "invalid_weight_count": 0,
+        "reason": null
+      }
+    ],
+    "reason": null
+  },
+  {
+    "name": "unequal-missed",
+    "status": "completed",
+    "construction_status": "completed",
+    "banks": [
+      "estimated",
+      "estimated",
+      "estimated",
+      "estimated",
+      "estimated",
+      "estimated",
+      "estimated",
+      "estimated"
+    ],
+    "summaries": [
+      {
+        "status": "estimated",
+        "unit_id": "known-mixture",
+        "parameter_id": "fixed",
+        "attempt_id": "unequal-missed:0",
+        "draw_identity": "independent-evaluation:False:0",
+        "target_identity": "analytic-mixture:94023593f0168efd585f69ce21db7c97d8f7b34dc9dc023d428985bf3904dd61unequal",
+        "proposal_identity": "2ae5e32cec8adb02f4dfb47d09e1a2d9e1f718c6df19f99084df804355400615",
+        "defensive_component": "student-t3-scale3",
+        "proposal_components": [
+          "sha256:3a8db8a5c8df05330395fffa49e262507e0fc81ebf6dc72e23210f564aff22b3",
+          "sha256:e446f92db6e10351a8aa12ec2e0364e7fac09efdeee4214fb7f2314d8061ad0e",
+          "student-t3-scale3"
+        ],
+        "proposal_weights": [
+          0.4995,
+          0.4995,
+          0.001
+        ],
+        "mode_identities": [
+          "sha256:52ce9d10d2255a5b827f852ef32aec4fc473d9dd85db0ee512ae259d8af42618",
+          "sha256:c180f9a9815a58d2fe68fffb9980bee4fa4bdbb65c92b48ca252a6d60a2fc27a",
+          null
+        ],
+        "mode_search_identity": "sha256:3b2c3cf5578b6bf4ebdaf5d0b4e191ecca64f690ec3c442edebae6dd8b958e1e",
+        "mode_search_status": "succeeded",
+        "draw_count": 2048,
+        "completed_draw_count": 2048,
+        "draw_digest": "72ccfbd24dec01377578473f16c5af29f892b826ef64939b08e19b2ce2c352a4",
+        "log_estimate": -0.09917800657082215,
+        "ess": 1844.9713394479975,
+        "finite_weight_count": 2048,
+        "zero_weight_count": 0,
+        "invalid_weight_count": 0,
+        "reason": null
+      },
+      {
+        "status": "estimated",
+        "unit_id": "known-mixture",
+        "parameter_id": "fixed",
+        "attempt_id": "unequal-missed:1",
+        "draw_identity": "independent-evaluation:False:1",
+        "target_identity": "analytic-mixture:94023593f0168efd585f69ce21db7c97d8f7b34dc9dc023d428985bf3904dd61unequal",
+        "proposal_identity": "2ae5e32cec8adb02f4dfb47d09e1a2d9e1f718c6df19f99084df804355400615",
+        "defensive_component": "student-t3-scale3",
+        "proposal_components": [
+          "sha256:3a8db8a5c8df05330395fffa49e262507e0fc81ebf6dc72e23210f564aff22b3",
+          "sha256:e446f92db6e10351a8aa12ec2e0364e7fac09efdeee4214fb7f2314d8061ad0e",
+          "student-t3-scale3"
+        ],
+        "proposal_weights": [
+          0.4995,
+          0.4995,
+          0.001
+        ],
+        "mode_identities": [
+          "sha256:52ce9d10d2255a5b827f852ef32aec4fc473d9dd85db0ee512ae259d8af42618",
+          "sha256:c180f9a9815a58d2fe68fffb9980bee4fa4bdbb65c92b48ca252a6d60a2fc27a",
+          null
+        ],
+        "mode_search_identity": "sha256:3b2c3cf5578b6bf4ebdaf5d0b4e191ecca64f690ec3c442edebae6dd8b958e1e",
+        "mode_search_status": "succeeded",
+        "draw_count": 2048,
+        "completed_draw_count": 2048,
+        "draw_digest": "bef3de2902b7f9140084126a60de227e4057020947dc00a80da597f88a59780a",
+        "log_estimate": -0.11370250717108676,
+        "ess": 1839.4784869392424,
+        "finite_weight_count": 2048,
+        "zero_weight_count": 0,
+        "invalid_weight_count": 0,
+        "reason": null
+      },
+      {
+        "status": "estimated",
+        "unit_id": "known-mixture",
+        "parameter_id": "fixed",
+        "attempt_id": "unequal-missed:2",
+        "draw_identity": "independent-evaluation:False:2",
+        "target_identity": "analytic-mixture:94023593f0168efd585f69ce21db7c97d8f7b34dc9dc023d428985bf3904dd61unequal",
+        "proposal_identity": "2ae5e32cec8adb02f4dfb47d09e1a2d9e1f718c6df19f99084df804355400615",
+        "defensive_component": "student-t3-scale3",
+        "proposal_components": [
+          "sha256:3a8db8a5c8df05330395fffa49e262507e0fc81ebf6dc72e23210f564aff22b3",
+          "sha256:e446f92db6e10351a8aa12ec2e0364e7fac09efdeee4214fb7f2314d8061ad0e",
+          "student-t3-scale3"
+        ],
+        "proposal_weights": [
+          0.4995,
+          0.4995,
+          0.001
+        ],
+        "mode_identities": [
+          "sha256:52ce9d10d2255a5b827f852ef32aec4fc473d9dd85db0ee512ae259d8af42618",
+          "sha256:c180f9a9815a58d2fe68fffb9980bee4fa4bdbb65c92b48ca252a6d60a2fc27a",
+          null
+        ],
+        "mode_search_identity": "sha256:3b2c3cf5578b6bf4ebdaf5d0b4e191ecca64f690ec3c442edebae6dd8b958e1e",
+        "mode_search_status": "succeeded",
+        "draw_count": 2048,
+        "completed_draw_count": 2048,
+        "draw_digest": "fce70f6ac2f6010e6d3f8738bab950ec99a75626e6349a548d0a08ca2da61213",
+        "log_estimate": -0.11532912787134791,
+        "ess": 1839.6019658848893,
+        "finite_weight_count": 2048,
+        "zero_weight_count": 0,
+        "invalid_weight_count": 0,
+        "reason": null
+      },
+      {
+        "status": "estimated",
+        "unit_id": "known-mixture",
+        "parameter_id": "fixed",
+        "attempt_id": "unequal-missed:3",
+        "draw_identity": "independent-evaluation:False:3",
+        "target_identity": "analytic-mixture:94023593f0168efd585f69ce21db7c97d8f7b34dc9dc023d428985bf3904dd61unequal",
+        "proposal_identity": "2ae5e32cec8adb02f4dfb47d09e1a2d9e1f718c6df19f99084df804355400615",
+        "defensive_component": "student-t3-scale3",
+        "proposal_components": [
+          "sha256:3a8db8a5c8df05330395fffa49e262507e0fc81ebf6dc72e23210f564aff22b3",
+          "sha256:e446f92db6e10351a8aa12ec2e0364e7fac09efdeee4214fb7f2314d8061ad0e",
+          "student-t3-scale3"
+        ],
+        "proposal_weights": [
+          0.4995,
+          0.4995,
+          0.001
+        ],
+        "mode_identities": [
+          "sha256:52ce9d10d2255a5b827f852ef32aec4fc473d9dd85db0ee512ae259d8af42618",
+          "sha256:c180f9a9815a58d2fe68fffb9980bee4fa4bdbb65c92b48ca252a6d60a2fc27a",
+          null
+        ],
+        "mode_search_identity": "sha256:3b2c3cf5578b6bf4ebdaf5d0b4e191ecca64f690ec3c442edebae6dd8b958e1e",
+        "mode_search_status": "succeeded",
+        "draw_count": 2048,
+        "completed_draw_count": 2048,
+        "draw_digest": "a08642972868ce4adb7c7d780c5eeac6aabc82bd83d59a54afad2a61fa3b881c",
+        "log_estimate": -0.10209792699837772,
+        "ess": 1805.8764884330747,
+        "finite_weight_count": 2048,
+        "zero_weight_count": 0,
+        "invalid_weight_count": 0,
+        "reason": null
+      },
+      {
+        "status": "estimated",
+        "unit_id": "known-mixture",
+        "parameter_id": "fixed",
+        "attempt_id": "unequal-missed:4",
+        "draw_identity": "independent-evaluation:False:4",
+        "target_identity": "analytic-mixture:94023593f0168efd585f69ce21db7c97d8f7b34dc9dc023d428985bf3904dd61unequal",
+        "proposal_identity": "2ae5e32cec8adb02f4dfb47d09e1a2d9e1f718c6df19f99084df804355400615",
+        "defensive_component": "student-t3-scale3",
+        "proposal_components": [
+          "sha256:3a8db8a5c8df05330395fffa49e262507e0fc81ebf6dc72e23210f564aff22b3",
+          "sha256:e446f92db6e10351a8aa12ec2e0364e7fac09efdeee4214fb7f2314d8061ad0e",
+          "student-t3-scale3"
+        ],
+        "proposal_weights": [
+          0.4995,
+          0.4995,
+          0.001
+        ],
+        "mode_identities": [
+          "sha256:52ce9d10d2255a5b827f852ef32aec4fc473d9dd85db0ee512ae259d8af42618",
+          "sha256:c180f9a9815a58d2fe68fffb9980bee4fa4bdbb65c92b48ca252a6d60a2fc27a",
+          null
+        ],
+        "mode_search_identity": "sha256:3b2c3cf5578b6bf4ebdaf5d0b4e191ecca64f690ec3c442edebae6dd8b958e1e",
+        "mode_search_status": "succeeded",
+        "draw_count": 2048,
+        "completed_draw_count": 2048,
+        "draw_digest": "0fba8e4df04cef5b2e725e51bf5b9d322a07df21213a9d54c45ed0bf5a1032eb",
+        "log_estimate": -0.07872602976652665,
+        "ess": 831.5469118977095,
+        "finite_weight_count": 2048,
+        "zero_weight_count": 0,
+        "invalid_weight_count": 0,
+        "reason": null
+      },
+      {
+        "status": "estimated",
+        "unit_id": "known-mixture",
+        "parameter_id": "fixed",
+        "attempt_id": "unequal-missed:5",
+        "draw_identity": "independent-evaluation:False:5",
+        "target_identity": "analytic-mixture:94023593f0168efd585f69ce21db7c97d8f7b34dc9dc023d428985bf3904dd61unequal",
+        "proposal_identity": "2ae5e32cec8adb02f4dfb47d09e1a2d9e1f718c6df19f99084df804355400615",
+        "defensive_component": "student-t3-scale3",
+        "proposal_components": [
+          "sha256:3a8db8a5c8df05330395fffa49e262507e0fc81ebf6dc72e23210f564aff22b3",
+          "sha256:e446f92db6e10351a8aa12ec2e0364e7fac09efdeee4214fb7f2314d8061ad0e",
+          "student-t3-scale3"
+        ],
+        "proposal_weights": [
+          0.4995,
+          0.4995,
+          0.001
+        ],
+        "mode_identities": [
+          "sha256:52ce9d10d2255a5b827f852ef32aec4fc473d9dd85db0ee512ae259d8af42618",
+          "sha256:c180f9a9815a58d2fe68fffb9980bee4fa4bdbb65c92b48ca252a6d60a2fc27a",
+          null
+        ],
+        "mode_search_identity": "sha256:3b2c3cf5578b6bf4ebdaf5d0b4e191ecca64f690ec3c442edebae6dd8b958e1e",
+        "mode_search_status": "succeeded",
+        "draw_count": 2048,
+        "completed_draw_count": 2048,
+        "draw_digest": "b4a94e6a8a2cbdfce7a4209108b037c8fb26da5bd1660c1404dda48ea809ce0c",
+        "log_estimate": -0.09724238391297746,
+        "ess": 1846.0759942930665,
+        "finite_weight_count": 2048,
+        "zero_weight_count": 0,
+        "invalid_weight_count": 0,
+        "reason": null
+      },
+      {
+        "status": "estimated",
+        "unit_id": "known-mixture",
+        "parameter_id": "fixed",
+        "attempt_id": "unequal-missed:6",
+        "draw_identity": "independent-evaluation:False:6",
+        "target_identity": "analytic-mixture:94023593f0168efd585f69ce21db7c97d8f7b34dc9dc023d428985bf3904dd61unequal",
+        "proposal_identity": "2ae5e32cec8adb02f4dfb47d09e1a2d9e1f718c6df19f99084df804355400615",
+        "defensive_component": "student-t3-scale3",
+        "proposal_components": [
+          "sha256:3a8db8a5c8df05330395fffa49e262507e0fc81ebf6dc72e23210f564aff22b3",
+          "sha256:e446f92db6e10351a8aa12ec2e0364e7fac09efdeee4214fb7f2314d8061ad0e",
+          "student-t3-scale3"
+        ],
+        "proposal_weights": [
+          0.4995,
+          0.4995,
+          0.001
+        ],
+        "mode_identities": [
+          "sha256:52ce9d10d2255a5b827f852ef32aec4fc473d9dd85db0ee512ae259d8af42618",
+          "sha256:c180f9a9815a58d2fe68fffb9980bee4fa4bdbb65c92b48ca252a6d60a2fc27a",
+          null
+        ],
+        "mode_search_identity": "sha256:3b2c3cf5578b6bf4ebdaf5d0b4e191ecca64f690ec3c442edebae6dd8b958e1e",
+        "mode_search_status": "succeeded",
+        "draw_count": 2048,
+        "completed_draw_count": 2048,
+        "draw_digest": "60824a40a3b97621a17e6550ebce3acaa4b303f4077dcc2e09a43ec3f890c705",
+        "log_estimate": -0.10328854209044441,
+        "ess": 1843.4134433514687,
+        "finite_weight_count": 2048,
+        "zero_weight_count": 0,
+        "invalid_weight_count": 0,
+        "reason": null
+      },
+      {
+        "status": "estimated",
+        "unit_id": "known-mixture",
+        "parameter_id": "fixed",
+        "attempt_id": "unequal-missed:7",
+        "draw_identity": "independent-evaluation:False:7",
+        "target_identity": "analytic-mixture:94023593f0168efd585f69ce21db7c97d8f7b34dc9dc023d428985bf3904dd61unequal",
+        "proposal_identity": "2ae5e32cec8adb02f4dfb47d09e1a2d9e1f718c6df19f99084df804355400615",
+        "defensive_component": "student-t3-scale3",
+        "proposal_components": [
+          "sha256:3a8db8a5c8df05330395fffa49e262507e0fc81ebf6dc72e23210f564aff22b3",
+          "sha256:e446f92db6e10351a8aa12ec2e0364e7fac09efdeee4214fb7f2314d8061ad0e",
+          "student-t3-scale3"
+        ],
+        "proposal_weights": [
+          0.4995,
+          0.4995,
+          0.001
+        ],
+        "mode_identities": [
+          "sha256:52ce9d10d2255a5b827f852ef32aec4fc473d9dd85db0ee512ae259d8af42618",
+          "sha256:c180f9a9815a58d2fe68fffb9980bee4fa4bdbb65c92b48ca252a6d60a2fc27a",
+          null
+        ],
+        "mode_search_identity": "sha256:3b2c3cf5578b6bf4ebdaf5d0b4e191ecca64f690ec3c442edebae6dd8b958e1e",
+        "mode_search_status": "succeeded",
+        "draw_count": 2048,
+        "completed_draw_count": 2048,
+        "draw_digest": "0846bd8f8f2f33aa7e2e3c865a960270b006fc0694c3f660c50a2aa48c9b1db2",
+        "log_estimate": -0.0931861144671638,
+        "ess": 1847.8157903796414,
+        "finite_weight_count": 2048,
+        "zero_weight_count": 0,
+        "invalid_weight_count": 0,
+        "reason": null
+      }
+    ],
+    "reason": null
+  },
+  {
+    "name": "narrow-complete",
+    "status": "completed",
+    "construction_status": "completed",
+    "banks": [
+      "estimated",
+      "estimated",
+      "estimated",
+      "estimated",
+      "estimated",
+      "estimated",
+      "estimated",
+      "estimated"
+    ],
+    "summaries": [
+      {
+        "status": "estimated",
+        "unit_id": "known-mixture",
+        "parameter_id": "fixed",
+        "attempt_id": "narrow-complete:0",
+        "draw_identity": "independent-evaluation:True:0",
+        "target_identity": "analytic-mixture:94023593f0168efd585f69ce21db7c97d8f7b34dc9dc023d428985bf3904dd61narrow",
+        "proposal_identity": "5cb2f10b7fede40f06d58ffec7776b61e36653c5069daf030383f1c04fbf8d76",
+        "defensive_component": "student-t3-scale3",
+        "proposal_components": [
+          "sha256:f2ee2a11181f986add888ee4ff2214edacb48598b48018bd5167b29fabd640e5",
+          "sha256:4047698bb564fdb0515387d41a1b25187840bb92f50c4ba1a751fd5e32a6944d",
+          "sha256:5663d8fa5f58c67f827f8c901c116232c2f1c2cbf723fbb5a0dc4b5f6dd0b360",
+          "student-t3-scale3"
+        ],
+        "proposal_weights": [
+          0.333,
+          0.333,
+          0.333,
+          0.001
+        ],
+        "mode_identities": [
+          "sha256:88a40d155848848430ffb71f2f5ccfc9f89d07e455054541fa2e556a298fe602",
+          "sha256:c243830f013bfcb7ea56d82f40baf240eddbdb17cb54870f5ebb9ead63ed875a",
+          "sha256:016c3d5fd578e7dd1fb456f8c169c65e36acb0a9e5307d9455a1a5118aba71a2",
+          null
+        ],
+        "mode_search_identity": "sha256:e9832f7e26590e320e26de0a05820437ed7ae45ea67d35c7a87003fcda99140b",
+        "mode_search_status": "succeeded",
+        "draw_count": 2048,
+        "completed_draw_count": 2048,
+        "draw_digest": "75b8ce3599262078cb38f1c2698dc38e469faac823b65ec1e0161c77f345e1a9",
+        "log_estimate": -0.004441971645810838,
+        "ess": 1483.4345378957503,
+        "finite_weight_count": 2048,
+        "zero_weight_count": 0,
+        "invalid_weight_count": 0,
+        "reason": null
+      },
+      {
+        "status": "estimated",
+        "unit_id": "known-mixture",
+        "parameter_id": "fixed",
+        "attempt_id": "narrow-complete:1",
+        "draw_identity": "independent-evaluation:True:1",
+        "target_identity": "analytic-mixture:94023593f0168efd585f69ce21db7c97d8f7b34dc9dc023d428985bf3904dd61narrow",
+        "proposal_identity": "5cb2f10b7fede40f06d58ffec7776b61e36653c5069daf030383f1c04fbf8d76",
+        "defensive_component": "student-t3-scale3",
+        "proposal_components": [
+          "sha256:f2ee2a11181f986add888ee4ff2214edacb48598b48018bd5167b29fabd640e5",
+          "sha256:4047698bb564fdb0515387d41a1b25187840bb92f50c4ba1a751fd5e32a6944d",
+          "sha256:5663d8fa5f58c67f827f8c901c116232c2f1c2cbf723fbb5a0dc4b5f6dd0b360",
+          "student-t3-scale3"
+        ],
+        "proposal_weights": [
+          0.333,
+          0.333,
+          0.333,
+          0.001
+        ],
+        "mode_identities": [
+          "sha256:88a40d155848848430ffb71f2f5ccfc9f89d07e455054541fa2e556a298fe602",
+          "sha256:c243830f013bfcb7ea56d82f40baf240eddbdb17cb54870f5ebb9ead63ed875a",
+          "sha256:016c3d5fd578e7dd1fb456f8c169c65e36acb0a9e5307d9455a1a5118aba71a2",
+          null
+        ],
+        "mode_search_identity": "sha256:e9832f7e26590e320e26de0a05820437ed7ae45ea67d35c7a87003fcda99140b",
+        "mode_search_status": "succeeded",
+        "draw_count": 2048,
+        "completed_draw_count": 2048,
+        "draw_digest": "b41e31ec7a5c77721a137bbc14d30f4e52d0bab4f73f47a8ace50be95f4f59d4",
+        "log_estimate": 0.02520177439111171,
+        "ess": 1501.1331173182245,
+        "finite_weight_count": 2048,
+        "zero_weight_count": 0,
+        "invalid_weight_count": 0,
+        "reason": null
+      },
+      {
+        "status": "estimated",
+        "unit_id": "known-mixture",
+        "parameter_id": "fixed",
+        "attempt_id": "narrow-complete:2",
+        "draw_identity": "independent-evaluation:True:2",
+        "target_identity": "analytic-mixture:94023593f0168efd585f69ce21db7c97d8f7b34dc9dc023d428985bf3904dd61narrow",
+        "proposal_identity": "5cb2f10b7fede40f06d58ffec7776b61e36653c5069daf030383f1c04fbf8d76",
+        "defensive_component": "student-t3-scale3",
+        "proposal_components": [
+          "sha256:f2ee2a11181f986add888ee4ff2214edacb48598b48018bd5167b29fabd640e5",
+          "sha256:4047698bb564fdb0515387d41a1b25187840bb92f50c4ba1a751fd5e32a6944d",
+          "sha256:5663d8fa5f58c67f827f8c901c116232c2f1c2cbf723fbb5a0dc4b5f6dd0b360",
+          "student-t3-scale3"
+        ],
+        "proposal_weights": [
+          0.333,
+          0.333,
+          0.333,
+          0.001
+        ],
+        "mode_identities": [
+          "sha256:88a40d155848848430ffb71f2f5ccfc9f89d07e455054541fa2e556a298fe602",
+          "sha256:c243830f013bfcb7ea56d82f40baf240eddbdb17cb54870f5ebb9ead63ed875a",
+          "sha256:016c3d5fd578e7dd1fb456f8c169c65e36acb0a9e5307d9455a1a5118aba71a2",
+          null
+        ],
+        "mode_search_identity": "sha256:e9832f7e26590e320e26de0a05820437ed7ae45ea67d35c7a87003fcda99140b",
+        "mode_search_status": "succeeded",
+        "draw_count": 2048,
+        "completed_draw_count": 2048,
+        "draw_digest": "05a924720dc66cb556909f70fbf9d1a2349b88c784e043794c6d5f3a882f36ca",
+        "log_estimate": -0.007211255346335155,
+        "ess": 1482.1460639664483,
+        "finite_weight_count": 2048,
+        "zero_weight_count": 0,
+        "invalid_weight_count": 0,
+        "reason": null
+      },
+      {
+        "status": "estimated",
+        "unit_id": "known-mixture",
+        "parameter_id": "fixed",
+        "attempt_id": "narrow-complete:3",
+        "draw_identity": "independent-evaluation:True:3",
+        "target_identity": "analytic-mixture:94023593f0168efd585f69ce21db7c97d8f7b34dc9dc023d428985bf3904dd61narrow",
+        "proposal_identity": "5cb2f10b7fede40f06d58ffec7776b61e36653c5069daf030383f1c04fbf8d76",
+        "defensive_component": "student-t3-scale3",
+        "proposal_components": [
+          "sha256:f2ee2a11181f986add888ee4ff2214edacb48598b48018bd5167b29fabd640e5",
+          "sha256:4047698bb564fdb0515387d41a1b25187840bb92f50c4ba1a751fd5e32a6944d",
+          "sha256:5663d8fa5f58c67f827f8c901c116232c2f1c2cbf723fbb5a0dc4b5f6dd0b360",
+          "student-t3-scale3"
+        ],
+        "proposal_weights": [
+          0.333,
+          0.333,
+          0.333,
+          0.001
+        ],
+        "mode_identities": [
+          "sha256:88a40d155848848430ffb71f2f5ccfc9f89d07e455054541fa2e556a298fe602",
+          "sha256:c243830f013bfcb7ea56d82f40baf240eddbdb17cb54870f5ebb9ead63ed875a",
+          "sha256:016c3d5fd578e7dd1fb456f8c169c65e36acb0a9e5307d9455a1a5118aba71a2",
+          null
+        ],
+        "mode_search_identity": "sha256:e9832f7e26590e320e26de0a05820437ed7ae45ea67d35c7a87003fcda99140b",
+        "mode_search_status": "succeeded",
+        "draw_count": 2048,
+        "completed_draw_count": 2048,
+        "draw_digest": "327190bfb59fcaa787c39da9a05393cff4dcfcc3fba51e833aa7c421b537106e",
+        "log_estimate": 0.011291318771378678,
+        "ess": 1499.4831803403324,
+        "finite_weight_count": 2048,
+        "zero_weight_count": 0,
+        "invalid_weight_count": 0,
+        "reason": null
+      },
+      {
+        "status": "estimated",
+        "unit_id": "known-mixture",
+        "parameter_id": "fixed",
+        "attempt_id": "narrow-complete:4",
+        "draw_identity": "independent-evaluation:True:4",
+        "target_identity": "analytic-mixture:94023593f0168efd585f69ce21db7c97d8f7b34dc9dc023d428985bf3904dd61narrow",
+        "proposal_identity": "5cb2f10b7fede40f06d58ffec7776b61e36653c5069daf030383f1c04fbf8d76",
+        "defensive_component": "student-t3-scale3",
+        "proposal_components": [
+          "sha256:f2ee2a11181f986add888ee4ff2214edacb48598b48018bd5167b29fabd640e5",
+          "sha256:4047698bb564fdb0515387d41a1b25187840bb92f50c4ba1a751fd5e32a6944d",
+          "sha256:5663d8fa5f58c67f827f8c901c116232c2f1c2cbf723fbb5a0dc4b5f6dd0b360",
+          "student-t3-scale3"
+        ],
+        "proposal_weights": [
+          0.333,
+          0.333,
+          0.333,
+          0.001
+        ],
+        "mode_identities": [
+          "sha256:88a40d155848848430ffb71f2f5ccfc9f89d07e455054541fa2e556a298fe602",
+          "sha256:c243830f013bfcb7ea56d82f40baf240eddbdb17cb54870f5ebb9ead63ed875a",
+          "sha256:016c3d5fd578e7dd1fb456f8c169c65e36acb0a9e5307d9455a1a5118aba71a2",
+          null
+        ],
+        "mode_search_identity": "sha256:e9832f7e26590e320e26de0a05820437ed7ae45ea67d35c7a87003fcda99140b",
+        "mode_search_status": "succeeded",
+        "draw_count": 2048,
+        "completed_draw_count": 2048,
+        "draw_digest": "8fb88ea86acc17367d6219cebc63cd8d1faf1f779adcc10a0ddae86856040829",
+        "log_estimate": 0.0037474082961439503,
+        "ess": 1487.9082781273926,
+        "finite_weight_count": 2048,
+        "zero_weight_count": 0,
+        "invalid_weight_count": 0,
+        "reason": null
+      },
+      {
+        "status": "estimated",
+        "unit_id": "known-mixture",
+        "parameter_id": "fixed",
+        "attempt_id": "narrow-complete:5",
+        "draw_identity": "independent-evaluation:True:5",
+        "target_identity": "analytic-mixture:94023593f0168efd585f69ce21db7c97d8f7b34dc9dc023d428985bf3904dd61narrow",
+        "proposal_identity": "5cb2f10b7fede40f06d58ffec7776b61e36653c5069daf030383f1c04fbf8d76",
+        "defensive_component": "student-t3-scale3",
+        "proposal_components": [
+          "sha256:f2ee2a11181f986add888ee4ff2214edacb48598b48018bd5167b29fabd640e5",
+          "sha256:4047698bb564fdb0515387d41a1b25187840bb92f50c4ba1a751fd5e32a6944d",
+          "sha256:5663d8fa5f58c67f827f8c901c116232c2f1c2cbf723fbb5a0dc4b5f6dd0b360",
+          "student-t3-scale3"
+        ],
+        "proposal_weights": [
+          0.333,
+          0.333,
+          0.333,
+          0.001
+        ],
+        "mode_identities": [
+          "sha256:88a40d155848848430ffb71f2f5ccfc9f89d07e455054541fa2e556a298fe602",
+          "sha256:c243830f013bfcb7ea56d82f40baf240eddbdb17cb54870f5ebb9ead63ed875a",
+          "sha256:016c3d5fd578e7dd1fb456f8c169c65e36acb0a9e5307d9455a1a5118aba71a2",
+          null
+        ],
+        "mode_search_identity": "sha256:e9832f7e26590e320e26de0a05820437ed7ae45ea67d35c7a87003fcda99140b",
+        "mode_search_status": "succeeded",
+        "draw_count": 2048,
+        "completed_draw_count": 2048,
+        "draw_digest": "ebbe1ec23cb7076435aa6ede3fa6c5b83f1626e93366bc3e30f14956f12ae996",
+        "log_estimate": -0.008535443552500688,
+        "ess": 1482.4525816241562,
+        "finite_weight_count": 2048,
+        "zero_weight_count": 0,
+        "invalid_weight_count": 0,
+        "reason": null
+      },
+      {
+        "status": "estimated",
+        "unit_id": "known-mixture",
+        "parameter_id": "fixed",
+        "attempt_id": "narrow-complete:6",
+        "draw_identity": "independent-evaluation:True:6",
+        "target_identity": "analytic-mixture:94023593f0168efd585f69ce21db7c97d8f7b34dc9dc023d428985bf3904dd61narrow",
+        "proposal_identity": "5cb2f10b7fede40f06d58ffec7776b61e36653c5069daf030383f1c04fbf8d76",
+        "defensive_component": "student-t3-scale3",
+        "proposal_components": [
+          "sha256:f2ee2a11181f986add888ee4ff2214edacb48598b48018bd5167b29fabd640e5",
+          "sha256:4047698bb564fdb0515387d41a1b25187840bb92f50c4ba1a751fd5e32a6944d",
+          "sha256:5663d8fa5f58c67f827f8c901c116232c2f1c2cbf723fbb5a0dc4b5f6dd0b360",
+          "student-t3-scale3"
+        ],
+        "proposal_weights": [
+          0.333,
+          0.333,
+          0.333,
+          0.001
+        ],
+        "mode_identities": [
+          "sha256:88a40d155848848430ffb71f2f5ccfc9f89d07e455054541fa2e556a298fe602",
+          "sha256:c243830f013bfcb7ea56d82f40baf240eddbdb17cb54870f5ebb9ead63ed875a",
+          "sha256:016c3d5fd578e7dd1fb456f8c169c65e36acb0a9e5307d9455a1a5118aba71a2",
+          null
+        ],
+        "mode_search_identity": "sha256:e9832f7e26590e320e26de0a05820437ed7ae45ea67d35c7a87003fcda99140b",
+        "mode_search_status": "succeeded",
+        "draw_count": 2048,
+        "completed_draw_count": 2048,
+        "draw_digest": "cf92c652f688bb17221fb8f960ddec1662547d5585756ddb35c81a372928c1c8",
+        "log_estimate": 0.007798779652140375,
+        "ess": 1488.5432021965235,
+        "finite_weight_count": 2048,
+        "zero_weight_count": 0,
+        "invalid_weight_count": 0,
+        "reason": null
+      },
+      {
+        "status": "estimated",
+        "unit_id": "known-mixture",
+        "parameter_id": "fixed",
+        "attempt_id": "narrow-complete:7",
+        "draw_identity": "independent-evaluation:True:7",
+        "target_identity": "analytic-mixture:94023593f0168efd585f69ce21db7c97d8f7b34dc9dc023d428985bf3904dd61narrow",
+        "proposal_identity": "5cb2f10b7fede40f06d58ffec7776b61e36653c5069daf030383f1c04fbf8d76",
+        "defensive_component": "student-t3-scale3",
+        "proposal_components": [
+          "sha256:f2ee2a11181f986add888ee4ff2214edacb48598b48018bd5167b29fabd640e5",
+          "sha256:4047698bb564fdb0515387d41a1b25187840bb92f50c4ba1a751fd5e32a6944d",
+          "sha256:5663d8fa5f58c67f827f8c901c116232c2f1c2cbf723fbb5a0dc4b5f6dd0b360",
+          "student-t3-scale3"
+        ],
+        "proposal_weights": [
+          0.333,
+          0.333,
+          0.333,
+          0.001
+        ],
+        "mode_identities": [
+          "sha256:88a40d155848848430ffb71f2f5ccfc9f89d07e455054541fa2e556a298fe602",
+          "sha256:c243830f013bfcb7ea56d82f40baf240eddbdb17cb54870f5ebb9ead63ed875a",
+          "sha256:016c3d5fd578e7dd1fb456f8c169c65e36acb0a9e5307d9455a1a5118aba71a2",
+          null
+        ],
+        "mode_search_identity": "sha256:e9832f7e26590e320e26de0a05820437ed7ae45ea67d35c7a87003fcda99140b",
+        "mode_search_status": "succeeded",
+        "draw_count": 2048,
+        "completed_draw_count": 2048,
+        "draw_digest": "58139ac51f1b67ff07fd0d1766797affd446b7230ef0c7820591f24dae4d2e25",
+        "log_estimate": -0.009594185480940154,
+        "ess": 1484.1410653720834,
+        "finite_weight_count": 2048,
+        "zero_weight_count": 0,
+        "invalid_weight_count": 0,
+        "reason": null
+      }
+    ],
+    "reason": null
+  },
+  {
+    "name": "narrow-missed",
+    "status": "completed",
+    "construction_status": "completed",
+    "banks": [
+      "estimated",
+      "estimated",
+      "estimated",
+      "estimated",
+      "estimated",
+      "estimated",
+      "estimated",
+      "estimated"
+    ],
+    "summaries": [
+      {
+        "status": "estimated",
+        "unit_id": "known-mixture",
+        "parameter_id": "fixed",
+        "attempt_id": "narrow-missed:0",
+        "draw_identity": "independent-evaluation:False:0",
+        "target_identity": "analytic-mixture:94023593f0168efd585f69ce21db7c97d8f7b34dc9dc023d428985bf3904dd61narrow",
+        "proposal_identity": "46bb152c59ee8e316d74a4a6f30411cf050a1ebf31573b552a359a4b6dd03ab5",
+        "defensive_component": "student-t3-scale3",
+        "proposal_components": [
+          "sha256:e88088b9e4f154be13e53ad79a866e6db8b32ed63e3403b5a021b3d49644523c",
+          "sha256:dbec7e95e59a5f1b59bf9b5c150ecbc4c927f10d318b5d3d72e466b65f0dc366",
+          "student-t3-scale3"
+        ],
+        "proposal_weights": [
+          0.4995,
+          0.4995,
+          0.001
+        ],
+        "mode_identities": [
+          "sha256:ba985407609bda5b28ec168b491d0e98f7cf770c48fd4a5d5b7140e705010228",
+          "sha256:b9a23478ba48812cf289d77e7903994901cd3b1b056902c38722e6fa30309bd3",
+          null
+        ],
+        "mode_search_identity": "sha256:a1ac85a0f0938f512af4774ac255274f74eba8cf3efba6ee440344b08d169825",
+        "mode_search_status": "succeeded",
+        "draw_count": 2048,
+        "completed_draw_count": 2048,
+        "draw_digest": "3e89d84df4ee6f39aec6a4cf46ad66f2e887637b11b1a7d5c323baf0240cc76b",
+        "log_estimate": -0.0989294127891508,
+        "ess": 1846.1720381117136,
+        "finite_weight_count": 2048,
+        "zero_weight_count": 0,
+        "invalid_weight_count": 0,
+        "reason": null
+      },
+      {
+        "status": "estimated",
+        "unit_id": "known-mixture",
+        "parameter_id": "fixed",
+        "attempt_id": "narrow-missed:1",
+        "draw_identity": "independent-evaluation:False:1",
+        "target_identity": "analytic-mixture:94023593f0168efd585f69ce21db7c97d8f7b34dc9dc023d428985bf3904dd61narrow",
+        "proposal_identity": "46bb152c59ee8e316d74a4a6f30411cf050a1ebf31573b552a359a4b6dd03ab5",
+        "defensive_component": "student-t3-scale3",
+        "proposal_components": [
+          "sha256:e88088b9e4f154be13e53ad79a866e6db8b32ed63e3403b5a021b3d49644523c",
+          "sha256:dbec7e95e59a5f1b59bf9b5c150ecbc4c927f10d318b5d3d72e466b65f0dc366",
+          "student-t3-scale3"
+        ],
+        "proposal_weights": [
+          0.4995,
+          0.4995,
+          0.001
+        ],
+        "mode_identities": [
+          "sha256:ba985407609bda5b28ec168b491d0e98f7cf770c48fd4a5d5b7140e705010228",
+          "sha256:b9a23478ba48812cf289d77e7903994901cd3b1b056902c38722e6fa30309bd3",
+          null
+        ],
+        "mode_search_identity": "sha256:a1ac85a0f0938f512af4774ac255274f74eba8cf3efba6ee440344b08d169825",
+        "mode_search_status": "succeeded",
+        "draw_count": 2048,
+        "completed_draw_count": 2048,
+        "draw_digest": "354c00214d752460b23fab8447e86982d8e369e0f010c42c7733e7ab36b661b6",
+        "log_estimate": -0.018821941831712152,
+        "ess": 115.17062103299874,
+        "finite_weight_count": 2048,
+        "zero_weight_count": 0,
+        "invalid_weight_count": 0,
+        "reason": null
+      },
+      {
+        "status": "estimated",
+        "unit_id": "known-mixture",
+        "parameter_id": "fixed",
+        "attempt_id": "narrow-missed:2",
+        "draw_identity": "independent-evaluation:False:2",
+        "target_identity": "analytic-mixture:94023593f0168efd585f69ce21db7c97d8f7b34dc9dc023d428985bf3904dd61narrow",
+        "proposal_identity": "46bb152c59ee8e316d74a4a6f30411cf050a1ebf31573b552a359a4b6dd03ab5",
+        "defensive_component": "student-t3-scale3",
+        "proposal_components": [
+          "sha256:e88088b9e4f154be13e53ad79a866e6db8b32ed63e3403b5a021b3d49644523c",
+          "sha256:dbec7e95e59a5f1b59bf9b5c150ecbc4c927f10d318b5d3d72e466b65f0dc366",
+          "student-t3-scale3"
+        ],
+        "proposal_weights": [
+          0.4995,
+          0.4995,
+          0.001
+        ],
+        "mode_identities": [
+          "sha256:ba985407609bda5b28ec168b491d0e98f7cf770c48fd4a5d5b7140e705010228",
+          "sha256:b9a23478ba48812cf289d77e7903994901cd3b1b056902c38722e6fa30309bd3",
+          null
+        ],
+        "mode_search_identity": "sha256:a1ac85a0f0938f512af4774ac255274f74eba8cf3efba6ee440344b08d169825",
+        "mode_search_status": "succeeded",
+        "draw_count": 2048,
+        "completed_draw_count": 2048,
+        "draw_digest": "5c17e6e64e1e4010a065865067f0e0bc587f35a810d180701a88576dc980e955",
+        "log_estimate": -0.11407942524537207,
+        "ess": 1831.5555941756536,
+        "finite_weight_count": 2048,
+        "zero_weight_count": 0,
+        "invalid_weight_count": 0,
+        "reason": null
+      },
+      {
+        "status": "estimated",
+        "unit_id": "known-mixture",
+        "parameter_id": "fixed",
+        "attempt_id": "narrow-missed:3",
+        "draw_identity": "independent-evaluation:False:3",
+        "target_identity": "analytic-mixture:94023593f0168efd585f69ce21db7c97d8f7b34dc9dc023d428985bf3904dd61narrow",
+        "proposal_identity": "46bb152c59ee8e316d74a4a6f30411cf050a1ebf31573b552a359a4b6dd03ab5",
+        "defensive_component": "student-t3-scale3",
+        "proposal_components": [
+          "sha256:e88088b9e4f154be13e53ad79a866e6db8b32ed63e3403b5a021b3d49644523c",
+          "sha256:dbec7e95e59a5f1b59bf9b5c150ecbc4c927f10d318b5d3d72e466b65f0dc366",
+          "student-t3-scale3"
+        ],
+        "proposal_weights": [
+          0.4995,
+          0.4995,
+          0.001
+        ],
+        "mode_identities": [
+          "sha256:ba985407609bda5b28ec168b491d0e98f7cf770c48fd4a5d5b7140e705010228",
+          "sha256:b9a23478ba48812cf289d77e7903994901cd3b1b056902c38722e6fa30309bd3",
+          null
+        ],
+        "mode_search_identity": "sha256:a1ac85a0f0938f512af4774ac255274f74eba8cf3efba6ee440344b08d169825",
+        "mode_search_status": "succeeded",
+        "draw_count": 2048,
+        "completed_draw_count": 2048,
+        "draw_digest": "482ae5fa208e5b500053fbd0892ec3d78d8d724ed836b0c7b4be09fc37259613",
+        "log_estimate": 0.2872735405841107,
+        "ess": 9.419067933034084,
+        "finite_weight_count": 2048,
+        "zero_weight_count": 0,
+        "invalid_weight_count": 0,
+        "reason": null
+      },
+      {
+        "status": "estimated",
+        "unit_id": "known-mixture",
+        "parameter_id": "fixed",
+        "attempt_id": "narrow-missed:4",
+        "draw_identity": "independent-evaluation:False:4",
+        "target_identity": "analytic-mixture:94023593f0168efd585f69ce21db7c97d8f7b34dc9dc023d428985bf3904dd61narrow",
+        "proposal_identity": "46bb152c59ee8e316d74a4a6f30411cf050a1ebf31573b552a359a4b6dd03ab5",
+        "defensive_component": "student-t3-scale3",
+        "proposal_components": [
+          "sha256:e88088b9e4f154be13e53ad79a866e6db8b32ed63e3403b5a021b3d49644523c",
+          "sha256:dbec7e95e59a5f1b59bf9b5c150ecbc4c927f10d318b5d3d72e466b65f0dc366",
+          "student-t3-scale3"
+        ],
+        "proposal_weights": [
+          0.4995,
+          0.4995,
+          0.001
+        ],
+        "mode_identities": [
+          "sha256:ba985407609bda5b28ec168b491d0e98f7cf770c48fd4a5d5b7140e705010228",
+          "sha256:b9a23478ba48812cf289d77e7903994901cd3b1b056902c38722e6fa30309bd3",
+          null
+        ],
+        "mode_search_identity": "sha256:a1ac85a0f0938f512af4774ac255274f74eba8cf3efba6ee440344b08d169825",
+        "mode_search_status": "succeeded",
+        "draw_count": 2048,
+        "completed_draw_count": 2048,
+        "draw_digest": "e4521da2bc7aefc78474bffff988f774212de477ddb60a368c1db4cc8089174d",
+        "log_estimate": -0.0908712638020086,
+        "ess": 1335.6336138751567,
+        "finite_weight_count": 2048,
+        "zero_weight_count": 0,
+        "invalid_weight_count": 0,
+        "reason": null
+      },
+      {
+        "status": "estimated",
+        "unit_id": "known-mixture",
+        "parameter_id": "fixed",
+        "attempt_id": "narrow-missed:5",
+        "draw_identity": "independent-evaluation:False:5",
+        "target_identity": "analytic-mixture:94023593f0168efd585f69ce21db7c97d8f7b34dc9dc023d428985bf3904dd61narrow",
+        "proposal_identity": "46bb152c59ee8e316d74a4a6f30411cf050a1ebf31573b552a359a4b6dd03ab5",
+        "defensive_component": "student-t3-scale3",
+        "proposal_components": [
+          "sha256:e88088b9e4f154be13e53ad79a866e6db8b32ed63e3403b5a021b3d49644523c",
+          "sha256:dbec7e95e59a5f1b59bf9b5c150ecbc4c927f10d318b5d3d72e466b65f0dc366",
+          "student-t3-scale3"
+        ],
+        "proposal_weights": [
+          0.4995,
+          0.4995,
+          0.001
+        ],
+        "mode_identities": [
+          "sha256:ba985407609bda5b28ec168b491d0e98f7cf770c48fd4a5d5b7140e705010228",
+          "sha256:b9a23478ba48812cf289d77e7903994901cd3b1b056902c38722e6fa30309bd3",
+          null
+        ],
+        "mode_search_identity": "sha256:a1ac85a0f0938f512af4774ac255274f74eba8cf3efba6ee440344b08d169825",
+        "mode_search_status": "succeeded",
+        "draw_count": 2048,
+        "completed_draw_count": 2048,
+        "draw_digest": "0e71abd3a34e5f146d197fd01d2ef0600cd2e37401c9d1f26c12ec17f51345c3",
+        "log_estimate": -0.09751928134593546,
+        "ess": 1846.945079168804,
+        "finite_weight_count": 2048,
+        "zero_weight_count": 0,
+        "invalid_weight_count": 0,
+        "reason": null
+      },
+      {
+        "status": "estimated",
+        "unit_id": "known-mixture",
+        "parameter_id": "fixed",
+        "attempt_id": "narrow-missed:6",
+        "draw_identity": "independent-evaluation:False:6",
+        "target_identity": "analytic-mixture:94023593f0168efd585f69ce21db7c97d8f7b34dc9dc023d428985bf3904dd61narrow",
+        "proposal_identity": "46bb152c59ee8e316d74a4a6f30411cf050a1ebf31573b552a359a4b6dd03ab5",
+        "defensive_component": "student-t3-scale3",
+        "proposal_components": [
+          "sha256:e88088b9e4f154be13e53ad79a866e6db8b32ed63e3403b5a021b3d49644523c",
+          "sha256:dbec7e95e59a5f1b59bf9b5c150ecbc4c927f10d318b5d3d72e466b65f0dc366",
+          "student-t3-scale3"
+        ],
+        "proposal_weights": [
+          0.4995,
+          0.4995,
+          0.001
+        ],
+        "mode_identities": [
+          "sha256:ba985407609bda5b28ec168b491d0e98f7cf770c48fd4a5d5b7140e705010228",
+          "sha256:b9a23478ba48812cf289d77e7903994901cd3b1b056902c38722e6fa30309bd3",
+          null
+        ],
+        "mode_search_identity": "sha256:a1ac85a0f0938f512af4774ac255274f74eba8cf3efba6ee440344b08d169825",
+        "mode_search_status": "succeeded",
+        "draw_count": 2048,
+        "completed_draw_count": 2048,
+        "draw_digest": "0bd4b904461196ec64a0e89e530f03ae1b756d1b446f4eb01c8eb33e2f6cfeae",
+        "log_estimate": -0.10093590302224875,
+        "ess": 1826.9485169729567,
+        "finite_weight_count": 2048,
+        "zero_weight_count": 0,
+        "invalid_weight_count": 0,
+        "reason": null
+      },
+      {
+        "status": "estimated",
+        "unit_id": "known-mixture",
+        "parameter_id": "fixed",
+        "attempt_id": "narrow-missed:7",
+        "draw_identity": "independent-evaluation:False:7",
+        "target_identity": "analytic-mixture:94023593f0168efd585f69ce21db7c97d8f7b34dc9dc023d428985bf3904dd61narrow",
+        "proposal_identity": "46bb152c59ee8e316d74a4a6f30411cf050a1ebf31573b552a359a4b6dd03ab5",
+        "defensive_component": "student-t3-scale3",
+        "proposal_components": [
+          "sha256:e88088b9e4f154be13e53ad79a866e6db8b32ed63e3403b5a021b3d49644523c",
+          "sha256:dbec7e95e59a5f1b59bf9b5c150ecbc4c927f10d318b5d3d72e466b65f0dc366",
+          "student-t3-scale3"
+        ],
+        "proposal_weights": [
+          0.4995,
+          0.4995,
+          0.001
+        ],
+        "mode_identities": [
+          "sha256:ba985407609bda5b28ec168b491d0e98f7cf770c48fd4a5d5b7140e705010228",
+          "sha256:b9a23478ba48812cf289d77e7903994901cd3b1b056902c38722e6fa30309bd3",
+          null
+        ],
+        "mode_search_identity": "sha256:a1ac85a0f0938f512af4774ac255274f74eba8cf3efba6ee440344b08d169825",
+        "mode_search_status": "succeeded",
+        "draw_count": 2048,
+        "completed_draw_count": 2048,
+        "draw_digest": "8d60e82f45b30504f20c14729d46fab5fed0fe8f2bebcc54a14afcd71025e709",
+        "log_estimate": -0.0880362210151957,
+        "ess": 1748.9235115239587,
+        "finite_weight_count": 2048,
+        "zero_weight_count": 0,
+        "invalid_weight_count": 0,
+        "reason": null
+      }
+    ],
+    "reason": null
+  },
+  {
+    "name": "refusal-and-saddle",
+    "status": "completed",
+    "construction_status": "completed",
+    "banks": [],
+    "summaries": [],
+    "reason": null
+  }
+]

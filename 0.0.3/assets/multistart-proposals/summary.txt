@@ -1,0 +1,8 @@
+| Control | Starts / retained / excluded | Known modes | Banks / planned draws | Mean estimate | Construction (s) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| separated-complete | 4 / 3 / 1 | 3/3 | 8/8 / 16,384 | 0.99998 | 0.0204 |
+| separated-missed | 3 / 2 / 1 | 2/3 | 8/8 / 16,384 | 0.67822 | 0.0147 |
+| unequal-complete | 4 / 3 / 1 | 3/3 | 8/8 / 16,384 | 1.00228 | 0.0203 |
+| unequal-missed | 3 / 2 / 1 | 2/3 | 8/8 / 16,384 | 0.90458 | 0.0141 |
+| narrow-complete | 4 / 3 / 1 | 3/3 | 8/8 / 16,384 | 1.00235 | 0.0205 |
+| narrow-missed | 3 / 2 / 1 | 2/3 | 8/8 / 16,384 | 0.96901 | 0.0164 |

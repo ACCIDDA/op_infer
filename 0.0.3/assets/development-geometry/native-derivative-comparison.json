@@ -1,0 +1,138 @@
+{
+  "analytic": {
+    "source_sha256": "ec9709868722b0c7ce1f2195afbac94fb81b091ca93dc968521b4c73f1a88075",
+    "source_modules": {
+      "proposal_geometry.py": "b2fea447fff0a08c3fac08a83f2b3b9560ec4e2e0d309564778990b6f751063c",
+      "mixtures.py": "134b104b7744b8a372b7f65bc092943911a3f9ddb4b0f20f27c233f6a8ad7cc0",
+      "integration.py": "f47dbafd8440c32dd75950bc1a21230f95ef2c5b437312fcc4f4d3db95ddedb1"
+    },
+    "runtime": {
+      "python": "3.13.13",
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "op-infer": "0.0.1"
+    },
+    "campaign_seconds": 2.4575858630005314,
+    "geometry_objective_calls": 106,
+    "geometry_construction_seconds": 0.8781845940002313,
+    "policies": [
+      {
+        "scenario": "normal",
+        "policy": "geometry_ce",
+        "objective_calls": 11,
+        "construction_seconds": 0.09173376299986558
+      },
+      {
+        "scenario": "normal",
+        "policy": "geometry_second_moment",
+        "objective_calls": 13,
+        "construction_seconds": 0.07295933600016724
+      },
+      {
+        "scenario": "unequal",
+        "policy": "geometry_ce",
+        "objective_calls": 16,
+        "construction_seconds": 0.15002318999995623
+      },
+      {
+        "scenario": "unequal",
+        "policy": "geometry_second_moment",
+        "objective_calls": 19,
+        "construction_seconds": 0.1806054540002151
+      },
+      {
+        "scenario": "missed",
+        "policy": "geometry_ce",
+        "objective_calls": 14,
+        "construction_seconds": 0.1309618479999699
+      },
+      {
+        "scenario": "missed",
+        "policy": "geometry_second_moment",
+        "objective_calls": 14,
+        "construction_seconds": 0.11259085700021387
+      },
+      {
+        "scenario": "heavy_tail",
+        "policy": "geometry_ce",
+        "objective_calls": 10,
+        "construction_seconds": 0.06411782200029847
+      },
+      {
+        "scenario": "heavy_tail",
+        "policy": "geometry_second_moment",
+        "objective_calls": 9,
+        "construction_seconds": 0.0751923239995449
+      }
+    ],
+    "report_sha256": "8fd53bdd4e205ad755fd3fd9d2a3a067fac6cdf8589b155ce268056df1836fd3"
+  },
+  "finite_difference": {
+    "source_sha256": "ec9709868722b0c7ce1f2195afbac94fb81b091ca93dc968521b4c73f1a88075",
+    "source_modules": {
+      "proposal_geometry.py": "b2fea447fff0a08c3fac08a83f2b3b9560ec4e2e0d309564778990b6f751063c",
+      "mixtures.py": "134b104b7744b8a372b7f65bc092943911a3f9ddb4b0f20f27c233f6a8ad7cc0",
+      "integration.py": "f47dbafd8440c32dd75950bc1a21230f95ef2c5b437312fcc4f4d3db95ddedb1"
+    },
+    "runtime": {
+      "python": "3.13.13",
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "op-infer": "0.0.1"
+    },
+    "campaign_seconds": 3.2409373999998934,
+    "geometry_objective_calls": 523,
+    "geometry_construction_seconds": 1.822280250001313,
+    "policies": [
+      {
+        "scenario": "normal",
+        "policy": "geometry_ce",
+        "objective_calls": 47,
+        "construction_seconds": 0.1788794300000518
+      },
+      {
+        "scenario": "normal",
+        "policy": "geometry_second_moment",
+        "objective_calls": 53,
+        "construction_seconds": 0.17174509300002683
+      },
+      {
+        "scenario": "unequal",
+        "policy": "geometry_ce",
+        "objective_calls": 107,
+        "construction_seconds": 0.40927631399972597
+      },
+      {
+        "scenario": "unequal",
+        "policy": "geometry_second_moment",
+        "objective_calls": 117,
+        "construction_seconds": 0.3225118360005581
+      },
+      {
+        "scenario": "missed",
+        "policy": "geometry_ce",
+        "objective_calls": 58,
+        "construction_seconds": 0.19065157800014276
+      },
+      {
+        "scenario": "missed",
+        "policy": "geometry_second_moment",
+        "objective_calls": 58,
+        "construction_seconds": 0.2213870509995104
+      },
+      {
+        "scenario": "heavy_tail",
+        "policy": "geometry_ce",
+        "objective_calls": 46,
+        "construction_seconds": 0.19229426500078262
+      },
+      {
+        "scenario": "heavy_tail",
+        "policy": "geometry_second_moment",
+        "objective_calls": 37,
+        "construction_seconds": 0.13553468300051463
+      }
+    ],
+    "report_sha256": "a74b7e29a5b14918ad89114c3cd54a4d86ec38ddcef793781fa78f5c44d1dc2f"
+  }
+}
