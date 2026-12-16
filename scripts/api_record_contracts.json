@@ -550,7 +550,8 @@
         "context": "Reference identifying estimator/design/prior or other decision context.",
         "key": "Immutable addressed key passed to the seeded evaluator; the callback owns actual native RNG use.",
         "gates": "Ordered nonempty criteria; saved before evaluation and checked again on load.",
-        "amendment": "Optional prospective revision disclosure retaining the superseded contract and already-seen evidence."
+        "amendment": "Optional prospective revision disclosure retaining the superseded contract and already-seen evidence.",
+        "preconditions": "Ordered upstream criteria that must be discharged before evaluation; empty preserves legacy serialization."
       },
       "reference": "api-records/gates/index.html#gateset"
     },
@@ -565,7 +566,9 @@
       "fields": {
         "specification": "Saved immutable GateSet used for evaluation.",
         "evidence": "Reference identifying the exact diagnostic inputs.",
-        "outcomes": "One retained scalar outcome per criterion in specification order, including unavailable and failed values."
+        "outcomes": "One retained scalar outcome per criterion in specification order, including unavailable and failed values.",
+        "upstream": "Complete upstream records in precondition order; their specification and criterion statuses are checked.",
+        "remedies": "One optional remedy artifact reference per precondition, retained in declaration order."
       },
       "reference": "api-records/gates/index.html#gaterecord"
     },
@@ -976,7 +979,9 @@
         "context",
         "evaluator",
         "evidence",
-        "path"
+        "path",
+        "remedies",
+        "upstream"
       ],
       "fields": {
         "path": "Existing saved GateSet specification, loaded and compared with self before the callback.",
@@ -984,7 +989,9 @@
         "evidence": "Reference identifying exact diagnostic input artifacts; caller retains their actual payloads.",
         "context": "Expected evidence context, required to equal the saved specification context.",
         "Return value": "GateRecord retaining one finite-or-unavailable outcome per criterion in specification order; original nonfinite inputs become None rather than being preserved raw. Readability, pass and statuses are derived.",
-        "Failures": "Missing file raises FileNotFoundError; changed specification/context raises ValueError before callback. Evaluator exceptions propagate and cannot produce a successful record."
+        "Failures": "Missing file raises FileNotFoundError; changed specification/context raises ValueError before callback. Evaluator exceptions propagate and cannot produce a successful record.",
+        "upstream": "Complete upstream records in declared precondition order, checked before the callback.",
+        "remedies": "One remedy reference or None per precondition, checked and retained with the result."
       },
       "reference": "api-operations/index.html#gatesgatesetevaluate"
     },

@@ -82,6 +82,8 @@ These supplement concise source docstrings without changing hash-bound runtime s
 | `evaluator` | Callback receiving the declared RandomKey and returning a mapping from metric names to finite scalars or None. The callback owns RNG lowering and all stochastic diagnostics; do not ignore the key or depend on mutable external RNG state. |
 | `evidence` | Reference identifying exact diagnostic input artifacts; caller retains their actual payloads. |
 | `path` | Existing saved GateSet specification, loaded and compared with self before the callback. |
+| `remedies` | One remedy reference or None per precondition, checked and retained with the result. |
+| `upstream` | Complete upstream records in declared precondition order, checked before the callback. |
 
 ## adapters.sbi.save_npe
 

@@ -11,12 +11,21 @@ from pydantic import ValidationError
 from scipy.stats import norm
 
 from op_infer.calibrate import pit
-from op_infer.gates import Gate, GateAmendment, GateOutcome, GateRecord, GateSet
+from op_infer.gates import (
+    Gate,
+    GateAmendment,
+    GateOutcome,
+    GatePrecondition,
+    GateRecord,
+    GateSet,
+)
 from op_infer.rng import RandomKey
 from tests.test_provenance import reference
 
 if TYPE_CHECKING:
     from pathlib import Path
+
+    from op_infer.posterior import ArtifactReference
 
 
 def specification() -> GateSet:
@@ -286,3 +295,387 @@ def test_amendment_disclosure_and_schema_validation() -> None:
     )
     with pytest.raises(ValueError, match="supersedes"):
         spec.amend(gates=spec.gates, key=spec.key, disclosure=wrong)
+
+
+def test_preconditions_block_before_callback_and_retain_evidence(
+    tmp_path: Path,
+) -> None:
+    """Failed and missing prerequisites cannot execute a downstream evaluator."""
+    upstream = specification()
+    source_path = tmp_path / "upstream.json"
+    upstream.write(source_path)
+    failing = upstream.evaluate(
+        source_path,
+        lambda _key: {"ess": 500.0, "n": 1000.0, "bias": 0.2},
+        evidence=reference("upstream diagnostics"),
+        context=upstream.context,
+    )
+    passing = upstream.evaluate(
+        source_path,
+        lambda _key: {"ess": 500.0, "n": 1000.0, "bias": 0.0},
+        evidence=reference("upstream diagnostics"),
+        context=upstream.context,
+    )
+    condition = GatePrecondition(
+        gate_set=upstream.reference(),
+        gate="bias",
+        on_fail="require_remedy",
+        remedy="Refit with a revised prior",
+    )
+    downstream = GateSet(
+        **(
+            upstream.model_dump()
+            | {"stage": "downstream", "preconditions": (condition,)}
+        )
+    )
+    path = tmp_path / "downstream.json"
+    downstream.write(path)
+    calls: list[int] = []
+
+    def evaluator(_key: RandomKey) -> dict[str, float]:
+        calls.append(1)
+        return {"ess": 500.0, "n": 1000.0, "bias": 0.0}
+
+    def run(
+        records: tuple[GateRecord, ...], remedies: tuple[ArtifactReference | None, ...]
+    ) -> GateRecord:
+        return downstream.evaluate(
+            path,
+            evaluator,
+            evidence=reference("downstream diagnostics"),
+            context=downstream.context,
+            upstream=records,
+            remedies=remedies,
+        )
+
+    with pytest.raises(ValueError, match="Every precondition"):
+        run((), ())
+    with pytest.raises(ValueError, match="failed"):
+        run((failing,), (None,))
+    assert calls == []
+    remedy = reference("revised prior and refit artifact")
+    result = run((failing,), (remedy,))
+    assert result.passed
+    assert result.upstream == (failing,)
+    assert result.remedies == (remedy,)
+    assert GateRecord.model_validate_json(result.model_dump_json()) == result
+    tampered = result.model_copy(update={"upstream": (), "remedies": ()})
+    with pytest.raises(ValueError, match="Every precondition"):
+        _ = tampered.passed
+    assert run((passing,), (None,)).passed
+    assert len(calls) == 2
+    with pytest.raises(ValueError, match="passing"):
+        run((passing,), (remedy,))
+    with pytest.raises(ValueError, match="Every precondition"):
+        GateRecord(
+            specification=downstream, evidence=reference("x"), outcomes=result.outcomes
+        )
+    forged = failing.model_copy(update={"outcomes": ()})
+    with pytest.raises(ValueError, match="every criterion"):
+        run((forged,), (remedy,))
+    assert len(calls) == 2
+
+
+def test_preconditions_fail_closed_and_legacy_identity(tmp_path: Path) -> None:
+    """Unavailable, unrelated, unreadable, and blocked upstream records refuse."""
+    base = specification()
+    assert "preconditions" not in base.model_dump_json()
+    path = tmp_path / "base.json"
+    base.write(path)
+
+    def source(metrics: dict[str, float | None]) -> GateRecord:
+        return base.evaluate(
+            path,
+            lambda _key: metrics,
+            evidence=reference("input"),
+            context=base.context,
+        )
+
+    absent = source({"ess": 500.0, "n": 1000.0})
+    failed = source({"ess": 500.0, "n": 1000.0, "bias": 0.2})
+    unreadable = source({"ess": 50.0, "n": 1000.0, "bias": 0.0})
+    cond = GatePrecondition(gate_set=base.reference(), gate="bias", on_fail="block")
+    downstream = GateSet(
+        **(base.model_dump() | {"stage": "next", "preconditions": (cond,)})
+    )
+    target = tmp_path / "next.json"
+    downstream.write(target)
+
+    def forbidden(_key: RandomKey) -> dict[str, float]:
+        pytest.fail("callback ran despite failed prerequisite")
+
+    for rec, message in [
+        (absent, "unavailable"),
+        (failed, "failed"),
+        (unreadable, "unreadable"),
+    ]:
+        with pytest.raises(ValueError, match=message):
+            downstream.evaluate(
+                target,
+                forbidden,
+                evidence=reference("out"),
+                context=downstream.context,
+                upstream=(rec,),
+                remedies=(None,),
+            )
+    other = GateRecord(
+        specification=downstream,
+        evidence=reference("x"),
+        outcomes=failed.outcomes,
+        upstream=(source({"ess": 500.0, "n": 1000.0, "bias": 0.0}),),
+        remedies=(None,),
+    )
+    with pytest.raises(ValueError, match="identity"):
+        downstream.evaluate(
+            target,
+            forbidden,
+            evidence=reference("out"),
+            context=downstream.context,
+            upstream=(other,),
+            remedies=(None,),
+        )
+    with pytest.raises(ValueError, match="remedy description"):
+        GatePrecondition(
+            gate_set=base.reference(), gate="bias", on_fail="require_remedy"
+        )
+    with pytest.raises(ValueError, match="unique"):
+        GateSet(**(base.model_dump() | {"preconditions": (cond, cond)}))
+    assert "upstream" not in failed.model_dump_json()
+    assert "remedies" not in failed.model_dump_json()
+
+
+def test_copied_invalid_or_mutable_evidence_is_revalidated_before_use(
+    tmp_path: Path,
+) -> None:
+    """Unchecked Pydantic copies cannot bypass validation or mutate a result."""
+    base = specification()
+    source = tmp_path / "source.json"
+    base.write(source)
+    passing = base.evaluate(
+        source,
+        lambda _key: {"ess": 500.0, "n": 1000.0, "bias": 0.0},
+        evidence=reference("input"),
+        context=base.context,
+    )
+    failing = base.evaluate(
+        source,
+        lambda _key: {"ess": 500.0, "n": 1000.0, "bias": 0.2},
+        evidence=reference("input"),
+        context=base.context,
+    )
+    condition = GatePrecondition(
+        gate_set=base.reference(), gate="bias", on_fail="require_remedy", remedy="Refit"
+    )
+    downstream = GateSet(
+        **(base.model_dump() | {"stage": "next", "preconditions": (condition,)})
+    )
+    path = tmp_path / "next.json"
+    downstream.write(path)
+    calls: list[int] = []
+
+    def evaluate(_key: RandomKey) -> dict[str, float]:
+        calls.append(1)
+        return {"ess": 500.0, "n": 1000.0, "bias": 0.0}
+
+    invalid = reference("remedy").model_copy(update={"digest": "not-a-digest"})
+    with pytest.raises(ValidationError):
+        downstream.evaluate(
+            path,
+            evaluate,
+            evidence=reference("output"),
+            context=downstream.context,
+            upstream=(failing,),
+            remedies=(invalid,),
+        )
+    assert calls == []
+    mutable = passing.model_copy(update={"outcomes": list(passing.outcomes)})
+    with pytest.raises(ValidationError):
+        GateRecord(
+            specification=downstream,
+            evidence=reference("output"),
+            outcomes=passing.outcomes,
+            upstream=(mutable,),
+            remedies=(None,),
+        )
+    nonfinite = passing.outcomes[0].model_copy(update={"value": float("inf")})
+    forged = passing.model_copy(update={"outcomes": (nonfinite, *passing.outcomes[1:])})
+    with pytest.raises(ValidationError):
+        downstream.evaluate(
+            path,
+            evaluate,
+            evidence=reference("output"),
+            context=downstream.context,
+            upstream=(forged,),
+            remedies=(None,),
+        )
+    assert calls == []
+    with pytest.raises(ValidationError):
+        GateRecord(
+            specification=downstream,
+            evidence=reference("output"),
+            outcomes=passing.outcomes,
+            upstream=(forged,),
+            remedies=(None,),
+        )
+
+    unrelated = passing.model_copy(
+        update={
+            "outcomes": (
+                *passing.outcomes[:-1],
+                passing.outcomes[-1].model_copy(update={"value": float("inf")}),
+            )
+        }
+    )
+    adequacy = GatePrecondition(
+        gate_set=base.reference(), gate="adequate", on_fail="block"
+    )
+    alternate = GateSet(
+        **(base.model_dump() | {"stage": "alternate", "preconditions": (adequacy,)})
+    )
+    alternate_path = tmp_path / "alternate.json"
+    alternate.write(alternate_path)
+    with pytest.raises(ValidationError):
+        alternate.evaluate(
+            alternate_path,
+            evaluate,
+            evidence=reference("output"),
+            context=alternate.context,
+            upstream=(unrelated,),
+            remedies=(None,),
+        )
+    assert calls == []
+
+
+def test_nested_gate_records_round_trip_and_remain_readable() -> None:
+    """A chain retains and revalidates all upstream criteria on replay."""
+    base = specification()
+    outcomes = tuple(
+        GateOutcome(name=gate.name, value=value)
+        for gate, value in zip(base.gates, (500.0, 1000.0, 0.0), strict=True)
+    )
+    result = GateRecord(
+        specification=base, evidence=reference("evidence"), outcomes=outcomes
+    )
+    for index in range(8):
+        condition = GatePrecondition(
+            gate_set=result.specification.reference(), gate="bias", on_fail="block"
+        )
+        current = GateSet(
+            **(base.model_dump() | {"stage": str(index), "preconditions": (condition,)})
+        )
+        result = GateRecord(
+            specification=current,
+            evidence=reference("evidence"),
+            outcomes=outcomes,
+            upstream=(result,),
+            remedies=(None,),
+        )
+    restored = GateRecord.model_validate_json(result.model_dump_json())
+    assert restored == result
+    assert restored.passed
+
+
+def test_copied_nonfinite_verdict_and_invalid_output_evidence_refused(
+    tmp_path: Path,
+) -> None:
+    """A malformed copied decision cannot pass or cause a callback to run."""
+    base = specification()
+    path = tmp_path / "base.json"
+    base.write(path)
+    passing = base.evaluate(
+        path,
+        lambda _key: {"ess": 500.0, "n": 1000.0, "bias": 0.0},
+        evidence=reference("input"),
+        context=base.context,
+    )
+    invalid_outcome = passing.outcomes[-1].model_copy(update={"value": float("-inf")})
+    copied = passing.model_copy(
+        update={"outcomes": (*passing.outcomes[:-1], invalid_outcome)}
+    )
+    with pytest.raises(ValidationError):
+        _ = copied.passed
+    with pytest.raises(ValidationError):
+        copied.statuses()
+    calls: list[int] = []
+
+    def evaluate(_key: RandomKey) -> dict[str, float]:
+        calls.append(1)
+        return {"ess": 500.0, "n": 1000.0, "bias": 0.0}
+
+    invalid_evidence = reference("output").model_copy(update={"digest": "bad"})
+    with pytest.raises(ValidationError):
+        base.evaluate(path, evaluate, evidence=invalid_evidence, context=base.context)
+    assert calls == []
+
+
+def test_copied_invalid_specification_rejected_before_callback(tmp_path: Path) -> None:
+    """A type-coercion-equal copied spec cannot reach the evaluator."""
+    base = specification()
+    path = tmp_path / "base.json"
+    base.write(path)
+    copied = base.model_copy(update={"schema_version": True})
+    calls: list[int] = []
+
+    def evaluate(_key: RandomKey) -> dict[str, float]:
+        calls.append(1)
+        return {"ess": 500.0, "n": 1000.0, "bias": 0.0}
+
+    with pytest.raises(ValidationError):
+        copied.evaluate(
+            path, evaluate, evidence=reference("output"), context=base.context
+        )
+    assert calls == []
+
+
+def test_invalid_copied_nested_remedy_refused_before_callback(tmp_path: Path) -> None:
+    """Revalidation must not normalize invalid nested artifact references."""
+    base = specification()
+    path = tmp_path / "base.json"
+    base.write(path)
+    failed = base.evaluate(
+        path,
+        lambda _key: {"ess": 500.0, "n": 1000.0, "bias": 0.2},
+        evidence=reference("source"),
+        context=base.context,
+    )
+    first = GatePrecondition(
+        gate_set=base.reference(), gate="bias", on_fail="require_remedy", remedy="refit"
+    )
+    middle = GateSet(
+        **(base.model_dump() | {"stage": "middle", "preconditions": (first,)})
+    )
+    middle_path = tmp_path / "middle.json"
+    middle.write(middle_path)
+    remedy = reference("remedy")
+    good = middle.evaluate(
+        middle_path,
+        lambda _key: {"ess": 500.0, "n": 1000.0, "bias": 0.0},
+        evidence=reference("middle"),
+        context=middle.context,
+        upstream=(failed,),
+        remedies=(remedy,),
+    )
+    malformed = remedy.model_copy(update={"digest": remedy.digest.encode()})
+    bad = good.model_copy(update={"remedies": (malformed,)})
+    second = GatePrecondition(gate_set=middle.reference(), gate="bias", on_fail="block")
+    final = GateSet(
+        **(base.model_dump() | {"stage": "final", "preconditions": (second,)})
+    )
+    final_path = tmp_path / "final.json"
+    final.write(final_path)
+    calls: list[int] = []
+
+    def evaluate(_key: RandomKey) -> dict[str, float]:
+        calls.append(1)
+        return {"ess": 500.0, "n": 1000.0, "bias": 0.0}
+
+    with pytest.raises(ValidationError):
+        final.evaluate(
+            final_path,
+            evaluate,
+            evidence=reference("output"),
+            context=final.context,
+            upstream=(bad,),
+            remedies=(None,),
+        )
+    assert calls == []

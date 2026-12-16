@@ -21,7 +21,14 @@ from op_infer.rng import RandomKey  # noqa: TC001 - Pydantic resolves the schema
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
 
-__all__ = ["Gate", "GateAmendment", "GateOutcome", "GateRecord", "GateSet"]
+__all__ = [
+    "Gate",
+    "GateAmendment",
+    "GateOutcome",
+    "GatePrecondition",
+    "GateRecord",
+    "GateSet",
+]
 
 _Text = Annotated[str, Field(min_length=1, pattern=r"\S")]
 _Finite = Annotated[float, Field(allow_inf_nan=False)]
@@ -30,7 +37,9 @@ _Finite = Annotated[float, Field(allow_inf_nan=False)]
 class _Record(BaseModel):
     """Keep specifications and evidence immutable through JSON round trips."""
 
-    model_config = ConfigDict(frozen=True, extra="forbid", strict=True)
+    model_config = ConfigDict(
+        frozen=True, extra="forbid", strict=True, revalidate_instances="always"
+    )
 
 
 class Gate(_Record):
@@ -96,6 +105,29 @@ class GateAmendment(_Record):
         return self
 
 
+class GatePrecondition(_Record):
+    """A named upstream criterion and the required response to its failure.
+
+    Attributes:
+        gate_set: Content reference to the upstream saved specification.
+        gate: Unique name of its criterion.
+        on_fail: Block on failure, or require a recorded remedy reference.
+        remedy: Author's description of the required remedy when applicable.
+    """
+
+    gate_set: ArtifactReference
+    gate: _Text
+    on_fail: Literal["block", "require_remedy"]
+    remedy: _Text | None = None
+
+    @model_validator(mode="after")
+    def _remedy(self) -> Self:
+        if (self.on_fail == "require_remedy") != (self.remedy is not None):
+            msg = "A remedy description is required exactly when a remedy is required"
+            raise ValueError(msg)
+        return self
+
+
 class GateSet(_Record):
     """Stage-specific criteria saved before invoking a seeded evaluator.
 
@@ -154,6 +186,9 @@ class GateSet(_Record):
     key: RandomKey
     gates: tuple[Gate, ...]
     amendment: GateAmendment | None = None
+    preconditions: tuple[GatePrecondition, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
 
     @field_validator("schema_version", mode="before")
     @classmethod
@@ -167,6 +202,11 @@ class GateSet(_Record):
     def _criteria(self) -> Self:
         if len({g.name for g in self.gates}) != len(self.gates):
             msg = "Gate names must be unique"
+            raise ValueError(msg)
+        if len({(p.gate_set, p.gate) for p in self.preconditions}) != len(
+            self.preconditions
+        ):
+            msg = "Gate preconditions must be unique"
             raise ValueError(msg)
         if {g.role for g in self.gates} != {"adequacy", "decision"}:
             msg = "A GateSet requires adequacy and decision criteria"
@@ -220,15 +260,18 @@ class GateSet(_Record):
             key=key,
             gates=gates,
             amendment=disclosure,
+            preconditions=self.preconditions,
         )
 
-    def evaluate(
+    def evaluate(  # noqa: PLR0913 - explicit evidence
         self,
         path: str | Path,
         evaluator: Callable[[RandomKey], Mapping[str, float | None]],
         *,
         evidence: ArtifactReference,
         context: ArtifactReference,
+        upstream: tuple[GateRecord, ...] = (),
+        remedies: tuple[ArtifactReference | None, ...] = (),
     ) -> GateRecord:
         """Check saved criteria/context, then evaluate using the declared key.
 
@@ -240,18 +283,34 @@ class GateSet(_Record):
             ValueError: Saved criteria or evidence context do not match.
             FileNotFoundError: No criteria have been saved at the supplied path.
         """
+        current = GateSet.model_validate(self)
         saved = GateSet.model_validate_json(Path(path).read_bytes())
-        if saved != self or context != self.context:
+        if saved != current or context != current.context:
             msg = "Saved gate specification or evidence context differs"
             raise ValueError(msg)
-        values = evaluator(self.key)
+        if not isinstance(upstream, tuple) or not isinstance(remedies, tuple):
+            msg = "Upstream records and remedies must be immutable tuples"
+            raise TypeError(msg)
+        upstream = tuple(GateRecord.model_validate(record) for record in upstream)
+        remedies = tuple(
+            None if remedy is None else ArtifactReference.model_validate(remedy)
+            for remedy in remedies
+        )
+        _check_preconditions(current, upstream, remedies)
+        evidence = ArtifactReference.model_validate(evidence)
+        context = ArtifactReference.model_validate(context)
+        values = evaluator(current.key)
         outcomes = []
-        for gate in self.gates:
+        for gate in current.gates:
             raw = values.get(gate.metric)
             value = None if raw is None or not math.isfinite(raw) else float(raw)
             outcomes.append(GateOutcome(name=gate.name, value=value))
         return GateRecord(
-            specification=self, evidence=evidence, outcomes=tuple(outcomes)
+            specification=current,
+            evidence=evidence,
+            outcomes=tuple(outcomes),
+            upstream=upstream,
+            remedies=remedies,
         )
 
 
@@ -274,6 +333,12 @@ class GateRecord(_Record):
     specification: GateSet
     evidence: ArtifactReference
     outcomes: tuple[GateOutcome, ...]
+    upstream: tuple[GateRecord, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
+    remedies: tuple[ArtifactReference | None, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
 
     @model_validator(mode="after")
     def _names(self) -> Self:
@@ -282,29 +347,24 @@ class GateRecord(_Record):
         ):
             msg = "Outcomes must match every criterion in specification order"
             raise ValueError(msg)
+        _check_preconditions(self.specification, self.upstream, self.remedies)
         return self
 
     def statuses(self) -> tuple[Literal["pass", "fail", "unavailable"], ...]:
         """Return criterion verdicts, preserving unavailable outcomes."""
-        statuses: list[Literal["pass", "fail", "unavailable"]] = []
-        for gate, outcome in zip(self.specification.gates, self.outcomes, strict=True):
-            value = outcome.value
-            if value is None:
-                statuses.append("unavailable")
-            else:
-                passed = (gate.lower is None or value >= gate.lower) and (
-                    gate.upper is None or value <= gate.upper
-                )
-                statuses.append("pass" if passed else "fail")
-        return tuple(statuses)
+        validated = GateRecord.model_validate(self)
+        return _statuses_unchecked(validated)
 
     @property
     def readable(self) -> bool:
         """Whether all declared adequacy criteria pass."""
+        validated = GateRecord.model_validate(self)
         return all(
             status == "pass"
             for gate, status in zip(
-                self.specification.gates, self.statuses(), strict=True
+                validated.specification.gates,
+                _statuses_unchecked(validated),
+                strict=True,
             )
             if gate.role == "adequacy"
         )
@@ -312,4 +372,70 @@ class GateRecord(_Record):
     @property
     def passed(self) -> bool:
         """Whether a readable result passes every decision criterion."""
-        return self.readable and all(status == "pass" for status in self.statuses())
+        validated = GateRecord.model_validate(self)
+        return validated.readable and all(
+            status == "pass" for status in _statuses_unchecked(validated)
+        )
+
+
+def _statuses_unchecked(
+    record: GateRecord,
+) -> tuple[Literal["pass", "fail", "unavailable"], ...]:
+    """Read fields only after their containing record has been validated."""
+    statuses: list[Literal["pass", "fail", "unavailable"]] = []
+    for gate, outcome in zip(record.specification.gates, record.outcomes, strict=True):
+        value = outcome.value
+        if value is None:
+            statuses.append("unavailable")
+        else:
+            passed = (gate.lower is None or value >= gate.lower) and (
+                gate.upper is None or value <= gate.upper
+            )
+            statuses.append("pass" if passed else "fail")
+    return tuple(statuses)
+
+
+def _check_preconditions(
+    specification: GateSet,
+    upstream: tuple[GateRecord, ...],
+    remedies: tuple[ArtifactReference | None, ...],
+) -> None:
+    """Validate every retained prerequisite before callbacks and on record load."""
+    if len(upstream) != len(specification.preconditions) or len(remedies) != len(
+        upstream
+    ):
+        msg = "Every precondition requires an upstream record and remedy slot"
+        raise ValueError(msg)
+    for condition, record, remedy in zip(
+        specification.preconditions, upstream, remedies, strict=True
+    ):
+        if remedy is not None:
+            ArtifactReference.model_validate(remedy)
+        if record.specification.reference() != condition.gate_set:
+            msg = "Upstream specification identity differs"
+            raise ValueError(msg)
+        names = tuple(g.name for g in record.specification.gates)
+        if condition.gate not in names:
+            msg = "Upstream criterion is absent"
+            raise ValueError(msg)
+        index = names.index(condition.gate)
+        statuses = _statuses_unchecked(record)
+        status = statuses[index]
+        # Other failed adequacy criteria make this criterion unreadable.
+        if any(
+            gate.role == "adequacy" and i != index and state != "pass"
+            for i, (gate, state) in enumerate(
+                zip(record.specification.gates, statuses, strict=True)
+            )
+        ):
+            msg = "Upstream record is unreadable"
+            raise ValueError(msg)
+        if status == "unavailable":
+            msg = "Upstream criterion is unavailable"
+            raise ValueError(msg)
+        if status == "fail" and (condition.on_fail == "block" or remedy is None):
+            msg = "Upstream criterion failed without a recorded remedy"
+            raise ValueError(msg)
+        if status == "pass" and remedy is not None:
+            msg = "A passing criterion cannot have a remedy"
+            raise ValueError(msg)
