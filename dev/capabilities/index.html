@@ -2970,7 +2970,7 @@
 
 
 <h1 id="implemented-capabilities-and-executable-examples">Implemented capabilities and executable examples</h1>
-<p><code>op_infer</code> is pre-alpha; core and provider release metadata is 0.0.2. The architecture note describes the
+<p><code>op_infer</code> is pre-alpha; core and provider release metadata is 0.0.3. The architecture note describes the
 intended statistical layer; the table below describes the implementation.
 Adapters wrap native libraries and the <code>study</code> extra delegates orchestration to
 trade-study. No sampler, scoring-rule library or executor is reimplemented here.</p>
@@ -3081,7 +3081,7 @@ trade-study. No sampler, scoring-rule library or executor is reimplemented here.
 <tr>
 <td>Seeded criteria</td>
 <td><code>gates.Gate</code>, <code>GateSet</code>, <code>GateRecord</code> (also in <code>calibrate</code>)</td>
-<td><a href="../gates/">Saved gate records</a>: adequacy versus decision criteria, context checks, seeded callbacks and amendment disclosures.</td>
+<td><a href="../gates/">Saved gate records</a>: adequacy versus decision criteria, upstream preconditions, context checks, seeded callbacks and amendment disclosures.</td>
 </tr>
 <tr>
 <td>Calibration readings</td>
@@ -3131,7 +3131,7 @@ trade-study. No sampler, scoring-rule library or executor is reimplemented here.
 <tr>
 <td>Per-member ensemble calibration</td>
 <td><code>ensemble_calibration.member_calibration</code>, <code>MemberRecords</code></td>
-<td><a href="../ensemble-calibration/">Per-member report</a>: member and mixture standardised-error SD, 50/90% coverage, width gap, member agreement, rank-flag counts and validation-loss spread; descriptive, nothing gated.</td>
+<td><a href="../ensemble-calibration/">Per-member report</a>: member and mixture standardised-error SD, 50/90% coverage, width gap, per-replicate member disagreement, an observed-data reference comparison, rank-flag counts and validation-loss spread; descriptive, nothing gated.</td>
 </tr>
 <tr>
 <td>Masked-unit SBC</td>
