@@ -55,3 +55,25 @@ policies, multiplicity, fixed or sequential sampling and threshold qualification
 remain the consumer's statistical contract. A sampler-adequacy pass alone does
 not establish posterior coverage. See the [coverage guide](calibration.md#central-interval-coverage)
 for marginal interval precision and its limits.
+
+## Cross-stage preconditions
+
+A `GateSet` may declare an ordered tuple of `GatePrecondition` records, each
+naming a criterion in an upstream `GateSet` by content reference. Choose
+`block` to refuse its failure, or `require_remedy` and describe the action to be
+recorded. Supply one complete upstream `GateRecord` and one remedy slot per
+precondition to `evaluate`. A missing record, mismatched specification, missing
+criterion, unavailable value, or unrelated failed adequacy criterion blocks the
+callback. A failed named criterion requires a remedy reference when permitted;
+a passing criterion requires an empty remedy slot. The returned record retains
+these records and references and validates them again on JSON loading.
+
+The caller selects the relevant upstream outcome and retains the referenced
+remedy payload. A content reference records a declaration; it cannot prove that
+a remedy was sufficient, that it occurred after the outcome, or that an external
+workflow actually used it. Version control and registration supply those facts.
+External execution is outside this module's control. A complete upstream record
+is required: an incomplete shard cannot be substituted. Each declaration is
+checked against its supplied record; nested records retain their own declarations.
+Older specifications and records without preconditions retain their serialized
+form and identity. Amendments retain the existing preconditions.

@@ -36,6 +36,7 @@ These tables supplement generated signatures. Planned attempts and missing/faile
 | `gates` | Ordered nonempty criteria; saved before evaluation and checked again on load. |
 | `key` | Immutable addressed key passed to the seeded evaluator; the callback owns actual native RNG use. |
 | `name` | Nonempty specification identifier. |
+| `preconditions` | Ordered upstream criteria that must be discharged before evaluation; empty preserves legacy serialization. |
 | `schema_version` | Integer gate specification serialization version, currently 1. |
 | `stage` | Declared workflow stage for these criteria. |
 
@@ -56,4 +57,6 @@ These tables supplement generated signatures. Planned attempts and missing/faile
 | --- | --- |
 | `evidence` | Reference identifying the exact diagnostic inputs. |
 | `outcomes` | One retained scalar outcome per criterion in specification order, including unavailable and failed values. |
+| `remedies` | One optional remedy artifact reference per precondition, retained in declaration order. |
+| `upstream` | Complete upstream records in precondition order; their specification and criterion statuses are checked. |
 | `specification` | Saved immutable GateSet used for evaluation. |

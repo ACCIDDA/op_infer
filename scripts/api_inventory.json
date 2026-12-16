@@ -1021,12 +1021,33 @@
       "field_contract": "api-records/gates/index.html#gateoutcome"
     },
     {
+      "import": "op_infer.calibrate.GatePrecondition",
+      "definition": "op_infer.gates.GatePrecondition",
+      "fields": [
+        "gate",
+        "gate_set",
+        "on_fail",
+        "remedy"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.calibrate.GatePrecondition",
+      "workflows": [
+        "docs/gates.md"
+      ],
+      "executed_by": [
+        "tests/test_gates.py"
+      ],
+      "scope": "core"
+    },
+    {
       "import": "op_infer.calibrate.GateRecord",
       "definition": "op_infer.gates.GateRecord",
       "fields": [
         "evidence",
         "outcomes",
-        "specification"
+        "remedies",
+        "specification",
+        "upstream"
       ],
       "owned_methods": [
         "passed",
@@ -1052,6 +1073,7 @@
         "gates",
         "key",
         "name",
+        "preconditions",
         "schema_version",
         "stage"
       ],
@@ -1857,12 +1879,33 @@
       "field_contract": "api-records/gates/index.html#gateoutcome"
     },
     {
+      "import": "op_infer.gates.GatePrecondition",
+      "definition": "op_infer.gates.GatePrecondition",
+      "fields": [
+        "gate",
+        "gate_set",
+        "on_fail",
+        "remedy"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.gates.GatePrecondition",
+      "workflows": [
+        "docs/gates.md"
+      ],
+      "executed_by": [
+        "tests/test_gates.py"
+      ],
+      "scope": "core"
+    },
+    {
       "import": "op_infer.gates.GateRecord",
       "definition": "op_infer.gates.GateRecord",
       "fields": [
         "evidence",
         "outcomes",
-        "specification"
+        "remedies",
+        "specification",
+        "upstream"
       ],
       "owned_methods": [
         "passed",
@@ -1888,6 +1931,7 @@
         "gates",
         "key",
         "name",
+        "preconditions",
         "schema_version",
         "stage"
       ],

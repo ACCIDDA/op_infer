@@ -84,7 +84,14 @@ from op_infer.coverage import (
     coverage_operating_characteristics,
     plan_coverage_replicates,
 )
-from op_infer.gates import Gate, GateAmendment, GateOutcome, GateRecord, GateSet
+from op_infer.gates import (
+    Gate,
+    GateAmendment,
+    GateOutcome,
+    GatePrecondition,
+    GateRecord,
+    GateSet,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -98,6 +105,7 @@ __all__ = [
     "Gate",
     "GateAmendment",
     "GateOutcome",
+    "GatePrecondition",
     "GateRecord",
     "GateSet",
     "aggregate",
