@@ -625,3 +625,57 @@ def test_copied_invalid_specification_rejected_before_callback(tmp_path: Path) -
             path, evaluate, evidence=reference("output"), context=base.context
         )
     assert calls == []
+
+
+def test_invalid_copied_nested_remedy_refused_before_callback(tmp_path: Path) -> None:
+    """Revalidation must not normalize invalid nested artifact references."""
+    base = specification()
+    path = tmp_path / "base.json"
+    base.write(path)
+    failed = base.evaluate(
+        path,
+        lambda _key: {"ess": 500.0, "n": 1000.0, "bias": 0.2},
+        evidence=reference("source"),
+        context=base.context,
+    )
+    first = GatePrecondition(
+        gate_set=base.reference(), gate="bias", on_fail="require_remedy", remedy="refit"
+    )
+    middle = GateSet(
+        **(base.model_dump() | {"stage": "middle", "preconditions": (first,)})
+    )
+    middle_path = tmp_path / "middle.json"
+    middle.write(middle_path)
+    remedy = reference("remedy")
+    good = middle.evaluate(
+        middle_path,
+        lambda _key: {"ess": 500.0, "n": 1000.0, "bias": 0.0},
+        evidence=reference("middle"),
+        context=middle.context,
+        upstream=(failed,),
+        remedies=(remedy,),
+    )
+    malformed = remedy.model_copy(update={"digest": remedy.digest.encode()})
+    bad = good.model_copy(update={"remedies": (malformed,)})
+    second = GatePrecondition(gate_set=middle.reference(), gate="bias", on_fail="block")
+    final = GateSet(
+        **(base.model_dump() | {"stage": "final", "preconditions": (second,)})
+    )
+    final_path = tmp_path / "final.json"
+    final.write(final_path)
+    calls: list[int] = []
+
+    def evaluate(_key: RandomKey) -> dict[str, float]:
+        calls.append(1)
+        return {"ess": 500.0, "n": 1000.0, "bias": 0.0}
+
+    with pytest.raises(ValidationError):
+        final.evaluate(
+            final_path,
+            evaluate,
+            evidence=reference("output"),
+            context=final.context,
+            upstream=(bad,),
+            remedies=(None,),
+        )
+    assert calls == []
