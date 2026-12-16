@@ -283,8 +283,9 @@ class GateSet(_Record):
             ValueError: Saved criteria or evidence context do not match.
             FileNotFoundError: No criteria have been saved at the supplied path.
         """
+        current = GateSet.model_validate(self)
         saved = GateSet.model_validate_json(Path(path).read_bytes())
-        if saved != self or context != self.context:
+        if saved != current or context != current.context:
             msg = "Saved gate specification or evidence context differs"
             raise ValueError(msg)
         if not isinstance(upstream, tuple) or not isinstance(remedies, tuple):
@@ -298,17 +299,17 @@ class GateSet(_Record):
             None if remedy is None else ArtifactReference.model_validate(remedy)
             for remedy in remedies
         )
-        _check_preconditions(self, upstream, remedies)
+        _check_preconditions(current, upstream, remedies)
         evidence = ArtifactReference.model_validate(evidence)
         context = ArtifactReference.model_validate(context)
-        values = evaluator(self.key)
+        values = evaluator(current.key)
         outcomes = []
-        for gate in self.gates:
+        for gate in current.gates:
             raw = values.get(gate.metric)
             value = None if raw is None or not math.isfinite(raw) else float(raw)
             outcomes.append(GateOutcome(name=gate.name, value=value))
         return GateRecord(
-            specification=self,
+            specification=current,
             evidence=evidence,
             outcomes=tuple(outcomes),
             upstream=upstream,

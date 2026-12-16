@@ -569,3 +569,22 @@ def test_copied_nonfinite_verdict_and_invalid_output_evidence_refused(
     with pytest.raises(ValidationError):
         base.evaluate(path, evaluate, evidence=invalid_evidence, context=base.context)
     assert calls == []
+
+
+def test_copied_invalid_specification_rejected_before_callback(tmp_path: Path) -> None:
+    """A type-coercion-equal copied spec cannot reach the evaluator."""
+    base = specification()
+    path = tmp_path / "base.json"
+    base.write(path)
+    copied = base.model_copy(update={"schema_version": True})
+    calls: list[int] = []
+
+    def evaluate(_key: RandomKey) -> dict[str, float]:
+        calls.append(1)
+        return {"ess": 500.0, "n": 1000.0, "bias": 0.0}
+
+    with pytest.raises(ValidationError):
+        copied.evaluate(
+            path, evaluate, evidence=reference("output"), context=base.context
+        )
+    assert calls == []
