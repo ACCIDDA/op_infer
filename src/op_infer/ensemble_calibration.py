@@ -25,6 +25,7 @@ from typing import TYPE_CHECKING, Any, cast
 import numpy as np
 
 from op_infer.calibrate import aggregate, pit
+from op_infer.posterior import ArtifactReference
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
@@ -219,7 +220,7 @@ def member_calibration(
         ... )
         >>> out = member_calibration({"theta": rec})
         >>> out["n_members"], sorted(out["estimands"]["theta"])
-        (3, ['agreement', 'members', 'mixture', 'z_sd_gap'])
+        (3, ['agreement', 'agreement_replicates', 'members', 'mixture', 'z_sd_gap'])
     """
     if not records:
         msg = "provide at least one estimand"
@@ -258,19 +259,21 @@ def member_calibration(
             a["mixture_pit"],
             atoms=atoms,
         )
-        gap = agreement = None
+        gap = agreement = agreement_replicates = None
         if n_members >= 2 and not atoms:
             gap = float(
                 min(cast("float", m["z_sd"]) for m in members)
                 - cast("float", mixture["z_sd"])
             )
             spread = a["member_mean"].max(axis=0) - a["member_mean"].min(axis=0)
-            agreement = float(np.median(spread / a["mixture_sd"]))
+            agreement_replicates = (spread / a["mixture_sd"]).tolist()
+            agreement = float(np.median(agreement_replicates))
         table[name] = {
             "members": members,
             "mixture": mixture,
             "z_sd_gap": gap,
             "agreement": agreement,
+            "agreement_replicates": agreement_replicates,
         }
     flags = [
         aggregate(
@@ -304,4 +307,110 @@ def member_calibration(
         if losses is None
         else float(max(losses) - min(losses)),
         "settings": {"alpha": alpha, "bins": bins, "levels": list(LEVELS)},
+    }
+
+
+def observed_disagreement(  # noqa: PLR0913 - explicit identity contract
+    draws: ArrayLike,
+    reference: ArrayLike,
+    *,
+    reference_members: tuple[ArtifactReference, ...],
+    observed_members: tuple[ArtifactReference, ...],
+    reference_targets: tuple[ArtifactReference, ...],
+    observed_targets: tuple[ArtifactReference, ...],
+    reference_estimand: ArtifactReference,
+    observed_estimand: ArtifactReference,
+    n_failed: int = 0,
+) -> dict[str, float | int]:
+    """Compare observed member locations to a matched empirical reference.
+
+    ``draws`` has shape (members, draws), with equal numbers of posterior draws
+    per member. ``reference`` contains the per-replicate values from the same
+    range-of-means/pooled-SD statistic. Members, their common training target
+    (including simulator, prior and acceptance rule), and the estimand must be
+    declared independently for both datasets. Ordered member identities must
+    match. References are caller declarations; they cannot authenticate how
+    arrays were produced. ``n_failed`` counts omitted reference replicates; the
+    reference and observed draws must use the same draw counts and conventions.
+
+    The finite-sample tail probability uses an inclusive comparison and the
+    plus-one correction. Its exchangeability interpretation requires a suitable
+    representative reference bank and comparable Monte Carlo sampling. It is
+    descriptive, not a model-misspecification verdict. Location agreement can
+    miss changes in spread, and sparse training coverage can also cause discord.
+
+    Returns:
+        The observed statistic, inclusive exceedance count, reference size, and
+        empirical tail probability.
+
+    Raises:
+        ValueError: Draws, reference, or declared identities are invalid or differ.
+
+    Examples:
+        >>> a = ArtifactReference.from_bytes(b"a", kind="member")
+        >>> b = ArtifactReference.from_bytes(b"b", kind="member")
+        >>> t = ArtifactReference.from_bytes(b"target", kind="training-target")
+        >>> e = ArtifactReference.from_bytes(b"theta", kind="estimand")
+        >>> out = observed_disagreement(
+        ...     [[-1, 1], [-1, 1]],
+        ...     [0, 1],
+        ...     reference_members=(a, b),
+        ...     observed_members=(a, b),
+        ...     reference_targets=(t, t),
+        ...     observed_targets=(t, t),
+        ...     reference_estimand=e,
+        ...     observed_estimand=e,
+        ... )
+        >>> out["statistic"], out["tail_probability"]
+        (0.0, 1.0)
+    """
+    d = np.asarray(draws, dtype=float)
+    r = np.asarray(reference, dtype=float)
+    if d.ndim != 2 or d.shape[0] < 2 or d.shape[1] < 2 or not np.isfinite(d).all():
+        msg = "draws must be finite with at least two members and draws per member"
+        raise ValueError(msg)
+    if r.ndim != 1 or r.size == 0 or not np.isfinite(r).all() or np.any(r < 0):
+        msg = "reference must be a nonempty finite nonnegative vector"
+        raise ValueError(msg)
+    if type(n_failed) is not int or n_failed < 0:
+        msg = "n_failed must be a nonnegative integer"
+        raise ValueError(msg)
+    identities = (
+        *reference_members,
+        *observed_members,
+        *reference_targets,
+        *observed_targets,
+        reference_estimand,
+        observed_estimand,
+    )
+    if not all(isinstance(item, ArtifactReference) for item in identities):
+        msg = "identities must be artifact references"
+        raise ValueError(msg)
+    if (
+        len(reference_members) != d.shape[0]
+        or reference_members != observed_members
+        or len(set(reference_members)) != d.shape[0]
+        or len(reference_targets) != d.shape[0]
+        or reference_targets != observed_targets
+        or len(set(reference_targets)) != 1
+        or reference_estimand != observed_estimand
+    ):
+        msg = "member, training-target or estimand identities do not match"
+        raise ValueError(msg)
+    scale = float(d.std())
+    if not np.isfinite(scale) or scale <= 0:
+        msg = "pooled posterior SD must be positive and finite"
+        raise ValueError(msg)
+    means = d.mean(axis=1)
+    statistic = float((means.max() - means.min()) / scale)
+    if not np.isfinite(statistic):
+        msg = "observed disagreement must be finite"
+        raise ValueError(msg)
+    count = int(np.count_nonzero(r >= statistic))
+    return {
+        "statistic": statistic,
+        "n_reference": r.size,
+        "n_exceedances": count,
+        "n_failed": n_failed,
+        "tail_probability": (1 + count) / (1 + r.size),
     }
