@@ -299,6 +299,8 @@ class GateSet(_Record):
             for remedy in remedies
         )
         _check_preconditions(self, upstream, remedies)
+        evidence = ArtifactReference.model_validate(evidence)
+        context = ArtifactReference.model_validate(context)
         values = evaluator(self.key)
         outcomes = []
         for gate in self.gates:
@@ -352,26 +354,19 @@ class GateRecord(_Record):
 
     def statuses(self) -> tuple[Literal["pass", "fail", "unavailable"], ...]:
         """Return criterion verdicts, preserving unavailable outcomes."""
-        statuses: list[Literal["pass", "fail", "unavailable"]] = []
-        for gate, outcome in zip(self.specification.gates, self.outcomes, strict=True):
-            value = outcome.value
-            if value is None:
-                statuses.append("unavailable")
-            else:
-                passed = (gate.lower is None or value >= gate.lower) and (
-                    gate.upper is None or value <= gate.upper
-                )
-                statuses.append("pass" if passed else "fail")
-        return tuple(statuses)
+        validated = GateRecord.model_validate(self)
+        return _statuses_unchecked(validated)
 
     @property
     def readable(self) -> bool:
         """Whether all declared adequacy criteria pass."""
-        validated = GateRecord.model_validate_json(self.model_dump_json())
+        validated = GateRecord.model_validate(self)
         return all(
             status == "pass"
             for gate, status in zip(
-                validated.specification.gates, validated.statuses(), strict=True
+                validated.specification.gates,
+                _statuses_unchecked(validated),
+                strict=True,
             )
             if gate.role == "adequacy"
         )
@@ -379,7 +374,27 @@ class GateRecord(_Record):
     @property
     def passed(self) -> bool:
         """Whether a readable result passes every decision criterion."""
-        return self.readable and all(status == "pass" for status in self.statuses())
+        validated = GateRecord.model_validate(self)
+        return validated.readable and all(
+            status == "pass" for status in _statuses_unchecked(validated)
+        )
+
+
+def _statuses_unchecked(
+    record: GateRecord,
+) -> tuple[Literal["pass", "fail", "unavailable"], ...]:
+    """Read fields only after their containing record has been validated."""
+    statuses: list[Literal["pass", "fail", "unavailable"]] = []
+    for gate, outcome in zip(record.specification.gates, record.outcomes, strict=True):
+        value = outcome.value
+        if value is None:
+            statuses.append("unavailable")
+        else:
+            passed = (gate.lower is None or value >= gate.lower) and (
+                gate.upper is None or value <= gate.upper
+            )
+            statuses.append("pass" if passed else "fail")
+    return tuple(statuses)
 
 
 def _check_preconditions(
@@ -406,7 +421,7 @@ def _check_preconditions(
             msg = "Upstream criterion is absent"
             raise ValueError(msg)
         index = names.index(condition.gate)
-        statuses = record.statuses()
+        statuses = _statuses_unchecked(record)
         status = statuses[index]
         # Other failed adequacy criteria make this criterion unreadable.
         if any(

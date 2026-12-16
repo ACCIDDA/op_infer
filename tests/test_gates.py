@@ -536,3 +536,36 @@ def test_nested_gate_records_round_trip_and_remain_readable() -> None:
     restored = GateRecord.model_validate_json(result.model_dump_json())
     assert restored == result
     assert restored.passed
+
+
+def test_copied_nonfinite_verdict_and_invalid_output_evidence_refused(
+    tmp_path: Path,
+) -> None:
+    """A malformed copied decision cannot pass or cause a callback to run."""
+    base = specification()
+    path = tmp_path / "base.json"
+    base.write(path)
+    passing = base.evaluate(
+        path,
+        lambda _key: {"ess": 500.0, "n": 1000.0, "bias": 0.0},
+        evidence=reference("input"),
+        context=base.context,
+    )
+    invalid_outcome = passing.outcomes[-1].model_copy(update={"value": float("-inf")})
+    copied = passing.model_copy(
+        update={"outcomes": (*passing.outcomes[:-1], invalid_outcome)}
+    )
+    with pytest.raises(ValidationError):
+        _ = copied.passed
+    with pytest.raises(ValidationError):
+        copied.statuses()
+    calls: list[int] = []
+
+    def evaluate(_key: RandomKey) -> dict[str, float]:
+        calls.append(1)
+        return {"ess": 500.0, "n": 1000.0, "bias": 0.0}
+
+    invalid_evidence = reference("output").model_copy(update={"digest": "bad"})
+    with pytest.raises(ValidationError):
+        base.evaluate(path, evaluate, evidence=invalid_evidence, context=base.context)
+    assert calls == []
