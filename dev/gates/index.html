@@ -1193,6 +1193,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#cross-stage-preconditions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cross-stage preconditions
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2898,6 +2909,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#cross-stage-preconditions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cross-stage preconditions
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2975,6 +2997,25 @@ policies, multiplicity, fixed or sequential sampling and threshold qualification
 remain the consumer's statistical contract. A sampler-adequacy pass alone does
 not establish posterior coverage. See the <a href="../calibration/#central-interval-coverage">coverage guide</a>
 for marginal interval precision and its limits.</p>
+<h2 id="cross-stage-preconditions">Cross-stage preconditions</h2>
+<p>A <code>GateSet</code> may declare an ordered tuple of <code>GatePrecondition</code> records, each
+naming a criterion in an upstream <code>GateSet</code> by content reference. Choose
+<code>block</code> to refuse its failure, or <code>require_remedy</code> and describe the action to be
+recorded. Supply one complete upstream <code>GateRecord</code> and one remedy slot per
+precondition to <code>evaluate</code>. A missing record, mismatched specification, missing
+criterion, unavailable value, or unrelated failed adequacy criterion blocks the
+callback. A failed named criterion requires a remedy reference when permitted;
+a passing criterion requires an empty remedy slot. The returned record retains
+these records and references and validates them again on JSON loading.</p>
+<p>The caller selects the relevant upstream outcome and retains the referenced
+remedy payload. A content reference records a declaration; it cannot prove that
+a remedy was sufficient, that it occurred after the outcome, or that an external
+workflow actually used it. Version control and registration supply those facts.
+External execution is outside this module's control. A complete upstream record
+is required: an incomplete shard cannot be substituted. Each declaration is
+checked against its supplied record; nested records retain their own declarations.
+Older specifications and records without preconditions retain their serialized
+form and identity. Amendments retain the existing preconditions.</p>
 
 
 

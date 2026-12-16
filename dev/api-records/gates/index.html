@@ -3074,6 +3074,10 @@
 <td>Nonempty specification identifier.</td>
 </tr>
 <tr>
+<td><code>preconditions</code></td>
+<td>Ordered upstream criteria that must be discharged before evaluation; empty preserves legacy serialization.</td>
+</tr>
+<tr>
 <td><code>schema_version</code></td>
 <td>Integer gate specification serialization version, currently 1.</td>
 </tr>
@@ -3120,6 +3124,14 @@
 <tr>
 <td><code>outcomes</code></td>
 <td>One retained scalar outcome per criterion in specification order, including unavailable and failed values.</td>
+</tr>
+<tr>
+<td><code>remedies</code></td>
+<td>One optional remedy artifact reference per precondition, retained in declaration order.</td>
+</tr>
+<tr>
+<td><code>upstream</code></td>
+<td>Complete upstream records in precondition order; their specification and criterion statuses are checked.</td>
 </tr>
 <tr>
 <td><code>specification</code></td>

@@ -5060,6 +5060,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#op_infer.calibrate.GatePrecondition" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GatePrecondition
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#op_infer.calibrate.GateRecord" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -6662,6 +6673,17 @@
     <span class="md-ellipsis">
       
         GateOutcome
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#op_infer.gates.GatePrecondition" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GatePrecondition
       
     </span>
   </a>
@@ -9906,6 +9928,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#op_infer.calibrate.GatePrecondition" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GatePrecondition
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#op_infer.calibrate.GateRecord" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -11508,6 +11541,17 @@
     <span class="md-ellipsis">
       
         GateOutcome
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#op_infer.gates.GatePrecondition" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GatePrecondition
       
     </span>
   </a>
@@ -38258,16 +38302,7 @@ Missing/nonfinite values are unavailable and cannot pass.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/op_infer/gates.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">36</span>
-<span class="normal">37</span>
-<span class="normal">38</span>
-<span class="normal">39</span>
-<span class="normal">40</span>
-<span class="normal">41</span>
-<span class="normal">42</span>
-<span class="normal">43</span>
-<span class="normal">44</span>
-<span class="normal">45</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">45</span>
 <span class="normal">46</span>
 <span class="normal">47</span>
 <span class="normal">48</span>
@@ -38296,7 +38331,16 @@ Missing/nonfinite values are unavailable and cannot pass.</p>
 <span class="normal">71</span>
 <span class="normal">72</span>
 <span class="normal">73</span>
-<span class="normal">74</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">Gate</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
+<span class="normal">74</span>
+<span class="normal">75</span>
+<span class="normal">76</span>
+<span class="normal">77</span>
+<span class="normal">78</span>
+<span class="normal">79</span>
+<span class="normal">80</span>
+<span class="normal">81</span>
+<span class="normal">82</span>
+<span class="normal">83</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">Gate</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""One inclusive scalar criterion, with a separately named input metric.</span>
 
 <span class="sd">    ``adequacy`` criteria govern whether results are readable, including sampler</span>
@@ -38391,26 +38435,26 @@ cannot authenticate chronology or establish independence of fresh evidence.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/op_infer/gates.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">77</span>
-<span class="normal">78</span>
-<span class="normal">79</span>
-<span class="normal">80</span>
-<span class="normal">81</span>
-<span class="normal">82</span>
-<span class="normal">83</span>
-<span class="normal">84</span>
-<span class="normal">85</span>
-<span class="normal">86</span>
-<span class="normal">87</span>
-<span class="normal">88</span>
-<span class="normal">89</span>
-<span class="normal">90</span>
-<span class="normal">91</span>
-<span class="normal">92</span>
-<span class="normal">93</span>
-<span class="normal">94</span>
-<span class="normal">95</span>
-<span class="normal">96</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">GateAmendment</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 86</span>
+<span class="normal"> 87</span>
+<span class="normal"> 88</span>
+<span class="normal"> 89</span>
+<span class="normal"> 90</span>
+<span class="normal"> 91</span>
+<span class="normal"> 92</span>
+<span class="normal"> 93</span>
+<span class="normal"> 94</span>
+<span class="normal"> 95</span>
+<span class="normal"> 96</span>
+<span class="normal"> 97</span>
+<span class="normal"> 98</span>
+<span class="normal"> 99</span>
+<span class="normal">100</span>
+<span class="normal">101</span>
+<span class="normal">102</span>
+<span class="normal">103</span>
+<span class="normal">104</span>
+<span class="normal">105</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">GateAmendment</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Disclose a prospective revision and the evidence already seen.</span>
 
 <span class="sd">    ``supersedes`` identifies the prior saved decision contract. An empty</span>
@@ -38482,15 +38526,166 @@ cannot authenticate chronology or establish independence of fresh evidence.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/op_infer/gates.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">258</span>
-<span class="normal">259</span>
-<span class="normal">260</span>
-<span class="normal">261</span>
-<span class="normal">262</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">GateOutcome</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">317</span>
+<span class="normal">318</span>
+<span class="normal">319</span>
+<span class="normal">320</span>
+<span class="normal">321</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">GateOutcome</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""The scalar read for one criterion; None means unavailable."""</span>
 
     <span class="n">name</span><span class="p">:</span> <span class="n">_Text</span>
     <span class="n">value</span><span class="p">:</span> <span class="n">_Finite</span> <span class="o">|</span> <span class="kc">None</span>
+</code></pre></div></td></tr></table></div>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="op_infer.calibrate.GatePrecondition" class="doc doc-heading">
+            <code>GatePrecondition</code>
+
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="op_infer.gates._Record">_Record</span></code></p>
+
+
+
+        <p>A named upstream criterion and the required response to its failure.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.calibrate.GatePrecondition.gate_set">gate_set</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="ArtifactReference (op_infer.posterior.ArtifactReference)" href="#op_infer.posterior.ArtifactReference">ArtifactReference</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Content reference to the upstream saved specification.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.calibrate.GatePrecondition.gate">gate</span></code></td>
+            <td>
+                  <code><span title="op_infer.gates._Text">_Text</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Unique name of its criterion.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.calibrate.GatePrecondition.on_fail">on_fail</span></code></td>
+            <td>
+                  <code><span title="typing.Literal">Literal</span>[&#39;block&#39;, &#39;require_remedy&#39;]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Block on failure, or require a recorded remedy reference.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.calibrate.GatePrecondition.remedy">remedy</span></code></td>
+            <td>
+                  <code><span title="op_infer.gates._Text">_Text</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Author's description of the required remedy when applicable.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/op_infer/gates.py</code></summary>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">108</span>
+<span class="normal">109</span>
+<span class="normal">110</span>
+<span class="normal">111</span>
+<span class="normal">112</span>
+<span class="normal">113</span>
+<span class="normal">114</span>
+<span class="normal">115</span>
+<span class="normal">116</span>
+<span class="normal">117</span>
+<span class="normal">118</span>
+<span class="normal">119</span>
+<span class="normal">120</span>
+<span class="normal">121</span>
+<span class="normal">122</span>
+<span class="normal">123</span>
+<span class="normal">124</span>
+<span class="normal">125</span>
+<span class="normal">126</span>
+<span class="normal">127</span>
+<span class="normal">128</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">GatePrecondition</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""A named upstream criterion and the required response to its failure.</span>
+
+<span class="sd">    Attributes:</span>
+<span class="sd">        gate_set: Content reference to the upstream saved specification.</span>
+<span class="sd">        gate: Unique name of its criterion.</span>
+<span class="sd">        on_fail: Block on failure, or require a recorded remedy reference.</span>
+<span class="sd">        remedy: Author's description of the required remedy when applicable.</span>
+<span class="sd">    """</span>
+
+    <span class="n">gate_set</span><span class="p">:</span> <span class="n">ArtifactReference</span>
+    <span class="n">gate</span><span class="p">:</span> <span class="n">_Text</span>
+    <span class="n">on_fail</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"block"</span><span class="p">,</span> <span class="s2">"require_remedy"</span><span class="p">]</span>
+    <span class="n">remedy</span><span class="p">:</span> <span class="n">_Text</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="nd">@model_validator</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"after"</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_remedy</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
+        <span class="k">if</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">on_fail</span> <span class="o">==</span> <span class="s2">"require_remedy"</span><span class="p">)</span> <span class="o">!=</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">remedy</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">):</span>
+            <span class="n">msg</span> <span class="o">=</span> <span class="s2">"A remedy description is required exactly when a remedy is required"</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span>
 </code></pre></div></td></tr></table></div>
               </details>
 
@@ -38547,57 +38742,61 @@ The record retains values for failed and unreadable runs.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/op_infer/gates.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">265</span>
-<span class="normal">266</span>
-<span class="normal">267</span>
-<span class="normal">268</span>
-<span class="normal">269</span>
-<span class="normal">270</span>
-<span class="normal">271</span>
-<span class="normal">272</span>
-<span class="normal">273</span>
-<span class="normal">274</span>
-<span class="normal">275</span>
-<span class="normal">276</span>
-<span class="normal">277</span>
-<span class="normal">278</span>
-<span class="normal">279</span>
-<span class="normal">280</span>
-<span class="normal">281</span>
-<span class="normal">282</span>
-<span class="normal">283</span>
-<span class="normal">284</span>
-<span class="normal">285</span>
-<span class="normal">286</span>
-<span class="normal">287</span>
-<span class="normal">288</span>
-<span class="normal">289</span>
-<span class="normal">290</span>
-<span class="normal">291</span>
-<span class="normal">292</span>
-<span class="normal">293</span>
-<span class="normal">294</span>
-<span class="normal">295</span>
-<span class="normal">296</span>
-<span class="normal">297</span>
-<span class="normal">298</span>
-<span class="normal">299</span>
-<span class="normal">300</span>
-<span class="normal">301</span>
-<span class="normal">302</span>
-<span class="normal">303</span>
-<span class="normal">304</span>
-<span class="normal">305</span>
-<span class="normal">306</span>
-<span class="normal">307</span>
-<span class="normal">308</span>
-<span class="normal">309</span>
-<span class="normal">310</span>
-<span class="normal">311</span>
-<span class="normal">312</span>
-<span class="normal">313</span>
-<span class="normal">314</span>
-<span class="normal">315</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">GateRecord</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">324</span>
+<span class="normal">325</span>
+<span class="normal">326</span>
+<span class="normal">327</span>
+<span class="normal">328</span>
+<span class="normal">329</span>
+<span class="normal">330</span>
+<span class="normal">331</span>
+<span class="normal">332</span>
+<span class="normal">333</span>
+<span class="normal">334</span>
+<span class="normal">335</span>
+<span class="normal">336</span>
+<span class="normal">337</span>
+<span class="normal">338</span>
+<span class="normal">339</span>
+<span class="normal">340</span>
+<span class="normal">341</span>
+<span class="normal">342</span>
+<span class="normal">343</span>
+<span class="normal">344</span>
+<span class="normal">345</span>
+<span class="normal">346</span>
+<span class="normal">347</span>
+<span class="normal">348</span>
+<span class="normal">349</span>
+<span class="normal">350</span>
+<span class="normal">351</span>
+<span class="normal">352</span>
+<span class="normal">353</span>
+<span class="normal">354</span>
+<span class="normal">355</span>
+<span class="normal">356</span>
+<span class="normal">357</span>
+<span class="normal">358</span>
+<span class="normal">359</span>
+<span class="normal">360</span>
+<span class="normal">361</span>
+<span class="normal">362</span>
+<span class="normal">363</span>
+<span class="normal">364</span>
+<span class="normal">365</span>
+<span class="normal">366</span>
+<span class="normal">367</span>
+<span class="normal">368</span>
+<span class="normal">369</span>
+<span class="normal">370</span>
+<span class="normal">371</span>
+<span class="normal">372</span>
+<span class="normal">373</span>
+<span class="normal">374</span>
+<span class="normal">375</span>
+<span class="normal">376</span>
+<span class="normal">377</span>
+<span class="normal">378</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">GateRecord</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Immutable criteria and evidence; derive readable/passed on every load.</span>
 
 <span class="sd">    ``readable`` requires all adequacy criteria to pass. ``passed`` additionally</span>
@@ -38609,6 +38808,12 @@ The record retains values for failed and unreadable runs.</p>
     <span class="n">specification</span><span class="p">:</span> <span class="n">GateSet</span>
     <span class="n">evidence</span><span class="p">:</span> <span class="n">ArtifactReference</span>
     <span class="n">outcomes</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">GateOutcome</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
+    <span class="n">upstream</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">GateRecord</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="p">(),</span> <span class="n">exclude_if</span><span class="o">=</span><span class="k">lambda</span> <span class="n">value</span><span class="p">:</span> <span class="ow">not</span> <span class="n">value</span>
+    <span class="p">)</span>
+    <span class="n">remedies</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">ArtifactReference</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="p">(),</span> <span class="n">exclude_if</span><span class="o">=</span><span class="k">lambda</span> <span class="n">value</span><span class="p">:</span> <span class="ow">not</span> <span class="n">value</span>
+    <span class="p">)</span>
 
     <span class="nd">@model_validator</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"after"</span><span class="p">)</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_names</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
@@ -38617,29 +38822,24 @@ The record retains values for failed and unreadable runs.</p>
         <span class="p">):</span>
             <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Outcomes must match every criterion in specification order"</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+        <span class="n">_check_preconditions</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">specification</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">upstream</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">remedies</span><span class="p">)</span>
         <span class="k">return</span> <span class="bp">self</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">statuses</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Literal</span><span class="p">[</span><span class="s2">"pass"</span><span class="p">,</span> <span class="s2">"fail"</span><span class="p">,</span> <span class="s2">"unavailable"</span><span class="p">],</span> <span class="o">...</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Return criterion verdicts, preserving unavailable outcomes."""</span>
-        <span class="n">statuses</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Literal</span><span class="p">[</span><span class="s2">"pass"</span><span class="p">,</span> <span class="s2">"fail"</span><span class="p">,</span> <span class="s2">"unavailable"</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="k">for</span> <span class="n">gate</span><span class="p">,</span> <span class="n">outcome</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">specification</span><span class="o">.</span><span class="n">gates</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">outcomes</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
-            <span class="n">value</span> <span class="o">=</span> <span class="n">outcome</span><span class="o">.</span><span class="n">value</span>
-            <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="n">statuses</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"unavailable"</span><span class="p">)</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="n">passed</span> <span class="o">=</span> <span class="p">(</span><span class="n">gate</span><span class="o">.</span><span class="n">lower</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">value</span> <span class="o">&gt;=</span> <span class="n">gate</span><span class="o">.</span><span class="n">lower</span><span class="p">)</span> <span class="ow">and</span> <span class="p">(</span>
-                    <span class="n">gate</span><span class="o">.</span><span class="n">upper</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">value</span> <span class="o">&lt;=</span> <span class="n">gate</span><span class="o">.</span><span class="n">upper</span>
-                <span class="p">)</span>
-                <span class="n">statuses</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"pass"</span> <span class="k">if</span> <span class="n">passed</span> <span class="k">else</span> <span class="s2">"fail"</span><span class="p">)</span>
-        <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">statuses</span><span class="p">)</span>
+        <span class="n">validated</span> <span class="o">=</span> <span class="n">GateRecord</span><span class="o">.</span><span class="n">model_validate</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">_statuses_unchecked</span><span class="p">(</span><span class="n">validated</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">readable</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Whether all declared adequacy criteria pass."""</span>
+        <span class="n">validated</span> <span class="o">=</span> <span class="n">GateRecord</span><span class="o">.</span><span class="n">model_validate</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
         <span class="k">return</span> <span class="nb">all</span><span class="p">(</span>
             <span class="n">status</span> <span class="o">==</span> <span class="s2">"pass"</span>
             <span class="k">for</span> <span class="n">gate</span><span class="p">,</span> <span class="n">status</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">specification</span><span class="o">.</span><span class="n">gates</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">statuses</span><span class="p">(),</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span>
+                <span class="n">validated</span><span class="o">.</span><span class="n">specification</span><span class="o">.</span><span class="n">gates</span><span class="p">,</span>
+                <span class="n">_statuses_unchecked</span><span class="p">(</span><span class="n">validated</span><span class="p">),</span>
+                <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
             <span class="p">)</span>
             <span class="k">if</span> <span class="n">gate</span><span class="o">.</span><span class="n">role</span> <span class="o">==</span> <span class="s2">"adequacy"</span>
         <span class="p">)</span>
@@ -38647,7 +38847,10 @@ The record retains values for failed and unreadable runs.</p>
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">passed</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Whether a readable result passes every decision criterion."""</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">readable</span> <span class="ow">and</span> <span class="nb">all</span><span class="p">(</span><span class="n">status</span> <span class="o">==</span> <span class="s2">"pass"</span> <span class="k">for</span> <span class="n">status</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">statuses</span><span class="p">())</span>
+        <span class="n">validated</span> <span class="o">=</span> <span class="n">GateRecord</span><span class="o">.</span><span class="n">model_validate</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">validated</span><span class="o">.</span><span class="n">readable</span> <span class="ow">and</span> <span class="nb">all</span><span class="p">(</span>
+            <span class="n">status</span> <span class="o">==</span> <span class="s2">"pass"</span> <span class="k">for</span> <span class="n">status</span> <span class="ow">in</span> <span class="n">_statuses_unchecked</span><span class="p">(</span><span class="n">validated</span><span class="p">)</span>
+        <span class="p">)</span>
 </code></pre></div></td></tr></table></div>
               </details>
 
@@ -38724,31 +38927,13 @@ The record retains values for failed and unreadable runs.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/gates.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">287</span>
-<span class="normal">288</span>
-<span class="normal">289</span>
-<span class="normal">290</span>
-<span class="normal">291</span>
-<span class="normal">292</span>
-<span class="normal">293</span>
-<span class="normal">294</span>
-<span class="normal">295</span>
-<span class="normal">296</span>
-<span class="normal">297</span>
-<span class="normal">298</span>
-<span class="normal">299</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">statuses</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Literal</span><span class="p">[</span><span class="s2">"pass"</span><span class="p">,</span> <span class="s2">"fail"</span><span class="p">,</span> <span class="s2">"unavailable"</span><span class="p">],</span> <span class="o">...</span><span class="p">]:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">353</span>
+<span class="normal">354</span>
+<span class="normal">355</span>
+<span class="normal">356</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">statuses</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Literal</span><span class="p">[</span><span class="s2">"pass"</span><span class="p">,</span> <span class="s2">"fail"</span><span class="p">,</span> <span class="s2">"unavailable"</span><span class="p">],</span> <span class="o">...</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Return criterion verdicts, preserving unavailable outcomes."""</span>
-    <span class="n">statuses</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Literal</span><span class="p">[</span><span class="s2">"pass"</span><span class="p">,</span> <span class="s2">"fail"</span><span class="p">,</span> <span class="s2">"unavailable"</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
-    <span class="k">for</span> <span class="n">gate</span><span class="p">,</span> <span class="n">outcome</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">specification</span><span class="o">.</span><span class="n">gates</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">outcomes</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
-        <span class="n">value</span> <span class="o">=</span> <span class="n">outcome</span><span class="o">.</span><span class="n">value</span>
-        <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">statuses</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"unavailable"</span><span class="p">)</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="n">passed</span> <span class="o">=</span> <span class="p">(</span><span class="n">gate</span><span class="o">.</span><span class="n">lower</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">value</span> <span class="o">&gt;=</span> <span class="n">gate</span><span class="o">.</span><span class="n">lower</span><span class="p">)</span> <span class="ow">and</span> <span class="p">(</span>
-                <span class="n">gate</span><span class="o">.</span><span class="n">upper</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">value</span> <span class="o">&lt;=</span> <span class="n">gate</span><span class="o">.</span><span class="n">upper</span>
-            <span class="p">)</span>
-            <span class="n">statuses</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"pass"</span> <span class="k">if</span> <span class="n">passed</span> <span class="k">else</span> <span class="s2">"fail"</span><span class="p">)</span>
-    <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">statuses</span><span class="p">)</span>
+    <span class="n">validated</span> <span class="o">=</span> <span class="n">GateRecord</span><span class="o">.</span><span class="n">model_validate</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">_statuses_unchecked</span><span class="p">(</span><span class="n">validated</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -38838,39 +39023,7 @@ version control establishes whether results were unseen at registration.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/op_infer/gates.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 99</span>
-<span class="normal">100</span>
-<span class="normal">101</span>
-<span class="normal">102</span>
-<span class="normal">103</span>
-<span class="normal">104</span>
-<span class="normal">105</span>
-<span class="normal">106</span>
-<span class="normal">107</span>
-<span class="normal">108</span>
-<span class="normal">109</span>
-<span class="normal">110</span>
-<span class="normal">111</span>
-<span class="normal">112</span>
-<span class="normal">113</span>
-<span class="normal">114</span>
-<span class="normal">115</span>
-<span class="normal">116</span>
-<span class="normal">117</span>
-<span class="normal">118</span>
-<span class="normal">119</span>
-<span class="normal">120</span>
-<span class="normal">121</span>
-<span class="normal">122</span>
-<span class="normal">123</span>
-<span class="normal">124</span>
-<span class="normal">125</span>
-<span class="normal">126</span>
-<span class="normal">127</span>
-<span class="normal">128</span>
-<span class="normal">129</span>
-<span class="normal">130</span>
-<span class="normal">131</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">131</span>
 <span class="normal">132</span>
 <span class="normal">133</span>
 <span class="normal">134</span>
@@ -38994,7 +39147,66 @@ version control establishes whether results were unseen at registration.</p>
 <span class="normal">252</span>
 <span class="normal">253</span>
 <span class="normal">254</span>
-<span class="normal">255</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">GateSet</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
+<span class="normal">255</span>
+<span class="normal">256</span>
+<span class="normal">257</span>
+<span class="normal">258</span>
+<span class="normal">259</span>
+<span class="normal">260</span>
+<span class="normal">261</span>
+<span class="normal">262</span>
+<span class="normal">263</span>
+<span class="normal">264</span>
+<span class="normal">265</span>
+<span class="normal">266</span>
+<span class="normal">267</span>
+<span class="normal">268</span>
+<span class="normal">269</span>
+<span class="normal">270</span>
+<span class="normal">271</span>
+<span class="normal">272</span>
+<span class="normal">273</span>
+<span class="normal">274</span>
+<span class="normal">275</span>
+<span class="normal">276</span>
+<span class="normal">277</span>
+<span class="normal">278</span>
+<span class="normal">279</span>
+<span class="normal">280</span>
+<span class="normal">281</span>
+<span class="normal">282</span>
+<span class="normal">283</span>
+<span class="normal">284</span>
+<span class="normal">285</span>
+<span class="normal">286</span>
+<span class="normal">287</span>
+<span class="normal">288</span>
+<span class="normal">289</span>
+<span class="normal">290</span>
+<span class="normal">291</span>
+<span class="normal">292</span>
+<span class="normal">293</span>
+<span class="normal">294</span>
+<span class="normal">295</span>
+<span class="normal">296</span>
+<span class="normal">297</span>
+<span class="normal">298</span>
+<span class="normal">299</span>
+<span class="normal">300</span>
+<span class="normal">301</span>
+<span class="normal">302</span>
+<span class="normal">303</span>
+<span class="normal">304</span>
+<span class="normal">305</span>
+<span class="normal">306</span>
+<span class="normal">307</span>
+<span class="normal">308</span>
+<span class="normal">309</span>
+<span class="normal">310</span>
+<span class="normal">311</span>
+<span class="normal">312</span>
+<span class="normal">313</span>
+<span class="normal">314</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">GateSet</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Stage-specific criteria saved before invoking a seeded evaluator.</span>
 
 <span class="sd">    The context reference identifies the estimator/design/prior contract;</span>
@@ -39052,6 +39264,9 @@ version control establishes whether results were unseen at registration.</p>
     <span class="n">key</span><span class="p">:</span> <span class="n">RandomKey</span>
     <span class="n">gates</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Gate</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
     <span class="n">amendment</span><span class="p">:</span> <span class="n">GateAmendment</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">preconditions</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">GatePrecondition</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="p">(),</span> <span class="n">exclude_if</span><span class="o">=</span><span class="k">lambda</span> <span class="n">value</span><span class="p">:</span> <span class="ow">not</span> <span class="n">value</span>
+    <span class="p">)</span>
 
     <span class="nd">@field_validator</span><span class="p">(</span><span class="s2">"schema_version"</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"before"</span><span class="p">)</span>
     <span class="nd">@classmethod</span>
@@ -39065,6 +39280,11 @@ version control establishes whether results were unseen at registration.</p>
     <span class="k">def</span><span class="w"> </span><span class="nf">_criteria</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
         <span class="k">if</span> <span class="nb">len</span><span class="p">({</span><span class="n">g</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">gates</span><span class="p">})</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">gates</span><span class="p">):</span>
             <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Gate names must be unique"</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">({(</span><span class="n">p</span><span class="o">.</span><span class="n">gate_set</span><span class="p">,</span> <span class="n">p</span><span class="o">.</span><span class="n">gate</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">preconditions</span><span class="p">})</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">preconditions</span>
+        <span class="p">):</span>
+            <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Gate preconditions must be unique"</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
         <span class="k">if</span> <span class="p">{</span><span class="n">g</span><span class="o">.</span><span class="n">role</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">gates</span><span class="p">}</span> <span class="o">!=</span> <span class="p">{</span><span class="s2">"adequacy"</span><span class="p">,</span> <span class="s2">"decision"</span><span class="p">}:</span>
             <span class="n">msg</span> <span class="o">=</span> <span class="s2">"A GateSet requires adequacy and decision criteria"</span>
@@ -39118,15 +39338,18 @@ version control establishes whether results were unseen at registration.</p>
             <span class="n">key</span><span class="o">=</span><span class="n">key</span><span class="p">,</span>
             <span class="n">gates</span><span class="o">=</span><span class="n">gates</span><span class="p">,</span>
             <span class="n">amendment</span><span class="o">=</span><span class="n">disclosure</span><span class="p">,</span>
+            <span class="n">preconditions</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">preconditions</span><span class="p">,</span>
         <span class="p">)</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span>  <span class="c1"># noqa: PLR0913 - explicit evidence</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span>
         <span class="n">evaluator</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">RandomKey</span><span class="p">],</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]],</span>
         <span class="o">*</span><span class="p">,</span>
         <span class="n">evidence</span><span class="p">:</span> <span class="n">ArtifactReference</span><span class="p">,</span>
         <span class="n">context</span><span class="p">:</span> <span class="n">ArtifactReference</span><span class="p">,</span>
+        <span class="n">upstream</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">GateRecord</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">(),</span>
+        <span class="n">remedies</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">ArtifactReference</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">(),</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">GateRecord</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Check saved criteria/context, then evaluate using the declared key.</span>
 
@@ -39138,18 +39361,34 @@ version control establishes whether results were unseen at registration.</p>
 <span class="sd">            ValueError: Saved criteria or evidence context do not match.</span>
 <span class="sd">            FileNotFoundError: No criteria have been saved at the supplied path.</span>
 <span class="sd">        """</span>
+        <span class="n">current</span> <span class="o">=</span> <span class="n">GateSet</span><span class="o">.</span><span class="n">model_validate</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
         <span class="n">saved</span> <span class="o">=</span> <span class="n">GateSet</span><span class="o">.</span><span class="n">model_validate_json</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">())</span>
-        <span class="k">if</span> <span class="n">saved</span> <span class="o">!=</span> <span class="bp">self</span> <span class="ow">or</span> <span class="n">context</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">context</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">saved</span> <span class="o">!=</span> <span class="n">current</span> <span class="ow">or</span> <span class="n">context</span> <span class="o">!=</span> <span class="n">current</span><span class="o">.</span><span class="n">context</span><span class="p">:</span>
             <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Saved gate specification or evidence context differs"</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
-        <span class="n">values</span> <span class="o">=</span> <span class="n">evaluator</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">key</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">upstream</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">remedies</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">):</span>
+            <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Upstream records and remedies must be immutable tuples"</span>
+            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+        <span class="n">upstream</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">GateRecord</span><span class="o">.</span><span class="n">model_validate</span><span class="p">(</span><span class="n">record</span><span class="p">)</span> <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">upstream</span><span class="p">)</span>
+        <span class="n">remedies</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span>
+            <span class="kc">None</span> <span class="k">if</span> <span class="n">remedy</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">ArtifactReference</span><span class="o">.</span><span class="n">model_validate</span><span class="p">(</span><span class="n">remedy</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">remedy</span> <span class="ow">in</span> <span class="n">remedies</span>
+        <span class="p">)</span>
+        <span class="n">_check_preconditions</span><span class="p">(</span><span class="n">current</span><span class="p">,</span> <span class="n">upstream</span><span class="p">,</span> <span class="n">remedies</span><span class="p">)</span>
+        <span class="n">evidence</span> <span class="o">=</span> <span class="n">ArtifactReference</span><span class="o">.</span><span class="n">model_validate</span><span class="p">(</span><span class="n">evidence</span><span class="p">)</span>
+        <span class="n">context</span> <span class="o">=</span> <span class="n">ArtifactReference</span><span class="o">.</span><span class="n">model_validate</span><span class="p">(</span><span class="n">context</span><span class="p">)</span>
+        <span class="n">values</span> <span class="o">=</span> <span class="n">evaluator</span><span class="p">(</span><span class="n">current</span><span class="o">.</span><span class="n">key</span><span class="p">)</span>
         <span class="n">outcomes</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="k">for</span> <span class="n">gate</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">gates</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">gate</span> <span class="ow">in</span> <span class="n">current</span><span class="o">.</span><span class="n">gates</span><span class="p">:</span>
             <span class="n">raw</span> <span class="o">=</span> <span class="n">values</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">gate</span><span class="o">.</span><span class="n">metric</span><span class="p">)</span>
             <span class="n">value</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">raw</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
             <span class="n">outcomes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">GateOutcome</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="n">gate</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">value</span><span class="o">=</span><span class="n">value</span><span class="p">))</span>
         <span class="k">return</span> <span class="n">GateRecord</span><span class="p">(</span>
-            <span class="n">specification</span><span class="o">=</span><span class="bp">self</span><span class="p">,</span> <span class="n">evidence</span><span class="o">=</span><span class="n">evidence</span><span class="p">,</span> <span class="n">outcomes</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">outcomes</span><span class="p">)</span>
+            <span class="n">specification</span><span class="o">=</span><span class="n">current</span><span class="p">,</span>
+            <span class="n">evidence</span><span class="o">=</span><span class="n">evidence</span><span class="p">,</span>
+            <span class="n">outcomes</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">outcomes</span><span class="p">),</span>
+            <span class="n">upstream</span><span class="o">=</span><span class="n">upstream</span><span class="p">,</span>
+            <span class="n">remedies</span><span class="o">=</span><span class="n">remedies</span><span class="p">,</span>
         <span class="p">)</span>
 </code></pre></div></td></tr></table></div>
               </details>
@@ -39229,32 +39468,33 @@ version control establishes whether results were unseen at registration.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/gates.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">198</span>
-<span class="normal">199</span>
-<span class="normal">200</span>
-<span class="normal">201</span>
-<span class="normal">202</span>
-<span class="normal">203</span>
-<span class="normal">204</span>
-<span class="normal">205</span>
-<span class="normal">206</span>
-<span class="normal">207</span>
-<span class="normal">208</span>
-<span class="normal">209</span>
-<span class="normal">210</span>
-<span class="normal">211</span>
-<span class="normal">212</span>
-<span class="normal">213</span>
-<span class="normal">214</span>
-<span class="normal">215</span>
-<span class="normal">216</span>
-<span class="normal">217</span>
-<span class="normal">218</span>
-<span class="normal">219</span>
-<span class="normal">220</span>
-<span class="normal">221</span>
-<span class="normal">222</span>
-<span class="normal">223</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">amend</span><span class="p">(</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">238</span>
+<span class="normal">239</span>
+<span class="normal">240</span>
+<span class="normal">241</span>
+<span class="normal">242</span>
+<span class="normal">243</span>
+<span class="normal">244</span>
+<span class="normal">245</span>
+<span class="normal">246</span>
+<span class="normal">247</span>
+<span class="normal">248</span>
+<span class="normal">249</span>
+<span class="normal">250</span>
+<span class="normal">251</span>
+<span class="normal">252</span>
+<span class="normal">253</span>
+<span class="normal">254</span>
+<span class="normal">255</span>
+<span class="normal">256</span>
+<span class="normal">257</span>
+<span class="normal">258</span>
+<span class="normal">259</span>
+<span class="normal">260</span>
+<span class="normal">261</span>
+<span class="normal">262</span>
+<span class="normal">263</span>
+<span class="normal">264</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">amend</span><span class="p">(</span>
     <span class="bp">self</span><span class="p">,</span>
     <span class="o">*</span><span class="p">,</span>
     <span class="n">gates</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Gate</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span>
@@ -39279,6 +39519,7 @@ version control establishes whether results were unseen at registration.</p>
         <span class="n">key</span><span class="o">=</span><span class="n">key</span><span class="p">,</span>
         <span class="n">gates</span><span class="o">=</span><span class="n">gates</span><span class="p">,</span>
         <span class="n">amendment</span><span class="o">=</span><span class="n">disclosure</span><span class="p">,</span>
+        <span class="n">preconditions</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">preconditions</span><span class="p">,</span>
     <span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
@@ -39290,7 +39531,7 @@ version control establishes whether results were unseen at registration.</p>
 
 
 <h4 id="op_infer.calibrate.GateSet.evaluate" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">evaluate</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">evaluator</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">evidence</span><span class="p">,</span> <span class="n">context</span><span class="p">)</span></code>
+            <code class="highlight language-python"><span class="n">evaluate</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">evaluator</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">evidence</span><span class="p">,</span> <span class="n">context</span><span class="p">,</span> <span class="n">upstream</span><span class="o">=</span><span class="p">(),</span> <span class="n">remedies</span><span class="o">=</span><span class="p">())</span></code>
 
 </h4>
 
@@ -39368,43 +39609,63 @@ version control establishes whether results were unseen at registration.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/gates.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">225</span>
-<span class="normal">226</span>
-<span class="normal">227</span>
-<span class="normal">228</span>
-<span class="normal">229</span>
-<span class="normal">230</span>
-<span class="normal">231</span>
-<span class="normal">232</span>
-<span class="normal">233</span>
-<span class="normal">234</span>
-<span class="normal">235</span>
-<span class="normal">236</span>
-<span class="normal">237</span>
-<span class="normal">238</span>
-<span class="normal">239</span>
-<span class="normal">240</span>
-<span class="normal">241</span>
-<span class="normal">242</span>
-<span class="normal">243</span>
-<span class="normal">244</span>
-<span class="normal">245</span>
-<span class="normal">246</span>
-<span class="normal">247</span>
-<span class="normal">248</span>
-<span class="normal">249</span>
-<span class="normal">250</span>
-<span class="normal">251</span>
-<span class="normal">252</span>
-<span class="normal">253</span>
-<span class="normal">254</span>
-<span class="normal">255</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">266</span>
+<span class="normal">267</span>
+<span class="normal">268</span>
+<span class="normal">269</span>
+<span class="normal">270</span>
+<span class="normal">271</span>
+<span class="normal">272</span>
+<span class="normal">273</span>
+<span class="normal">274</span>
+<span class="normal">275</span>
+<span class="normal">276</span>
+<span class="normal">277</span>
+<span class="normal">278</span>
+<span class="normal">279</span>
+<span class="normal">280</span>
+<span class="normal">281</span>
+<span class="normal">282</span>
+<span class="normal">283</span>
+<span class="normal">284</span>
+<span class="normal">285</span>
+<span class="normal">286</span>
+<span class="normal">287</span>
+<span class="normal">288</span>
+<span class="normal">289</span>
+<span class="normal">290</span>
+<span class="normal">291</span>
+<span class="normal">292</span>
+<span class="normal">293</span>
+<span class="normal">294</span>
+<span class="normal">295</span>
+<span class="normal">296</span>
+<span class="normal">297</span>
+<span class="normal">298</span>
+<span class="normal">299</span>
+<span class="normal">300</span>
+<span class="normal">301</span>
+<span class="normal">302</span>
+<span class="normal">303</span>
+<span class="normal">304</span>
+<span class="normal">305</span>
+<span class="normal">306</span>
+<span class="normal">307</span>
+<span class="normal">308</span>
+<span class="normal">309</span>
+<span class="normal">310</span>
+<span class="normal">311</span>
+<span class="normal">312</span>
+<span class="normal">313</span>
+<span class="normal">314</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span>  <span class="c1"># noqa: PLR0913 - explicit evidence</span>
     <span class="bp">self</span><span class="p">,</span>
     <span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span>
     <span class="n">evaluator</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">RandomKey</span><span class="p">],</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]],</span>
     <span class="o">*</span><span class="p">,</span>
     <span class="n">evidence</span><span class="p">:</span> <span class="n">ArtifactReference</span><span class="p">,</span>
     <span class="n">context</span><span class="p">:</span> <span class="n">ArtifactReference</span><span class="p">,</span>
+    <span class="n">upstream</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">GateRecord</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">(),</span>
+    <span class="n">remedies</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">ArtifactReference</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">(),</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">GateRecord</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Check saved criteria/context, then evaluate using the declared key.</span>
 
@@ -39416,18 +39677,34 @@ version control establishes whether results were unseen at registration.</p>
 <span class="sd">        ValueError: Saved criteria or evidence context do not match.</span>
 <span class="sd">        FileNotFoundError: No criteria have been saved at the supplied path.</span>
 <span class="sd">    """</span>
+    <span class="n">current</span> <span class="o">=</span> <span class="n">GateSet</span><span class="o">.</span><span class="n">model_validate</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
     <span class="n">saved</span> <span class="o">=</span> <span class="n">GateSet</span><span class="o">.</span><span class="n">model_validate_json</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">())</span>
-    <span class="k">if</span> <span class="n">saved</span> <span class="o">!=</span> <span class="bp">self</span> <span class="ow">or</span> <span class="n">context</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">context</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">saved</span> <span class="o">!=</span> <span class="n">current</span> <span class="ow">or</span> <span class="n">context</span> <span class="o">!=</span> <span class="n">current</span><span class="o">.</span><span class="n">context</span><span class="p">:</span>
         <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Saved gate specification or evidence context differs"</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
-    <span class="n">values</span> <span class="o">=</span> <span class="n">evaluator</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">key</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">upstream</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">remedies</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">):</span>
+        <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Upstream records and remedies must be immutable tuples"</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+    <span class="n">upstream</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">GateRecord</span><span class="o">.</span><span class="n">model_validate</span><span class="p">(</span><span class="n">record</span><span class="p">)</span> <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">upstream</span><span class="p">)</span>
+    <span class="n">remedies</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span>
+        <span class="kc">None</span> <span class="k">if</span> <span class="n">remedy</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">ArtifactReference</span><span class="o">.</span><span class="n">model_validate</span><span class="p">(</span><span class="n">remedy</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">remedy</span> <span class="ow">in</span> <span class="n">remedies</span>
+    <span class="p">)</span>
+    <span class="n">_check_preconditions</span><span class="p">(</span><span class="n">current</span><span class="p">,</span> <span class="n">upstream</span><span class="p">,</span> <span class="n">remedies</span><span class="p">)</span>
+    <span class="n">evidence</span> <span class="o">=</span> <span class="n">ArtifactReference</span><span class="o">.</span><span class="n">model_validate</span><span class="p">(</span><span class="n">evidence</span><span class="p">)</span>
+    <span class="n">context</span> <span class="o">=</span> <span class="n">ArtifactReference</span><span class="o">.</span><span class="n">model_validate</span><span class="p">(</span><span class="n">context</span><span class="p">)</span>
+    <span class="n">values</span> <span class="o">=</span> <span class="n">evaluator</span><span class="p">(</span><span class="n">current</span><span class="o">.</span><span class="n">key</span><span class="p">)</span>
     <span class="n">outcomes</span> <span class="o">=</span> <span class="p">[]</span>
-    <span class="k">for</span> <span class="n">gate</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">gates</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">gate</span> <span class="ow">in</span> <span class="n">current</span><span class="o">.</span><span class="n">gates</span><span class="p">:</span>
         <span class="n">raw</span> <span class="o">=</span> <span class="n">values</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">gate</span><span class="o">.</span><span class="n">metric</span><span class="p">)</span>
         <span class="n">value</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">raw</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
         <span class="n">outcomes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">GateOutcome</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="n">gate</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">value</span><span class="o">=</span><span class="n">value</span><span class="p">))</span>
     <span class="k">return</span> <span class="n">GateRecord</span><span class="p">(</span>
-        <span class="n">specification</span><span class="o">=</span><span class="bp">self</span><span class="p">,</span> <span class="n">evidence</span><span class="o">=</span><span class="n">evidence</span><span class="p">,</span> <span class="n">outcomes</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">outcomes</span><span class="p">)</span>
+        <span class="n">specification</span><span class="o">=</span><span class="n">current</span><span class="p">,</span>
+        <span class="n">evidence</span><span class="o">=</span><span class="n">evidence</span><span class="p">,</span>
+        <span class="n">outcomes</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">outcomes</span><span class="p">),</span>
+        <span class="n">upstream</span><span class="o">=</span><span class="n">upstream</span><span class="p">,</span>
+        <span class="n">remedies</span><span class="o">=</span><span class="n">remedies</span><span class="p">,</span>
     <span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
@@ -39451,11 +39728,11 @@ version control establishes whether results were unseen at registration.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/gates.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">176</span>
-<span class="normal">177</span>
-<span class="normal">178</span>
-<span class="normal">179</span>
-<span class="normal">180</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">reference</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArtifactReference</span><span class="p">:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">216</span>
+<span class="normal">217</span>
+<span class="normal">218</span>
+<span class="normal">219</span>
+<span class="normal">220</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">reference</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArtifactReference</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return the content identity of this complete specification."""</span>
     <span class="k">return</span> <span class="n">ArtifactReference</span><span class="o">.</span><span class="n">from_bytes</span><span class="p">(</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">model_dump_json</span><span class="p">()</span><span class="o">.</span><span class="n">encode</span><span class="p">(),</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"op-infer-gate-set-v1"</span>
@@ -39528,21 +39805,21 @@ version control establishes whether results were unseen at registration.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/gates.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">182</span>
-<span class="normal">183</span>
-<span class="normal">184</span>
-<span class="normal">185</span>
-<span class="normal">186</span>
-<span class="normal">187</span>
-<span class="normal">188</span>
-<span class="normal">189</span>
-<span class="normal">190</span>
-<span class="normal">191</span>
-<span class="normal">192</span>
-<span class="normal">193</span>
-<span class="normal">194</span>
-<span class="normal">195</span>
-<span class="normal">196</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">write</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArtifactReference</span><span class="p">:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">222</span>
+<span class="normal">223</span>
+<span class="normal">224</span>
+<span class="normal">225</span>
+<span class="normal">226</span>
+<span class="normal">227</span>
+<span class="normal">228</span>
+<span class="normal">229</span>
+<span class="normal">230</span>
+<span class="normal">231</span>
+<span class="normal">232</span>
+<span class="normal">233</span>
+<span class="normal">234</span>
+<span class="normal">235</span>
+<span class="normal">236</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">write</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArtifactReference</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Atomically save criteria, refusing to replace a different contract.</span>
 
 <span class="sd">    Returns:</span>
@@ -39799,15 +40076,7 @@ positive integer, alpha is not finite/in (0, 1), or a test is nonfinite.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/calibrate.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">434</span>
-<span class="normal">435</span>
-<span class="normal">436</span>
-<span class="normal">437</span>
-<span class="normal">438</span>
-<span class="normal">439</span>
-<span class="normal">440</span>
-<span class="normal">441</span>
-<span class="normal">442</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">442</span>
 <span class="normal">443</span>
 <span class="normal">444</span>
 <span class="normal">445</span>
@@ -39880,7 +40149,15 @@ positive integer, alpha is not finite/in (0, 1), or a test is nonfinite.</p>
 <span class="normal">512</span>
 <span class="normal">513</span>
 <span class="normal">514</span>
-<span class="normal">515</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">aggregate</span><span class="p">(</span>  <span class="c1"># noqa: PLR0913 -- one keyword per documented setting</span>
+<span class="normal">515</span>
+<span class="normal">516</span>
+<span class="normal">517</span>
+<span class="normal">518</span>
+<span class="normal">519</span>
+<span class="normal">520</span>
+<span class="normal">521</span>
+<span class="normal">522</span>
+<span class="normal">523</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">aggregate</span><span class="p">(</span>  <span class="c1"># noqa: PLR0913 -- one keyword per documented setting</span>
     <span class="n">pits</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">ArrayLike</span><span class="p">],</span>
     <span class="n">contraction</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">ArrayLike</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="o">*</span><span class="p">,</span>
@@ -40107,15 +40384,7 @@ cells are equal (the replicate refits the real data).</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/calibrate.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">233</span>
-<span class="normal">234</span>
-<span class="normal">235</span>
-<span class="normal">236</span>
-<span class="normal">237</span>
-<span class="normal">238</span>
-<span class="normal">239</span>
-<span class="normal">240</span>
-<span class="normal">241</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">241</span>
 <span class="normal">242</span>
 <span class="normal">243</span>
 <span class="normal">244</span>
@@ -40149,7 +40418,15 @@ cells are equal (the replicate refits the real data).</p>
 <span class="normal">272</span>
 <span class="normal">273</span>
 <span class="normal">274</span>
-<span class="normal">275</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">assert_simulated_differs</span><span class="p">(</span>
+<span class="normal">275</span>
+<span class="normal">276</span>
+<span class="normal">277</span>
+<span class="normal">278</span>
+<span class="normal">279</span>
+<span class="normal">280</span>
+<span class="normal">281</span>
+<span class="normal">282</span>
+<span class="normal">283</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">assert_simulated_differs</span><span class="p">(</span>
     <span class="n">simulated</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">,</span> <span class="n">observed</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">,</span> <span class="n">mask</span><span class="p">:</span> <span class="n">ArrayLike</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Check that simulated data are not the real data; count the equal cells.</span>
@@ -40270,15 +40547,7 @@ cells are equal (the replicate refits the real data).</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/calibrate.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">278</span>
-<span class="normal">279</span>
-<span class="normal">280</span>
-<span class="normal">281</span>
-<span class="normal">282</span>
-<span class="normal">283</span>
-<span class="normal">284</span>
-<span class="normal">285</span>
-<span class="normal">286</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">286</span>
 <span class="normal">287</span>
 <span class="normal">288</span>
 <span class="normal">289</span>
@@ -40289,7 +40558,15 @@ cells are equal (the replicate refits the real data).</p>
 <span class="normal">294</span>
 <span class="normal">295</span>
 <span class="normal">296</span>
-<span class="normal">297</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">benjamini_hochberg</span><span class="p">(</span><span class="n">pvalues</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]:</span>
+<span class="normal">297</span>
+<span class="normal">298</span>
+<span class="normal">299</span>
+<span class="normal">300</span>
+<span class="normal">301</span>
+<span class="normal">302</span>
+<span class="normal">303</span>
+<span class="normal">304</span>
+<span class="normal">305</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">benjamini_hochberg</span><span class="p">(</span><span class="n">pvalues</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Return Benjamini-Hochberg step-up q-values in the input order.</span>
 
 <span class="sd">    For ascending p-values ``p_(1..m)`` the q-value is</span>
@@ -40840,15 +41117,7 @@ An interval containing its nominal level does not certify calibration.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/calibrate.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">338</span>
-<span class="normal">339</span>
-<span class="normal">340</span>
-<span class="normal">341</span>
-<span class="normal">342</span>
-<span class="normal">343</span>
-<span class="normal">344</span>
-<span class="normal">345</span>
-<span class="normal">346</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">346</span>
 <span class="normal">347</span>
 <span class="normal">348</span>
 <span class="normal">349</span>
@@ -40933,7 +41202,15 @@ An interval containing its nominal level does not certify calibration.</p>
 <span class="normal">428</span>
 <span class="normal">429</span>
 <span class="normal">430</span>
-<span class="normal">431</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">coverage_summary</span><span class="p">(</span>
+<span class="normal">431</span>
+<span class="normal">432</span>
+<span class="normal">433</span>
+<span class="normal">434</span>
+<span class="normal">435</span>
+<span class="normal">436</span>
+<span class="normal">437</span>
+<span class="normal">438</span>
+<span class="normal">439</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">coverage_summary</span><span class="p">(</span>
     <span class="n">pits</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">ArrayLike</span><span class="p">],</span>
     <span class="o">*</span><span class="p">,</span>
     <span class="n">levels</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">),</span>
@@ -41103,15 +41380,7 @@ An interval containing its nominal level does not certify calibration.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/calibrate.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">787</span>
-<span class="normal">788</span>
-<span class="normal">789</span>
-<span class="normal">790</span>
-<span class="normal">791</span>
-<span class="normal">792</span>
-<span class="normal">793</span>
-<span class="normal">794</span>
-<span class="normal">795</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">795</span>
 <span class="normal">796</span>
 <span class="normal">797</span>
 <span class="normal">798</span>
@@ -41125,7 +41394,15 @@ An interval containing its nominal level does not certify calibration.</p>
 <span class="normal">806</span>
 <span class="normal">807</span>
 <span class="normal">808</span>
-<span class="normal">809</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">format_table</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="normal">809</span>
+<span class="normal">810</span>
+<span class="normal">811</span>
+<span class="normal">812</span>
+<span class="normal">813</span>
+<span class="normal">814</span>
+<span class="normal">815</span>
+<span class="normal">816</span>
+<span class="normal">817</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">format_table</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return the per-estimand table as text.</span>
 
 <span class="sd">    Args:</span>
@@ -41333,15 +41610,7 @@ not a finite probability in [0, 1].</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/calibrate.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">518</span>
-<span class="normal">519</span>
-<span class="normal">520</span>
-<span class="normal">521</span>
-<span class="normal">522</span>
-<span class="normal">523</span>
-<span class="normal">524</span>
-<span class="normal">525</span>
-<span class="normal">526</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">526</span>
 <span class="normal">527</span>
 <span class="normal">528</span>
 <span class="normal">529</span>
@@ -41418,7 +41687,15 @@ not a finite probability in [0, 1].</p>
 <span class="normal">600</span>
 <span class="normal">601</span>
 <span class="normal">602</span>
-<span class="normal">603</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">gate</span><span class="p">(</span>
+<span class="normal">603</span>
+<span class="normal">604</span>
+<span class="normal">605</span>
+<span class="normal">606</span>
+<span class="normal">607</span>
+<span class="normal">608</span>
+<span class="normal">609</span>
+<span class="normal">610</span>
+<span class="normal">611</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">gate</span><span class="p">(</span>
     <span class="n">result</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
     <span class="o">*</span><span class="p">,</span>
     <span class="n">max_flagged</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
@@ -41626,15 +41903,7 @@ estimand that another has.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/calibrate.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">703</span>
-<span class="normal">704</span>
-<span class="normal">705</span>
-<span class="normal">706</span>
-<span class="normal">707</span>
-<span class="normal">708</span>
-<span class="normal">709</span>
-<span class="normal">710</span>
-<span class="normal">711</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">711</span>
 <span class="normal">712</span>
 <span class="normal">713</span>
 <span class="normal">714</span>
@@ -41673,7 +41942,15 @@ estimand that another has.</p>
 <span class="normal">747</span>
 <span class="normal">748</span>
 <span class="normal">749</span>
-<span class="normal">750</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">load_replicates</span><span class="p">(</span>
+<span class="normal">750</span>
+<span class="normal">751</span>
+<span class="normal">752</span>
+<span class="normal">753</span>
+<span class="normal">754</span>
+<span class="normal">755</span>
+<span class="normal">756</span>
+<span class="normal">757</span>
+<span class="normal">758</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">load_replicates</span><span class="p">(</span>
     <span class="n">directory</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]],</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]],</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]:</span>
 <span class="w">    </span><span class="sd">"""Read the replicate JSON files of a directory.</span>
@@ -41807,15 +42084,7 @@ estimand that another has.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/calibrate.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">812</span>
-<span class="normal">813</span>
-<span class="normal">814</span>
-<span class="normal">815</span>
-<span class="normal">816</span>
-<span class="normal">817</span>
-<span class="normal">818</span>
-<span class="normal">819</span>
-<span class="normal">820</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">820</span>
 <span class="normal">821</span>
 <span class="normal">822</span>
 <span class="normal">823</span>
@@ -41880,7 +42149,15 @@ estimand that another has.</p>
 <span class="normal">882</span>
 <span class="normal">883</span>
 <span class="normal">884</span>
-<span class="normal">885</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">argv</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="normal">885</span>
+<span class="normal">886</span>
+<span class="normal">887</span>
+<span class="normal">888</span>
+<span class="normal">889</span>
+<span class="normal">890</span>
+<span class="normal">891</span>
+<span class="normal">892</span>
+<span class="normal">893</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">argv</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Run the ``aggregate`` command line.</span>
 
 <span class="sd">    Args:</span>
@@ -42116,15 +42393,7 @@ true. Seed it so the gate is reproducible.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/calibrate.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">156</span>
-<span class="normal">157</span>
-<span class="normal">158</span>
-<span class="normal">159</span>
-<span class="normal">160</span>
-<span class="normal">161</span>
-<span class="normal">162</span>
-<span class="normal">163</span>
-<span class="normal">164</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">164</span>
 <span class="normal">165</span>
 <span class="normal">166</span>
 <span class="normal">167</span>
@@ -42165,7 +42434,15 @@ true. Seed it so the gate is reproducible.</p>
 <span class="normal">202</span>
 <span class="normal">203</span>
 <span class="normal">204</span>
-<span class="normal">205</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">pit</span><span class="p">(</span>
+<span class="normal">205</span>
+<span class="normal">206</span>
+<span class="normal">207</span>
+<span class="normal">208</span>
+<span class="normal">209</span>
+<span class="normal">210</span>
+<span class="normal">211</span>
+<span class="normal">212</span>
+<span class="normal">213</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">pit</span><span class="p">(</span>
     <span class="n">draws</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">,</span>
     <span class="n">truth</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
     <span class="o">*</span><span class="p">,</span>
@@ -42653,15 +42930,7 @@ and finite.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/calibrate.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">208</span>
-<span class="normal">209</span>
-<span class="normal">210</span>
-<span class="normal">211</span>
-<span class="normal">212</span>
-<span class="normal">213</span>
-<span class="normal">214</span>
-<span class="normal">215</span>
-<span class="normal">216</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">216</span>
 <span class="normal">217</span>
 <span class="normal">218</span>
 <span class="normal">219</span>
@@ -42675,7 +42944,15 @@ and finite.</p>
 <span class="normal">227</span>
 <span class="normal">228</span>
 <span class="normal">229</span>
-<span class="normal">230</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">posterior_contraction</span><span class="p">(</span><span class="n">draws</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">,</span> <span class="n">prior_sd</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="normal">230</span>
+<span class="normal">231</span>
+<span class="normal">232</span>
+<span class="normal">233</span>
+<span class="normal">234</span>
+<span class="normal">235</span>
+<span class="normal">236</span>
+<span class="normal">237</span>
+<span class="normal">238</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">posterior_contraction</span><span class="p">(</span><span class="n">draws</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">,</span> <span class="n">prior_sd</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return the posterior SD over the prior SD of a quantity.</span>
 
 <span class="sd">    Args:</span>
@@ -42784,15 +43061,7 @@ and finite.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/calibrate.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">656</span>
-<span class="normal">657</span>
-<span class="normal">658</span>
-<span class="normal">659</span>
-<span class="normal">660</span>
-<span class="normal">661</span>
-<span class="normal">662</span>
-<span class="normal">663</span>
-<span class="normal">664</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">664</span>
 <span class="normal">665</span>
 <span class="normal">666</span>
 <span class="normal">667</span>
@@ -42803,7 +43072,15 @@ and finite.</p>
 <span class="normal">672</span>
 <span class="normal">673</span>
 <span class="normal">674</span>
-<span class="normal">675</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">write_failed_replicate</span><span class="p">(</span>
+<span class="normal">675</span>
+<span class="normal">676</span>
+<span class="normal">677</span>
+<span class="normal">678</span>
+<span class="normal">679</span>
+<span class="normal">680</span>
+<span class="normal">681</span>
+<span class="normal">682</span>
+<span class="normal">683</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">write_failed_replicate</span><span class="p">(</span>
     <span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span>
     <span class="n">reason</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="o">*</span><span class="p">,</span>
@@ -42911,15 +43188,7 @@ unless given.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/calibrate.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">766</span>
-<span class="normal">767</span>
-<span class="normal">768</span>
-<span class="normal">769</span>
-<span class="normal">770</span>
-<span class="normal">771</span>
-<span class="normal">772</span>
-<span class="normal">773</span>
-<span class="normal">774</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">774</span>
 <span class="normal">775</span>
 <span class="normal">776</span>
 <span class="normal">777</span>
@@ -42929,7 +43198,15 @@ unless given.</p>
 <span class="normal">781</span>
 <span class="normal">782</span>
 <span class="normal">783</span>
-<span class="normal">784</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">write_ledger</span><span class="p">(</span>
+<span class="normal">784</span>
+<span class="normal">785</span>
+<span class="normal">786</span>
+<span class="normal">787</span>
+<span class="normal">788</span>
+<span class="normal">789</span>
+<span class="normal">790</span>
+<span class="normal">791</span>
+<span class="normal">792</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">write_ledger</span><span class="p">(</span>
     <span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span> <span class="n">result</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">meta</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Write the SBC result and its provenance as a JSON ledger.</span>
@@ -43092,15 +43369,7 @@ starts with an underscore.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/calibrate.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">614</span>
-<span class="normal">615</span>
-<span class="normal">616</span>
-<span class="normal">617</span>
-<span class="normal">618</span>
-<span class="normal">619</span>
-<span class="normal">620</span>
-<span class="normal">621</span>
-<span class="normal">622</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">622</span>
 <span class="normal">623</span>
 <span class="normal">624</span>
 <span class="normal">625</span>
@@ -43131,7 +43400,15 @@ starts with an underscore.</p>
 <span class="normal">650</span>
 <span class="normal">651</span>
 <span class="normal">652</span>
-<span class="normal">653</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">write_replicate</span><span class="p">(</span>
+<span class="normal">653</span>
+<span class="normal">654</span>
+<span class="normal">655</span>
+<span class="normal">656</span>
+<span class="normal">657</span>
+<span class="normal">658</span>
+<span class="normal">659</span>
+<span class="normal">660</span>
+<span class="normal">661</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">write_replicate</span><span class="p">(</span>
     <span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span>
     <span class="n">pits</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">],</span>
     <span class="o">*</span><span class="p">,</span>
@@ -58516,16 +58793,7 @@ Missing/nonfinite values are unavailable and cannot pass.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/op_infer/gates.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">36</span>
-<span class="normal">37</span>
-<span class="normal">38</span>
-<span class="normal">39</span>
-<span class="normal">40</span>
-<span class="normal">41</span>
-<span class="normal">42</span>
-<span class="normal">43</span>
-<span class="normal">44</span>
-<span class="normal">45</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">45</span>
 <span class="normal">46</span>
 <span class="normal">47</span>
 <span class="normal">48</span>
@@ -58554,7 +58822,16 @@ Missing/nonfinite values are unavailable and cannot pass.</p>
 <span class="normal">71</span>
 <span class="normal">72</span>
 <span class="normal">73</span>
-<span class="normal">74</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">Gate</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
+<span class="normal">74</span>
+<span class="normal">75</span>
+<span class="normal">76</span>
+<span class="normal">77</span>
+<span class="normal">78</span>
+<span class="normal">79</span>
+<span class="normal">80</span>
+<span class="normal">81</span>
+<span class="normal">82</span>
+<span class="normal">83</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">Gate</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""One inclusive scalar criterion, with a separately named input metric.</span>
 
 <span class="sd">    ``adequacy`` criteria govern whether results are readable, including sampler</span>
@@ -58649,26 +58926,26 @@ cannot authenticate chronology or establish independence of fresh evidence.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/op_infer/gates.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">77</span>
-<span class="normal">78</span>
-<span class="normal">79</span>
-<span class="normal">80</span>
-<span class="normal">81</span>
-<span class="normal">82</span>
-<span class="normal">83</span>
-<span class="normal">84</span>
-<span class="normal">85</span>
-<span class="normal">86</span>
-<span class="normal">87</span>
-<span class="normal">88</span>
-<span class="normal">89</span>
-<span class="normal">90</span>
-<span class="normal">91</span>
-<span class="normal">92</span>
-<span class="normal">93</span>
-<span class="normal">94</span>
-<span class="normal">95</span>
-<span class="normal">96</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">GateAmendment</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 86</span>
+<span class="normal"> 87</span>
+<span class="normal"> 88</span>
+<span class="normal"> 89</span>
+<span class="normal"> 90</span>
+<span class="normal"> 91</span>
+<span class="normal"> 92</span>
+<span class="normal"> 93</span>
+<span class="normal"> 94</span>
+<span class="normal"> 95</span>
+<span class="normal"> 96</span>
+<span class="normal"> 97</span>
+<span class="normal"> 98</span>
+<span class="normal"> 99</span>
+<span class="normal">100</span>
+<span class="normal">101</span>
+<span class="normal">102</span>
+<span class="normal">103</span>
+<span class="normal">104</span>
+<span class="normal">105</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">GateAmendment</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Disclose a prospective revision and the evidence already seen.</span>
 
 <span class="sd">    ``supersedes`` identifies the prior saved decision contract. An empty</span>
@@ -58740,15 +59017,166 @@ cannot authenticate chronology or establish independence of fresh evidence.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/op_infer/gates.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">258</span>
-<span class="normal">259</span>
-<span class="normal">260</span>
-<span class="normal">261</span>
-<span class="normal">262</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">GateOutcome</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">317</span>
+<span class="normal">318</span>
+<span class="normal">319</span>
+<span class="normal">320</span>
+<span class="normal">321</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">GateOutcome</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""The scalar read for one criterion; None means unavailable."""</span>
 
     <span class="n">name</span><span class="p">:</span> <span class="n">_Text</span>
     <span class="n">value</span><span class="p">:</span> <span class="n">_Finite</span> <span class="o">|</span> <span class="kc">None</span>
+</code></pre></div></td></tr></table></div>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="op_infer.gates.GatePrecondition" class="doc doc-heading">
+            <code>GatePrecondition</code>
+
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="op_infer.gates._Record">_Record</span></code></p>
+
+
+
+        <p>A named upstream criterion and the required response to its failure.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.gates.GatePrecondition.gate_set">gate_set</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="ArtifactReference (op_infer.posterior.ArtifactReference)" href="#op_infer.posterior.ArtifactReference">ArtifactReference</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Content reference to the upstream saved specification.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.gates.GatePrecondition.gate">gate</span></code></td>
+            <td>
+                  <code><span title="op_infer.gates._Text">_Text</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Unique name of its criterion.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.gates.GatePrecondition.on_fail">on_fail</span></code></td>
+            <td>
+                  <code><span title="typing.Literal">Literal</span>[&#39;block&#39;, &#39;require_remedy&#39;]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Block on failure, or require a recorded remedy reference.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.gates.GatePrecondition.remedy">remedy</span></code></td>
+            <td>
+                  <code><span title="op_infer.gates._Text">_Text</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Author's description of the required remedy when applicable.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/op_infer/gates.py</code></summary>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">108</span>
+<span class="normal">109</span>
+<span class="normal">110</span>
+<span class="normal">111</span>
+<span class="normal">112</span>
+<span class="normal">113</span>
+<span class="normal">114</span>
+<span class="normal">115</span>
+<span class="normal">116</span>
+<span class="normal">117</span>
+<span class="normal">118</span>
+<span class="normal">119</span>
+<span class="normal">120</span>
+<span class="normal">121</span>
+<span class="normal">122</span>
+<span class="normal">123</span>
+<span class="normal">124</span>
+<span class="normal">125</span>
+<span class="normal">126</span>
+<span class="normal">127</span>
+<span class="normal">128</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">GatePrecondition</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""A named upstream criterion and the required response to its failure.</span>
+
+<span class="sd">    Attributes:</span>
+<span class="sd">        gate_set: Content reference to the upstream saved specification.</span>
+<span class="sd">        gate: Unique name of its criterion.</span>
+<span class="sd">        on_fail: Block on failure, or require a recorded remedy reference.</span>
+<span class="sd">        remedy: Author's description of the required remedy when applicable.</span>
+<span class="sd">    """</span>
+
+    <span class="n">gate_set</span><span class="p">:</span> <span class="n">ArtifactReference</span>
+    <span class="n">gate</span><span class="p">:</span> <span class="n">_Text</span>
+    <span class="n">on_fail</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"block"</span><span class="p">,</span> <span class="s2">"require_remedy"</span><span class="p">]</span>
+    <span class="n">remedy</span><span class="p">:</span> <span class="n">_Text</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="nd">@model_validator</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"after"</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_remedy</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
+        <span class="k">if</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">on_fail</span> <span class="o">==</span> <span class="s2">"require_remedy"</span><span class="p">)</span> <span class="o">!=</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">remedy</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">):</span>
+            <span class="n">msg</span> <span class="o">=</span> <span class="s2">"A remedy description is required exactly when a remedy is required"</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span>
 </code></pre></div></td></tr></table></div>
               </details>
 
@@ -58805,57 +59233,61 @@ The record retains values for failed and unreadable runs.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/op_infer/gates.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">265</span>
-<span class="normal">266</span>
-<span class="normal">267</span>
-<span class="normal">268</span>
-<span class="normal">269</span>
-<span class="normal">270</span>
-<span class="normal">271</span>
-<span class="normal">272</span>
-<span class="normal">273</span>
-<span class="normal">274</span>
-<span class="normal">275</span>
-<span class="normal">276</span>
-<span class="normal">277</span>
-<span class="normal">278</span>
-<span class="normal">279</span>
-<span class="normal">280</span>
-<span class="normal">281</span>
-<span class="normal">282</span>
-<span class="normal">283</span>
-<span class="normal">284</span>
-<span class="normal">285</span>
-<span class="normal">286</span>
-<span class="normal">287</span>
-<span class="normal">288</span>
-<span class="normal">289</span>
-<span class="normal">290</span>
-<span class="normal">291</span>
-<span class="normal">292</span>
-<span class="normal">293</span>
-<span class="normal">294</span>
-<span class="normal">295</span>
-<span class="normal">296</span>
-<span class="normal">297</span>
-<span class="normal">298</span>
-<span class="normal">299</span>
-<span class="normal">300</span>
-<span class="normal">301</span>
-<span class="normal">302</span>
-<span class="normal">303</span>
-<span class="normal">304</span>
-<span class="normal">305</span>
-<span class="normal">306</span>
-<span class="normal">307</span>
-<span class="normal">308</span>
-<span class="normal">309</span>
-<span class="normal">310</span>
-<span class="normal">311</span>
-<span class="normal">312</span>
-<span class="normal">313</span>
-<span class="normal">314</span>
-<span class="normal">315</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">GateRecord</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">324</span>
+<span class="normal">325</span>
+<span class="normal">326</span>
+<span class="normal">327</span>
+<span class="normal">328</span>
+<span class="normal">329</span>
+<span class="normal">330</span>
+<span class="normal">331</span>
+<span class="normal">332</span>
+<span class="normal">333</span>
+<span class="normal">334</span>
+<span class="normal">335</span>
+<span class="normal">336</span>
+<span class="normal">337</span>
+<span class="normal">338</span>
+<span class="normal">339</span>
+<span class="normal">340</span>
+<span class="normal">341</span>
+<span class="normal">342</span>
+<span class="normal">343</span>
+<span class="normal">344</span>
+<span class="normal">345</span>
+<span class="normal">346</span>
+<span class="normal">347</span>
+<span class="normal">348</span>
+<span class="normal">349</span>
+<span class="normal">350</span>
+<span class="normal">351</span>
+<span class="normal">352</span>
+<span class="normal">353</span>
+<span class="normal">354</span>
+<span class="normal">355</span>
+<span class="normal">356</span>
+<span class="normal">357</span>
+<span class="normal">358</span>
+<span class="normal">359</span>
+<span class="normal">360</span>
+<span class="normal">361</span>
+<span class="normal">362</span>
+<span class="normal">363</span>
+<span class="normal">364</span>
+<span class="normal">365</span>
+<span class="normal">366</span>
+<span class="normal">367</span>
+<span class="normal">368</span>
+<span class="normal">369</span>
+<span class="normal">370</span>
+<span class="normal">371</span>
+<span class="normal">372</span>
+<span class="normal">373</span>
+<span class="normal">374</span>
+<span class="normal">375</span>
+<span class="normal">376</span>
+<span class="normal">377</span>
+<span class="normal">378</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">GateRecord</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Immutable criteria and evidence; derive readable/passed on every load.</span>
 
 <span class="sd">    ``readable`` requires all adequacy criteria to pass. ``passed`` additionally</span>
@@ -58867,6 +59299,12 @@ The record retains values for failed and unreadable runs.</p>
     <span class="n">specification</span><span class="p">:</span> <span class="n">GateSet</span>
     <span class="n">evidence</span><span class="p">:</span> <span class="n">ArtifactReference</span>
     <span class="n">outcomes</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">GateOutcome</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
+    <span class="n">upstream</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">GateRecord</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="p">(),</span> <span class="n">exclude_if</span><span class="o">=</span><span class="k">lambda</span> <span class="n">value</span><span class="p">:</span> <span class="ow">not</span> <span class="n">value</span>
+    <span class="p">)</span>
+    <span class="n">remedies</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">ArtifactReference</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="p">(),</span> <span class="n">exclude_if</span><span class="o">=</span><span class="k">lambda</span> <span class="n">value</span><span class="p">:</span> <span class="ow">not</span> <span class="n">value</span>
+    <span class="p">)</span>
 
     <span class="nd">@model_validator</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"after"</span><span class="p">)</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_names</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
@@ -58875,29 +59313,24 @@ The record retains values for failed and unreadable runs.</p>
         <span class="p">):</span>
             <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Outcomes must match every criterion in specification order"</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+        <span class="n">_check_preconditions</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">specification</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">upstream</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">remedies</span><span class="p">)</span>
         <span class="k">return</span> <span class="bp">self</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">statuses</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Literal</span><span class="p">[</span><span class="s2">"pass"</span><span class="p">,</span> <span class="s2">"fail"</span><span class="p">,</span> <span class="s2">"unavailable"</span><span class="p">],</span> <span class="o">...</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Return criterion verdicts, preserving unavailable outcomes."""</span>
-        <span class="n">statuses</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Literal</span><span class="p">[</span><span class="s2">"pass"</span><span class="p">,</span> <span class="s2">"fail"</span><span class="p">,</span> <span class="s2">"unavailable"</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="k">for</span> <span class="n">gate</span><span class="p">,</span> <span class="n">outcome</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">specification</span><span class="o">.</span><span class="n">gates</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">outcomes</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
-            <span class="n">value</span> <span class="o">=</span> <span class="n">outcome</span><span class="o">.</span><span class="n">value</span>
-            <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="n">statuses</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"unavailable"</span><span class="p">)</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="n">passed</span> <span class="o">=</span> <span class="p">(</span><span class="n">gate</span><span class="o">.</span><span class="n">lower</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">value</span> <span class="o">&gt;=</span> <span class="n">gate</span><span class="o">.</span><span class="n">lower</span><span class="p">)</span> <span class="ow">and</span> <span class="p">(</span>
-                    <span class="n">gate</span><span class="o">.</span><span class="n">upper</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">value</span> <span class="o">&lt;=</span> <span class="n">gate</span><span class="o">.</span><span class="n">upper</span>
-                <span class="p">)</span>
-                <span class="n">statuses</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"pass"</span> <span class="k">if</span> <span class="n">passed</span> <span class="k">else</span> <span class="s2">"fail"</span><span class="p">)</span>
-        <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">statuses</span><span class="p">)</span>
+        <span class="n">validated</span> <span class="o">=</span> <span class="n">GateRecord</span><span class="o">.</span><span class="n">model_validate</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">_statuses_unchecked</span><span class="p">(</span><span class="n">validated</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">readable</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Whether all declared adequacy criteria pass."""</span>
+        <span class="n">validated</span> <span class="o">=</span> <span class="n">GateRecord</span><span class="o">.</span><span class="n">model_validate</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
         <span class="k">return</span> <span class="nb">all</span><span class="p">(</span>
             <span class="n">status</span> <span class="o">==</span> <span class="s2">"pass"</span>
             <span class="k">for</span> <span class="n">gate</span><span class="p">,</span> <span class="n">status</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">specification</span><span class="o">.</span><span class="n">gates</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">statuses</span><span class="p">(),</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span>
+                <span class="n">validated</span><span class="o">.</span><span class="n">specification</span><span class="o">.</span><span class="n">gates</span><span class="p">,</span>
+                <span class="n">_statuses_unchecked</span><span class="p">(</span><span class="n">validated</span><span class="p">),</span>
+                <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
             <span class="p">)</span>
             <span class="k">if</span> <span class="n">gate</span><span class="o">.</span><span class="n">role</span> <span class="o">==</span> <span class="s2">"adequacy"</span>
         <span class="p">)</span>
@@ -58905,7 +59338,10 @@ The record retains values for failed and unreadable runs.</p>
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">passed</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Whether a readable result passes every decision criterion."""</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">readable</span> <span class="ow">and</span> <span class="nb">all</span><span class="p">(</span><span class="n">status</span> <span class="o">==</span> <span class="s2">"pass"</span> <span class="k">for</span> <span class="n">status</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">statuses</span><span class="p">())</span>
+        <span class="n">validated</span> <span class="o">=</span> <span class="n">GateRecord</span><span class="o">.</span><span class="n">model_validate</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">validated</span><span class="o">.</span><span class="n">readable</span> <span class="ow">and</span> <span class="nb">all</span><span class="p">(</span>
+            <span class="n">status</span> <span class="o">==</span> <span class="s2">"pass"</span> <span class="k">for</span> <span class="n">status</span> <span class="ow">in</span> <span class="n">_statuses_unchecked</span><span class="p">(</span><span class="n">validated</span><span class="p">)</span>
+        <span class="p">)</span>
 </code></pre></div></td></tr></table></div>
               </details>
 
@@ -58982,31 +59418,13 @@ The record retains values for failed and unreadable runs.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/gates.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">287</span>
-<span class="normal">288</span>
-<span class="normal">289</span>
-<span class="normal">290</span>
-<span class="normal">291</span>
-<span class="normal">292</span>
-<span class="normal">293</span>
-<span class="normal">294</span>
-<span class="normal">295</span>
-<span class="normal">296</span>
-<span class="normal">297</span>
-<span class="normal">298</span>
-<span class="normal">299</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">statuses</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Literal</span><span class="p">[</span><span class="s2">"pass"</span><span class="p">,</span> <span class="s2">"fail"</span><span class="p">,</span> <span class="s2">"unavailable"</span><span class="p">],</span> <span class="o">...</span><span class="p">]:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">353</span>
+<span class="normal">354</span>
+<span class="normal">355</span>
+<span class="normal">356</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">statuses</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Literal</span><span class="p">[</span><span class="s2">"pass"</span><span class="p">,</span> <span class="s2">"fail"</span><span class="p">,</span> <span class="s2">"unavailable"</span><span class="p">],</span> <span class="o">...</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Return criterion verdicts, preserving unavailable outcomes."""</span>
-    <span class="n">statuses</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Literal</span><span class="p">[</span><span class="s2">"pass"</span><span class="p">,</span> <span class="s2">"fail"</span><span class="p">,</span> <span class="s2">"unavailable"</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
-    <span class="k">for</span> <span class="n">gate</span><span class="p">,</span> <span class="n">outcome</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">specification</span><span class="o">.</span><span class="n">gates</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">outcomes</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
-        <span class="n">value</span> <span class="o">=</span> <span class="n">outcome</span><span class="o">.</span><span class="n">value</span>
-        <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">statuses</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"unavailable"</span><span class="p">)</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="n">passed</span> <span class="o">=</span> <span class="p">(</span><span class="n">gate</span><span class="o">.</span><span class="n">lower</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">value</span> <span class="o">&gt;=</span> <span class="n">gate</span><span class="o">.</span><span class="n">lower</span><span class="p">)</span> <span class="ow">and</span> <span class="p">(</span>
-                <span class="n">gate</span><span class="o">.</span><span class="n">upper</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">value</span> <span class="o">&lt;=</span> <span class="n">gate</span><span class="o">.</span><span class="n">upper</span>
-            <span class="p">)</span>
-            <span class="n">statuses</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"pass"</span> <span class="k">if</span> <span class="n">passed</span> <span class="k">else</span> <span class="s2">"fail"</span><span class="p">)</span>
-    <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">statuses</span><span class="p">)</span>
+    <span class="n">validated</span> <span class="o">=</span> <span class="n">GateRecord</span><span class="o">.</span><span class="n">model_validate</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">_statuses_unchecked</span><span class="p">(</span><span class="n">validated</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -59096,39 +59514,7 @@ version control establishes whether results were unseen at registration.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/op_infer/gates.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 99</span>
-<span class="normal">100</span>
-<span class="normal">101</span>
-<span class="normal">102</span>
-<span class="normal">103</span>
-<span class="normal">104</span>
-<span class="normal">105</span>
-<span class="normal">106</span>
-<span class="normal">107</span>
-<span class="normal">108</span>
-<span class="normal">109</span>
-<span class="normal">110</span>
-<span class="normal">111</span>
-<span class="normal">112</span>
-<span class="normal">113</span>
-<span class="normal">114</span>
-<span class="normal">115</span>
-<span class="normal">116</span>
-<span class="normal">117</span>
-<span class="normal">118</span>
-<span class="normal">119</span>
-<span class="normal">120</span>
-<span class="normal">121</span>
-<span class="normal">122</span>
-<span class="normal">123</span>
-<span class="normal">124</span>
-<span class="normal">125</span>
-<span class="normal">126</span>
-<span class="normal">127</span>
-<span class="normal">128</span>
-<span class="normal">129</span>
-<span class="normal">130</span>
-<span class="normal">131</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">131</span>
 <span class="normal">132</span>
 <span class="normal">133</span>
 <span class="normal">134</span>
@@ -59252,7 +59638,66 @@ version control establishes whether results were unseen at registration.</p>
 <span class="normal">252</span>
 <span class="normal">253</span>
 <span class="normal">254</span>
-<span class="normal">255</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">GateSet</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
+<span class="normal">255</span>
+<span class="normal">256</span>
+<span class="normal">257</span>
+<span class="normal">258</span>
+<span class="normal">259</span>
+<span class="normal">260</span>
+<span class="normal">261</span>
+<span class="normal">262</span>
+<span class="normal">263</span>
+<span class="normal">264</span>
+<span class="normal">265</span>
+<span class="normal">266</span>
+<span class="normal">267</span>
+<span class="normal">268</span>
+<span class="normal">269</span>
+<span class="normal">270</span>
+<span class="normal">271</span>
+<span class="normal">272</span>
+<span class="normal">273</span>
+<span class="normal">274</span>
+<span class="normal">275</span>
+<span class="normal">276</span>
+<span class="normal">277</span>
+<span class="normal">278</span>
+<span class="normal">279</span>
+<span class="normal">280</span>
+<span class="normal">281</span>
+<span class="normal">282</span>
+<span class="normal">283</span>
+<span class="normal">284</span>
+<span class="normal">285</span>
+<span class="normal">286</span>
+<span class="normal">287</span>
+<span class="normal">288</span>
+<span class="normal">289</span>
+<span class="normal">290</span>
+<span class="normal">291</span>
+<span class="normal">292</span>
+<span class="normal">293</span>
+<span class="normal">294</span>
+<span class="normal">295</span>
+<span class="normal">296</span>
+<span class="normal">297</span>
+<span class="normal">298</span>
+<span class="normal">299</span>
+<span class="normal">300</span>
+<span class="normal">301</span>
+<span class="normal">302</span>
+<span class="normal">303</span>
+<span class="normal">304</span>
+<span class="normal">305</span>
+<span class="normal">306</span>
+<span class="normal">307</span>
+<span class="normal">308</span>
+<span class="normal">309</span>
+<span class="normal">310</span>
+<span class="normal">311</span>
+<span class="normal">312</span>
+<span class="normal">313</span>
+<span class="normal">314</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">GateSet</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Stage-specific criteria saved before invoking a seeded evaluator.</span>
 
 <span class="sd">    The context reference identifies the estimator/design/prior contract;</span>
@@ -59310,6 +59755,9 @@ version control establishes whether results were unseen at registration.</p>
     <span class="n">key</span><span class="p">:</span> <span class="n">RandomKey</span>
     <span class="n">gates</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Gate</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
     <span class="n">amendment</span><span class="p">:</span> <span class="n">GateAmendment</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">preconditions</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">GatePrecondition</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="p">(),</span> <span class="n">exclude_if</span><span class="o">=</span><span class="k">lambda</span> <span class="n">value</span><span class="p">:</span> <span class="ow">not</span> <span class="n">value</span>
+    <span class="p">)</span>
 
     <span class="nd">@field_validator</span><span class="p">(</span><span class="s2">"schema_version"</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"before"</span><span class="p">)</span>
     <span class="nd">@classmethod</span>
@@ -59323,6 +59771,11 @@ version control establishes whether results were unseen at registration.</p>
     <span class="k">def</span><span class="w"> </span><span class="nf">_criteria</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
         <span class="k">if</span> <span class="nb">len</span><span class="p">({</span><span class="n">g</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">gates</span><span class="p">})</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">gates</span><span class="p">):</span>
             <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Gate names must be unique"</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">({(</span><span class="n">p</span><span class="o">.</span><span class="n">gate_set</span><span class="p">,</span> <span class="n">p</span><span class="o">.</span><span class="n">gate</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">preconditions</span><span class="p">})</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">preconditions</span>
+        <span class="p">):</span>
+            <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Gate preconditions must be unique"</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
         <span class="k">if</span> <span class="p">{</span><span class="n">g</span><span class="o">.</span><span class="n">role</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">gates</span><span class="p">}</span> <span class="o">!=</span> <span class="p">{</span><span class="s2">"adequacy"</span><span class="p">,</span> <span class="s2">"decision"</span><span class="p">}:</span>
             <span class="n">msg</span> <span class="o">=</span> <span class="s2">"A GateSet requires adequacy and decision criteria"</span>
@@ -59376,15 +59829,18 @@ version control establishes whether results were unseen at registration.</p>
             <span class="n">key</span><span class="o">=</span><span class="n">key</span><span class="p">,</span>
             <span class="n">gates</span><span class="o">=</span><span class="n">gates</span><span class="p">,</span>
             <span class="n">amendment</span><span class="o">=</span><span class="n">disclosure</span><span class="p">,</span>
+            <span class="n">preconditions</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">preconditions</span><span class="p">,</span>
         <span class="p">)</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span>  <span class="c1"># noqa: PLR0913 - explicit evidence</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span>
         <span class="n">evaluator</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">RandomKey</span><span class="p">],</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]],</span>
         <span class="o">*</span><span class="p">,</span>
         <span class="n">evidence</span><span class="p">:</span> <span class="n">ArtifactReference</span><span class="p">,</span>
         <span class="n">context</span><span class="p">:</span> <span class="n">ArtifactReference</span><span class="p">,</span>
+        <span class="n">upstream</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">GateRecord</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">(),</span>
+        <span class="n">remedies</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">ArtifactReference</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">(),</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">GateRecord</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Check saved criteria/context, then evaluate using the declared key.</span>
 
@@ -59396,18 +59852,34 @@ version control establishes whether results were unseen at registration.</p>
 <span class="sd">            ValueError: Saved criteria or evidence context do not match.</span>
 <span class="sd">            FileNotFoundError: No criteria have been saved at the supplied path.</span>
 <span class="sd">        """</span>
+        <span class="n">current</span> <span class="o">=</span> <span class="n">GateSet</span><span class="o">.</span><span class="n">model_validate</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
         <span class="n">saved</span> <span class="o">=</span> <span class="n">GateSet</span><span class="o">.</span><span class="n">model_validate_json</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">())</span>
-        <span class="k">if</span> <span class="n">saved</span> <span class="o">!=</span> <span class="bp">self</span> <span class="ow">or</span> <span class="n">context</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">context</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">saved</span> <span class="o">!=</span> <span class="n">current</span> <span class="ow">or</span> <span class="n">context</span> <span class="o">!=</span> <span class="n">current</span><span class="o">.</span><span class="n">context</span><span class="p">:</span>
             <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Saved gate specification or evidence context differs"</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
-        <span class="n">values</span> <span class="o">=</span> <span class="n">evaluator</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">key</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">upstream</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">remedies</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">):</span>
+            <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Upstream records and remedies must be immutable tuples"</span>
+            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+        <span class="n">upstream</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">GateRecord</span><span class="o">.</span><span class="n">model_validate</span><span class="p">(</span><span class="n">record</span><span class="p">)</span> <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">upstream</span><span class="p">)</span>
+        <span class="n">remedies</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span>
+            <span class="kc">None</span> <span class="k">if</span> <span class="n">remedy</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">ArtifactReference</span><span class="o">.</span><span class="n">model_validate</span><span class="p">(</span><span class="n">remedy</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">remedy</span> <span class="ow">in</span> <span class="n">remedies</span>
+        <span class="p">)</span>
+        <span class="n">_check_preconditions</span><span class="p">(</span><span class="n">current</span><span class="p">,</span> <span class="n">upstream</span><span class="p">,</span> <span class="n">remedies</span><span class="p">)</span>
+        <span class="n">evidence</span> <span class="o">=</span> <span class="n">ArtifactReference</span><span class="o">.</span><span class="n">model_validate</span><span class="p">(</span><span class="n">evidence</span><span class="p">)</span>
+        <span class="n">context</span> <span class="o">=</span> <span class="n">ArtifactReference</span><span class="o">.</span><span class="n">model_validate</span><span class="p">(</span><span class="n">context</span><span class="p">)</span>
+        <span class="n">values</span> <span class="o">=</span> <span class="n">evaluator</span><span class="p">(</span><span class="n">current</span><span class="o">.</span><span class="n">key</span><span class="p">)</span>
         <span class="n">outcomes</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="k">for</span> <span class="n">gate</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">gates</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">gate</span> <span class="ow">in</span> <span class="n">current</span><span class="o">.</span><span class="n">gates</span><span class="p">:</span>
             <span class="n">raw</span> <span class="o">=</span> <span class="n">values</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">gate</span><span class="o">.</span><span class="n">metric</span><span class="p">)</span>
             <span class="n">value</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">raw</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
             <span class="n">outcomes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">GateOutcome</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="n">gate</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">value</span><span class="o">=</span><span class="n">value</span><span class="p">))</span>
         <span class="k">return</span> <span class="n">GateRecord</span><span class="p">(</span>
-            <span class="n">specification</span><span class="o">=</span><span class="bp">self</span><span class="p">,</span> <span class="n">evidence</span><span class="o">=</span><span class="n">evidence</span><span class="p">,</span> <span class="n">outcomes</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">outcomes</span><span class="p">)</span>
+            <span class="n">specification</span><span class="o">=</span><span class="n">current</span><span class="p">,</span>
+            <span class="n">evidence</span><span class="o">=</span><span class="n">evidence</span><span class="p">,</span>
+            <span class="n">outcomes</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">outcomes</span><span class="p">),</span>
+            <span class="n">upstream</span><span class="o">=</span><span class="n">upstream</span><span class="p">,</span>
+            <span class="n">remedies</span><span class="o">=</span><span class="n">remedies</span><span class="p">,</span>
         <span class="p">)</span>
 </code></pre></div></td></tr></table></div>
               </details>
@@ -59487,32 +59959,33 @@ version control establishes whether results were unseen at registration.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/gates.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">198</span>
-<span class="normal">199</span>
-<span class="normal">200</span>
-<span class="normal">201</span>
-<span class="normal">202</span>
-<span class="normal">203</span>
-<span class="normal">204</span>
-<span class="normal">205</span>
-<span class="normal">206</span>
-<span class="normal">207</span>
-<span class="normal">208</span>
-<span class="normal">209</span>
-<span class="normal">210</span>
-<span class="normal">211</span>
-<span class="normal">212</span>
-<span class="normal">213</span>
-<span class="normal">214</span>
-<span class="normal">215</span>
-<span class="normal">216</span>
-<span class="normal">217</span>
-<span class="normal">218</span>
-<span class="normal">219</span>
-<span class="normal">220</span>
-<span class="normal">221</span>
-<span class="normal">222</span>
-<span class="normal">223</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">amend</span><span class="p">(</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">238</span>
+<span class="normal">239</span>
+<span class="normal">240</span>
+<span class="normal">241</span>
+<span class="normal">242</span>
+<span class="normal">243</span>
+<span class="normal">244</span>
+<span class="normal">245</span>
+<span class="normal">246</span>
+<span class="normal">247</span>
+<span class="normal">248</span>
+<span class="normal">249</span>
+<span class="normal">250</span>
+<span class="normal">251</span>
+<span class="normal">252</span>
+<span class="normal">253</span>
+<span class="normal">254</span>
+<span class="normal">255</span>
+<span class="normal">256</span>
+<span class="normal">257</span>
+<span class="normal">258</span>
+<span class="normal">259</span>
+<span class="normal">260</span>
+<span class="normal">261</span>
+<span class="normal">262</span>
+<span class="normal">263</span>
+<span class="normal">264</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">amend</span><span class="p">(</span>
     <span class="bp">self</span><span class="p">,</span>
     <span class="o">*</span><span class="p">,</span>
     <span class="n">gates</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Gate</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span>
@@ -59537,6 +60010,7 @@ version control establishes whether results were unseen at registration.</p>
         <span class="n">key</span><span class="o">=</span><span class="n">key</span><span class="p">,</span>
         <span class="n">gates</span><span class="o">=</span><span class="n">gates</span><span class="p">,</span>
         <span class="n">amendment</span><span class="o">=</span><span class="n">disclosure</span><span class="p">,</span>
+        <span class="n">preconditions</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">preconditions</span><span class="p">,</span>
     <span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
@@ -59548,7 +60022,7 @@ version control establishes whether results were unseen at registration.</p>
 
 
 <h4 id="op_infer.gates.GateSet.evaluate" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">evaluate</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">evaluator</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">evidence</span><span class="p">,</span> <span class="n">context</span><span class="p">)</span></code>
+            <code class="highlight language-python"><span class="n">evaluate</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">evaluator</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">evidence</span><span class="p">,</span> <span class="n">context</span><span class="p">,</span> <span class="n">upstream</span><span class="o">=</span><span class="p">(),</span> <span class="n">remedies</span><span class="o">=</span><span class="p">())</span></code>
 
 </h4>
 
@@ -59626,43 +60100,63 @@ version control establishes whether results were unseen at registration.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/gates.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">225</span>
-<span class="normal">226</span>
-<span class="normal">227</span>
-<span class="normal">228</span>
-<span class="normal">229</span>
-<span class="normal">230</span>
-<span class="normal">231</span>
-<span class="normal">232</span>
-<span class="normal">233</span>
-<span class="normal">234</span>
-<span class="normal">235</span>
-<span class="normal">236</span>
-<span class="normal">237</span>
-<span class="normal">238</span>
-<span class="normal">239</span>
-<span class="normal">240</span>
-<span class="normal">241</span>
-<span class="normal">242</span>
-<span class="normal">243</span>
-<span class="normal">244</span>
-<span class="normal">245</span>
-<span class="normal">246</span>
-<span class="normal">247</span>
-<span class="normal">248</span>
-<span class="normal">249</span>
-<span class="normal">250</span>
-<span class="normal">251</span>
-<span class="normal">252</span>
-<span class="normal">253</span>
-<span class="normal">254</span>
-<span class="normal">255</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">266</span>
+<span class="normal">267</span>
+<span class="normal">268</span>
+<span class="normal">269</span>
+<span class="normal">270</span>
+<span class="normal">271</span>
+<span class="normal">272</span>
+<span class="normal">273</span>
+<span class="normal">274</span>
+<span class="normal">275</span>
+<span class="normal">276</span>
+<span class="normal">277</span>
+<span class="normal">278</span>
+<span class="normal">279</span>
+<span class="normal">280</span>
+<span class="normal">281</span>
+<span class="normal">282</span>
+<span class="normal">283</span>
+<span class="normal">284</span>
+<span class="normal">285</span>
+<span class="normal">286</span>
+<span class="normal">287</span>
+<span class="normal">288</span>
+<span class="normal">289</span>
+<span class="normal">290</span>
+<span class="normal">291</span>
+<span class="normal">292</span>
+<span class="normal">293</span>
+<span class="normal">294</span>
+<span class="normal">295</span>
+<span class="normal">296</span>
+<span class="normal">297</span>
+<span class="normal">298</span>
+<span class="normal">299</span>
+<span class="normal">300</span>
+<span class="normal">301</span>
+<span class="normal">302</span>
+<span class="normal">303</span>
+<span class="normal">304</span>
+<span class="normal">305</span>
+<span class="normal">306</span>
+<span class="normal">307</span>
+<span class="normal">308</span>
+<span class="normal">309</span>
+<span class="normal">310</span>
+<span class="normal">311</span>
+<span class="normal">312</span>
+<span class="normal">313</span>
+<span class="normal">314</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span>  <span class="c1"># noqa: PLR0913 - explicit evidence</span>
     <span class="bp">self</span><span class="p">,</span>
     <span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span>
     <span class="n">evaluator</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">RandomKey</span><span class="p">],</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]],</span>
     <span class="o">*</span><span class="p">,</span>
     <span class="n">evidence</span><span class="p">:</span> <span class="n">ArtifactReference</span><span class="p">,</span>
     <span class="n">context</span><span class="p">:</span> <span class="n">ArtifactReference</span><span class="p">,</span>
+    <span class="n">upstream</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">GateRecord</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">(),</span>
+    <span class="n">remedies</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">ArtifactReference</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">(),</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">GateRecord</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Check saved criteria/context, then evaluate using the declared key.</span>
 
@@ -59674,18 +60168,34 @@ version control establishes whether results were unseen at registration.</p>
 <span class="sd">        ValueError: Saved criteria or evidence context do not match.</span>
 <span class="sd">        FileNotFoundError: No criteria have been saved at the supplied path.</span>
 <span class="sd">    """</span>
+    <span class="n">current</span> <span class="o">=</span> <span class="n">GateSet</span><span class="o">.</span><span class="n">model_validate</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
     <span class="n">saved</span> <span class="o">=</span> <span class="n">GateSet</span><span class="o">.</span><span class="n">model_validate_json</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">())</span>
-    <span class="k">if</span> <span class="n">saved</span> <span class="o">!=</span> <span class="bp">self</span> <span class="ow">or</span> <span class="n">context</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">context</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">saved</span> <span class="o">!=</span> <span class="n">current</span> <span class="ow">or</span> <span class="n">context</span> <span class="o">!=</span> <span class="n">current</span><span class="o">.</span><span class="n">context</span><span class="p">:</span>
         <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Saved gate specification or evidence context differs"</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
-    <span class="n">values</span> <span class="o">=</span> <span class="n">evaluator</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">key</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">upstream</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">remedies</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">):</span>
+        <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Upstream records and remedies must be immutable tuples"</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+    <span class="n">upstream</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">GateRecord</span><span class="o">.</span><span class="n">model_validate</span><span class="p">(</span><span class="n">record</span><span class="p">)</span> <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">upstream</span><span class="p">)</span>
+    <span class="n">remedies</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span>
+        <span class="kc">None</span> <span class="k">if</span> <span class="n">remedy</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">ArtifactReference</span><span class="o">.</span><span class="n">model_validate</span><span class="p">(</span><span class="n">remedy</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">remedy</span> <span class="ow">in</span> <span class="n">remedies</span>
+    <span class="p">)</span>
+    <span class="n">_check_preconditions</span><span class="p">(</span><span class="n">current</span><span class="p">,</span> <span class="n">upstream</span><span class="p">,</span> <span class="n">remedies</span><span class="p">)</span>
+    <span class="n">evidence</span> <span class="o">=</span> <span class="n">ArtifactReference</span><span class="o">.</span><span class="n">model_validate</span><span class="p">(</span><span class="n">evidence</span><span class="p">)</span>
+    <span class="n">context</span> <span class="o">=</span> <span class="n">ArtifactReference</span><span class="o">.</span><span class="n">model_validate</span><span class="p">(</span><span class="n">context</span><span class="p">)</span>
+    <span class="n">values</span> <span class="o">=</span> <span class="n">evaluator</span><span class="p">(</span><span class="n">current</span><span class="o">.</span><span class="n">key</span><span class="p">)</span>
     <span class="n">outcomes</span> <span class="o">=</span> <span class="p">[]</span>
-    <span class="k">for</span> <span class="n">gate</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">gates</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">gate</span> <span class="ow">in</span> <span class="n">current</span><span class="o">.</span><span class="n">gates</span><span class="p">:</span>
         <span class="n">raw</span> <span class="o">=</span> <span class="n">values</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">gate</span><span class="o">.</span><span class="n">metric</span><span class="p">)</span>
         <span class="n">value</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">raw</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
         <span class="n">outcomes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">GateOutcome</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="n">gate</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">value</span><span class="o">=</span><span class="n">value</span><span class="p">))</span>
     <span class="k">return</span> <span class="n">GateRecord</span><span class="p">(</span>
-        <span class="n">specification</span><span class="o">=</span><span class="bp">self</span><span class="p">,</span> <span class="n">evidence</span><span class="o">=</span><span class="n">evidence</span><span class="p">,</span> <span class="n">outcomes</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">outcomes</span><span class="p">)</span>
+        <span class="n">specification</span><span class="o">=</span><span class="n">current</span><span class="p">,</span>
+        <span class="n">evidence</span><span class="o">=</span><span class="n">evidence</span><span class="p">,</span>
+        <span class="n">outcomes</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">outcomes</span><span class="p">),</span>
+        <span class="n">upstream</span><span class="o">=</span><span class="n">upstream</span><span class="p">,</span>
+        <span class="n">remedies</span><span class="o">=</span><span class="n">remedies</span><span class="p">,</span>
     <span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
@@ -59709,11 +60219,11 @@ version control establishes whether results were unseen at registration.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/gates.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">176</span>
-<span class="normal">177</span>
-<span class="normal">178</span>
-<span class="normal">179</span>
-<span class="normal">180</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">reference</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArtifactReference</span><span class="p">:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">216</span>
+<span class="normal">217</span>
+<span class="normal">218</span>
+<span class="normal">219</span>
+<span class="normal">220</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">reference</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArtifactReference</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return the content identity of this complete specification."""</span>
     <span class="k">return</span> <span class="n">ArtifactReference</span><span class="o">.</span><span class="n">from_bytes</span><span class="p">(</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">model_dump_json</span><span class="p">()</span><span class="o">.</span><span class="n">encode</span><span class="p">(),</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"op-infer-gate-set-v1"</span>
@@ -59786,21 +60296,21 @@ version control establishes whether results were unseen at registration.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/gates.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">182</span>
-<span class="normal">183</span>
-<span class="normal">184</span>
-<span class="normal">185</span>
-<span class="normal">186</span>
-<span class="normal">187</span>
-<span class="normal">188</span>
-<span class="normal">189</span>
-<span class="normal">190</span>
-<span class="normal">191</span>
-<span class="normal">192</span>
-<span class="normal">193</span>
-<span class="normal">194</span>
-<span class="normal">195</span>
-<span class="normal">196</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">write</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArtifactReference</span><span class="p">:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">222</span>
+<span class="normal">223</span>
+<span class="normal">224</span>
+<span class="normal">225</span>
+<span class="normal">226</span>
+<span class="normal">227</span>
+<span class="normal">228</span>
+<span class="normal">229</span>
+<span class="normal">230</span>
+<span class="normal">231</span>
+<span class="normal">232</span>
+<span class="normal">233</span>
+<span class="normal">234</span>
+<span class="normal">235</span>
+<span class="normal">236</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">write</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArtifactReference</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Atomically save criteria, refusing to replace a different contract.</span>
 
 <span class="sd">    Returns:</span>
