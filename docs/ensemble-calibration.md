@@ -49,3 +49,24 @@ sharing the same truths, ignoring the adjustment across estimands), so it is not
 itself. **Nothing is gated**: the report is a description and does
 not change any gate decision. Failed replicates are not records; count them
 separately, as in the SBC runner.
+
+For a non-atomic estimand with at least two members, `agreement_replicates`
+retains the disagreement for each successful reference replicate in bank order;
+its median is the existing `agreement`. Both are unavailable for one member or
+an atomic estimand. To compare a real observation, `observed_disagreement` takes
+equal-sized member draw arrays, this vector, and independently declared ordered
+member, shared training-target and estimand artifact references for both the
+reference and observation. The training target must include the simulator, prior
+and acceptance rules. A mismatch is refused. These references are declarations:
+the library does not authenticate the arrays or verify that the declared target
+fully describes training. Use a matched reference bank and comparable sampling,
+pass the failed-replicate count as `n_failed`, and use matching per-member draw
+counts and SD conventions. Missing reference replicates can compromise the
+comparison, especially when failures depend on the simulated observation.
+
+The inclusive plus-one tail probability is descriptive and depends on the bank
+being representative and exchangeable with the observation under the reference
+model. A small value is not proof of misspecification: a correctly specified but
+sparsely trained region may also produce disagreement. This location statistic
+can miss members with the same means and different spreads. No threshold or
+gate is supplied.

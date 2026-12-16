@@ -3,12 +3,17 @@
 from __future__ import annotations
 
 import math
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, TypedDict, cast
 
 import numpy as np
 import pytest
 
-from op_infer.ensemble_calibration import MemberRecords, member_calibration
+from op_infer.ensemble_calibration import (
+    MemberRecords,
+    member_calibration,
+    observed_disagreement,
+)
+from op_infer.posterior import ArtifactReference
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -237,3 +242,71 @@ def test_inputs_are_validated() -> None:
         MemberRecords.from_draws(np.zeros(3), np.zeros((3, 2, 1)))
     with pytest.raises(ValueError, match="truth must be"):
         MemberRecords.from_draws(np.zeros(3), np.zeros((4, 2, 5)))
+
+
+class _Identities(TypedDict):
+    reference_members: tuple[ArtifactReference, ...]
+    observed_members: tuple[ArtifactReference, ...]
+    reference_targets: tuple[ArtifactReference, ...]
+    observed_targets: tuple[ArtifactReference, ...]
+    reference_estimand: ArtifactReference
+    observed_estimand: ArtifactReference
+
+
+def test_observed_disagreement_matches_reference_and_rejects_mismatch() -> None:
+    """Inclusive ties, plus-one correction and independent identity declarations."""
+
+    def ref(value: str) -> ArtifactReference:
+        return ArtifactReference.from_bytes(value.encode(), kind="fixture")
+
+    a, b, target, estimand = map(ref, ("a", "b", "target", "estimand"))
+    identities: _Identities = {
+        "reference_members": (a, b),
+        "observed_members": (a, b),
+        "reference_targets": (target, target),
+        "observed_targets": (target, target),
+        "reference_estimand": estimand,
+        "observed_estimand": estimand,
+    }
+    draws = [[-1.0, 1.0], [1.0, 3.0]]
+    statistic = math.sqrt(2.0)
+    result = observed_disagreement(
+        draws, [0.0, statistic, 2.0], n_failed=3, **identities
+    )
+    assert result["n_failed"] == 3
+    assert result["statistic"] == pytest.approx(statistic)
+    assert result["n_exceedances"] == 2
+    assert result["tail_probability"] == 0.75
+    tied = observed_disagreement(draws, [result["statistic"]], **identities)
+    assert tied["n_exceedances"] == 1
+    assert tied["tail_probability"] == 1.0
+    wrong_members: _Identities = {**identities, "observed_members": (b, a)}
+    wrong_targets: _Identities = {**identities, "reference_targets": (target, a)}
+    with pytest.raises(ValueError, match="identities"):
+        observed_disagreement(draws, [0.0], **wrong_members)
+    with pytest.raises(ValueError, match="identities"):
+        observed_disagreement(draws, [0.0], **wrong_targets)
+    heterogeneous: _Identities = {
+        **identities,
+        "reference_targets": (target, a),
+        "observed_targets": (target, a),
+    }
+    with pytest.raises(ValueError, match="identities"):
+        observed_disagreement(draws, [0.0], **heterogeneous)
+    with pytest.raises(ValueError, match="n_failed"):
+        observed_disagreement(draws, [0.0], n_failed=-1, **identities)
+    with pytest.raises(ValueError, match="pooled"):
+        observed_disagreement([[1.0, 1.0], [1.0, 1.0]], [0.0], **identities)
+    with pytest.raises(ValueError, match="reference"):
+        observed_disagreement(draws, [float("nan")], **identities)
+
+
+def test_disagreement_reference_retains_replicates_and_median() -> None:
+    """Every value contributes to the existing median in original bank order."""
+    bank = _bank(0.5, n=50)
+    row = member_calibration({"theta": bank})["estimands"]["theta"]
+    expected = np.ptp(np.asarray(bank.member_mean), axis=0) / np.asarray(
+        bank.mixture_sd
+    )
+    np.testing.assert_allclose(row["agreement_replicates"], expected)
+    assert row["agreement"] == pytest.approx(np.median(expected))

@@ -1710,6 +1710,20 @@
       "scope": "core"
     },
     {
+      "import": "op_infer.ensemble_calibration.observed_disagreement",
+      "definition": "op_infer.ensemble_calibration.observed_disagreement",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.ensemble_calibration.observed_disagreement",
+      "workflows": [
+        "docs/ensemble-calibration.md"
+      ],
+      "executed_by": [
+        "tests/test_ensemble_calibration.py"
+      ],
+      "scope": "core"
+    },
+    {
       "import": "op_infer.forward.CallableForward",
       "definition": "op_infer.forward.CallableForward",
       "fields": [
