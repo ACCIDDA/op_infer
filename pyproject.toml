@@ -76,7 +76,8 @@ dev = [
     "mkdocs-material>=9.7.1",
     "mkdocstrings[python]>=1.0.1",
     "mkdocs-autorefs>=1.4.3",
-    "mypy>=1.18.2",
+    # mypy 2.5.0 introduces 85 **dict typing errors in unchanged tests.
+    "mypy>=1.18.2,<2.5.0",
     "pytest>=8.4.2",
     "ruff>=0.13.3",
 ]
