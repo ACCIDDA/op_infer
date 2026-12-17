@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -54,7 +54,7 @@
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -2987,9 +2987,10 @@ compression (level 4 by default) and the byte-shuffle filter, through a
 temporary file that is flushed and renamed into place. An interrupted write
 therefore leaves no partial snapshot, and an existing file is replaced only with
 <code>overwrite=True</code>. Compression changes storage only: values, dtypes, coordinates
-and digests are unchanged and <code>load_netcdf</code> checks them exactly. Posterior and
-projection arrays with repeated, integer-valued or limited-precision entries
-typically shrink to a quarter to a half of their uncompressed size. Nothing is
+and digests are unchanged and <code>load_netcdf</code> checks them exactly. Savings depend
+on the values: continuous MCMC draws usually shrink only about 10%, while
+count-like, integer-valued or repeated entries, such as projected incidence,
+often shrink to between a tenth and a half of their uncompressed size. Nothing is
 downcast; convert to float32 yourself before snapshotting when the scientific
 precision allows it, and store numeric arrays in snapshots rather than JSON.
 <code>complevel=0</code> writes uncompressed storage. Calling <code>tree.to_netcdf(...)</code>
