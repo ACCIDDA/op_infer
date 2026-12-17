@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import errno
 import json
+import os
+import stat
 from dataclasses import replace
 from typing import TYPE_CHECKING, Literal, cast
 
@@ -397,3 +400,186 @@ def test_unconverted_values_are_refused_before_writing(tmp_path: Path) -> None:
     with pytest.raises(TypeError):
         write_netcdf(source, tmp_path / "posterior.nc")
     assert list(tmp_path.iterdir()) == []
+
+
+def test_file_created_at_publication_is_never_replaced(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A competitor appearing after every check, at publication, still wins."""
+    target = tmp_path / "posterior.nc"
+    real_link = os.link
+
+    def racing(source: Path, destination: Path) -> None:
+        target.write_bytes(b"competitor")
+        real_link(source, destination)
+
+    monkeypatch.setattr(os, "link", racing)
+    with pytest.raises(FileExistsError):
+        write_netcdf(posterior(), target)
+    assert target.read_bytes() == b"competitor"
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["posterior.nc"]
+
+
+@pytest.mark.parametrize("code", [errno.EPERM, errno.ENOTSUP, errno.ENOSYS])
+def test_fallback_without_hard_links_publishes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, code: int
+) -> None:
+    """Filesystems without hard links publish the same snapshot by rename."""
+
+    def unsupported(*_args: object, **_kwargs: object) -> None:
+        raise OSError(code, "hard links unsupported")
+
+    monkeypatch.setattr(os, "link", unsupported)
+    original = posterior()
+    file = write_netcdf(original, tmp_path / "posterior.nc")
+    _assert_same(load_netcdf(file, expected=original.provenance), original)
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["posterior.nc"]
+
+
+def test_fallback_final_check_refuses_a_late_competitor(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Without hard links, a file appearing before the rename is not replaced."""
+    target = tmp_path / "posterior.nc"
+
+    def unsupported(*_args: object, **_kwargs: object) -> None:
+        target.write_bytes(b"competitor")
+        raise OSError(errno.EPERM, "hard links unsupported")
+
+    monkeypatch.setattr(os, "link", unsupported)
+    with pytest.raises(FileExistsError):
+        write_netcdf(posterior(), target)
+    assert target.read_bytes() == b"competitor"
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["posterior.nc"]
+
+
+def test_other_link_errors_publish_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Unexpected link failures propagate and leave no snapshot or temporary."""
+
+    def denied(*_args: object, **_kwargs: object) -> None:
+        raise OSError(errno.EACCES, "denied")
+
+    monkeypatch.setattr(os, "link", denied)
+    with pytest.raises(PermissionError):
+        write_netcdf(posterior(), tmp_path / "posterior.nc")
+    assert list(tmp_path.iterdir()) == []
+
+
+@pytest.mark.parametrize("code", [errno.EINVAL, errno.ENOTSUP])
+def test_unsupported_directory_flush_is_not_a_failed_write(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, code: int
+) -> None:
+    """A filesystem that cannot flush directories still reports success."""
+    original = os.fsync
+
+    def no_directory_flush(handle: int) -> None:
+        if stat.S_ISDIR(os.fstat(handle).st_mode):
+            raise OSError(code, "directory fsync unsupported")
+        original(handle)
+
+    monkeypatch.setattr(os, "fsync", no_directory_flush)
+    source = posterior()
+    file = write_netcdf(source, tmp_path / "posterior.nc")
+    _assert_same(load_netcdf(file, expected=source.provenance), source)
+
+
+def test_real_directory_flush_errors_propagate(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Only the documented unsupported-operation codes are tolerated."""
+    original = os.fsync
+
+    def failing_directory_flush(handle: int) -> None:
+        if stat.S_ISDIR(os.fstat(handle).st_mode):
+            raise OSError(errno.EIO, "I/O error")
+        original(handle)
+
+    monkeypatch.setattr(os, "fsync", failing_directory_flush)
+    with pytest.raises(OSError, match="I/O error"):
+        write_netcdf(posterior(), tmp_path / "posterior.nc")
+
+
+def test_failed_overwrite_keeps_the_previous_snapshot(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A replacement that fails leaves the earlier finished snapshot intact."""
+    first = posterior()
+    file = write_netcdf(first, tmp_path / "posterior.nc")
+    before = file.read_bytes()
+
+    def failing(*_args: object, **_kwargs: object) -> None:
+        msg = "simulated flush failure"
+        raise OSError(msg)
+
+    monkeypatch.setattr(os, "fsync", failing)
+    with pytest.raises(OSError, match="simulated flush failure"):
+        write_netcdf(_compressible(), file, overwrite=True)
+    assert file.read_bytes() == before
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["posterior.nc"]
+
+
+def test_overwrite_keeps_permissions_of_the_replaced_file(tmp_path: Path) -> None:
+    """A snapshot restricted by its owner stays restricted after replacement."""
+    file = write_netcdf(posterior(), tmp_path / "posterior.nc")
+    file.chmod(0o604)  # not produced by any common umask
+    write_netcdf(_compressible(), file, overwrite=True)
+    assert stat.S_IMODE(file.stat().st_mode) == 0o604
+
+
+def test_published_file_and_directory_are_flushed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Both the file contents and the directory entry reach stable storage."""
+    flushed: list[bool] = []
+    original = os.fsync
+
+    def recording(handle: int) -> None:
+        flushed.append(stat.S_ISDIR(os.fstat(handle).st_mode))
+        original(handle)
+
+    monkeypatch.setattr(os, "fsync", recording)
+    write_netcdf(posterior(), tmp_path / "posterior.nc")
+    assert flushed == [False, True]
+
+
+def test_missing_directory_is_reported_before_writing(tmp_path: Path) -> None:
+    """The destination directory, not a temporary name, appears in the error."""
+    missing = tmp_path / "absent"
+    with pytest.raises(FileNotFoundError, match="absent"):
+        write_netcdf(posterior(), missing / "posterior.nc")
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_relative_and_long_destination_names(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Any name the filesystem accepts works, including relative paths."""
+    monkeypatch.chdir(tmp_path)
+    original = posterior()
+    long_name = "p" * 252 + ".nc"
+    for name in ("posterior.nc", long_name):
+        file = write_netcdf(original, name)
+        _assert_same(
+            load_netcdf(tmp_path / file, expected=original.provenance), original
+        )
+    assert sorted(p.name for p in tmp_path.iterdir()) == sorted(
+        ["posterior.nc", long_name]
+    )
+
+
+@pytest.mark.parametrize("dtype", [">f8", ">f4", "<f4", ">i8", "u1", ">u2", "i1"])
+def test_compressed_storage_preserves_byte_order_and_layout(
+    tmp_path: Path, dtype: str
+) -> None:
+    """Non-native and noncontiguous inputs restore with their original dtype."""
+    original = posterior()
+    values = np.arange(24, dtype=dtype).reshape(2, 3, 4)[..., ::2]
+    source = replace(
+        original, draws=(SampledVariable("theta", values, ("component",)),)
+    )
+    file = write_netcdf(source, tmp_path / "posterior.nc", complevel=9)
+    restored = load_netcdf(file, expected=source.provenance)
+    assert restored.draws[0].values.dtype == values.dtype
+    np.testing.assert_array_equal(restored.draws[0].values, values)

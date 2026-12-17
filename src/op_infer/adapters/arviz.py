@@ -8,11 +8,13 @@ artifact loading, publication and shard merging remain planned.
 
 from __future__ import annotations
 
+import errno
 import importlib
 import importlib.metadata
 import math
 import os
 import platform
+import stat
 import uuid
 from pathlib import Path
 from typing import TYPE_CHECKING, Annotated, Literal, Protocol, Self, cast
@@ -128,7 +130,8 @@ def to_arviz[ArrayT](posterior: Posterior[ArrayT]) -> DataTree:
 
     Returns:
         An xarray DataTree with versioned layout/shared provenance and array digests.
-        Use its standard ``to_netcdf(path, engine="netcdf4")`` for file writing.
+        Use :func:`write_netcdf` for compressed, atomically published files, or
+        its standard ``to_netcdf(path, engine="netcdf4")`` for uncompressed output.
 
     Raises:
         ImportError: Install ``op_infer[arviz]`` to use this optional integration.
@@ -322,7 +325,8 @@ def load_netcdf(
     """Guard a netCDF snapshot before eagerly copying its sample arrays.
 
     Args:
-        path: Local file written from :func:`to_arviz` using netCDF4.
+        path: Local file written by :func:`write_netcdf`, or from :func:`to_arviz`
+            using netCDF4.
         expected: Independently supplied complete provenance required for reuse.
 
     Returns:
@@ -358,9 +362,17 @@ def write_netcdf[ArrayT](
     values exactly. Nothing is downcast; choose float32 explicitly before
     snapshotting when the scientific precision allows it.
 
-    The file is written beside ``path`` under a temporary name, flushed to disk
-    and renamed into place, so an interrupted write never leaves a partial
-    snapshot at ``path``.
+    The file is written beside ``path`` under a short temporary name and flushed
+    to disk, then published and the directory entry flushed, so an interrupted
+    write never leaves a partial snapshot at ``path``. Without ``overwrite`` the
+    file is published with an exclusive hard link, so a file that appears at
+    ``path`` during the write is never replaced. Filesystems without hard links
+    fall back to a check followed by a rename, which cannot exclude a concurrent
+    writer. With ``overwrite`` an existing regular file keeps its permission
+    bits. A symbolic link or other non-regular file at ``path`` is replaced by a
+    regular file with default permissions; a link's target is left unchanged.
+    An ``OSError`` after publication can only come from flushing the directory
+    entry, in which case the snapshot is already in place.
 
     Args:
         posterior: Valid container whose values were explicitly transferred to NumPy.
@@ -378,6 +390,7 @@ def write_netcdf[ArrayT](
             ``complevel``/``shuffle`` have the wrong type.
         ValueError: The posterior layout is invalid or ``complevel`` is outside 0-9.
         FileExistsError: ``path`` exists and ``overwrite`` is false.
+        FileNotFoundError: The destination directory does not exist.
         OSError: The file cannot be written.
     """
     if isinstance(complevel, bool) or not isinstance(complevel, int):
@@ -390,6 +403,9 @@ def write_netcdf[ArrayT](
         msg = "shuffle and overwrite must be booleans"
         raise TypeError(msg)
     destination = Path(path)
+    if not destination.parent.is_dir():
+        msg = f"Snapshot directory does not exist: {destination.parent}"
+        raise FileNotFoundError(msg)
     if (destination.exists() or destination.is_symlink()) and not overwrite:
         msg = f"Refusing to replace existing snapshot {destination}"
         raise FileExistsError(msg)
@@ -408,18 +424,67 @@ def write_netcdf[ArrayT](
         for node in tree.subtree
         if node.dataset.data_vars
     }
-    temporary = destination.with_name(f".{destination.name}.{uuid.uuid4().hex}.tmp")
+    # A short name fits wherever the destination name fits.
+    temporary = destination.parent / f".op_infer-{uuid.uuid4().hex[:16]}.nc.tmp"
     try:
         tree.to_netcdf(temporary, engine="netcdf4", encoding=encoding)
         with temporary.open("rb") as written:
             os.fsync(written.fileno())
-        if not overwrite and (destination.exists() or destination.is_symlink()):
-            msg = f"Refusing to replace existing snapshot {destination}"
-            raise FileExistsError(msg)
-        temporary.replace(destination)
+        _publish(temporary, destination, overwrite=overwrite)
     finally:
         temporary.unlink(missing_ok=True)
+    _fsync_directory(destination.parent)
     return destination
+
+
+_NO_HARD_LINKS = frozenset({errno.EPERM, errno.ENOTSUP, errno.EOPNOTSUPP, errno.ENOSYS})
+_NO_DIRECTORY_FSYNC = frozenset({errno.EINVAL, errno.ENOTSUP, errno.EOPNOTSUPP})
+
+
+def _publish(temporary: Path, destination: Path, *, overwrite: bool) -> None:
+    """Move a flushed temporary snapshot to its destination name.
+
+    Raises:
+        FileExistsError: ``destination`` exists and ``overwrite`` is false.
+    """
+    if overwrite:
+        try:
+            existing = destination.lstat()
+        except FileNotFoundError:
+            existing = None
+        if existing is not None and stat.S_ISREG(existing.st_mode):
+            temporary.chmod(stat.S_IMODE(existing.st_mode))
+        temporary.replace(destination)
+        return
+    try:
+        os.link(temporary, destination)
+    except FileExistsError:
+        msg = f"Refusing to replace existing snapshot {destination}"
+        raise FileExistsError(msg) from None
+    except OSError as exc:
+        if exc.errno not in _NO_HARD_LINKS:
+            raise
+        if destination.exists() or destination.is_symlink():
+            msg = f"Refusing to replace existing snapshot {destination}"
+            raise FileExistsError(msg) from None
+        temporary.replace(destination)
+
+
+def _fsync_directory(directory: Path) -> None:
+    """Flush a directory entry so a published rename survives a crash.
+
+    The snapshot is already atomically in place when this runs, so filesystems
+    that cannot flush a directory (some network and FUSE mounts) are not
+    reported as a failed write.
+    """
+    handle = os.open(directory, os.O_RDONLY)
+    try:
+        os.fsync(handle)
+    except OSError as exc:
+        if exc.errno not in _NO_DIRECTORY_FSYNC:
+            raise
+    finally:
+        os.close(handle)
 
 
 class DiagnosticValue(_Record):
