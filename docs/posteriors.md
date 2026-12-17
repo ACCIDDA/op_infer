@@ -85,9 +85,10 @@ compression (level 4 by default) and the byte-shuffle filter, through a
 temporary file that is flushed and renamed into place. An interrupted write
 therefore leaves no partial snapshot, and an existing file is replaced only with
 `overwrite=True`. Compression changes storage only: values, dtypes, coordinates
-and digests are unchanged and `load_netcdf` checks them exactly. Posterior and
-projection arrays with repeated, integer-valued or limited-precision entries
-typically shrink to a quarter to a half of their uncompressed size. Nothing is
+and digests are unchanged and `load_netcdf` checks them exactly. Savings depend
+on the values: continuous MCMC draws usually shrink only about 10%, while
+count-like, integer-valued or repeated entries, such as projected incidence,
+often shrink to between a tenth and a half of their uncompressed size. Nothing is
 downcast; convert to float32 yourself before snapshotting when the scientific
 precision allows it, and store numeric arrays in snapshots rather than JSON.
 `complevel=0` writes uncompressed storage. Calling `tree.to_netcdf(...)`
