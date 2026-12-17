@@ -338,6 +338,17 @@ def test_existing_snapshot_is_replaced_only_on_request(tmp_path: Path) -> None:
     assert sorted(p.name for p in tmp_path.iterdir()) == ["posterior.nc"]
 
 
+def test_dangling_symlink_is_an_existing_destination(tmp_path: Path) -> None:
+    """A dangling symlink cannot bypass the no-overwrite rule."""
+    destination = tmp_path / "posterior.nc"
+    destination.symlink_to(tmp_path / "missing.nc")
+    with pytest.raises(FileExistsError):
+        write_netcdf(posterior(), destination)
+    assert destination.is_symlink()
+    assert not (tmp_path / "missing.nc").exists()
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["posterior.nc"]
+
+
 @pytest.mark.parametrize(
     ("kwargs", "error"),
     [

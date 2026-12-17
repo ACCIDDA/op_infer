@@ -390,7 +390,7 @@ def write_netcdf[ArrayT](
         msg = "shuffle and overwrite must be booleans"
         raise TypeError(msg)
     destination = Path(path)
-    if destination.exists() and not overwrite:
+    if (destination.exists() or destination.is_symlink()) and not overwrite:
         msg = f"Refusing to replace existing snapshot {destination}"
         raise FileExistsError(msg)
     tree = to_arviz(posterior)
@@ -413,7 +413,7 @@ def write_netcdf[ArrayT](
         tree.to_netcdf(temporary, engine="netcdf4", encoding=encoding)
         with temporary.open("rb") as written:
             os.fsync(written.fileno())
-        if not overwrite and destination.exists():
+        if not overwrite and (destination.exists() or destination.is_symlink()):
             msg = f"Refusing to replace existing snapshot {destination}"
             raise FileExistsError(msg)
         temporary.replace(destination)
