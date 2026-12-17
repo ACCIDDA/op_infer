@@ -70,15 +70,28 @@ I/O libraries when used.
 Contextual fragment: Contextual fragment requiring complete independently constructed provenance; the linked complete consumer tests the operation.
 
 ```python
-from op_infer.adapters.arviz import from_arviz, load_netcdf, to_arviz
+from op_infer.adapters.arviz import from_arviz, load_netcdf, to_arviz, write_netcdf
 
 # Every value must already be an unmasked NumPy array. Explicitly transfer and
 # detach native values before constructing a host container for reporting.
 tree = to_arviz(result)
 restored = from_arviz(tree, expected=provenance)
-tree.to_netcdf("posterior.nc", engine="netcdf4")
+write_netcdf(result, "posterior.nc")
 restored_from_disk = load_netcdf("posterior.nc", expected=provenance)
 ```
+
+`write_netcdf` writes the same snapshot as `to_arviz` with lossless HDF5 zlib
+compression (level 4 by default) and the byte-shuffle filter, through a
+temporary file that is flushed and renamed into place. An interrupted write
+therefore leaves no partial snapshot, and an existing file is replaced only with
+`overwrite=True`. Compression changes storage only: values, dtypes, coordinates
+and digests are unchanged and `load_netcdf` checks them exactly. Posterior and
+projection arrays with repeated, integer-valued or limited-precision entries
+typically shrink to a quarter to a half of their uncompressed size. Nothing is
+downcast; convert to float32 yourself before snapshotting when the scientific
+precision allows it, and store numeric arrays in snapshots rather than JSON.
+`complevel=0` writes uncompressed storage. Calling `tree.to_netcdf(...)`
+directly remains supported and keeps xarray's uncompressed default.
 
 ArviZ 1.x uses `xarray.DataTree`, not the legacy `InferenceData` interface. The
 adapter uses [ArviZ's nested-group conversion](https://python.arviz.org/projects/base/en/stable/api/generated/arviz_base.from_dict.html)
@@ -106,8 +119,9 @@ legacy sampler trees require an explicit adapter; provenance is never invented.
 Header/digests are self-recorded integrity checks, not authentication against a
 malicious replacement, availability checks on referenced artifacts or proof of
 their scientific meaning. Full artifact availability and shard validation
-remain separate, unimplemented contracts. Xarray file-writing behavior, overwrite rules and concurrent publication
-are not changed by this adapter; manage output paths accordingly.
+remain separate, unimplemented contracts. Direct `tree.to_netcdf` calls keep xarray's file-writing and overwrite behavior;
+`write_netcdf` adds atomic replacement only. Concurrent publication of one path
+is not coordinated; manage output paths accordingly.
 
 Run `just ci` for core submission checks. After installing `arviz`, run
 `just qualify-posterior` for strict typing with the real optional dependencies and

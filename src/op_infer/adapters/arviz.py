@@ -11,7 +11,9 @@ from __future__ import annotations
 import importlib
 import importlib.metadata
 import math
+import os
 import platform
+import uuid
 from pathlib import Path
 from typing import TYPE_CHECKING, Annotated, Literal, Protocol, Self, cast
 
@@ -43,6 +45,7 @@ __all__ = [
     "importance_pareto_k",
     "load_netcdf",
     "to_arviz",
+    "write_netcdf",
 ]
 
 _HEADER = "op_infer_posterior"
@@ -336,6 +339,87 @@ def load_netcdf(
         path, engine="netcdf4", mask_and_scale=False, decode_times=False
     ) as tree:
         return from_arviz(tree, expected=expected)
+
+
+def write_netcdf[ArrayT](
+    posterior: Posterior[ArrayT],
+    path: str | Path,
+    *,
+    complevel: int = 4,
+    shuffle: bool = True,
+    overwrite: bool = False,
+) -> Path:
+    """Write a losslessly compressed snapshot atomically for :func:`load_netcdf`.
+
+    The snapshot is exactly :func:`to_arviz`; only the netCDF4 storage encoding
+    changes. Every sampled array is written with HDF5 zlib deflate and, by default,
+    the byte-shuffle filter. Values, dtypes, coordinates, the versioned header and
+    its content digests are unchanged, so :func:`load_netcdf` verifies the restored
+    values exactly. Nothing is downcast; choose float32 explicitly before
+    snapshotting when the scientific precision allows it.
+
+    The file is written beside ``path`` under a temporary name, flushed to disk
+    and renamed into place, so an interrupted write never leaves a partial
+    snapshot at ``path``.
+
+    Args:
+        posterior: Valid container whose values were explicitly transferred to NumPy.
+        path: Destination netCDF file; its directory must already exist.
+        complevel: Deflate level from 0 (uncompressed storage) to 9.
+        shuffle: Apply the HDF5 byte-shuffle filter before compression.
+        overwrite: Replace an existing file at ``path``; refused by default.
+
+    Returns:
+        The destination path.
+
+    Raises:
+        ImportError: Install ``op_infer[arviz]`` to use this optional integration.
+        TypeError: Values have not crossed the explicit host/storage boundary, or
+            ``complevel``/``shuffle`` have the wrong type.
+        ValueError: The posterior layout is invalid or ``complevel`` is outside 0-9.
+        FileExistsError: ``path`` exists and ``overwrite`` is false.
+        OSError: The file cannot be written.
+    """
+    if isinstance(complevel, bool) or not isinstance(complevel, int):
+        msg = "complevel must be an integer from 0 to 9"
+        raise TypeError(msg)
+    if not 0 <= complevel <= 9:
+        msg = "complevel must be an integer from 0 to 9"
+        raise ValueError(msg)
+    if not isinstance(shuffle, bool) or not isinstance(overwrite, bool):
+        msg = "shuffle and overwrite must be booleans"
+        raise TypeError(msg)
+    destination = Path(path)
+    if destination.exists() and not overwrite:
+        msg = f"Refusing to replace existing snapshot {destination}"
+        raise FileExistsError(msg)
+    tree = to_arviz(posterior)
+    compressed = complevel > 0
+    encoding = {
+        node.path: {
+            name: {
+                "_FillValue": None,
+                "zlib": compressed,
+                "complevel": complevel,
+                "shuffle": shuffle and compressed,
+            }
+            for name in node.dataset.data_vars
+        }
+        for node in tree.subtree
+        if node.dataset.data_vars
+    }
+    temporary = destination.with_name(f".{destination.name}.{uuid.uuid4().hex}.tmp")
+    try:
+        tree.to_netcdf(temporary, engine="netcdf4", encoding=encoding)
+        with temporary.open("rb") as written:
+            os.fsync(written.fileno())
+        if not overwrite and destination.exists():
+            msg = f"Refusing to replace existing snapshot {destination}"
+            raise FileExistsError(msg)
+        temporary.replace(destination)
+    finally:
+        temporary.unlink(missing_ok=True)
+    return destination
 
 
 class DiagnosticValue(_Record):

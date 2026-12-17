@@ -193,6 +193,20 @@
       "scope": "arviz; diagnostics"
     },
     {
+      "import": "op_infer.adapters.arviz.write_netcdf",
+      "definition": "op_infer.adapters.arviz.write_netcdf",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.arviz.write_netcdf",
+      "workflows": [
+        "docs/posteriors.md"
+      ],
+      "executed_by": [
+        "tests/test_posterior_arviz.py"
+      ],
+      "scope": "arviz; diagnostics"
+    },
+    {
       "import": "op_infer.adapters.numpyro.NutsResult",
       "definition": "op_infer.adapters.numpyro.NutsResult",
       "fields": [
