@@ -2973,15 +2973,27 @@ One stored likelihood variable is not automatically a qualified comparison score
 ArviZ, xarray, netCDF4, JAX, Torch or flepimop2. Only the optional adapter imports
 I/O libraries when used.</p>
 <p>Contextual fragment: Contextual fragment requiring complete independently constructed provenance; the linked complete consumer tests the operation.</p>
-<pre><code class="language-python">from op_infer.adapters.arviz import from_arviz, load_netcdf, to_arviz
+<pre><code class="language-python">from op_infer.adapters.arviz import from_arviz, load_netcdf, to_arviz, write_netcdf
 
 # Every value must already be an unmasked NumPy array. Explicitly transfer and
 # detach native values before constructing a host container for reporting.
 tree = to_arviz(result)
 restored = from_arviz(tree, expected=provenance)
-tree.to_netcdf(&quot;posterior.nc&quot;, engine=&quot;netcdf4&quot;)
+write_netcdf(result, &quot;posterior.nc&quot;)
 restored_from_disk = load_netcdf(&quot;posterior.nc&quot;, expected=provenance)
 </code></pre>
+<p><code>write_netcdf</code> writes the same snapshot as <code>to_arviz</code> with lossless HDF5 zlib
+compression (level 4 by default) and the byte-shuffle filter, through a
+temporary file that is flushed and renamed into place. An interrupted write
+therefore leaves no partial snapshot, and an existing file is replaced only with
+<code>overwrite=True</code>. Compression changes storage only: values, dtypes, coordinates
+and digests are unchanged and <code>load_netcdf</code> checks them exactly. Posterior and
+projection arrays with repeated, integer-valued or limited-precision entries
+typically shrink to a quarter to a half of their uncompressed size. Nothing is
+downcast; convert to float32 yourself before snapshotting when the scientific
+precision allows it, and store numeric arrays in snapshots rather than JSON.
+<code>complevel=0</code> writes uncompressed storage. Calling <code>tree.to_netcdf(...)</code>
+directly remains supported and keeps xarray's uncompressed default.</p>
 <p>ArviZ 1.x uses <code>xarray.DataTree</code>, not the legacy <code>InferenceData</code> interface. The
 adapter uses <a href="https://python.arviz.org/projects/base/en/stable/api/generated/arviz_base.from_dict.html">ArviZ's nested-group conversion</a>
 and <a href="https://docs.xarray.dev/en/stable/generated/xarray.DataTree.to_netcdf.html">xarray's netCDF support</a>.
@@ -3006,8 +3018,9 @@ legacy sampler trees require an explicit adapter; provenance is never invented.
 Header/digests are self-recorded integrity checks, not authentication against a
 malicious replacement, availability checks on referenced artifacts or proof of
 their scientific meaning. Full artifact availability and shard validation
-remain separate, unimplemented contracts. Xarray file-writing behavior, overwrite rules and concurrent publication
-are not changed by this adapter; manage output paths accordingly.</p>
+remain separate, unimplemented contracts. Direct <code>tree.to_netcdf</code> calls keep xarray's file-writing and overwrite behavior;
+<code>write_netcdf</code> adds atomic replacement only. Concurrent publication of one path
+is not coordinated; manage output paths accordingly.</p>
 <p>Run <code>just ci</code> for core submission checks. After installing <code>arviz</code>, run
 <code>just qualify-posterior</code> for strict typing with the real optional dependencies and
 actual DataTree/netCDF cases. With JAX and Torch installed,
