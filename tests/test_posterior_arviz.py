@@ -388,7 +388,9 @@ def test_failed_write_leaves_no_partial_snapshot(
 
 def test_unconverted_values_are_refused_before_writing(tmp_path: Path) -> None:
     """The explicit host boundary of to_arviz also guards file writing."""
-    masked = np.ma.masked_array(np.zeros((2, 3, 2)), mask=False)
+    # NumPy 2.0 does not annotate this public factory; match the existing test.
+    factory = cast("Callable[..., NDArray[np.generic]]", np.ma.array)
+    masked = factory(np.zeros((2, 3, 2)), mask=False)
     source = replace(
         posterior(), draws=(SampledVariable("theta", masked, ("component",)),)
     )
