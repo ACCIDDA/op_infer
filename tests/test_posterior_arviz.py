@@ -10,7 +10,7 @@ import numpy as np
 import pytest
 from pydantic import ValidationError
 
-from op_infer.adapters.arviz import from_arviz, load_netcdf, to_arviz
+from op_infer.adapters.arviz import from_arviz, load_netcdf, to_arviz, write_netcdf
 from op_infer.posterior import Coordinate, SampledVariable
 from tests.test_posterior import posterior
 from tests.test_provenance import reference
@@ -20,6 +20,8 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from numpy.typing import NDArray
+
+    from op_infer.posterior import Posterior
 
 xr = pytest.importorskip("xarray")
 pytest.importorskip("arviz_base")
@@ -241,3 +243,157 @@ def test_noncontiguous_big_endian_and_float_coordinates(
     assert restored.draws[0].values.dtype == values.dtype
     assert restored.coordinates == coordinates
     np.testing.assert_array_equal(restored.draws[0].values, values)
+
+
+def _assert_same(
+    restored: Posterior[NDArray[np.generic]], original: Posterior[NDArray[np.generic]]
+) -> None:
+    assert restored.provenance == original.provenance
+    assert restored.coordinates == original.coordinates
+    assert restored.sample_axis == original.sample_axis
+    for old, new in zip(
+        (*original.draws, *original.sample_stats, *original.log_likelihood),
+        (*restored.draws, *restored.sample_stats, *restored.log_likelihood),
+        strict=True,
+    ):
+        assert (new.name, new.dims) == (old.name, old.dims)
+        assert new.values.dtype == np.asarray(old.values).dtype
+        np.testing.assert_array_equal(new.values, old.values)
+
+
+def _compressible(rows: int = 4000) -> Posterior[NDArray[np.generic]]:
+    """Float64 draws of integer-valued counts, as in projected trajectories."""
+    original = posterior()
+    grid = np.linspace(0.0, 1.0, rows)
+    values = np.stack(
+        [
+            np.stack([np.round(1000.0 * np.sin(grid * (c + d + 1))) for d in range(3)])
+            for c in range(2)
+        ]
+    )
+    coordinates = tuple(
+        Coordinate(name="component", labels=tuple(range(rows)))
+        if coord.name == "component"
+        else coord
+        for coord in original.coordinates
+    )
+    return replace(
+        original,
+        draws=(SampledVariable("theta", values, ("component",)),),
+        coordinates=coordinates,
+    )
+
+
+@pytest.mark.parametrize("complevel", [0, 1, 4, 9])
+@pytest.mark.parametrize("shuffle", [True, False])
+@pytest.mark.parametrize("axis", ["chain", "seed"])
+def test_compressed_snapshot_round_trips_exactly(
+    tmp_path: Path,
+    complevel: int,
+    shuffle: bool,  # noqa: FBT001 - parametrized flag
+    axis: Literal["chain", "seed"],
+) -> None:
+    """Every group, dtype and non-finite value survives compressed storage."""
+    netcdf4 = pytest.importorskip("netCDF4")
+    original = posterior(sample_axis=axis)
+    file = write_netcdf(
+        original, tmp_path / "posterior.nc", complevel=complevel, shuffle=shuffle
+    )
+    assert file == tmp_path / "posterior.nc"
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["posterior.nc"]
+    _assert_same(load_netcdf(file, expected=original.provenance), original)
+    with netcdf4.Dataset(file) as handle:
+        for group in handle.groups.values():
+            for variable in group.variables.values():
+                if variable.name in group.dimensions:
+                    continue
+                filters = variable.filters()
+                assert bool(filters["zlib"]) is (complevel > 0)
+                assert bool(filters["shuffle"]) is (shuffle and complevel > 0)
+                if complevel:
+                    assert filters["complevel"] == complevel
+
+
+def test_compression_reduces_size_of_redundant_draws(tmp_path: Path) -> None:
+    """Lossless compression is a real storage saving, not only a flag."""
+    original = _compressible()
+    plain = write_netcdf(original, tmp_path / "plain.nc", complevel=0)
+    packed = write_netcdf(original, tmp_path / "packed.nc")
+    assert packed.stat().st_size < 0.8 * plain.stat().st_size
+    for file in (plain, packed):
+        _assert_same(load_netcdf(file, expected=original.provenance), original)
+
+
+def test_existing_snapshot_is_replaced_only_on_request(tmp_path: Path) -> None:
+    """A finished snapshot is never silently overwritten."""
+    first = posterior()
+    second = _compressible()
+    file = write_netcdf(first, tmp_path / "posterior.nc")
+    before = file.read_bytes()
+    with pytest.raises(FileExistsError):
+        write_netcdf(second, file)
+    assert file.read_bytes() == before
+    write_netcdf(second, file, overwrite=True)
+    _assert_same(load_netcdf(file, expected=second.provenance), second)
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["posterior.nc"]
+
+
+def test_dangling_symlink_is_an_existing_destination(tmp_path: Path) -> None:
+    """A dangling symlink cannot bypass the no-overwrite rule."""
+    destination = tmp_path / "posterior.nc"
+    destination.symlink_to(tmp_path / "missing.nc")
+    with pytest.raises(FileExistsError):
+        write_netcdf(posterior(), destination)
+    assert destination.is_symlink()
+    assert not (tmp_path / "missing.nc").exists()
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["posterior.nc"]
+
+
+@pytest.mark.parametrize(
+    ("kwargs", "error"),
+    [
+        ({"complevel": -1}, ValueError),
+        ({"complevel": 10}, ValueError),
+        ({"complevel": 4.0}, TypeError),
+        ({"complevel": True}, TypeError),
+        ({"shuffle": 1}, TypeError),
+        ({"overwrite": "yes"}, TypeError),
+    ],
+)
+def test_invalid_storage_options_are_refused(
+    tmp_path: Path, kwargs: dict[str, object], error: type[Exception]
+) -> None:
+    """Bad options fail before anything is written."""
+    with pytest.raises(error):
+        write_netcdf(posterior(), tmp_path / "posterior.nc", **kwargs)  # type: ignore[arg-type]
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_failed_write_leaves_no_partial_snapshot(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """An interrupted write removes its temporary file and leaves no destination."""
+    original = xr.DataTree.to_netcdf
+
+    def interrupted(self: object, filepath: Path, **kwargs: object) -> None:
+        original(self, filepath, **kwargs)
+        msg = "simulated interruption"
+        raise OSError(msg)
+
+    monkeypatch.setattr(xr.DataTree, "to_netcdf", interrupted)
+    with pytest.raises(OSError, match="simulated interruption"):
+        write_netcdf(posterior(), tmp_path / "posterior.nc")
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_unconverted_values_are_refused_before_writing(tmp_path: Path) -> None:
+    """The explicit host boundary of to_arviz also guards file writing."""
+    # NumPy 2.0 does not annotate this public factory; match the existing test.
+    factory = cast("Callable[..., NDArray[np.generic]]", np.ma.array)
+    masked = factory(np.zeros((2, 3, 2)), mask=False)
+    source = replace(
+        posterior(), draws=(SampledVariable("theta", masked, ("component",)),)
+    )
+    with pytest.raises(TypeError):
+        write_netcdf(source, tmp_path / "posterior.nc")
+    assert list(tmp_path.iterdir()) == []

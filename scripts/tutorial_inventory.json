@@ -175,10 +175,10 @@
     {
       "page": "docs/posteriors.md",
       "block": 1,
-      "sha256": "d9310abae4d0f66a02a9d5db8dc0ee4a1ffa5b02eff54878644d23eeae18d6f4",
+      "sha256": "8866828d87f0a4ba6cf47b1c1a927baf02a3f78982358871a713334e2281f264",
       "mode": "context",
       "executed_by": "tests/test_posterior_arviz.py",
-      "test": "test_round_trip_preserves_all_groups_and_unit_failures",
+      "test": "test_compressed_snapshot_round_trips_exactly",
       "scope": "Contextual fragment requiring complete independently constructed provenance; the linked complete consumer tests the operation."
     },
     {
