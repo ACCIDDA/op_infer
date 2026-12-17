@@ -2,8 +2,7 @@
 
 ## [Unreleased]
 
-- Make `write_netcdf` publication exclusive without `overwrite` (hard link, with a documented rename fallback), flush the directory entry, keep replaced files' permissions, use short temporary names, report missing directories directly and state realistic compression savings (#140).
-
+- Make `write_netcdf` publication exclusive without `overwrite` (hard link, with a documented rename fallback), flush the directory entry (tolerating filesystems that cannot), keep replaced files' permissions, use short temporary names, report missing directories directly and state realistic compression savings (#140).
 - Add `write_netcdf`, a lossless zlib/shuffle-compressed, atomically written posterior snapshot that `load_netcdf` verifies unchanged (#140).
 
 ## [0.0.3] - 2026-12-16

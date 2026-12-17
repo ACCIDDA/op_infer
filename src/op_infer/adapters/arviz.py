@@ -369,8 +369,10 @@ def write_netcdf[ArrayT](
     ``path`` during the write is never replaced. Filesystems without hard links
     fall back to a check followed by a rename, which cannot exclude a concurrent
     writer. With ``overwrite`` an existing regular file keeps its permission
-    bits; a symbolic link at ``path`` is replaced by the snapshot and its target
-    is left unchanged.
+    bits. A symbolic link or other non-regular file at ``path`` is replaced by a
+    regular file with default permissions; a link's target is left unchanged.
+    An ``OSError`` after publication can only come from flushing the directory
+    entry, in which case the snapshot is already in place.
 
     Args:
         posterior: Valid container whose values were explicitly transferred to NumPy.
@@ -435,7 +437,8 @@ def write_netcdf[ArrayT](
     return destination
 
 
-_NO_HARD_LINKS = frozenset({errno.EPERM, errno.ENOTSUP, errno.EOPNOTSUPP, errno.EMLINK})
+_NO_HARD_LINKS = frozenset({errno.EPERM, errno.ENOTSUP, errno.EOPNOTSUPP, errno.ENOSYS})
+_NO_DIRECTORY_FSYNC = frozenset({errno.EINVAL, errno.ENOTSUP, errno.EOPNOTSUPP})
 
 
 def _publish(temporary: Path, destination: Path, *, overwrite: bool) -> None:
@@ -468,10 +471,18 @@ def _publish(temporary: Path, destination: Path, *, overwrite: bool) -> None:
 
 
 def _fsync_directory(directory: Path) -> None:
-    """Flush a directory entry so a published rename survives a crash."""
+    """Flush a directory entry so a published rename survives a crash.
+
+    The snapshot is already atomically in place when this runs, so filesystems
+    that cannot flush a directory (some network and FUSE mounts) are not
+    reported as a failed write.
+    """
     handle = os.open(directory, os.O_RDONLY)
     try:
         os.fsync(handle)
+    except OSError as exc:
+        if exc.errno not in _NO_DIRECTORY_FSYNC:
+            raise
     finally:
         os.close(handle)
 
