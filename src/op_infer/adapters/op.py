@@ -47,7 +47,12 @@ class _StageChecks(Protocol):
 
 
 class CheckedForwardResult(NamedTuple):
-    """Named latent outputs and cumulative native fixed-stage diagnostics."""
+    """Named latent outputs and cumulative native fixed-stage diagnostics.
+
+    Attributes:
+        outputs: Named latent values at requested observation times.
+        diagnostics: Backend-native fixed-stage validity diagnostics.
+    """
 
     outputs: Mapping[str, object]
     diagnostics: Any
@@ -74,6 +79,14 @@ class CheckedCompiledForward:
     Existing ``compiled_forward`` call and return behavior stay unchanged.
     The check policy is static and identified separately from the scientific
     provenance; callers must record their full numerical qualification.
+
+    Attributes:
+        function: Bound output and diagnostics callback, excluded from repr
+            and equality because it is a runtime callable.
+        parameter_names: Ordered names accepted by the bound callback.
+        output_names: Ordered names returned by the bound callback.
+        provenance: Structural model and design identity for the forward.
+        check_reference: Content reference for the fixed-stage check policy.
     """
 
     function: Callable[
