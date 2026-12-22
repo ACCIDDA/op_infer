@@ -344,6 +344,47 @@
       "scope": "numpyro"
     },
     {
+      "import": "op_infer.adapters.op.CheckedCompiledForward",
+      "definition": "op_infer.adapters.op.CheckedCompiledForward",
+      "fields": [
+        "check_reference",
+        "function",
+        "output_names",
+        "parameter_names",
+        "provenance"
+      ],
+      "owned_methods": [
+        "__call__"
+      ],
+      "reference": "api/index.html#op_infer.adapters.op.CheckedCompiledForward",
+      "workflows": [
+        "docs/forward-models.md"
+      ],
+      "executed_by": [
+        "tests/test_forward_op_checked.py"
+      ],
+      "scope": "op; numpy/jax"
+    },
+    {
+      "import": "op_infer.adapters.op.CheckedForwardResult",
+      "definition": "op_infer.adapters.op.CheckedForwardResult",
+      "fields": [
+        "diagnostics",
+        "outputs"
+      ],
+      "owned_methods": [
+        "valid"
+      ],
+      "reference": "api/index.html#op_infer.adapters.op.CheckedForwardResult",
+      "workflows": [
+        "docs/forward-models.md"
+      ],
+      "executed_by": [
+        "tests/test_forward_op_checked.py"
+      ],
+      "scope": "op; numpy/jax"
+    },
+    {
       "import": "op_infer.adapters.op.FixedForwardSettings",
       "definition": "op_infer.adapters.op.FixedForwardSettings",
       "fields": [
@@ -379,6 +420,20 @@
         "tests/test_forward_op.py"
       ],
       "scope": "op; jax/torch"
+    },
+    {
+      "import": "op_infer.adapters.op.compiled_forward_checked",
+      "definition": "op_infer.adapters.op.compiled_forward_checked",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.op.compiled_forward_checked",
+      "workflows": [
+        "docs/forward-models.md"
+      ],
+      "executed_by": [
+        "tests/test_forward_op_checked.py"
+      ],
+      "scope": "op; numpy/jax"
     },
     {
       "import": "op_infer.adapters.op.compiled_observation_reference",
