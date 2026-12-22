@@ -2990,8 +2990,8 @@ trade-study. No sampler, scoring-rule library or executor is reimplemented here.
 </tr>
 <tr>
 <td>Identified forward models</td>
-<td><code>ForwardModel</code>, <code>CallableForward</code>, <code>ForwardDesign</code>, optional <code>adapters.op.compiled_forward</code></td>
-<td><a href="../forward-models/">Forward models</a>; schema-2 structural provenance, qualified fixed explicit CPU subset and observation-only retention. Legacy schema-1 identities remain unchanged.</td>
+<td><code>ForwardModel</code>, <code>CallableForward</code>, <code>ForwardDesign</code>, optional <code>adapters.op.compiled_forward</code> and opt-in <code>compiled_forward_checked</code></td>
+<td><a href="../forward-models/">Forward models</a>; schema-2 structural provenance, qualified fixed explicit CPU subset and observation-only retention. Checked-stage flags require a newer separately qualified OP Engine revision than the current <code>op</code> extra floor. Legacy schema-1 identities remain unchanged.</td>
 </tr>
 <tr>
 <td>Statistical priors and observations</td>
