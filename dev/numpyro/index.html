@@ -2998,6 +2998,19 @@ recorded setting. The adapter checks globals and does not alter them. This flag
 records precision availability; it does not assert that every model array is float64.
 Replay is qualified within a fixed CPU/software configuration; cross-device/compiler
 bitwise equivalence is not claimed.</p>
+<p>Set <code>collect_warmup=True</code> to retain adaptation statistics separately in
+<code>result.warmup</code>, a <code>WarmupRecord</code>. The default is false and preserves the existing
+settings identity. Warmup divergences are separate from retained-transition
+divergences. The initialization/warmup timer includes compilation; the sampling
+timer also includes any compilation during that phase. Neither isolates compilation
+cost. Collection preserves the native post-warmup state and RNG continuation.</p>
+<p>An optional synchronous <code>warmup_callback</code> on <code>fit_nuts</code> receives an independent,
+initially read-only host copy before retained sampling starts. The callback requires
+warmup collection; its <code>sampling_seconds</code> is still <code>None</code>. A callback failure
+propagates and prevents retained sampling. Callers can use the callback to persist
+completed warmup before a later interruption. A hard process kill cannot recover
+unpublished device-resident retained transitions; callers must record that missing
+diagnostic scope explicitly.</p>
 <p>Build the existing <code>Provenance</code> with <code>estimator_settings=settings.reference</code> and
 the exact versions from <code>numpyro_backend_versions()</code>. Other numerical dependencies
 can be retained alongside them. Store the settings payload with its reference; a
