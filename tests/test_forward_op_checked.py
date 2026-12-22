@@ -120,7 +120,7 @@ def test_positive_endpoint_hides_negative_rk4_stage() -> None:
         host(result.outputs["value"]), [1.0, 1 / 3, 1 / 9], rtol=1e-15
     )
     np.testing.assert_array_equal(
-        result.outputs["value"], plain(theta, design, key)["value"]
+        host(result.outputs["value"]), host(plain(theta, design, key)["value"])
     )
     np.testing.assert_array_equal(
         host(result.diagnostics.stage_lower_bounds_met), [False]
