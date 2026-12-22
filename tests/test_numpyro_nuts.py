@@ -218,6 +218,7 @@ def test_optional_warmup_records_preserve_retained_transitions(chains: int) -> N
     assert original.warmup is None
     assert collected.warmup is not None
     assert collected.warmup.initialization_warmup_seconds > 0
+    assert collected.warmup.sampling_seconds is not None
     assert collected.warmup.sampling_seconds > 0
     assert collected.posterior.coordinates[1].labels == tuple(range(16))
     for item in collected.warmup.sample_stats:
@@ -275,7 +276,7 @@ def test_warmup_callback_failure_stops_before_sampling(
 
     def tracked_run(self: MCMC, *args: object, **kwargs: object) -> None:
         calls.append(self.post_warmup_state is not None)
-        return original_run(self, *args, **kwargs)
+        original_run(self, *args, **kwargs)
 
     monkeypatch.setattr(mcmc, "run", tracked_run)
 
