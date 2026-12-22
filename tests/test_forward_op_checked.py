@@ -132,6 +132,58 @@ def test_positive_endpoint_hides_negative_rk4_stage() -> None:
 
 
 @pytest.mark.parametrize(("name", "loop"), [("numpy", "unroll"), ("jax", "scan")])
+def test_strict_rhs_stage_bound_is_accumulated_separately(
+    name: str, loop: Literal["unroll", "scan"]
+) -> None:
+    """A finite internal RK4 derivative can violate the open RHS domain."""
+    compiled, settings, expected = fixture(max_step=0.5, loop=loop)
+    with backend(name) as (xp, _jax):
+        checks = FixedStageCheckConfig(rhs_strict_lower_bounds=((0, -2.0),))
+        checked = _checked(compiled, settings, expected, xp, checks)
+        theta = {
+            "rate": xp.asarray(4.0),
+            "scale": xp.asarray(1.0),
+            "initial": xp.asarray(-1.0),
+        }
+        result = checked(
+            theta,
+            ForwardDesign(expected.design, None),
+            RandomKey(seed=9, stream="manufactured"),
+        )
+        np.testing.assert_array_equal(
+            host(result.diagnostics.stage_rhs_domain_met), [False]
+        )
+        np.testing.assert_array_equal(host(result.diagnostics.stage_rhs_finite), [True])
+        np.testing.assert_array_equal(
+            host(result.diagnostics.accepted_state_finite), [True]
+        )
+        np.testing.assert_array_equal(host(result.valid), [False])
+        assert (
+            checked.check_reference
+            != _checked(
+                compiled,
+                settings,
+                expected,
+                xp,
+                FixedStageCheckConfig(rhs_strict_lower_bounds=((0, -5.0),)),
+            ).check_reference
+        )
+
+
+def test_rhs_domain_index_is_validated_at_binding() -> None:
+    """An out-of-range RHS component fails before the numerical call."""
+    compiled, settings, expected = fixture(max_step=0.5)
+    with pytest.raises(ValueError, match="RHS strict lower-bound index"):
+        _checked(
+            compiled,
+            settings,
+            expected,
+            np,
+            FixedStageCheckConfig(rhs_strict_lower_bounds=((1, 0.0),)),
+        )
+
+
+@pytest.mark.parametrize(("name", "loop"), [("numpy", "unroll"), ("jax", "scan")])
 def test_cumulative_flag_retains_earlier_invalid_stage(
     name: str, loop: Literal["unroll", "scan"]
 ) -> None:
@@ -400,3 +452,20 @@ def test_jax_scan_vmap_flags_and_state_gradients_match_plain() -> None:
         checked_grad = jax.jit(jax.vmap(jax.grad(lambda rate: one(rate)[0])))(rates)
         plain_grad = jax.jit(jax.vmap(jax.grad(lambda rate: one(rate)[1])))(rates)
         np.testing.assert_array_equal(host(checked_grad), host(plain_grad))
+
+        rhs_checked = _checked(
+            compiled,
+            settings,
+            expected,
+            xp,
+            FixedStageCheckConfig(rhs_strict_lower_bounds=((0, -2.0),)),
+        )
+
+        def rhs_flag(rate: Any) -> Any:  # noqa: ANN401
+            """Return the native strict RHS-domain flag for one rate."""
+            theta = {"rate": rate, "scale": xp.asarray(1.0), "initial": xp.asarray(1.0)}
+            return rhs_checked(theta, design, key).diagnostics.stage_rhs_domain_met
+
+        np.testing.assert_array_equal(
+            host(jax.jit(jax.vmap(rhs_flag))(rates)), [[True], [False]]
+        )
