@@ -19,7 +19,12 @@ from tests.test_numpyro_settings import fit_provenance, settings
 from tests.test_provenance import reference
 
 if TYPE_CHECKING:
-    from op_infer.adapters.numpyro import NutsSettings
+    from typing import Never
+
+    from numpy.typing import NDArray
+    from numpyro.infer import MCMC
+
+    from op_infer.adapters.numpyro import NutsSettings, WarmupRecord
     from op_infer.posterior import Provenance
 
 numpyro = pytest.importorskip("numpyro")
@@ -202,3 +207,89 @@ def test_undeclared_native_site_is_not_silently_dropped() -> None:
             model_args=(xp.asarray([0.5, 1.5, 1.0, 2.0]),),
             model_kwargs={"derived": True},
         )
+
+
+@pytest.mark.parametrize("chains", [1, 2])
+def test_optional_warmup_records_preserve_retained_transitions(chains: int) -> None:
+    """Adaptation statistics stay separate without resetting the native RNG stream."""
+    config = settings(num_warmup=20, num_samples=16, num_chains=chains)
+    original = run(config)
+    collected = run(config.model_copy(update={"collect_warmup": True}))
+    assert original.warmup is None
+    assert collected.warmup is not None
+    assert collected.warmup.initialization_warmup_seconds > 0
+    assert collected.warmup.sampling_seconds > 0
+    assert collected.posterior.coordinates[1].labels == tuple(range(16))
+    for item in collected.warmup.sample_stats:
+        assert item.values.shape == (chains, 20)
+    divergences = next(
+        v.values for v in collected.warmup.sample_stats if v.name == "diverging"
+    )
+    assert collected.warmup.divergences_per_chain == tuple(
+        np.count_nonzero(x) for x in divergences
+    )
+    for expected, actual in zip(
+        original.posterior.draws, collected.posterior.draws, strict=True
+    ):
+        np.testing.assert_array_equal(expected.values, actual.values)
+    for expected, actual in zip(
+        original.posterior.sample_stats, collected.posterior.sample_stats, strict=True
+    ):
+        np.testing.assert_array_equal(expected.values, actual.values)
+
+
+def test_warmup_callback_gets_independent_host_arrays() -> None:
+    """Persistence hooks cannot mutate the adapter's retained adaptation record."""
+    captured = []
+    config = settings(num_warmup=12, num_samples=8, num_chains=1, collect_warmup=True)
+
+    def capture(record: WarmupRecord[NDArray[np.generic]]) -> None:
+        assert record.sampling_seconds is None
+        for item in record.sample_stats:
+            assert isinstance(item.values, np.ndarray)
+            assert item.values.flags.owndata
+            assert not item.values.flags.writeable
+        captured.append(record)
+        record.sample_stats[0].values.setflags(write=True)
+        record.sample_stats[0].values[:] = -999.0
+
+    result = fit_nuts(
+        normal_model,
+        settings=config,
+        provenance=fit_provenance(config, versions=numpyro_backend_versions()),
+        model_args=(xp.asarray([0.5, 1.5, 1.0, 2.0]),),
+        warmup_callback=capture,
+    )
+    assert len(captured) == 1
+    assert result.warmup is not None
+    assert np.all(np.asarray(result.warmup.sample_stats[0].values) != -999.0)
+
+
+def test_warmup_callback_failure_stops_before_sampling(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A failed persistence acknowledgement never launches retained sampling."""
+    mcmc = importlib.import_module("numpyro.infer").MCMC
+    original_run = mcmc.run
+    calls = []
+
+    def tracked_run(self: MCMC, *args: object, **kwargs: object) -> None:
+        calls.append(self.post_warmup_state is not None)
+        return original_run(self, *args, **kwargs)
+
+    monkeypatch.setattr(mcmc, "run", tracked_run)
+
+    def fail(_record: WarmupRecord[NDArray[np.generic]]) -> Never:
+        message = "manufactured warmup persistence failure"
+        raise RuntimeError(message)
+
+    config = settings(num_warmup=12, num_samples=8, num_chains=1, collect_warmup=True)
+    with pytest.raises(RuntimeError, match="warmup persistence failure"):
+        fit_nuts(
+            normal_model,
+            settings=config,
+            provenance=fit_provenance(config, versions=numpyro_backend_versions()),
+            model_args=(xp.asarray([0.5, 1.5, 1.0, 2.0]),),
+            warmup_callback=fail,
+        )
+    assert calls == [False]

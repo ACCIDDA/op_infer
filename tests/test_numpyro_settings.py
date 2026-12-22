@@ -161,10 +161,13 @@ def test_settings_provenance_mismatch_prevents_model_access() -> None:
         fit_nuts(unused_model, settings=changed, provenance=fit_provenance(config))
 
 
-@pytest.mark.parametrize("name", ["rng_key", "extra_fields", "init_params"])
-def test_model_inputs_cannot_override_run_controls(name: str) -> None:
+@pytest.mark.parametrize(
+    "name", ["rng_key", "extra_fields", "init_params", "collect_warmup"]
+)
+@pytest.mark.parametrize("collect", [False, True])
+def test_model_inputs_cannot_override_run_controls(name: str, *, collect: bool) -> None:
     """Dynamic model kwargs cannot silently change the declared native algorithm."""
-    config = settings()
+    config = settings(collect_warmup=collect)
     with pytest.raises(ValueError, match="run controls"):
         fit_nuts(
             unused_model,
@@ -228,3 +231,12 @@ def test_settings_reference_covers_event_coordinate_order() -> None:
         coordinates=(Coordinate(name="unit", labels=("a", "b")),),
     )
     assert original.reference != changed.reference
+
+
+def test_warmup_recording_is_optional_and_identified() -> None:
+    """Default manifests remain unchanged; optional collection gets its own identity."""
+    original = settings()
+    collected = settings(collect_warmup=True)
+    assert '"collect_warmup"' not in original.manifest_json()
+    assert '"collect_warmup":true' in collected.manifest_json()
+    assert original.reference != collected.reference

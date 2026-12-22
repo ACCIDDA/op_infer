@@ -11,7 +11,8 @@ import importlib
 import importlib.metadata
 import json
 import platform
-from dataclasses import dataclass
+import time
+from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Annotated, Literal, Self, cast
 
 import numpy as np
@@ -47,6 +48,7 @@ __all__ = [
     "NutsSettings",
     "ParameterDiagnostics",
     "SiteLayout",
+    "WarmupRecord",
     "fit_nuts",
     "numpyro_backend_versions",
 ]
@@ -93,6 +95,7 @@ class NutsSettings(_Record):
         max_tree_depth: Native NUTS tree-depth limit.
         dense_mass: Native full versus diagonal mass adaptation.
         enable_x64: Required JAX precision setting, checked without changing globals.
+        collect_warmup: Retain separate warmup statistics and synchronized phase times.
 
     Examples:
         >>> config = NutsSettings(
@@ -114,6 +117,7 @@ class NutsSettings(_Record):
     max_tree_depth: Annotated[int, Field(ge=1)] = 10
     dense_mass: bool = False
     enable_x64: bool = False
+    collect_warmup: bool = False
 
     @field_validator("schema_version", mode="before")
     @classmethod
@@ -151,7 +155,10 @@ class NutsSettings(_Record):
         """
         settings = NutsSettings.model_validate(self)
         payload = {
-            "settings": settings.model_dump(mode="json"),
+            "settings": settings.model_dump(
+                mode="json",
+                exclude={"collect_warmup"} if not settings.collect_warmup else set(),
+            ),
             "adapter": "numpyro-nuts-cpu-v1",
             "chain_method": "sequential",
             "thinning": 1,
@@ -227,6 +234,25 @@ class ParameterDiagnostics:
 
 
 @dataclass(frozen=True, slots=True, eq=False)
+class WarmupRecord[ArrayT]:
+    """Separate adaptation diagnostics from retained posterior transitions.
+
+    Attributes:
+        sample_stats: Native arrays with axes (chain, warmup transition).
+        divergences_per_chain: Adaptation divergences; never retained divergences.
+        initialization_warmup_seconds: Synchronized initialization, compilation and
+            warmup wall time together; no claim to isolate compilation time.
+        sampling_seconds: Synchronized sampling wall time including any compilation;
+            None in the callback invoked before sampling begins.
+    """
+
+    sample_stats: tuple[SampledVariable[ArrayT], ...]
+    divergences_per_chain: tuple[int, ...]
+    initialization_warmup_seconds: float
+    sampling_seconds: float | None = None
+
+
+@dataclass(frozen=True, slots=True, eq=False)
 class NutsResult:
     """Preserve the common posterior and native fit.
 
@@ -236,6 +262,7 @@ class NutsResult:
         divergences_per_chain: Counts over every retained transition in each chain.
         nonfinite_values: Count of nonfinite scalar entries over all returned sites.
         native: Original MCMC instance; advanced native inspection remains available.
+        warmup: Optional separate adaptation statistics and phase timings.
     """
 
     posterior: Posterior[Array]
@@ -243,6 +270,7 @@ class NutsResult:
     divergences_per_chain: tuple[int, ...]
     nonfinite_values: int
     native: MCMC
+    warmup: WarmupRecord[Array] | None = None
 
     @property
     def adequacy_status(self) -> Literal["not_assessed"]:
@@ -270,13 +298,76 @@ def _summaries(posterior: Posterior[Array]) -> tuple[ParameterDiagnostics, ...]:
     return tuple(result)
 
 
-def fit_nuts(
+def _sample_native(
+    native: MCMC,
+    settings: NutsSettings,
+    model_args: tuple[object, ...],
+    kwargs: Mapping[str, object],
+    warmup_callback: Callable[[WarmupRecord[NDArray[np.generic]]], None] | None,
+) -> WarmupRecord[Array] | None:
+    """Optionally collect adaptation and continue its exact native RNG state."""
+    if warmup_callback is not None and (
+        not callable(warmup_callback) or not settings.collect_warmup
+    ):
+        msg = "A warmup callback must be callable and requires collect_warmup=True"
+        raise ValueError(msg)
+    key = jax_key(settings.key)
+    if not settings.collect_warmup:
+        native.run(key, *model_args, extra_fields=_EXTRA_FIELDS, **kwargs)
+        return None
+    jax = importlib.import_module("jax")
+    started = time.perf_counter()
+    native.warmup(
+        key, *model_args, extra_fields=_EXTRA_FIELDS, collect_warmup=True, **kwargs
+    )
+    warmup_stats = cast(
+        "dict[str, Array]", native.get_extra_fields(group_by_chain=True)
+    )
+    jax.block_until_ready(warmup_stats)
+    initialization_warmup_seconds = time.perf_counter() - started
+    record = WarmupRecord(
+        sample_stats=tuple(
+            SampledVariable(name, warmup_stats[name]) for name in _EXTRA_FIELDS
+        ),
+        divergences_per_chain=tuple(
+            int(np.count_nonzero(chain))
+            for chain in np.asarray(warmup_stats["diverging"])
+        ),
+        initialization_warmup_seconds=initialization_warmup_seconds,
+    )
+    if warmup_callback is not None:
+        host_stats = []
+        for item in record.sample_stats:
+            values = np.array(item.values, copy=True)
+            values.setflags(write=False)
+            host_stats.append(SampledVariable(item.name, values))
+        warmup_callback(
+            WarmupRecord(
+                sample_stats=tuple(host_stats),
+                divergences_per_chain=record.divergences_per_chain,
+                initialization_warmup_seconds=record.initialization_warmup_seconds,
+            )
+        )
+    # Restarting with the original fitting key would change retained transitions.
+    started = time.perf_counter()
+    native.run(
+        native.post_warmup_state.rng_key,
+        *model_args,
+        extra_fields=_EXTRA_FIELDS,
+        **kwargs,
+    )
+    jax.block_until_ready(native.get_extra_fields(group_by_chain=True))
+    return replace(record, sampling_seconds=time.perf_counter() - started)
+
+
+def fit_nuts(  # noqa: PLR0913 -- explicit model, metadata, inputs and persistence hook
     model: Callable[..., object],
     *,
     settings: NutsSettings,
     provenance: Provenance,
     model_args: tuple[object, ...] = (),
     model_kwargs: Mapping[str, object] | None = None,
+    warmup_callback: Callable[[WarmupRecord[NDArray[np.generic]]], None] | None = None,
 ) -> NutsResult:
     """Run native NUTS and retain the fitted posterior.
 
@@ -291,6 +382,10 @@ def fit_nuts(
         provenance: Shared identity with matching settings and installed versions.
         model_args: Dynamic positional model inputs, owned by the caller.
         model_kwargs: Dynamic named inputs; native run-control names are reserved.
+        warmup_callback: Optional trusted persistence hook, requiring collect_warmup.
+            Receives independent read-only host copies before sampling. Callback
+            exceptions propagate without starting retained sampling. A hard process
+            kill cannot recover device-resident partial retained transitions.
 
     Returns:
         Common native posterior, raw diagnostics and original NumPyro fit.
@@ -308,7 +403,7 @@ def fit_nuts(
         msg = "Supply a native model callable and a tuple of positional model inputs"
         raise TypeError(msg)
     kwargs = dict(model_kwargs or {})
-    if set(kwargs) & {"extra_fields", "init_params", "rng_key"}:
+    if set(kwargs) & {"extra_fields", "init_params", "rng_key", "collect_warmup"}:
         msg = "Model kwargs cannot override native run controls"
         raise ValueError(msg)
     if provenance.estimator_settings != settings.reference:
@@ -357,7 +452,7 @@ def fit_nuts(
             progress_bar=False,
         ),
     )
-    native.run(jax_key(settings.key), *model_args, extra_fields=_EXTRA_FIELDS, **kwargs)
+    warmup = _sample_native(native, settings, model_args, kwargs, warmup_callback)
     samples = cast("dict[str, Array]", native.get_samples(group_by_chain=True))
     stats = cast("dict[str, Array]", native.get_extra_fields(group_by_chain=True))
     if set(samples) != {site.name for site in settings.sites}:
@@ -390,4 +485,5 @@ def fit_nuts(
             for variable in posterior.draws
         ),
         native=native,
+        warmup=warmup,
     )
