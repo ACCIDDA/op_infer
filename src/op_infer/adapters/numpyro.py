@@ -55,7 +55,7 @@ __all__ = [
 
 type _Name = Annotated[str, StringConstraints(pattern=r"\A[A-Za-z_][A-Za-z0-9_]*\z")]
 
-_EXTRA_FIELDS = ("accept_prob", "diverging", "num_steps", "potential_energy")
+_EXTRA_FIELDS = ("accept_prob", "diverging", "num_steps", "potential_energy", "energy")
 
 
 class _Record(BaseModel):

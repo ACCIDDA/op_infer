@@ -111,8 +111,12 @@ by this initial interface. Chain/draw and diagnostic names are reserved dimensio
 The shared posterior contains all post-warmup draws as native JAX arrays, with shape
 `(chain, draw, *event_dimensions)` and no implicit thinning. The same objects remain
 available in `result.native.get_samples(group_by_chain=True)`. Sample statistics
-retain `accept_prob`, `diverging`, `num_steps` and `potential_energy`, including every
-transition. The original native MCMC object remains available for advanced inspection.
+retain `accept_prob`, `diverging`, `num_steps`, `potential_energy` and `energy`,
+including every transition. NumPyro's `energy` is the total Hamiltonian energy;
+`potential_energy` alone cannot support an energy-based BFMI diagnostic. The
+optional warmup record retains the same fields separately. Retention does not
+calculate BFMI or establish sampler adequacy. The original native MCMC object
+remains available for advanced inspection.
 Native arrays retain their mutability; immutable metadata is not an integrity digest.
 
 ## Diagnostics and failures

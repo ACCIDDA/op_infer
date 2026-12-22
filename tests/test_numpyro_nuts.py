@@ -94,10 +94,17 @@ def test_native_diagnostics_are_retained_with_their_scope(
         "diverging",
         "num_steps",
         "potential_energy",
+        "energy",
     }
     for variable in result.posterior.sample_stats:
         assert variable.values is native_stats[variable.name]
         assert variable.values.shape == (2, 512)
+    energy = next(v.values for v in result.posterior.sample_stats if v.name == "energy")
+    potential = next(
+        v.values for v in result.posterior.sample_stats if v.name == "potential_energy"
+    )
+    assert np.isfinite(np.asarray(energy)).all()
+    assert np.any(np.asarray(energy) != np.asarray(potential))
     raw = importlib.import_module("numpyro.diagnostics")
     values = np.asarray(result.posterior.draws[0].values)
     diagnostic = result.diagnostics[0]
@@ -223,6 +230,9 @@ def test_optional_warmup_records_preserve_retained_transitions(chains: int) -> N
     assert collected.posterior.coordinates[1].labels == tuple(range(16))
     for item in collected.warmup.sample_stats:
         assert item.values.shape == (chains, 20)
+    assert {item.name for item in collected.warmup.sample_stats} == {
+        item.name for item in collected.posterior.sample_stats
+    }
     divergences = next(
         v.values for v in collected.warmup.sample_stats if v.name == "diverging"
     )
