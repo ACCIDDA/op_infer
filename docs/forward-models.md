@@ -52,19 +52,26 @@ physical measures.
 provenance plus an `op_engine.stage_diagnostics.FixedStageCheckConfig`. It returns
 `CheckedCompiledForward`; a call returns `CheckedForwardResult.outputs` and
 separate native `diagnostics` with per-member stage-state, stage-RHS and accepted
-endpoint finiteness flags and inclusive component lower-bound flags. The
+endpoint finiteness flags, inclusive state-component lower-bound flags, and
+strict RHS-component lower-bound flags. The
 `valid` property conjoins those flags without host conversion. Diagnostics
 accumulate across the entire fixed mesh, including the initial state. The
 underlying solver values and derivatives are unchanged. A flagged step is
 reported, not rejected; consumers decide how to handle flagged outputs before
 forming a likelihood or other result. Checks cover evaluated stages and
 endpoints, not the path between them or whether an observable is finite.
-A finite derivative can still violate a model-specific domain condition; these
-generic flags do not replace that check.
+A finite derivative can still violate an undeclared model-specific domain
+condition; callers must select the relevant RHS bounds explicitly.
 
-Bounds use the leading state-axis indices in compiled state order. An empty
+Bounds use leading component indices in compiled state/RHS order. State bounds
+are inclusive, while RHS bounds are strict and apply to every evaluated stage,
+including a reused FSAL derivative. The initial state has no RHS evaluation;
+its RHS-domain flag starts true. The static check identity includes the RHS
+bounds when supplied; the prior state-only identity is preserved. An empty
 bound tuple permits finite negative transformed coordinates while still checking
-finiteness. Static state maps are not supported by this checked route. The check
+finiteness. The earlier five-field engine diagnostic remains supported for
+state-only checks; strict RHS bounds require the six-field engine revision.
+Static state maps are not supported by this checked route. The check
 policy has its own `check_reference`; callers retain it alongside the existing
 numerical provenance and actual engine revision. The existing
 `compiled_forward` signature and named-output return remain unchanged. The

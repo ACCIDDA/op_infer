@@ -384,6 +384,7 @@ def _compiled_forward_impl(  # noqa: C901, PLR0912, PLR0913, PLR0915 - static bi
     identity, solver_module, model_module, observations, loops = _modules()
     del identity
     stage_type = None
+    rhs_bounds: tuple[tuple[int, float], ...] = ()
     if stage_checks is not None:
         try:
             stage_module = importlib.import_module("op_engine.stage_diagnostics")
@@ -395,6 +396,10 @@ def _compiled_forward_impl(  # noqa: C901, PLR0912, PLR0913, PLR0915 - static bi
         if not isinstance(stage_checks, check_type):
             msg = "checks must be a FixedStageCheckConfig"
             raise TypeError(msg)
+        rhs_bounds = getattr(stage_checks, "rhs_strict_lower_bounds", ())
+        if rhs_bounds and "stage_rhs_domain_met" not in stage_type._fields:
+            msg = "Strict RHS bounds require op_engine RHS-stage diagnostics"
+            raise ImportError(msg)
     settings = FixedForwardSettings.model_validate(settings)
     provenance = Provenance.model_validate(provenance)
     structural = structural_model_reference(compiled)
@@ -480,6 +485,9 @@ def _compiled_forward_impl(  # noqa: C901, PLR0912, PLR0913, PLR0915 - static bi
         if any(index >= size for index, _ in stage_checks.lower_bounds):
             msg = "Stage lower-bound index exceeds the state axis"
             raise ValueError(msg)
+        if any(index >= size for index, _ in rhs_bounds):
+            msg = "Stage RHS strict lower-bound index exceeds the state axis"
+            raise ValueError(msg)
     core = model_module.ModelCore(
         size,
         1,
@@ -521,9 +529,16 @@ def _compiled_forward_impl(  # noqa: C901, PLR0912, PLR0913, PLR0915 - static bi
             if stage_type is None:
                 msg = "Checked stage diagnostics were not loaded"
                 raise RuntimeError(msg)
-            diagnostics = stage_type(
-                finite, xp.ones_like(finite), bounds, finite, bounds
+            initial_flags: tuple[object, ...] = (
+                finite,
+                xp.ones_like(finite),
+                bounds,
+                finite,
+                bounds,
             )
+            if "stage_rhs_domain_met" in stage_type._fields:
+                initial_flags += (xp.ones_like(finite),)
+            diagnostics = stage_type(*initial_flags)
         adapter = (
             None if settings.fixed_loop == "unroll" else loops.get_loop_adapter(xp)
         )
@@ -687,9 +702,12 @@ def _compiled_forward_impl(  # noqa: C901, PLR0912, PLR0913, PLR0915 - static bi
             output_names,
             provenance,
         )
-    reference = _reference(
-        {"lower_bounds": stage_checks.lower_bounds}, kind="op-fixed-stage-checks-v1"
-    )
+    check_payload = {"lower_bounds": stage_checks.lower_bounds}
+    check_kind = "op-fixed-stage-checks-v1"
+    if rhs_bounds:
+        check_payload["rhs_strict_lower_bounds"] = rhs_bounds
+        check_kind = "op-fixed-stage-checks-v2"
+    reference = _reference(check_payload, kind=check_kind)
     return CheckedCompiledForward(
         cast("_CheckedFunction", evaluate),
         parameter_names,

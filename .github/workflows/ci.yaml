@@ -504,13 +504,13 @@ jobs:
       - name: 'Install checked engine source and CPU backends'
         run: |
           uv sync --dev --extra study --extra op --extra jax
-          uv pip install --no-deps 'op-engine @ git+https://github.com/ACCIDDA/op_engine.git@794d29359e8624e19ad22025e153c3f6d58fc045'
+          uv pip install --no-deps 'op-engine @ git+https://github.com/ACCIDDA/op_engine.git@95e8a5470becc5d4e10b9c305d41d973d1879d45'
           uv pip install --index-url https://download.pytorch.org/whl/cpu 'torch>=2.6'
       - name: 'Verify installed engine source commit'
         run: >-
           uv run --no-sync python -c 'import importlib.metadata as m, json;
           source = json.loads(m.distribution("op-engine").read_text("direct_url.json"));
-          assert source["vcs_info"]["commit_id"] == "794d29359e8624e19ad22025e153c3f6d58fc045"'
+          assert source["vcs_info"]["commit_id"] == "95e8a5470becc5d4e10b9c305d41d973d1879d45"'
       - run: 'just qualify-forward-checked'
 
   numpyro-nuts:
