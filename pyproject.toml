@@ -45,10 +45,10 @@ blackjax = ["jax>=0.4.36", "blackjax>=1.2"]
 sbi = ["torch>=2.6", "sbi>=0.27.0,<=0.28.0"]
 pyabc = ["pyabc>=0.12"]
 # Results, orchestration and model stack
-diagnostics = ["arviz-stats>=1.0,<2"]
+diagnostics = ["arviz-stats>=1.0,<1.4"]
 # TARP 0.1.1 imports deprecation/tqdm but omits them from its metadata.
 tarp = ["tarp>=0.1.1,<0.2", "deprecation>=2.1", "tqdm>=4.66"]
-arviz = ["arviz>=1.0,<2", "xarray>=2024.11", "netcdf4>=1.7.2"]
+arviz = ["arviz>=1.0,<1.4", "xarray>=2024.11", "netcdf4>=1.7.2"]
 study = ["trade-study[parallel]>=0.4"]
 # Released floors containing the structural-identity and sensitivity interfaces
 # required by the OP bridges.
