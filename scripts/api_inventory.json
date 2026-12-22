@@ -214,7 +214,8 @@
         "divergences_per_chain",
         "native",
         "nonfinite_values",
-        "posterior"
+        "posterior",
+        "warmup"
       ],
       "owned_methods": [
         "adequacy_status"
@@ -232,6 +233,7 @@
       "import": "op_infer.adapters.numpyro.NutsSettings",
       "definition": "op_infer.adapters.numpyro.NutsSettings",
       "fields": [
+        "collect_warmup",
         "coordinates",
         "dense_mass",
         "enable_x64",
@@ -286,6 +288,25 @@
       ],
       "owned_methods": [],
       "reference": "api/index.html#op_infer.adapters.numpyro.SiteLayout",
+      "workflows": [
+        "docs/numpyro.md"
+      ],
+      "executed_by": [
+        "tests/test_numpyro_nuts.py"
+      ],
+      "scope": "numpyro"
+    },
+    {
+      "import": "op_infer.adapters.numpyro.WarmupRecord",
+      "definition": "op_infer.adapters.numpyro.WarmupRecord",
+      "fields": [
+        "divergences_per_chain",
+        "initialization_warmup_seconds",
+        "sample_stats",
+        "sampling_seconds"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.numpyro.WarmupRecord",
       "workflows": [
         "docs/numpyro.md"
       ],
