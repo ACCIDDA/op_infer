@@ -10,29 +10,124 @@ from __future__ import annotations
 import importlib
 import json
 import math
+from collections.abc import Mapping
+from dataclasses import dataclass, field
 from itertools import accumulate, pairwise
-from typing import TYPE_CHECKING, Any, Literal, Self
+from typing import TYPE_CHECKING, Any, Literal, NamedTuple, Protocol, Self, cast
 
 import numpy as np
 from array_api_compat import array_namespace
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from op_infer.forward import CallableForward
+from op_infer.forward import CallableForward, ForwardDesign
 from op_infer.posterior import ArtifactReference, Provenance
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Mapping
+    from collections.abc import Callable
 
     from op_infer.rng import RandomKey
 
 __all__ = [
+    "CheckedCompiledForward",
+    "CheckedForwardResult",
     "FixedForwardSettings",
     "compiled_forward",
+    "compiled_forward_checked",
     "compiled_observation_reference",
     "fixed_forward_mesh_reference",
     "fixed_forward_settings_reference",
     "structural_model_reference",
 ]
+
+
+class _StageChecks(Protocol):
+    """Static portion of the optional engine's check configuration."""
+
+    lower_bounds: tuple[tuple[int, float], ...]
+
+
+class CheckedForwardResult(NamedTuple):
+    """Named latent outputs and cumulative native fixed-stage diagnostics."""
+
+    outputs: Mapping[str, object]
+    diagnostics: Any
+
+    @property
+    def valid(self) -> Any:  # noqa: ANN401 - backend-native Boolean array
+        """Return per-member conjunction without host conversion."""
+        return self.diagnostics.valid
+
+
+if TYPE_CHECKING:
+    _PlainFunction = Callable[
+        [Mapping[str, object], object, RandomKey], Mapping[str, object]
+    ]
+    _CheckedFunction = Callable[
+        [Mapping[str, object], object, RandomKey], CheckedForwardResult
+    ]
+
+
+@dataclass(frozen=True, slots=True)
+class CheckedCompiledForward:
+    """Opt-in compiled forward with separate native stage-validity output.
+
+    Existing ``compiled_forward`` call and return behavior stay unchanged.
+    The check policy is static and identified separately from the scientific
+    provenance; callers must record their full numerical qualification.
+    """
+
+    function: Callable[
+        [Mapping[str, object], object, RandomKey], CheckedForwardResult
+    ] = field(repr=False, compare=False)
+    parameter_names: tuple[str, ...]
+    output_names: tuple[str, ...]
+    provenance: Provenance
+    check_reference: ArtifactReference
+
+    def __post_init__(self) -> None:
+        """Reject incomplete identity and layouts before any numerical call."""
+        Provenance.model_validate(self.provenance)
+        ArtifactReference.model_validate(self.check_reference)
+        if self.provenance.schema_version != 2:
+            msg = "Forward adapters require schema-2 structural model provenance"
+            raise ValueError(msg)
+        for names in (self.parameter_names, self.output_names):
+            if (
+                not isinstance(names, tuple)
+                or not names
+                or any(not isinstance(name, str) or not name.strip() for name in names)
+                or len(set(names)) != len(names)
+            ):
+                msg = "Forward parameter/output layouts must be nonempty unique tuples"
+                raise ValueError(msg)
+        if not callable(self.function):
+            msg = "Forward function must be callable"
+            raise TypeError(msg)
+
+    def __call__(
+        self, theta: Mapping[str, object], design: ForwardDesign, key: RandomKey
+    ) -> CheckedForwardResult:
+        """Validate static identity and retain native flags with the outputs."""
+        from op_infer.rng import RandomKey as KeyModel  # noqa: PLC0415
+
+        if design.reference != self.provenance.design:
+            msg = "Forward design identity mismatch"
+            raise ValueError(msg)
+        if set(theta) != set(self.parameter_names):
+            msg = "Forward parameter names differ from the declared binding layout"
+            raise ValueError(msg)
+        KeyModel.model_validate(key)
+        result = self.function(theta, design.inputs, key)
+        if not isinstance(result, CheckedForwardResult):
+            msg = "Checked forward must return outputs and native diagnostics"
+            raise TypeError(msg)
+        if (
+            not isinstance(result.outputs, Mapping)
+            or tuple(result.outputs) != self.output_names
+        ):
+            msg = "Forward output names/order differ from the declared layout"
+            raise ValueError(msg)
+        return result
 
 
 class FixedForwardSettings(BaseModel):
@@ -234,7 +329,7 @@ def compiled_observation_reference(
     )
 
 
-def compiled_forward(  # noqa: C901, PLR0913, PLR0915 - static binding and one native evaluator
+def _compiled_forward_impl(  # noqa: C901, PLR0912, PLR0913, PLR0915 - static binding
     compiled: Any,  # noqa: ANN401 - optional compiler boundary
     *,
     settings: FixedForwardSettings,
@@ -242,7 +337,8 @@ def compiled_forward(  # noqa: C901, PLR0913, PLR0915 - static binding and one n
     parameter_names: tuple[str, ...],
     output_names: tuple[str, ...],
     provenance: Provenance,
-) -> CallableForward:
+    stage_checks: _StageChecks | None = None,
+) -> CallableForward | CheckedCompiledForward:
     """Bind compiled latent observables to existing functional fixed-step kernels.
 
     The native carry contains current state/FSAL only; scan outputs are ``None``.
@@ -260,6 +356,8 @@ def compiled_forward(  # noqa: C901, PLR0913, PLR0915 - static binding and one n
         output_names: Selected compiled observable names in returned order.
         provenance: Schema-2 identity with matching model, solver, mesh and observation
             references. Source/runtime and statistical qualification remain explicit.
+        stage_checks: Optional native fixed-stage policy; absent preserves
+            legacy output.
 
     Returns:
         A callable satisfying the core forward protocol. Qualified CPU cases use
@@ -272,6 +370,18 @@ def compiled_forward(  # noqa: C901, PLR0913, PLR0915 - static binding and one n
     """
     identity, solver_module, model_module, observations, loops = _modules()
     del identity
+    stage_type = None
+    if stage_checks is not None:
+        try:
+            stage_module = importlib.import_module("op_engine.stage_diagnostics")
+            stage_type = stage_module.FixedStageDiagnostics
+            check_type = stage_module.FixedStageCheckConfig
+        except (ImportError, AttributeError) as error:
+            msg = "Checked compiled forward requires op_engine fixed-stage diagnostics"
+            raise ImportError(msg) from error
+        if not isinstance(stage_checks, check_type):
+            msg = "checks must be a FixedStageCheckConfig"
+            raise TypeError(msg)
     settings = FixedForwardSettings.model_validate(settings)
     provenance = Provenance.model_validate(provenance)
     structural = structural_model_reference(compiled)
@@ -350,6 +460,13 @@ def compiled_forward(  # noqa: C901, PLR0913, PLR0915 - static binding and one n
         msg = "Compiled forward parameter layout omits RHS/observable/map inputs"
         raise ValueError(msg)
     size = len(compiled.state_names)
+    if stage_checks is not None:
+        if settings.impulse_times or impulses:
+            msg = "Checked compiled forward does not yet support state maps"
+            raise NotImplementedError(msg)
+        if any(index >= size for index, _ in stage_checks.lower_bounds):
+            msg = "Stage lower-bound index exceeds the state axis"
+            raise ValueError(msg)
     core = model_module.ModelCore(
         size,
         1,
@@ -359,10 +476,15 @@ def compiled_forward(  # noqa: C901, PLR0913, PLR0915 - static binding and one n
         ),
     )
     solver = solver_module.CoreSolver(core)
+    if stage_checks is not None and not callable(
+        getattr(solver, "fixed_explicit_step_checked", None)
+    ):
+        msg = "Checked compiled forward requires op_engine checked fixed steps"
+        raise ImportError(msg)
 
     def evaluate(  # noqa: C901, PLR0912, PLR0915 - bounded native output/event driver
         theta: Mapping[str, object], design: object, key: RandomKey
-    ) -> Mapping[str, object]:
+    ) -> Mapping[str, object] | CheckedForwardResult:
         del key  # Deterministic latent execution consumes no simulation randomness.
         initial = initial_state(theta, design)
         xp = array_namespace(initial)
@@ -378,6 +500,17 @@ def compiled_forward(  # noqa: C901, PLR0913, PLR0915 - static binding and one n
             msg = "Compiled forward initial-state dtype differs from numerical settings"
             raise ValueError(msg)
         state = xp.reshape(initial, (size, 1))
+        if stage_checks is not None:
+            finite = xp.all(xp.isfinite(state), axis=0)
+            bounds = xp.ones_like(finite)
+            for index, bound in stage_checks.lower_bounds:
+                bounds = xp.logical_and(bounds, state[index] >= bound)
+            if stage_type is None:
+                msg = "Checked stage diagnostics were not loaded"
+                raise RuntimeError(msg)
+            diagnostics = stage_type(
+                finite, xp.ones_like(finite), bounds, finite, bounds
+            )
         adapter = (
             None if settings.fixed_loop == "unroll" else loops.get_loop_adapter(xp)
         )
@@ -434,33 +567,65 @@ def compiled_forward(  # noqa: C901, PLR0913, PLR0915 - static binding and one n
             return tuple(values)
 
         def advance(carry: Any, step: Any) -> tuple[Any, None]:  # noqa: ANN401
-            values, first_stage = carry
+            values, first_stage = carry[:2]
             time, dt = step
-            next_values, next_stage = solver.fixed_explicit_step(
+            if stage_checks is None:
+                next_values, next_stage = solver.fixed_explicit_step(
+                    rhs,
+                    method=settings.method,
+                    t=time,
+                    dt=dt,
+                    y=values,
+                    first_stage=first_stage,
+                )
+                return (next_values, next_stage), None
+            checked = solver.fixed_explicit_step_checked(
                 rhs,
                 method=settings.method,
                 t=time,
                 dt=dt,
                 y=values,
                 first_stage=first_stage,
+                checks=stage_checks,
             )
-            return (next_values, next_stage), None
+            if stage_type is None:
+                msg = "Checked stage diagnostics were not loaded"
+                raise RuntimeError(msg)
+            combined = stage_type(
+                *(
+                    xp.logical_and(previous, current)
+                    for previous, current in zip(
+                        carry[2], checked.diagnostics, strict=True
+                    )
+                )
+            )
+            return (checked.state, checked.first_stage, combined), None
 
         if adapter is not None:
             body = adapter.checkpoint(advance) if settings.checkpoint else advance
-            outputs = _scan_outputs(
+            initial_carry = (
+                (state, None) if stage_checks is None else (state, None, diagnostics)
+            )
+            scanned = _scan_outputs(
                 adapter,
                 xp,
                 body,
-                (state, None),
+                initial_carry,
                 times=settings.times,
                 partitions=partitions,
                 observe=observe,
+                return_carry=stage_checks is not None,
             )
+            if stage_checks is None:
+                outputs = cast("tuple[object, ...]", scanned)
+            else:
+                outputs, carry = cast("tuple[tuple[object, ...], object]", scanned)
         else:
             state = apply_maps(settings.times[0], state)
             rows = [[value] for value in observe(settings.times[0], state)]
-            carry = (state, None)
+            carry = (
+                (state, None) if stage_checks is None else (state, None, diagnostics)
+            )
             for (start, end), steps in zip(
                 pairwise(settings.times), partitions, strict=True
             ):
@@ -493,9 +658,90 @@ def compiled_forward(  # noqa: C901, PLR0913, PLR0915 - static binding and one n
                 for row, value in zip(rows, observe(end, carry[0]), strict=True):
                     row.append(value)
             outputs = tuple(xp.stack(row, axis=0) for row in rows)
-        return dict(zip(output_names, outputs, strict=True))
+        named = dict(zip(output_names, outputs, strict=True))
+        return (
+            named
+            if stage_checks is None
+            else CheckedForwardResult(
+                named, cast("tuple[object, object, object]", carry)[2]
+            )
+        )
 
-    return CallableForward(evaluate, parameter_names, output_names, provenance)
+    if stage_checks is None:
+        return CallableForward(
+            cast("_PlainFunction", evaluate),
+            parameter_names,
+            output_names,
+            provenance,
+        )
+    reference = _reference(
+        {"lower_bounds": stage_checks.lower_bounds}, kind="op-fixed-stage-checks-v1"
+    )
+    return CheckedCompiledForward(
+        cast("_CheckedFunction", evaluate),
+        parameter_names,
+        output_names,
+        provenance,
+        reference,
+    )
+
+
+def compiled_forward(  # noqa: PLR0913 - stable public binding
+    compiled: Any,  # noqa: ANN401 - optional compiler boundary
+    *,
+    settings: FixedForwardSettings,
+    initial_state: Callable[[Mapping[str, object], object], object],
+    parameter_names: tuple[str, ...],
+    output_names: tuple[str, ...],
+    provenance: Provenance,
+) -> CallableForward:
+    """Bind the existing observation-only fixed-step forward unchanged."""
+    result = _compiled_forward_impl(
+        compiled,
+        settings=settings,
+        initial_state=initial_state,
+        parameter_names=parameter_names,
+        output_names=output_names,
+        provenance=provenance,
+    )
+    if not isinstance(result, CallableForward):
+        msg = "Unchecked adapter unexpectedly returned a checked forward"
+        raise TypeError(msg)
+    return result
+
+
+def compiled_forward_checked(  # noqa: PLR0913 - explicit opt-in binding
+    compiled: Any,  # noqa: ANN401 - optional compiler boundary
+    *,
+    settings: FixedForwardSettings,
+    initial_state: Callable[[Mapping[str, object], object], object],
+    parameter_names: tuple[str, ...],
+    output_names: tuple[str, ...],
+    provenance: Provenance,
+    checks: object,
+) -> CheckedCompiledForward:
+    """Bind native stage/accepted-state flags without changing solver values.
+
+    Requires an engine revision with ``FixedStageCheckConfig`` and the checked
+    fixed-step API. State maps are deferred. Flags report discrete numerical
+    availability; they do not certify a continuous trajectory or likelihood.
+    """
+    if checks is None:
+        msg = "checks must be a FixedStageCheckConfig"
+        raise TypeError(msg)
+    result = _compiled_forward_impl(
+        compiled,
+        settings=settings,
+        initial_state=initial_state,
+        parameter_names=parameter_names,
+        output_names=output_names,
+        provenance=provenance,
+        stage_checks=cast("_StageChecks", checks),
+    )
+    if not isinstance(result, CheckedCompiledForward):
+        msg = "Checked adapter unexpectedly returned an unchecked forward"
+        raise TypeError(msg)
+    return result
 
 
 def _scan_outputs(  # noqa: PLR0913 -- native driver and static observation plan
@@ -507,7 +753,8 @@ def _scan_outputs(  # noqa: PLR0913 -- native driver and static observation plan
     times: tuple[float, ...],
     partitions: tuple[tuple[float, ...], ...],
     observe: Callable[[object, object], tuple[object, ...]],
-) -> tuple[object, ...]:
+    return_carry: bool = False,
+) -> object:
     """Scan equal-length observation intervals without stacking primal states.
 
     One bootstrap step establishes DOPRI5's FSAL carry type. Subsequent groups
@@ -517,7 +764,7 @@ def _scan_outputs(  # noqa: PLR0913 -- native driver and static observation plan
     initial = observe(times[0], carry[0])
     chunks = [tuple(xp.expand_dims(value, axis=0) for value in initial)]
     if not partitions:
-        return chunks[0]
+        return (chunks[0], carry) if return_carry else chunks[0]
     first = partitions[0]
     starts = tuple(accumulate(first, initial=times[0]))[:-1]
     carry, _ = body(carry, (starts[0], first[0]))
@@ -560,7 +807,8 @@ def _scan_outputs(  # noqa: PLR0913 -- native driver and static observation plan
         )
         chunks.append(output)
         begin = stop
-    return tuple(
+    outputs = tuple(
         xp.concat(tuple(chunk[index] for chunk in chunks), axis=0)
         for index in range(len(initial))
     )
+    return (outputs, carry) if return_carry else outputs

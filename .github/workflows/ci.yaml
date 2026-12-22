@@ -482,6 +482,37 @@ jobs:
       - run: 'just qualify-forward'
       - run: 'just qualify-identify'
 
+  compiled-forward-checked:
+    name: 'Checked compiled forward (reviewed OP Engine source, CPU)'
+    runs-on: 'ubuntu-latest'
+    timeout-minutes: 20
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      JAX_PLATFORMS: 'cpu'
+    steps:
+      - uses: 'actions/checkout@v6'
+        with:
+          persist-credentials: false
+      - uses: 'taiki-e/install-action@v2'
+        with:
+          tool: 'just'
+      - uses: 'astral-sh/setup-uv@v7.2.0'
+        with:
+          python-version: '3.12'
+      - name: 'Install checked engine source and CPU backends'
+        run: |
+          uv sync --dev --extra study --extra op --extra jax
+          uv pip install --no-deps 'op-engine @ git+https://github.com/ACCIDDA/op_engine.git@794d29359e8624e19ad22025e153c3f6d58fc045'
+          uv pip install --index-url https://download.pytorch.org/whl/cpu 'torch>=2.6'
+      - name: 'Verify installed engine source commit'
+        run: >-
+          uv run --no-sync python -c 'import importlib.metadata as m, json;
+          source = json.loads(m.distribution("op-engine").read_text("direct_url.json"));
+          assert source["vcs_info"]["commit_id"] == "794d29359e8624e19ad22025e153c3f6d58fc045"'
+      - run: 'just qualify-forward-checked'
+
   numpyro-nuts:
     name: 'NumPyro CPU (${{ matrix.environment }}, ${{ matrix.python-version }})'
     runs-on: 'ubuntu-latest'
