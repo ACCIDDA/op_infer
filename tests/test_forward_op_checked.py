@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib
 from dataclasses import replace
 from typing import TYPE_CHECKING, Any, Literal
 from unittest.mock import Mock
@@ -243,14 +244,14 @@ def test_reused_fsal_derivative_is_checked_in_next_step(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """An injected invalid DOPRI5 cache is not silently recomputed or lost."""
-    from op_engine.core_solver import CoreSolver  # noqa: PLC0415
+    solver_class = importlib.import_module("op_engine.core_solver").CoreSolver
 
     compiled, base_settings, base_expected = fixture(
         method="dopri5", max_step=0.1, loop="unroll"
     )
     settings, expected = _retime(base_settings, base_expected, (0.0, 0.1, 0.2))
     checked = _checked(compiled, settings, expected, np, FixedStageCheckConfig())
-    original = CoreSolver.fixed_explicit_step_checked
+    original = solver_class.fixed_explicit_step_checked
     incoming: list[object] = []
 
     def inject_cache(*args: Any, **kwargs: Any) -> Any:  # noqa: ANN401
@@ -266,7 +267,7 @@ def test_reused_fsal_derivative_is_checked_in_next_step(
             )
         return result
 
-    monkeypatch.setattr(CoreSolver, "fixed_explicit_step_checked", inject_cache)
+    monkeypatch.setattr(solver_class, "fixed_explicit_step_checked", inject_cache)
     result = checked(
         {
             "rate": np.asarray(0.5),
