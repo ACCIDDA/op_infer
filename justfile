@@ -72,6 +72,7 @@ qualify-numpyro:
 	uv run --no-sync python -c 'import jax, numpyro'
 	uv run --no-sync mypy
 	uv run --no-sync pytest tests/test_numpyro_settings.py tests/test_numpyro_nuts.py
+	JAX_ENABLE_X64=1 uv run --no-sync pytest tests/test_numpyro_nuts.py
 
 example-numpyro:
 	uv run --no-sync python examples/numpyro_normal.py
@@ -81,6 +82,7 @@ qualify-diagnostics:
 	uv run --no-sync python -c 'import arviz_stats.base, jax, numpyro'
 	uv run --no-sync mypy
 	uv run --no-sync pytest tests/test_mcmc_diagnostics.py tests/test_mcmc_diagnostics_native.py
+	JAX_ENABLE_X64=1 uv run --no-sync pytest tests/test_mcmc_diagnostics_native.py
 	uv run --no-sync python examples/mcmc_diagnostics.py
 
 # Fixed coverage planning and reference TARP; missing extras fail qualification.

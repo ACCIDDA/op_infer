@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import importlib
 import importlib.metadata
 import json
+from contextlib import contextmanager
+from typing import TYPE_CHECKING
 
 import pytest
 from pydantic import ValidationError
@@ -20,6 +23,25 @@ from op_infer.posterior import (
 )
 from op_infer.rng import RandomKey
 from tests.test_provenance import reference
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
+    from types import ModuleType
+
+
+@contextmanager
+def default_precision(jax: ModuleType) -> Iterator[None]:
+    """Hold JAX at the default single precision that ``settings()`` records.
+
+    Fixtures record ``enable_x64=False`` and the adapter refuses a process whose
+    precision differs. Scoping the precision here keeps native-fit tests valid
+    when ``JAX_ENABLE_X64=1`` is exported, without changing the adapter check.
+    """
+    enable_x64 = getattr(jax, "enable_x64", None)
+    if enable_x64 is None:
+        enable_x64 = importlib.import_module("jax.experimental").enable_x64
+    with enable_x64(new_val=False):
+        yield
 
 
 def settings(**updates: object) -> NutsSettings:

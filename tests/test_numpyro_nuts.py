@@ -15,10 +15,11 @@ from op_infer.adapters.numpyro import (
     numpyro_backend_versions,
 )
 from op_infer.posterior import Coordinate
-from tests.test_numpyro_settings import fit_provenance, settings
+from tests.test_numpyro_settings import default_precision, fit_provenance, settings
 from tests.test_provenance import reference
 
 if TYPE_CHECKING:
+    from collections.abc import Iterator
     from typing import Never
 
     from numpy.typing import NDArray
@@ -31,6 +32,19 @@ numpyro = pytest.importorskip("numpyro")
 jax = pytest.importorskip("jax")
 xp = importlib.import_module("jax.numpy")
 dist = importlib.import_module("numpyro.distributions")
+
+
+@pytest.fixture(autouse=True, scope="module")
+def _default_precision() -> Iterator[None]:
+    """Run native fits at the precision recorded by their settings."""
+    with default_precision(jax):
+        yield
+
+
+def test_native_fits_run_at_the_recorded_default_precision() -> None:
+    """Exported ``JAX_ENABLE_X64=1`` does not reach these default-precision fixtures."""
+    assert settings().enable_x64 is False
+    assert not jax.config.jax_enable_x64
 
 
 def normal_model(data: object, *, derived: bool = False) -> None:
