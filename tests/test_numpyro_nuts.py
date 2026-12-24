@@ -196,6 +196,18 @@ def test_jax_precision_mismatch_prevents_model_access() -> None:
         run(config)
 
 
+def test_process_double_precision_refuses_default_settings() -> None:
+    """A double-precision process cannot run settings that record single precision."""
+    enable_x64 = getattr(jax, "enable_x64", None)
+    if enable_x64 is None:
+        enable_x64 = importlib.import_module("jax.experimental").enable_x64
+    with (
+        enable_x64(new_val=True),
+        pytest.raises(ValueError, match="precision differs"),
+    ):
+        run(settings())
+
+
 def invalid_model(data: object) -> None:
     """An impossible initialization must surface as an attempted-fit failure."""
     normal_model(data)
