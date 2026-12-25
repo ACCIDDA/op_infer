@@ -111,7 +111,15 @@ def _log_normal_mass(a: Any, b: Any, center: Any, spread: Any, backend: str) -> 
 
 
 class ObservationModel(Protocol):
-    """Expose one statistical target for sampling, scoring and artifact identity."""
+    """Expose one statistical target for sampling, scoring and artifact identity.
+
+    A law scored from per-cell data besides ``observed`` and ``mask`` may also
+    expose optional (non-Protocol) ``required_cell_data`` and
+    ``optional_cell_data`` attributes or properties: mappings from
+    ``log_prob`` keyword names to dtype kinds (``"integral"`` or
+    ``"real floating"``). ``StatisticalModel`` channels validate and route
+    those arrays; laws without the declarations receive none.
+    """
 
     @property
     def reference(self) -> ArtifactReference:
@@ -725,9 +733,11 @@ class CensoredNormalObservation(_Record):
     side with censoring identified by equality; ``BinnedNormalObservation``
     scores a fixed shared partition. This law takes per-cell limits instead.
 
-    It is a direct-scoring law (for example in a NumPyro ``factor``):
-    ``ObservationChannel`` refuses it because ``StatisticalModel`` forwards only
-    observations and masks, which would silently score reports as exact.
+    Score it directly (for example in a NumPyro ``factor``) or through a
+    ``StatisticalModel`` channel. The law declares ``required_cell_data`` and
+    ``optional_cell_data``; a channel must then receive status and both limits
+    for every cell, so a channel never scores censored reports as exact by
+    omission.
 
     Examples:
         >>> import numpy as np
@@ -745,6 +755,24 @@ class CensoredNormalObservation(_Record):
     scale: _Positive = 1.0
     offset: _Finite = 0.0
     slope: _Finite = 1.0
+
+    @property
+    def required_cell_data(self) -> dict[str, str]:
+        """Name the per-cell arrays a channel must supply, with their dtype kinds.
+
+        Direct ``log_prob`` calls may still omit all three (all cells exact);
+        ``StatisticalModel`` channels require every one of them.
+        """
+        return {
+            "status": "integral",
+            "lower_limit": "real floating",
+            "upper_limit": "real floating",
+        }
+
+    @property
+    def optional_cell_data(self) -> dict[str, str]:
+        """Name per-cell arrays a channel may supply: a native, traceable scale."""
+        return {"scale": "real floating"}
 
     @property
     def reference(self) -> ArtifactReference:

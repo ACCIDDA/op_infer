@@ -9,7 +9,7 @@ Frozen containers borrow native arrays: they do not create immutable data snapsh
 | Field | Contract |
 | --- | --- |
 | `latent_output` | Name of a declared forward output consumed by this channel. |
-| `model` | ObservationModel implementing the declared sampling and scoring law; its reference enters pipeline identity. |
+| `model` | ObservationModel implementing the declared sampling and scoring law; its reference and any per-cell data declaration enter pipeline identity. |
 | `name` | Unique nonempty measurement-channel name used to address its observation-noise stream. |
 
 ## SimulationResult

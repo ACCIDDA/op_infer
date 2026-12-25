@@ -9,6 +9,7 @@ import pytest
 from scipy import integrate, stats
 
 from op_infer.adapters.rng import jax_key
+from op_infer.forward import CallableForward
 from op_infer.observe import (
     BinnedNormalObservation,
     CensoredNormalObservation,
@@ -24,7 +25,9 @@ from op_infer.priors import (
     Uniform,
 )
 from op_infer.rng import RandomKey
+from op_infer.simulation import ObservationChannel, StatisticalModel
 from tests.test_observe import CENSORED_GRID, censored_reference
+from tests.test_simulation import make_model
 
 
 @pytest.fixture(params=["jax", "torch"])
@@ -533,6 +536,97 @@ def test_censored_normal_native_values_match_scipy(native: Any, dtype: str) -> N
     )
     tolerance = 1e-10 if dtype == "float64" else 2e-4
     np.testing.assert_allclose(host(actual), expected, rtol=tolerance, atol=tolerance)
+
+
+def test_routed_censoring_matches_direct_native_scoring(native: Any) -> None:  # noqa: ANN401
+    """Channel routing equals direct scoring with traced latent and scale.
+
+    Runs the channel validation (namespace, dtype kind, exact shape) on each
+    native backend, then compares values and gradients with the direct law.
+    """
+    base, design = make_model()
+    model = CensoredNormalObservation(scale=0.5, offset=0.2, slope=2.0)
+    dtype = native.float64
+    profile = native.asarray(CENSORED_GRID["latent"], dtype=dtype)
+
+    def predict(theta: Any, inputs: object, key: RandomKey) -> Any:  # noqa: ANN401
+        del inputs, key
+        return {"signal": theta["rate"] * profile}
+
+    routed_model = StatisticalModel(
+        CallableForward(
+            predict,
+            base.forward.parameter_names,
+            base.forward.output_names,
+            base.forward.provenance,
+        ),
+        base.prior,
+        (ObservationChannel("assay", "signal", model),),
+    )
+    key = RandomKey(seed=73, stream="s")
+    y = native.asarray(CENSORED_GRID["observed"], dtype=dtype)
+    data = _censored_arguments(native, dtype)
+    mask = native.asarray(np.arange(y.shape[0]) != 3)
+
+    def routed(rate: Any, sigma: Any) -> Any:  # noqa: ANN401
+        scale = sigma * native.ones(y.shape, dtype=dtype)
+        return routed_model.log_prob(
+            {"rate": rate},
+            design,
+            key,
+            {"assay": y},
+            masks={"assay": mask},
+            cell_data={"assay": {**data, "scale": scale}},
+        )["assay"]
+
+    def direct(rate: Any, sigma: Any) -> Any:  # noqa: ANN401
+        scale = sigma * native.ones(y.shape, dtype=dtype)
+        return model.log_prob(rate * profile, y, mask=mask, **data, scale=scale)
+
+    point = (1.0, 0.7)
+    expected = censored_reference(
+        CENSORED_GRID, 0.2 + 2.0 * CENSORED_GRID["latent"], 0.7
+    )
+    expected[3] = 0.0
+    if native.__name__.startswith("jax"):
+        import jax  # noqa: PLC0415
+
+        rate, sigma = (native.asarray(v) for v in point)
+        values = jax.jit(routed)(rate, sigma)
+        reference = direct(rate, sigma)
+        gradients = [
+            jax.grad(lambda r, s, f=f: f(r, s).sum(), argnums=(0, 1))(rate, sigma)
+            for f in (routed, direct)
+        ]
+    else:
+        rate, sigma = (native.tensor(v, dtype=dtype, requires_grad=True) for v in point)
+        values = routed(rate, sigma)
+        reference = direct(rate, sigma)
+        gradients = [
+            native.autograd.grad(term.sum(), (rate, sigma))
+            for term in (values, reference)
+        ]
+    np.testing.assert_array_equal(host(values), host(reference))
+    np.testing.assert_allclose(host(values), expected, rtol=1e-10, atol=1e-12)
+    np.testing.assert_allclose(
+        [host(g) for g in gradients[0]], [host(g) for g in gradients[1]], rtol=1e-12
+    )
+    assert all(np.isfinite(host(g)) and host(g) != 0 for g in gradients[0])
+    refused: list[tuple[str, Any, type[Exception]]] = [
+        ("status", native.asarray(CENSORED_GRID["status"], dtype=dtype), TypeError),
+        ("lower_limit", CENSORED_GRID["lower"], TypeError),
+        ("upper_limit", data["upper_limit"][:-1], ValueError),
+        ("upper_limit", data["upper_limit"][None], ValueError),
+    ]
+    for name, value, error in refused:
+        with pytest.raises(error, match=f"cell data '{name}'"):
+            routed_model.log_prob(
+                {"rate": native.asarray(1.0, dtype=dtype)},
+                design,
+                key,
+                {"assay": y},
+                cell_data={"assay": {**data, name: value}},
+            )
 
 
 def test_censored_normal_native_gradients_in_tails_and_masks(native: Any) -> None:  # noqa: ANN401
