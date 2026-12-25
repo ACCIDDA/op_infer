@@ -173,6 +173,15 @@
       "scope": "Complete settings-only example of selected chain execution, declared initial values and traced model inputs; native fits are tested in tests/test_numpyro_nuts.py."
     },
     {
+      "page": "docs/numpyro.md",
+      "block": 3,
+      "sha256": "489850caf81af295999465f7da9475b92065124c65df83576a80f784aaeaff7d",
+      "mode": "core",
+      "executed_by": "tests/test_documented_blocks.py",
+      "test": "test_complete_core_guide_blocks",
+      "scope": "Complete settings-only example of thinning, retained sites and batched draw collection; native fits are tested in tests/test_numpyro_nuts.py."
+    },
+    {
       "page": "docs/posteriors.md",
       "block": 0,
       "sha256": "0fd17aeedb5cb5a19380bd3f6e6bb5765843eb4286ef07520687c67cdc741ab2",
@@ -188,6 +197,15 @@
       "mode": "context",
       "executed_by": "tests/test_posterior_arviz.py",
       "test": "test_compressed_snapshot_round_trips_exactly",
+      "scope": "Contextual fragment requiring complete independently constructed provenance; the linked complete consumer tests the operation."
+    },
+    {
+      "page": "docs/posteriors.md",
+      "block": 2,
+      "sha256": "5fc6d3d60cc0545f0de1972370e1a9a8e43b52f9f9f86bb1dab70f16c14b963d",
+      "mode": "context",
+      "executed_by": "tests/test_posterior_arviz.py",
+      "test": "test_selected_variables_and_groups_are_loaded_and_verified",
       "scope": "Contextual fragment requiring complete independently constructed provenance; the linked complete consumer tests the operation."
     },
     {

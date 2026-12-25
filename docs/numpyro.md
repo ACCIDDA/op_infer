@@ -38,7 +38,7 @@ settings_reference = settings.reference
 `NutsSettings` is immutable and versioned. It validates integer budgets, finite
 acceptance controls, RNG identity and complete named event layouts. The resolved
 settings reference includes output labels/order, the chain method (sequential by
-default), thinning one, disabled progress output, the initialization strategy
+default), thinning (one by default), retained sites and batch size, disabled progress output, the initialization strategy
 (`init_to_uniform(radius=2)` by default), whether model inputs are traced, and
 requested sample diagnostics. Remaining native defaults are tied to the exact
 NumPyro version.
@@ -183,6 +183,59 @@ same-shape dataset added no cached program with `jit_model_args=True`. With the
 default and JAX 0.12.2 it added one sampling program. JAX 0.4.36 already passes
 array constants as program arguments, so the default also added none there.
 
+### Bounded draw memory
+
+Three further optional settings bound the memory of retained draws. Each is part
+of the settings payload and digest; their defaults keep existing references.
+
+```python
+from op_infer.adapters.numpyro import NutsSettings, SiteLayout
+from op_infer.rng import RandomKey
+
+lean = NutsSettings(
+    key=RandomKey(seed=2026, stream="reference_fit", index=0),
+    sites=(SiteLayout(name="theta"), SiteLayout(name="trajectory")),
+    num_samples=1000,
+    thinning=2,
+    retain_sites=("theta",),
+    batch_size=100,
+)
+assert lean.manifest_json().count('"excluded_sites":["trajectory"]') == 1
+```
+
+- `thinning=k` passes NumPyro's native thinning. `num_samples` still counts
+  post-warmup transitions and must be a multiple of `k`; every `k`-th transition
+  is retained, so the `draw` coordinate has `num_samples // k` labels starting at
+  zero. Sample statistics, `divergences_per_chain` and diagnostics cover retained
+  transitions only: a divergence in a thinned-out transition is not counted.
+- `retain_sites` names the declared sites to keep, in declaration order. Every
+  native site must still be declared. The other sites are removed natively from
+  each collected transition (NumPyro's `~z.<site>` extra field), so, for example,
+  a large deterministic trajectory is computed during sampling but its draws are
+  never materialized. The manifest records `excluded_sites`. Coordinates used only
+  by excluded sites are omitted from the posterior. Retained values are unchanged.
+- `batch_size` collects post-warmup transitions in batches. After warmup, each
+  batch continues NumPyro's `post_warmup_state` from the previous batch's final
+  state and RNG key, then is copied into retained buffers allocated once and
+  updated in place (donated). Native collection and postprocessing therefore scale
+  with the batch; peak memory is the retained draws plus one batch. It must be a
+  multiple of `thinning`; a final shorter batch takes the remainder and compiles
+  once more. `result.native` then holds only the final batch.
+
+**Replay of bounded settings.** On the analytic Normal fixture (20 warmup
+iterations, 16 transitions), with NumPyro 0.23.0/JAX 0.12.2 on CPU:
+
+| Setting | Draws and statistics bitwise equal to |
+| --- | --- |
+| `batch_size` (sequential 1 and 2 chains, vectorized; with and without `thinning` and warmup collection) | the same settings without `batch_size` |
+| `thinning=k` | every `k`-th transition (`[:, k-1::k]`) of the unthinned run |
+| `retain_sites` | the retained sites of the run that keeps every site |
+
+The batches visit the same transitions as one native run, but they are separate
+compiled programs; other models, compilers or hosts may not replay bitwise, so
+the batch size is part of the settings identity. A consumer relying on equality
+should run its own parity check.
+
 ### Exploratory CPU cost
 
 [`examples/numpyro_chain_methods.py`](https://github.com/ACCIDDA/op_infer/blob/main/examples/numpyro_chain_methods.py)
@@ -223,8 +276,9 @@ must satisfy the shared posterior format's portable ASCII identifier contract.
 Native dotted names require a separately scoped explicit mapping; they are refused
 by this initial interface. Chain/draw and diagnostic names are reserved dimensions.
 
-The shared posterior contains all post-warmup draws as native JAX arrays, with shape
-`(chain, draw, *event_dimensions)` and no implicit thinning. The same objects remain
+The shared posterior contains all retained post-warmup draws as native JAX arrays,
+with shape `(chain, draw, *event_dimensions)` and no implicit thinning or site
+removal; see [bounded draw memory](#bounded-draw-memory) for the explicit options. The same objects remain
 available in `result.native.get_samples(group_by_chain=True)`. Sample statistics
 retain `accept_prob`, `diverging`, `num_steps`, `potential_energy` and `energy`,
 including every transition. NumPyro's `energy` is the total Hamiltonian energy;

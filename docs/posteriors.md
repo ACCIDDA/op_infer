@@ -94,6 +94,26 @@ precision allows it, and store numeric arrays in snapshots rather than JSON.
 `complevel=0` writes uncompressed storage. Calling `tree.to_netcdf(...)`
 directly remains supported and keeps xarray's uncompressed default.
 
+`load_netcdf` can load part of a snapshot. `variables` names posterior-group
+variables and `groups` names the groups to load (it must include `"posterior"`).
+
+Contextual fragment: Contextual fragment requiring complete independently constructed provenance; the linked complete consumer tests the operation.
+
+```python
+partial = load_netcdf(
+    "posterior.nc", expected=provenance, variables=("theta",), groups=("posterior",)
+)
+```
+
+The header, provenance and group membership of the whole file are always checked.
+In each loaded group, the coordinates and every declared variable's dimensions,
+shape and dtype are checked from metadata. Only the loaded variables are read and
+compared with their digests; variables and groups left out are not read, so this
+call cannot detect their corruption. Load the whole snapshot to verify it
+completely. Coordinates used only by unloaded variables are omitted. The result
+keeps the full recorded provenance: it is a view of the snapshot, not a new
+artifact. Unknown, repeated or empty selections are refused.
+
 ArviZ 1.x uses `xarray.DataTree`, not the legacy `InferenceData` interface. The
 adapter uses [ArviZ's nested-group conversion](https://python.arviz.org/projects/base/en/stable/api/generated/arviz_base.from_dict.html)
 and [xarray's netCDF support](https://docs.xarray.dev/en/stable/generated/xarray.DataTree.to_netcdf.html).
@@ -109,7 +129,7 @@ noncontiguous and non-native-endian inputs. Float16, wider floats, masks, comple
 and object arrays require explicit caller-side conversion; no silent promotion
 or truncation is performed. Restored values are detached NumPy arrays, not native
 graphs. Round trips preserve non-finite likelihood outcomes instead of dropping
-them. File loading eagerly copies the values and closes its file handles.
+them. File loading eagerly copies the loaded values and closes its file handles.
 
 The versioned header embeds the shared complete provenance, coordinate/layout
 metadata and existing `ArtifactReference` digests of canonical little-endian

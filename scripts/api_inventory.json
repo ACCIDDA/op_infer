@@ -269,6 +269,7 @@
       "import": "op_infer.adapters.numpyro.NutsSettings",
       "definition": "op_infer.adapters.numpyro.NutsSettings",
       "fields": [
+        "batch_size",
         "chain_method",
         "collect_warmup",
         "coordinates",
@@ -281,9 +282,11 @@
         "num_chains",
         "num_samples",
         "num_warmup",
+        "retain_sites",
         "schema_version",
         "sites",
-        "target_accept_prob"
+        "target_accept_prob",
+        "thinning"
       ],
       "owned_methods": [
         "manifest_json",

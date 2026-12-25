@@ -497,3 +497,137 @@ def test_compiled_model_arguments_reuse_programs_for_new_data(tmp_path: Path) ->
     assert first["true"] > 0
     assert added["true"] == 0
     assert added["false"] in {0, 1}
+
+
+def _assert_same_draws(expected: NutsResult, actual: NutsResult) -> None:
+    for old, new in zip(
+        (*expected.posterior.draws, *expected.posterior.sample_stats),
+        (*actual.posterior.draws, *actual.posterior.sample_stats),
+        strict=True,
+    ):
+        assert old.name == new.name
+        np.testing.assert_array_equal(
+            old.values, new.values, err_msg=_REPLAY_STATUS_CHANGED
+        )
+
+
+@pytest.mark.parametrize(
+    ("chains", "method", "collect", "thinning", "batch_size"),
+    [
+        (1, "sequential", False, 1, 4),
+        (2, "sequential", True, 2, 6),
+        (2, "vectorized", False, 2, 8),
+    ],
+)
+def test_batched_collection_replays_the_single_run(
+    chains: int,
+    method: str,
+    *,
+    collect: bool,
+    thinning: int,
+    batch_size: int,
+) -> None:
+    """Continuing the post-warmup state in batches visits the same transitions.
+
+    Bitwise equality is recorded status for the docs/numpyro.md replay table.
+    """
+    config = settings(
+        num_warmup=20,
+        num_samples=16,
+        num_chains=chains,
+        chain_method=method,
+        collect_warmup=collect,
+        thinning=thinning,
+    )
+    single = run(config)
+    batched = run(config.model_copy(update={"batch_size": batch_size}))
+    assert batched.posterior.provenance.estimator_settings != config.reference
+    assert batched.posterior.draws[0].values.shape == (chains, 16 // thinning)
+    assert batched.posterior.coordinates[1].labels == tuple(range(16 // thinning))
+    _assert_same_draws(single, batched)
+    assert batched.divergences_per_chain == single.divergences_per_chain
+    for expected, actual in zip(single.diagnostics, batched.diagnostics, strict=True):
+        np.testing.assert_array_equal(expected.ess, actual.ess)
+    if collect:
+        assert single.warmup is not None
+        assert batched.warmup is not None
+        for old, new in zip(
+            single.warmup.sample_stats, batched.warmup.sample_stats, strict=True
+        ):
+            np.testing.assert_array_equal(old.values, new.values)
+    # The native object holds only the final, shorter batch, not every draw.
+    last = (16 % batch_size or batch_size) // thinning
+    native = batched.native.get_samples(group_by_chain=True)["theta"]
+    assert native.shape == (chains, last)
+
+
+def test_thinning_retains_every_kth_native_transition() -> None:
+    """Native thinning keeps the last transition of each block of ``thinning``."""
+    config = settings(num_warmup=20, num_samples=16, num_chains=2)
+    full = run(config)
+    thinned = run(config.model_copy(update={"thinning": 4}))
+    for old, new in zip(
+        (*full.posterior.draws, *full.posterior.sample_stats),
+        (*thinned.posterior.draws, *thinned.posterior.sample_stats),
+        strict=True,
+    ):
+        np.testing.assert_array_equal(np.asarray(old.values)[:, 3::4], new.values)
+    assert thinned.posterior.coordinates[1].labels == (0, 1, 2, 3)
+
+
+def _derived_fit(config: NutsSettings) -> NutsResult:
+    identity = fit_provenance(config, versions=numpyro_backend_versions()).model_copy(
+        update={
+            "simulator": reference("normal fixture with pair/constant derived outputs")
+        }
+    )
+    return fit_nuts(
+        normal_model,
+        settings=config,
+        provenance=identity,
+        model_args=(xp.asarray([0.5, 1.5, 1.0, 2.0]),),
+        model_kwargs={"derived": True},
+    )
+
+
+def test_retained_sites_drop_excluded_draws_and_their_coordinates() -> None:
+    """Excluded sites are never collected; retained draws are unchanged."""
+    config = settings(
+        num_warmup=20,
+        num_samples=8,
+        num_chains=1,
+        sites=(
+            SiteLayout(name="pair", dims=("side",)),
+            SiteLayout(name="theta"),
+            SiteLayout(name="constant"),
+        ),
+        coordinates=(Coordinate(name="side", labels=("right", "left")),),
+    )
+    full = _derived_fit(config)
+    kept = _derived_fit(
+        config.model_copy(update={"retain_sites": ("theta",), "batch_size": 4})
+    )
+    assert [item.name for item in kept.posterior.draws] == ["theta"]
+    assert [item.name for item in kept.diagnostics] == ["theta"]
+    assert [item.name for item in kept.posterior.coordinates] == ["chain", "draw"]
+    assert set(kept.native.get_samples()) == {"theta"}
+    np.testing.assert_array_equal(
+        full.posterior.draws[1].values, kept.posterior.draws[0].values
+    )
+    for old, new in zip(
+        full.posterior.sample_stats, kept.posterior.sample_stats, strict=True
+    ):
+        np.testing.assert_array_equal(old.values, new.values)
+
+
+def test_excluded_site_must_be_a_native_site() -> None:
+    """Excluding a declared site the model never returns is an explicit failure."""
+    config = settings(
+        num_warmup=1,
+        num_samples=4,
+        num_chains=1,
+        sites=(SiteLayout(name="theta"), SiteLayout(name="ghost")),
+        retain_sites=("theta",),
+    )
+    with pytest.raises(ValueError, match="'ghost' is not a native site"):
+        run(config)

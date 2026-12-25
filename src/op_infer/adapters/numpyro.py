@@ -174,6 +174,9 @@ _OPTIONAL_DEFAULTS: dict[str, object] = {
     "chain_method": "sequential",
     "initialization": UniformInitialization(),
     "jit_model_args": False,
+    "thinning": 1,
+    "retain_sites": None,
+    "batch_size": None,
 }
 
 
@@ -189,7 +192,9 @@ class NutsSettings(_Record):
         sites: Every native returned sample/deterministic site, with event dimensions.
         coordinates: Ordered event labels; chain/draw labels are generated separately.
         num_warmup: Adaptation iterations per chain, excluded from returned samples.
-        num_samples: Retained transitions per chain, with thinning fixed at one.
+        num_samples: Post-warmup transitions per chain. With ``thinning`` ``k``,
+            every ``k``-th transition is retained, ``num_samples // k`` draws per
+            chain; ``num_samples`` must be a multiple of ``k``.
         num_chains: CPU chains; a single chain has unavailable R-hat.
         target_accept_prob: Native target acceptance probability.
         max_tree_depth: Native NUTS tree-depth limit.
@@ -202,6 +207,17 @@ class NutsSettings(_Record):
         jit_model_args: Trace model inputs as arguments rather than constants, so
             same-shape data can reuse a compiled program. Not effective natively for
             parallel chains, so that combination is refused.
+        thinning: Native NumPyro thinning; one keeps every post-warmup transition.
+            Thinned-out transitions, including their divergences, are not retained.
+        retain_sites: Declared sites to retain, in declaration order; ``None``
+            retains every declared site. The others are removed natively from each
+            collected transition, so their draws are never materialized. Every
+            native site must still be declared.
+        batch_size: Collect post-warmup transitions in batches of this size,
+            continuing the native ``post_warmup_state``, so native collection
+            buffers scale with the batch rather than ``num_samples``. A multiple
+            of ``thinning``; a final shorter batch takes the remainder. ``None``
+            collects all transitions in one native run.
 
     Examples:
         >>> config = NutsSettings(
@@ -227,6 +243,9 @@ class NutsSettings(_Record):
     chain_method: Literal["sequential", "parallel", "vectorized"] = "sequential"
     initialization: _Initialization = UniformInitialization()
     jit_model_args: bool = False
+    thinning: Annotated[int, Field(ge=1)] = 1
+    retain_sites: tuple[_Name, ...] | None = None
+    batch_size: Annotated[int, Field(ge=1)] | None = None
 
     @field_validator("schema_version", mode="before")
     @classmethod
@@ -258,7 +277,31 @@ class NutsSettings(_Record):
             raise ValueError(msg)
         if isinstance(self.initialization, ValueInitialization):
             self._check_initial_values(self.initialization)
+        self._check_retention(names)
         return self
+
+    def _check_retention(self, names: list[str]) -> None:
+        if self.num_samples % self.thinning or self.num_samples // self.thinning < 4:
+            msg = "num_samples must be a multiple of thinning retaining >= 4 draws"
+            raise ValueError(msg)
+        if self.retain_sites is not None:
+            retained = set(self.retain_sites)
+            if (
+                not self.retain_sites
+                or len(retained) != len(self.retain_sites)
+                or list(self.retain_sites) != [n for n in names if n in retained]
+                or len(retained) == len(names)
+            ):
+                msg = (
+                    "Retained sites must be a nonempty proper subset of the declared "
+                    "sites in their order; use None to retain every site"
+                )
+                raise ValueError(msg)
+        if self.batch_size is not None and (
+            self.batch_size % self.thinning or self.batch_size > self.num_samples
+        ):
+            msg = "batch_size must be a multiple of thinning and at most num_samples"
+            raise ValueError(msg)
 
     def _check_initial_values(self, initialization: ValueInitialization) -> None:
         sizes = {item.name: len(item.labels) for item in self.coordinates}
@@ -294,7 +337,7 @@ class NutsSettings(_Record):
             ),
             "adapter": "numpyro-nuts-cpu-v1",
             "chain_method": settings.chain_method,
-            "thinning": 1,
+            "thinning": settings.thinning,
             "progress_bar": False,
             "initialization": _native_strategy(settings.initialization),
             "extra_fields": _EXTRA_FIELDS,
@@ -302,6 +345,12 @@ class NutsSettings(_Record):
         }
         if settings.jit_model_args:
             payload["jit_model_args"] = True
+        if settings.retain_sites is not None:
+            payload["excluded_sites"] = [
+                name
+                for name in (site.name for site in settings.sites)
+                if name not in settings.retain_sites
+            ]
         return json.dumps(
             payload, sort_keys=True, separators=(",", ":"), allow_nan=False
         )
@@ -394,9 +443,11 @@ class NutsResult:
     Attributes:
         posterior: Native JAX samples/statistics, with complete shared provenance.
         diagnostics: Host diagnostic arrays; no nonfinite site is discarded.
-        divergences_per_chain: Counts over every retained transition in each chain.
-        nonfinite_values: Count of nonfinite scalar entries over all returned sites.
+        divergences_per_chain: Counts over every retained transition in each chain;
+            transitions removed by thinning are not counted.
+        nonfinite_values: Count of nonfinite scalar entries over all retained sites.
         native: Original MCMC instance; advanced native inspection remains available.
+            With ``batch_size`` it holds only the final batch's samples.
         warmup: Optional separate adaptation statistics and phase timings.
     """
 
@@ -515,13 +566,119 @@ def _check_latent_values(
         raise ValueError(msg)
 
 
+def _retained(settings: NutsSettings) -> tuple[SiteLayout, ...]:
+    """Select the retained site layouts in declaration order."""
+    if settings.retain_sites is None:
+        return settings.sites
+    return tuple(site for site in settings.sites if site.name in settings.retain_sites)
+
+
+def _extra_fields(settings: NutsSettings) -> tuple[str, ...]:
+    """Request native statistics and natively remove sites that are not retained."""
+    kept = {site.name for site in _retained(settings)}
+    return _EXTRA_FIELDS + tuple(
+        f"~z.{site.name}" for site in settings.sites if site.name not in kept
+    )
+
+
+type _Draws = tuple[dict[str, Array], dict[str, Array]]
+
+
+def _native_draws(native: MCMC) -> _Draws:
+    """Read the chain-grouped samples and statistics of the latest native run."""
+    return (
+        cast("dict[str, Array]", native.get_samples(group_by_chain=True)),
+        cast("dict[str, Array]", native.get_extra_fields(group_by_chain=True)),
+    )
+
+
+def _collect_batches(
+    native: MCMC,
+    settings: NutsSettings,
+    model_args: tuple[object, ...],
+    kwargs: Mapping[str, object],
+) -> _Draws:
+    """Continue the native post-warmup state batch by batch into retained buffers.
+
+    Each batch starts from the previous batch's final state and RNG key, exactly as
+    one native run continues its loop. Each batch is copied into preallocated
+    retained buffers whose storage is donated, so the native collection and
+    postprocessing scale with the batch. The native object keeps the final batch
+    only; its post-warmup state is restored afterwards.
+    """
+    jax = importlib.import_module("jax")
+    lax = importlib.import_module("jax.lax")
+
+    def place(buffers: _Draws, batch: _Draws, offset: Array) -> _Draws:
+        return cast(
+            "_Draws",
+            jax.tree.map(
+                lambda buffer, values: lax.dynamic_update_slice_in_dim(
+                    buffer, values, offset, axis=1
+                ),
+                buffers,
+                batch,
+            ),
+        )
+
+    place_donated = jax.jit(place, donate_argnums=0)
+    batch_size = cast("int", settings.batch_size)
+    draws = settings.num_samples // settings.thinning
+    extra_fields = _extra_fields(settings)
+    warmup_state = native.post_warmup_state
+    buffers: _Draws | None = None
+    offset = 0
+    for start in range(0, settings.num_samples, batch_size):
+        native.num_samples = min(batch_size, settings.num_samples - start)
+        native.run(
+            native.post_warmup_state.rng_key,
+            *model_args,
+            extra_fields=extra_fields,
+            **kwargs,
+        )
+        native.post_warmup_state = native.last_state
+        batch = _native_draws(native)
+        if buffers is None:
+            buffers = cast(
+                "_Draws",
+                jax.tree.map(
+                    lambda values: jax.numpy.zeros(
+                        (values.shape[0], draws, *values.shape[2:]), values.dtype
+                    ),
+                    batch,
+                ),
+            )
+        buffers = place_donated(buffers, batch, jax.numpy.asarray(offset))
+        offset += native.num_samples // settings.thinning
+    native.post_warmup_state = warmup_state
+    return cast("_Draws", buffers)
+
+
+def _sample_retained(
+    native: MCMC,
+    settings: NutsSettings,
+    model_args: tuple[object, ...],
+    kwargs: Mapping[str, object],
+) -> _Draws:
+    """Continue the native post-warmup state in one run or in batches."""
+    if settings.batch_size is not None:
+        return _collect_batches(native, settings, model_args, kwargs)
+    native.run(
+        native.post_warmup_state.rng_key,
+        *model_args,
+        extra_fields=_extra_fields(settings),
+        **kwargs,
+    )
+    return _native_draws(native)
+
+
 def _sample_native(
     native: MCMC,
     settings: NutsSettings,
     model_args: tuple[object, ...],
     kwargs: Mapping[str, object],
     warmup_callback: Callable[[WarmupRecord[NDArray[np.generic]]], None] | None,
-) -> WarmupRecord[Array] | None:
+) -> tuple[WarmupRecord[Array] | None, _Draws]:
     """Optionally collect adaptation and continue its exact native RNG state."""
     if warmup_callback is not None and (
         not callable(warmup_callback) or not settings.collect_warmup
@@ -529,13 +686,17 @@ def _sample_native(
         msg = "A warmup callback must be callable and requires collect_warmup=True"
         raise ValueError(msg)
     key = jax_key(settings.key)
+    extra_fields = _extra_fields(settings)
     if not settings.collect_warmup:
-        native.run(key, *model_args, extra_fields=_EXTRA_FIELDS, **kwargs)
-        return None
+        if settings.batch_size is None:
+            native.run(key, *model_args, extra_fields=extra_fields, **kwargs)
+            return None, _native_draws(native)
+        native.warmup(key, *model_args, extra_fields=extra_fields, **kwargs)
+        return None, _collect_batches(native, settings, model_args, kwargs)
     jax = importlib.import_module("jax")
     started = time.perf_counter()
     native.warmup(
-        key, *model_args, extra_fields=_EXTRA_FIELDS, collect_warmup=True, **kwargs
+        key, *model_args, extra_fields=extra_fields, collect_warmup=True, **kwargs
     )
     warmup_stats = cast(
         "dict[str, Array]", native.get_extra_fields(group_by_chain=True)
@@ -567,14 +728,32 @@ def _sample_native(
         )
     # Restarting with the original fitting key would change retained transitions.
     started = time.perf_counter()
-    native.run(
-        native.post_warmup_state.rng_key,
-        *model_args,
-        extra_fields=_EXTRA_FIELDS,
-        **kwargs,
-    )
-    jax.block_until_ready(native.get_extra_fields(group_by_chain=True))
-    return replace(record, sampling_seconds=time.perf_counter() - started)
+    retained = _sample_retained(native, settings, model_args, kwargs)
+    jax.block_until_ready(retained)
+    return replace(record, sampling_seconds=time.perf_counter() - started), retained
+
+
+def _sample_declared(
+    native: MCMC,
+    settings: NutsSettings,
+    model_args: tuple[object, ...],
+    kwargs: Mapping[str, object],
+    warmup_callback: Callable[[WarmupRecord[NDArray[np.generic]]], None] | None,
+) -> tuple[WarmupRecord[Array] | None, _Draws]:
+    """Sample, reporting an excluded site that NumPyro could not remove.
+
+    Raises:
+        ValueError: An excluded declared site is not a native site of the model.
+    """
+    retained = {site.name for site in _retained(settings)}
+    excluded = {site.name for site in settings.sites} - retained
+    try:
+        return _sample_native(native, settings, model_args, kwargs, warmup_callback)
+    except KeyError as exc:
+        if exc.args and exc.args[0] in excluded:
+            msg = f"Excluded site {exc.args[0]!r} is not a native site of the model"
+            raise ValueError(msg) from exc
+        raise
 
 
 def fit_nuts(  # noqa: PLR0913 -- explicit model, metadata, inputs and persistence hook
@@ -592,6 +771,10 @@ def fit_nuts(  # noqa: PLR0913 -- explicit model, metadata, inputs and persisten
     scientific truth is not inferred from hashes. All native returned sites
     need declared layouts. Models receive dynamic arguments without closure
     conversion. Failures propagate; no posterior or successful gate is fabricated.
+
+    ``thinning``, ``retain_sites`` and ``batch_size`` bound retained and transient
+    draw memory. Thinning and site removal are native; batches continue the native
+    post-warmup state, so they visit the same transitions as one run.
 
     Args:
         model: Trusted native NumPyro model callable.
@@ -612,8 +795,8 @@ def fit_nuts(  # noqa: PLR0913 -- explicit model, metadata, inputs and persisten
         TypeError: The model or positional input collection is invalid.
         ValueError: Settings/provenance/layout/precision/backend are incompatible,
             parallel chains exceed the configured local devices, declared initial
-            values do not match the latent sites, an augmented target is
-            requested, or native fitting fails.
+            values do not match the latent sites, an excluded site is not a
+            native site, an augmented target is requested, or native fitting fails.
         RuntimeError: Native initialization or execution fails.
     """
     settings = NutsSettings.model_validate(settings)
@@ -661,29 +844,34 @@ def fit_nuts(  # noqa: PLR0913 -- explicit model, metadata, inputs and persisten
         infer.MCMC(
             kernel,
             num_warmup=settings.num_warmup,
-            num_samples=settings.num_samples,
+            num_samples=settings.batch_size or settings.num_samples,
             num_chains=settings.num_chains,
             chain_method=settings.chain_method,
-            thinning=1,
+            thinning=settings.thinning,
             progress_bar=False,
             jit_model_args=settings.jit_model_args,
         ),
     )
-    warmup = _sample_native(native, settings, model_args, kwargs, warmup_callback)
-    samples = cast("dict[str, Array]", native.get_samples(group_by_chain=True))
-    stats = cast("dict[str, Array]", native.get_extra_fields(group_by_chain=True))
-    if set(samples) != {site.name for site in settings.sites}:
+    retained = _retained(settings)
+    warmup, (samples, stats) = _sample_declared(
+        native, settings, model_args, kwargs, warmup_callback
+    )
+    if set(samples) != {site.name for site in retained}:
         msg = "Declare every returned native site; no site is silently omitted"
         raise ValueError(msg)
+    used = {dim for site in retained for dim in site.dims}
     posterior = Posterior(
         draws=tuple(
             SampledVariable(site.name, samples[site.name], site.dims)
-            for site in settings.sites
+            for site in retained
         ),
         coordinates=(
             Coordinate(name="chain", labels=tuple(range(settings.num_chains))),
-            Coordinate(name="draw", labels=tuple(range(settings.num_samples))),
-            *settings.coordinates,
+            Coordinate(
+                name="draw",
+                labels=tuple(range(settings.num_samples // settings.thinning)),
+            ),
+            *(item for item in settings.coordinates if item.name in used),
         ),
         provenance=provenance,
         sample_stats=tuple(

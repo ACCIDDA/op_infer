@@ -583,3 +583,89 @@ def test_compressed_storage_preserves_byte_order_and_layout(
     restored = load_netcdf(file, expected=source.provenance)
     assert restored.draws[0].values.dtype == values.dtype
     np.testing.assert_array_equal(restored.draws[0].values, values)
+
+
+def _two_variables() -> Posterior[NDArray[np.generic]]:
+    original = posterior()
+    scale = np.linspace(0.5, 1.0, 6).reshape(2, 3)
+    return replace(original, draws=(*original.draws, SampledVariable("scale", scale)))
+
+
+def test_selected_variables_and_groups_are_loaded_and_verified(
+    tmp_path: Path,
+) -> None:
+    """A subset carries only its own coordinates and exactly recorded values."""
+    original = _two_variables()
+    file = write_netcdf(original, tmp_path / "posterior.nc")
+    scale = load_netcdf(
+        file, expected=original.provenance, variables=("scale",), groups=("posterior",)
+    )
+    assert [item.name for item in scale.draws] == ["scale"]
+    assert (scale.sample_stats, scale.log_likelihood) == ((), ())
+    assert [item.name for item in scale.coordinates] == ["chain", "draw"]
+    assert scale.provenance == original.provenance
+    np.testing.assert_array_equal(scale.draws[0].values, original.draws[1].values)
+    theta = load_netcdf(file, expected=original.provenance, variables=["theta"])
+    assert [item.name for item in theta.draws] == ["theta"]
+    assert theta.coordinates == original.coordinates
+    assert [item.name for item in theta.sample_stats] == ["diverging", "steps"]
+    np.testing.assert_array_equal(theta.draws[0].values, original.draws[0].values)
+    _assert_same(load_netcdf(file, expected=original.provenance), original)
+
+
+def test_tampered_loaded_variable_is_refused_and_unloaded_ones_are_unread(
+    tmp_path: Path,
+) -> None:
+    """Only loaded variables are digest-checked; the contract says so explicitly."""
+    netcdf4 = pytest.importorskip("netCDF4")
+    original = _two_variables()
+    file = write_netcdf(original, tmp_path / "posterior.nc")
+    with netcdf4.Dataset(file, "r+") as handle:
+        handle["posterior"]["theta"][0, 0, 0] = 99.0
+        handle["sample_stats"]["steps"][0, 0] = 99
+    with pytest.raises(ValueError, match="content"):
+        load_netcdf(file, expected=original.provenance, variables=("theta",))
+    with pytest.raises(ValueError, match="content"):
+        load_netcdf(file, expected=original.provenance, variables=("scale",))
+    restored = load_netcdf(
+        file, expected=original.provenance, variables=("scale",), groups=("posterior",)
+    )
+    np.testing.assert_array_equal(restored.draws[0].values, original.draws[1].values)
+    with pytest.raises(ValueError, match="content"):
+        load_netcdf(file, expected=original.provenance)
+
+
+@pytest.mark.parametrize(
+    ("selection", "error"),
+    [
+        ({"variables": ()}, ValueError),
+        ({"variables": ("missing",)}, ValueError),
+        ({"variables": ("theta", "theta")}, ValueError),
+        ({"variables": ("diverging",)}, ValueError),
+        ({"variables": "theta"}, TypeError),
+        ({"groups": ()}, ValueError),
+        ({"groups": ("sample_stats",)}, ValueError),
+        ({"groups": ("posterior", "posterior")}, ValueError),
+        ({"groups": ("posterior", "predictions")}, ValueError),
+        ({"groups": "posterior"}, TypeError),
+    ],
+)
+def test_invalid_selections_are_refused(
+    tmp_path: Path, selection: dict[str, object], error: type[Exception]
+) -> None:
+    """Unknown, repeated or empty selections never load a silently changed subset."""
+    original = posterior()
+    file = write_netcdf(original, tmp_path / "posterior.nc")
+    with pytest.raises(error, match=r"declared|sequences"):
+        load_netcdf(file, expected=original.provenance, **selection)  # type: ignore[arg-type]
+
+
+def test_selection_still_checks_unread_variable_layouts(tmp_path: Path) -> None:
+    """Dimension, shape and dtype metadata are checked for every declared variable."""
+    original = _two_variables()
+    tree = to_arviz(original)
+    tree["posterior"]["theta"] = tree["posterior"]["theta"].astype(np.float32)
+    file = tmp_path / "changed.nc"
+    tree.to_netcdf(file, engine="netcdf4")
+    with pytest.raises(ValueError, match="dtype"):
+        load_netcdf(file, expected=original.provenance, variables=("scale",))
