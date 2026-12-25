@@ -448,8 +448,9 @@ def _check_runtime(jax: ModuleType, settings: NutsSettings) -> None:
         msg = (
             f"Parallel chains need {settings.num_chains} local devices, found "
             f"{jax.local_device_count()}; set XLA_FLAGS="
-            "--xla_force_host_platform_device_count or call "
-            "numpyro.set_host_device_count before JAX initializes"
+            f"--xla_force_host_platform_device_count={settings.num_chains} or call "
+            f"numpyro.set_host_device_count({settings.num_chains}) before JAX "
+            "initializes"
         )
         raise ValueError(msg)
 

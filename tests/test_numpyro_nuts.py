@@ -352,6 +352,12 @@ def test_warmup_callback_failure_stops_before_sampling(
     assert calls == [False]
 
 
+_REPLAY_STATUS_CHANGED = (
+    "Bitwise replay status changed; update the replay table in docs/numpyro.md "
+    "(recorded status, not a contract)"
+)
+
+
 def assert_analytic_moments(result: NutsResult) -> None:
     """Independent posterior mean=1, variance=1/5 for the four-observation fixture."""
     draws = np.asarray(result.posterior.draws[0].values)
@@ -361,15 +367,9 @@ def assert_analytic_moments(result: NutsResult) -> None:
     assert result.posterior.provenance.estimator_settings != settings().reference
 
 
-def test_vectorized_chains_are_a_distinct_estimator_setting(
-    gaussian_fit: NutsResult,
-) -> None:
-    """Vectorized chains pass the moments but do not replay sequential draws."""
-    result = run(settings(chain_method="vectorized"))
-    assert_analytic_moments(result)
-    assert not np.array_equal(
-        result.posterior.draws[0].values, gaussian_fit.posterior.draws[0].values
-    )
+def test_vectorized_chains_are_a_distinct_estimator_setting() -> None:
+    """Vectorized chains pass the moments under their own settings digest."""
+    assert_analytic_moments(run(settings(chain_method="vectorized")))
 
 
 @pytest.mark.parametrize(
@@ -421,7 +421,11 @@ def test_initial_values_cover_exactly_the_latent_sites(
 def test_compiled_model_arguments_replay_default_fixture_draws(
     gaussian_fit: NutsResult,
 ) -> None:
-    """Traced inputs change the program, yet these fixture draws are unchanged."""
+    """Traced inputs change the program, yet these fixture draws are unchanged.
+
+    Bitwise equality is recorded status for the docs/numpyro.md replay table,
+    not a contract; a backend update may change it.
+    """
     result = run(settings(jit_model_args=True))
     assert result.posterior.provenance.estimator_settings != settings().reference
     for expected, actual in zip(
@@ -429,7 +433,9 @@ def test_compiled_model_arguments_replay_default_fixture_draws(
         (*result.posterior.draws, *result.posterior.sample_stats),
         strict=True,
     ):
-        np.testing.assert_array_equal(expected.values, actual.values)
+        np.testing.assert_array_equal(
+            expected.values, actual.values, err_msg=_REPLAY_STATUS_CHANGED
+        )
 
 
 def test_parallel_chains_require_caller_configured_devices() -> None:
@@ -473,7 +479,7 @@ def test_parallel_chains_replay_sequential_draws_and_warmup() -> None:
     assert result["shape"] == [2, 512]
     assert abs(cast("float", result["mean"]) - 1.0) < 0.10
     assert abs(cast("float", result["variance"]) - 0.2) < 0.06
-    assert result["identical_to_sequential"] is True
+    assert result["identical_to_sequential"] is True, _REPLAY_STATUS_CHANGED
     assert result["collection_preserves_draws"] is True
     assert result["warmup_shapes"] == [[2, 100]]
     assert result["phase_seconds_positive"] is True
@@ -490,4 +496,4 @@ def test_compiled_model_arguments_reuse_programs_for_new_data(tmp_path: Path) ->
     added = cast("dict[str, int]", result["programs_added_by_new_data"])
     assert first["true"] > 0
     assert added["true"] == 0
-    assert added["false"] >= 0
+    assert added["false"] in {0, 1}

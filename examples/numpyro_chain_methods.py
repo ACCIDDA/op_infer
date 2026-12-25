@@ -4,6 +4,8 @@ Each fit runs in a fresh process with the same caller-set host device count, so
 parallel chains are available and every method sees the same XLA configuration.
 Results are descriptive for one host; they are not a performance guarantee.
 Every worker first checks the analytic Normal-location posterior moments.
+Peak RSS reads ``ru_maxrss`` as KiB, which holds on Linux only. The record
+keeps the source commit, a dirty-tree flag and this script's SHA-256.
 
 Run ``uv run --no-sync python examples/numpyro_chain_methods.py`` after
 installing the ``numpyro`` extra. Pass ``--output PATH`` to keep the JSON record.
@@ -12,6 +14,7 @@ installing the ``numpyro`` extra. Pass ``--output PATH`` to keep the JSON record
 from __future__ import annotations
 
 import argparse
+import hashlib
 import importlib
 import json
 import os
@@ -129,6 +132,32 @@ def _cpu_model() -> str:
     return platform.processor()
 
 
+def _source() -> dict[str, Any]:
+    """Identify the checkout and this script; git fields are None outside git."""
+    script = Path(__file__).resolve()
+
+    def git(*args: str) -> str | None:
+        try:
+            completed = subprocess.run(  # noqa: S603 -- fixed git arguments
+                ["git", *args],  # noqa: S607 -- git resolved from PATH
+                cwd=script.parent,
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+        except (OSError, subprocess.CalledProcessError):
+            return None
+        return completed.stdout.strip()
+
+    status = git("status", "--porcelain")
+    return {
+        "commit": git("rev-parse", "HEAD"),
+        "dirty": None if status is None else bool(status),
+        "script": "examples/numpyro_chain_methods.py",
+        "script_sha256": hashlib.sha256(script.read_bytes()).hexdigest(),
+    }
+
+
 def run(repeats: int, sizes: tuple[int, ...]) -> dict[str, Any]:
     """Run each method/size in fresh processes with alternating method order."""
     flags = os.environ.get("XLA_FLAGS", "")
@@ -137,6 +166,7 @@ def run(repeats: int, sizes: tuple[int, ...]) -> dict[str, Any]:
         "JAX_PLATFORMS": "cpu",
         "XLA_FLAGS": f"{flags} --xla_force_host_platform_device_count={CHAINS}".strip(),
     }
+    source = _source()
     load_before = os.getloadavg()
     rows = []
     for repeat in range(repeats):
@@ -176,9 +206,12 @@ def run(repeats: int, sizes: tuple[int, ...]) -> dict[str, Any]:
         )
     ]
     return {
+        "source": source,
         "environment": {
             "python": platform.python_version(),
+            "system": platform.system(),
             "machine": platform.machine(),
+            "nice": os.nice(0),
             "cpu_model": _cpu_model(),
             "logical_cpus": os.cpu_count(),
             "load_average_before": load_before,
