@@ -37,9 +37,11 @@ settings_reference = settings.reference
 
 `NutsSettings` is immutable and versioned. It validates integer budgets, finite
 acceptance controls, RNG identity and complete named event layouts. The resolved
-settings reference includes output labels/order, sequential chains, thinning one,
-disabled progress output, initialization `init_to_uniform(radius=2)` and requested
-sample diagnostics. Remaining native defaults are tied to the exact NumPyro version.
+settings reference includes output labels/order, the chain method (sequential by
+default), thinning one, disabled progress output, the initialization strategy
+(`init_to_uniform(radius=2)` by default), whether model inputs are traced, and
+requested sample diagnostics. Remaining native defaults are tied to the exact
+NumPyro version.
 The default numerical backend must be CPU, with JAX's `enable_x64` flag matching the
 recorded setting. The adapter checks globals and does not alter them. This flag
 records precision availability; it does not assert that every model array is float64.
@@ -98,6 +100,116 @@ An augmented pseudo-marginal target is refused: the qualified augmented
 adapter is not implemented by this interface. Declaring an analytic, deterministic or
 frozen-random target never makes ordinary NUTS an exact pseudo-marginal algorithm.
 
+## Chain execution, initialization and compiled model inputs
+
+Three optional settings select native execution; each is part of the settings
+payload and digest. Their defaults reproduce the earlier fixed policy, so existing
+settings references are unchanged. A non-default value appears in the `settings`
+record and in the resolved `chain_method` or `initialization` entry;
+`jit_model_args=True` also adds a top-level entry.
+
+```python
+from op_infer.adapters.numpyro import (
+    InitialValue,
+    NutsSettings,
+    SiteLayout,
+    ValueInitialization,
+)
+from op_infer.rng import RandomKey
+
+vectorized = NutsSettings(
+    key=RandomKey(seed=2026, stream="reference_fit", index=0),
+    sites=(SiteLayout(name="theta"),),
+    num_chains=4,
+    chain_method="vectorized",
+    initialization=ValueInitialization(values=(InitialValue(name="theta", value=0.0),)),
+    jit_model_args=True,
+)
+assert (
+    vectorized.reference
+    != vectorized.model_copy(update={"chain_method": "sequential"}).reference
+)
+```
+
+- `chain_method` is `"sequential"` (default), `"vectorized"` or `"parallel"`.
+  Vectorized chains run as one batched program on one device. Parallel chains use
+  one JAX device per chain. The adapter refuses `"parallel"` unless
+  `jax.local_device_count() >= num_chains`; NumPyro would otherwise fall back to
+  sequential chains with only a warning. On CPU the caller must create host
+  devices before JAX initializes, either by exporting
+  `XLA_FLAGS=--xla_force_host_platform_device_count=N` or by calling
+  `numpyro.set_host_device_count(N)` first. The adapter never sets either.
+- `initialization` is `UniformInitialization(radius=2.0)` (default),
+  `MedianInitialization(num_samples=15)` or `ValueInitialization(values=...)`.
+  Uniform and median starts use each chain's own key. Declared values are
+  constrained-space values for declared sites: a scalar for a site without event
+  dimensions, otherwise a flat row-major tuple sized by its coordinates. Before
+  fitting, the adapter traces the model once with the supplied inputs and refuses
+  values that do not cover exactly the latent sample sites with their native
+  shapes. No site falls back to a random start. Every chain then starts at the
+  same point, which weakens between-chain R-hat as a check for multimodality.
+- `jit_model_args=True` passes NumPyro's option: model inputs are traced as
+  arguments of the compiled sampler instead of being embedded as constants. A
+  second fit on new data of the same shape can then reuse the compiled program,
+  for example through a caller-configured JAX persistent compilation cache. All
+  positional and keyword model inputs become traced values, so Python control
+  inputs (such as a `bool` that selects a branch) must be part of the model
+  source instead. NumPyro does not apply this option to parallel chains, so that
+  combination is refused.
+
+Warmup collection, the warmup callback and phase timing work for all three
+methods. Warmup statistics keep axes `(chain, warmup transition)`, collection
+leaves retained draws unchanged, and both phase timers synchronize on the
+native results before stopping.
+
+**Replay compared with sequential chains.** On the analytic Normal fixture
+(two chains, same key), with NumPyro 0.23.0/JAX 0.12.2 and NumPyro 0.15.0/JAX
+0.4.36 on CPU:
+
+| Setting | Analytic moment checks | Draws and statistics bitwise equal to the default |
+| --- | --- | --- |
+| `chain_method="parallel"` | pass | yes |
+| `chain_method="vectorized"` | pass | no |
+| `jit_model_args=True` (sequential) | pass | yes |
+
+Vectorized chains are a distinct estimator setting: the same key gives different,
+equally valid draws. Parallel and traced-input draws matched on this fixture only.
+Their settings digests still differ from the default, and other models, compilers
+or hosts may not replay bitwise. A consumer relying on equality should run its own
+value and draw parity check.
+
+The persistent compilation cache check runs in a fresh process. A second
+same-shape dataset added no cached program with `jit_model_args=True`. With the
+default and JAX 0.12.2 it added one sampling program. JAX 0.4.36 already passes
+array constants as program arguments, so the default also added none there.
+
+### Exploratory CPU cost
+
+[`examples/numpyro_chain_methods.py`](https://github.com/ACCIDDA/op_infer/blob/main/examples/numpyro_chain_methods.py)
+fits the Normal-location model with four chains, 500 warmup and 2,000 retained
+transitions per chain. It uses the four fixture observations and 10,000 synthetic
+observations. Each run is a fresh process with
+`XLA_FLAGS=--xla_force_host_platform_device_count=4` for every method; each worker
+first checks the analytic posterior moments. The
+[retained record](assets/numpyro-chain-methods-2026-12-25/results.json) has three
+repetitions per method and size in alternating order on a shared 14-logical-CPU
+Intel Core Ultra 7 265U laptop (load average about 3–4), Python 3.13, NumPyro
+0.23.0 and JAX 0.12.2. Medians:
+
+| Observations | Method | Fit wall time, including compilation | Sampling phase | Process peak RSS |
+| ---: | --- | ---: | ---: | ---: |
+| 4 | sequential | 8.5 s | 3.6 s | 470 MiB |
+| 4 | vectorized | 4.7 s | 1.6 s | 388 MiB |
+| 4 | parallel | 2.3 s | 0.9 s | 363 MiB |
+| 10,000 | sequential | 4.4 s | 1.5 s | 446 MiB |
+| 10,000 | vectorized | 3.2 s | 1.0 s | 391 MiB |
+| 10,000 | parallel | 1.3 s | 0.5 s | 354 MiB |
+
+These are descriptive measurements of one small model on one busy host, not a
+performance guarantee or a method ranking. Peak RSS includes JAX import and
+compilation. Parallel chains also hold a thread and buffers per device, and
+accounting that charges cores times wall time can still favor fewer cores.
+
 ## Complete layouts and retained native outputs
 
 Every returned native sample/deterministic site must have a `SiteLayout`. There is
@@ -154,14 +266,16 @@ strict typing and the complete metadata/native-fit tests. CPU CI runs current Py
 endpoints and an independently pinned minimum NumPyro/JAX environment. Tests check
 analytic moments, actual native replay, identity/layout guards, named vector outputs,
 single-chain/constant-site diagnostic limits and surfaced invalid initialization.
+They also check each chain method and initialization against the analytic moments,
+and run parallel chains and compiled-program reuse in fresh processes.
 `just example-numpyro` executes the complete documented example.
 
 SVI and further native bindings remain planned. Predictive artifacts,
 coordinate/stage/context semantics and optional structural/study reporting remain
 planned. Per-unit likelihood export is absent from this adapter; use the
 [separate SBC runner](sbc-runner.md) to schedule calibration fits. Backend-neutral
-parameter/prior/observation catalogs, GPU/parallel chains,
-custom initialization/mass blocks and general `LogDensity` adaptation remain planned.
+parameter/prior/observation catalogs, GPU chains, custom mass blocks and general
+`LogDensity` adaptation remain planned.
 
 The wrapper follows [NumPyro's MCMC API](https://num.pyro.ai/en/stable/mcmc.html) and
 [native diagnostic definitions](https://num.pyro.ai/en/stable/diagnostics.html).

@@ -164,6 +164,15 @@
       "scope": "Contextual fragment requiring trusted native model, data and fit provenance; the linked complete consumer tests the operation."
     },
     {
+      "page": "docs/numpyro.md",
+      "block": 2,
+      "sha256": "d323ade59922d0556a63b02ea34f0a6122f44cb3d4912469e17a5cd82c699317",
+      "mode": "core",
+      "executed_by": "tests/test_documented_blocks.py",
+      "test": "test_complete_core_guide_blocks",
+      "scope": "Complete settings-only example of selected chain execution, declared initial values and traced model inputs; native fits are tested in tests/test_numpyro_nuts.py."
+    },
+    {
       "page": "docs/posteriors.md",
       "block": 0,
       "sha256": "0fd17aeedb5cb5a19380bd3f6e6bb5765843eb4286ef07520687c67cdc741ab2",
