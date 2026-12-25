@@ -193,22 +193,25 @@ observations. Each run is a fresh process with
 first checks the analytic posterior moments. The
 [retained record](assets/numpyro-chain-methods-2026-12-25/results.json) has three
 repetitions per method and size in alternating order on a shared 14-logical-CPU
-Intel Core Ultra 7 265U laptop (load average about 3–4), Python 3.13, NumPyro
-0.23.0 and JAX 0.12.2. Medians:
+Intel Core Ultra 7 265U Linux laptop (load average about 2–5, run at `nice` 10),
+Python 3.12, NumPyro 0.23.0 and JAX 0.12.2. It records the source commit, a
+clean-tree flag and the script's SHA-256. Medians:
 
 | Observations | Method | Fit wall time, including compilation | Sampling phase | Process peak RSS |
 | ---: | --- | ---: | ---: | ---: |
-| 4 | sequential | 8.5 s | 3.6 s | 470 MiB |
-| 4 | vectorized | 4.7 s | 1.6 s | 388 MiB |
-| 4 | parallel | 2.3 s | 0.9 s | 363 MiB |
-| 10,000 | sequential | 4.4 s | 1.5 s | 446 MiB |
-| 10,000 | vectorized | 3.2 s | 1.0 s | 391 MiB |
-| 10,000 | parallel | 1.3 s | 0.5 s | 354 MiB |
+| 4 | sequential | 8.6 s | 3.6 s | 472 MiB |
+| 4 | vectorized | 5.0 s | 1.9 s | 390 MiB |
+| 4 | parallel | 2.3 s | 1.0 s | 362 MiB |
+| 10,000 | sequential | 5.1 s | 1.7 s | 446 MiB |
+| 10,000 | vectorized | 3.6 s | 1.2 s | 390 MiB |
+| 10,000 | parallel | 1.4 s | 0.6 s | 355 MiB |
 
 These are descriptive measurements of one small model on one busy host, not a
-performance guarantee or a method ranking. Peak RSS includes JAX import and
-compilation. Parallel chains also hold a thread and buffers per device, and
-accounting that charges cores times wall time can still favor fewer cores.
+performance guarantee or a method ranking. The two sizes do not show cost
+scaling with data size: every method was slower with four observations. Peak
+RSS is read from `ru_maxrss` in KiB, which is valid on Linux only, and includes
+JAX import and compilation. Parallel chains also hold a thread and buffers per
+device, and accounting that charges cores times wall time can still favor fewer cores.
 
 ## Complete layouts and retained native outputs
 
