@@ -3081,7 +3081,7 @@
 <tbody>
 <tr>
 <td><code>Failures</code></td>
-<td>Invalid stream declarations or forward parameter/output/layout contracts raise validation errors. Callback/native exceptions propagate; no retry or filtering.</td>
+<td>Invalid stream declarations or forward parameter/output/layout contracts raise validation errors. Channels whose law declares any per-cell data raise ValueError before the forward runs. Callback/native exceptions propagate; no retry or filtering.</td>
 </tr>
 <tr>
 <td><code>Return value</code></td>
@@ -3141,11 +3141,15 @@
 <tbody>
 <tr>
 <td><code>Failures</code></td>
-<td>Observed/mask key mismatch raises ValueError before evaluation. Native law/layout failures propagate; impossible observations may contribute negative infinity under that law.</td>
+<td>Observed/mask key mismatch, or cell-data channels missing or unexpected (named in the message), raises ValueError before evaluation; a non-mapping cell_data raises TypeError. Missing or unexpected cell-data names and shapes differing from the channel's selected cells raise ValueError; non-native arrays or wrong dtype kinds raise TypeError. Native law/layout failures propagate; impossible observations may contribute negative infinity under that law.</td>
 </tr>
 <tr>
 <td><code>Return value</code></td>
 <td>Dictionary of per-channel native per-cell log probability terms. Caller chooses unit/event reductions; AR1 factors require the time-axis sum for a joint marginal.</td>
+</tr>
+<tr>
+<td><code>cell_data</code></td>
+<td>Optional mapping from each channel whose law declares per-cell data to named native arrays; required names are mandatory, each array has the declared dtype kind and exactly the channel's selected-cell shape. Declarations, not array bytes, enter pipeline identity.</td>
 </tr>
 <tr>
 <td><code>design</code></td>

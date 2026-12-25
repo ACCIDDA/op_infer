@@ -2996,7 +2996,7 @@ trade-study. No sampler, scoring-rule library or executor is reimplemented here.
 <tr>
 <td>Statistical priors and observations</td>
 <td><code>JointPrior</code>, five scalar prior families, <code>IIDObservation</code>, <code>BinnedNormalObservation</code>, <code>CensoredNormalObservation</code>, <code>StatisticalModel</code></td>
-<td><a href="../statistical-models/">Shared statistical models</a>; independent fixed-shaped priors, seven iid observation laws, Normal clipping/censoring, fixed-partition Normal interval codes, per-cell mixed exact/left/right/interval-censored Normal reports with explicit status (direct scoring, not channel-routed) and an optional traced Normal scale, with NumPy/JAX/Torch CPU scoring. <a href="../cuda-qualification/">Scoped CUDA qualification</a> covers the earlier families, not the binned or per-cell censored laws. Arbitrary dependence and transform catalogs remain planned; the bounded hierarchy and Normal AR1 interfaces are listed separately below.</td>
+<td><a href="../statistical-models/">Shared statistical models</a>; independent fixed-shaped priors, seven iid observation laws, Normal clipping/censoring, fixed-partition Normal interval codes, per-cell mixed exact/left/right/interval-censored Normal reports with explicit status (direct or channel-routed scoring; channel simulation is refused) and an optional traced Normal scale, with NumPy/JAX/Torch CPU scoring. <a href="../cuda-qualification/">Scoped CUDA qualification</a> covers the earlier families, not the binned or per-cell censored laws. Arbitrary dependence and transform catalogs remain planned; the bounded hierarchy and Normal AR1 interfaces are listed separately below.</td>
 </tr>
 <tr>
 <td>Structural/local information interoperability</td>
