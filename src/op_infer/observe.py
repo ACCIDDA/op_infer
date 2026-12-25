@@ -114,7 +114,8 @@ class ObservationModel(Protocol):
     """Expose one statistical target for sampling, scoring and artifact identity.
 
     A law scored from per-cell data besides ``observed`` and ``mask`` may also
-    expose ``required_cell_data`` and ``optional_cell_data`` mappings from
+    expose optional (non-Protocol) ``required_cell_data`` and
+    ``optional_cell_data`` attributes or properties: mappings from
     ``log_prob`` keyword names to dtype kinds (``"integral"`` or
     ``"real floating"``). ``StatisticalModel`` channels validate and route
     those arrays; laws without the declarations receive none.

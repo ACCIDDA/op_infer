@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import inspect
 import json
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -30,7 +31,10 @@ def _cell_data_declaration(model: ObservationModel) -> dict[str, dict[str, str]]
     """Return a law's required/optional per-cell scoring data, empty if undeclared."""
     declared: dict[str, dict[str, str]] = {}
     for group in ("required", "optional"):
-        fields = getattr(model, f"{group}_cell_data", {})
+        attribute = f"{group}_cell_data"
+        # Static lookup: an AttributeError raised inside a declaration propagates.
+        absent = inspect.getattr_static(model, attribute, None) is None
+        fields = {} if absent else getattr(model, attribute)
         if not isinstance(fields, Mapping) or any(
             not isinstance(name, str)
             or not name.isidentifier()
@@ -206,18 +210,20 @@ class StatisticalModel:
     ) -> SimulationResult:
         """Evaluate latent outputs and independently address each noise channel.
 
-        Channels whose law requires per-cell scoring data (for example censoring
-        status and limits) are refused: their reports are not generated here.
+        Channels whose law declares any per-cell scoring data (for example
+        censoring status and limits, or a routed scale) are refused: their
+        reports are not generated here, and a routed scale could make scoring
+        differ from the static sampling law.
         """
         SimulationStreams.model_validate(streams)
         reported = [
             channel.name
             for channel in self.channels
-            if _cell_data_declaration(channel.model)["required"]
+            if any(_cell_data_declaration(channel.model).values())
         ]
         if reported:
             msg = (
-                f"Channels {reported} require per-cell scoring data that simulate "
+                f"Channels {reported} declare per-cell scoring data that simulate "
                 "does not generate; sample each law and report its data explicitly"
             )
             raise ValueError(msg)
@@ -270,14 +276,19 @@ class StatisticalModel:
             channel.name: _cell_data_declaration(channel.model)
             for channel in self.channels
         }
+        if cell_data is not None and not isinstance(cell_data, Mapping):
+            msg = "Cell data must be a mapping from channel names to named arrays"
+            raise TypeError(msg)
         supplied = {} if cell_data is None else dict(cell_data)
         accepting = {name for name, d in declared.items() if any(d.values())}
         requiring = {name for name, d in declared.items() if d["required"]}
-        if not requiring <= supplied.keys() <= accepting:
+        missing = sorted(requiring - supplied.keys())
+        unexpected = sorted(supplied.keys() - accepting)
+        if missing or unexpected:
+            accepted = sorted(accepting) or "no channels (none declare cell data)"
             msg = (
-                f"Cell data channels {sorted(supplied)} must include "
-                f"{sorted(requiring)} and only channels declaring cell data "
-                f"{sorted(accepting)}"
+                f"Cell data accepted for {accepted}; missing channels {missing}, "
+                f"unexpected channels {unexpected}"
             )
             raise ValueError(msg)
         latent = self.forward(parameters, design, key)

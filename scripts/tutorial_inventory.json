@@ -274,7 +274,7 @@
     {
       "page": "docs/statistical-models.md",
       "block": 4,
-      "sha256": "af9b5dc16599df1b8f5a224c0ce3669058764b9346f4384038e3554690f27187",
+      "sha256": "f3420e25e68cf16428c2dde8a61d58977b9de7bfe0cedc1d56bbb41a5a0f92d7",
       "mode": "context",
       "executed_by": "tests/test_simulation.py",
       "test": "test_routed_censoring_equals_direct_scoring_per_cell",

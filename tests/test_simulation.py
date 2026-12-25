@@ -235,11 +235,23 @@ def test_censored_channel_cannot_be_scored_as_exact_by_omission() -> None:
     key = RandomKey(seed=73, stream="s")
     signal = _array(model.forward(theta, design, key)["signal"])
     observed = {"sensor": signal, "assay": ROUTED["observed"]}
-    with pytest.raises(ValueError, match="must include"):
+    with pytest.raises(ValueError, match=r"missing channels \['assay'\]"):
         model.log_prob(theta, design, key, observed)
-    with pytest.raises(ValueError, match="only channels declaring"):
+    with pytest.raises(ValueError, match=r"unexpected channels \['sensor'\]"):
         model.log_prob(
             theta, design, key, observed, cell_data={**routed_data(), "sensor": {}}
+        )
+    pairs: Any = list(routed_data().items())
+    with pytest.raises(TypeError, match="must be a mapping"):
+        model.log_prob(theta, design, key, observed, cell_data=pairs)
+    plain, plain_design = make_model()
+    with pytest.raises(ValueError, match="none declare cell data"):
+        plain.log_prob(
+            theta,
+            plain_design,
+            key,
+            {"sensor": np.zeros(3)},
+            cell_data={"sensor": {}},
         )
     complete = routed_data()["assay"]
     for name in complete:
@@ -337,20 +349,54 @@ def test_censored_channel_identity_covers_declaration_not_data() -> None:
 def test_simulation_refuses_channels_needing_reported_cell_data() -> None:
     """Simulation never returns uncensored draws as if they were reports."""
     model, design = make_censored_model()
-    with pytest.raises(ValueError, match=r"\['assay'\] require per-cell"):
+    with pytest.raises(ValueError, match=r"\['assay'\] declare per-cell"):
         model.sample_numpy(design, SimulationStreams(seed=73, index=4))
 
 
 def test_cell_data_declarations_are_checked_at_binding() -> None:
-    """Malformed law declarations fail when the channel is declared."""
+    """Malformed or failing law declarations fail when the channel is declared."""
 
     class Bad(IIDObservation):
         @property
         def required_cell_data(self) -> dict[str, str]:
             return {"mask": "integral"}
 
+    class Broken(IIDObservation):
+        @property
+        def required_cell_data(self) -> dict[str, str]:
+            raise AttributeError
+
     with pytest.raises(TypeError, match="cell-data declarations"):
         ObservationChannel("x", "signal", Bad(family="normal"))
+    with pytest.raises(AttributeError):
+        ObservationChannel("x", "signal", Broken(family="normal"))
+
+
+def test_simulation_refuses_optional_only_cell_data() -> None:
+    """A routed scale could differ from the static sampler, so simulate refuses."""
+
+    class Scaled(IIDObservation):
+        @property
+        def optional_cell_data(self) -> dict[str, str]:
+            return {"scale": "real floating"}
+
+    model, design = make_model()
+    scaled = replace(
+        model,
+        channels=(ObservationChannel("sensor", "signal", Scaled(family="normal")),),
+    )
+    with pytest.raises(ValueError, match="declare per-cell"):
+        scaled.sample_numpy(design, SimulationStreams(seed=73, index=4))
+    theta = {"rate": np.array(0.8)}
+    key = RandomKey(seed=73, stream="s")
+    sd = np.full(3, 0.4)
+    terms = scaled.log_prob(
+        theta, design, key, {"sensor": np.zeros(3)}, cell_data={"sensor": {"scale": sd}}
+    )
+    signal = _array(model.forward(theta, design, key)["signal"])
+    np.testing.assert_allclose(
+        _array(terms["sensor"]), stats.norm.logpdf(0.0, signal, 0.4), rtol=1e-12
+    )
 
 
 def test_jax_routed_censoring_traces_latent_and_scale() -> None:

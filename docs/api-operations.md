@@ -8,7 +8,7 @@ These supplement concise source docstrings without changing hash-bound runtime s
 
 | Input or result | Contract |
 | --- | --- |
-| `Failures` | Invalid stream declarations or forward parameter/output/layout contracts raise validation errors. Channels whose law declares required per-cell data raise ValueError before the forward runs. Callback/native exceptions propagate; no retry or filtering. |
+| `Failures` | Invalid stream declarations or forward parameter/output/layout contracts raise validation errors. Channels whose law declares any per-cell data raise ValueError before the forward runs. Callback/native exceptions propagate; no retry or filtering. |
 | `Return value` | SimulationResult retaining borrowed parameters, latent outputs, per-channel random measurements, stream addresses and pipeline reference; not an immutable array snapshot. |
 | `design` | ForwardDesign supplying identified execution inputs to the forward. |
 | `parameters` | Native mapping with exactly the forward parameter names and declared native layouts; no implicit backend transfer. |
@@ -31,7 +31,7 @@ These supplement concise source docstrings without changing hash-bound runtime s
 
 | Input or result | Contract |
 | --- | --- |
-| `Failures` | Observed/mask/cell-data key mismatch, including a missing required channel, raises ValueError before evaluation. Missing or unexpected cell-data names and shapes differing from the channel's selected cells raise ValueError; non-native arrays or wrong dtype kinds raise TypeError. Native law/layout failures propagate; impossible observations may contribute negative infinity under that law. |
+| `Failures` | Observed/mask key mismatch, or cell-data channels missing or unexpected (named in the message), raises ValueError before evaluation; a non-mapping cell_data raises TypeError. Missing or unexpected cell-data names and shapes differing from the channel's selected cells raise ValueError; non-native arrays or wrong dtype kinds raise TypeError. Native law/layout failures propagate; impossible observations may contribute negative infinity under that law. |
 | `Return value` | Dictionary of per-channel native per-cell log probability terms. Caller chooses unit/event reductions; AR1 factors require the time-axis sum for a joint marginal. |
 | `cell_data` | Optional mapping from each channel whose law declares per-cell data to named native arrays; required names are mandatory, each array has the declared dtype kind and exactly the channel's selected-cell shape. Declarations, not array bytes, enter pipeline identity. |
 | `design` | Identified forward execution inputs for the observation target. |

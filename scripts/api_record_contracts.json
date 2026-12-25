@@ -911,7 +911,7 @@
         "design": "ForwardDesign supplying identified execution inputs to the forward.",
         "streams": "Validated SimulationStreams for the replicate; its simulation key drives the forward, while observation keys use a stream formed from simulation/observation/ followed by the hex-encoded channel name with the same seed/index.",
         "Return value": "SimulationResult retaining borrowed parameters, latent outputs, per-channel random measurements, stream addresses and pipeline reference; not an immutable array snapshot.",
-        "Failures": "Invalid stream declarations or forward parameter/output/layout contracts raise validation errors. Channels whose law declares required per-cell data raise ValueError before the forward runs. Callback/native exceptions propagate; no retry or filtering."
+        "Failures": "Invalid stream declarations or forward parameter/output/layout contracts raise validation errors. Channels whose law declares any per-cell data raise ValueError before the forward runs. Callback/native exceptions propagate; no retry or filtering."
       },
       "reference": "api-operations/index.html#simulationstatisticalmodelsimulate"
     },
@@ -945,7 +945,7 @@
         "cell_data": "Optional mapping from each channel whose law declares per-cell data to named native arrays; required names are mandatory, each array has the declared dtype kind and exactly the channel's selected-cell shape. Declarations, not array bytes, enter pipeline identity.",
         "masks": "Optional mapping with exactly the same channel keys, each true-is-observed mask following its observation law; absent delegates the law\u2019s unmasked scoring.",
         "Return value": "Dictionary of per-channel native per-cell log probability terms. Caller chooses unit/event reductions; AR1 factors require the time-axis sum for a joint marginal.",
-        "Failures": "Observed/mask/cell-data key mismatch, including a missing required channel, raises ValueError before evaluation. Missing or unexpected cell-data names and shapes differing from the channel's selected cells raise ValueError; non-native arrays or wrong dtype kinds raise TypeError. Native law/layout failures propagate; impossible observations may contribute negative infinity under that law."
+        "Failures": "Observed/mask key mismatch, or cell-data channels missing or unexpected (named in the message), raises ValueError before evaluation; a non-mapping cell_data raises TypeError. Missing or unexpected cell-data names and shapes differing from the channel's selected cells raise ValueError; non-native arrays or wrong dtype kinds raise TypeError. Native law/layout failures propagate; impossible observations may contribute negative infinity under that law."
       },
       "reference": "api-operations/index.html#simulationstatisticalmodellog_prob"
     },

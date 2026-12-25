@@ -262,9 +262,7 @@ terms = model.log_prob(
     design,
     key,
     {"sensor": sensor_values, "assay": reported},
-    cell_data={
-        "assay": {"status": status, "lower_limit": lower, "upper_limit": upper}
-    },
+    cell_data={"assay": {"status": status, "lower_limit": lower, "upper_limit": upper}},
 )
 ```
 
@@ -274,14 +272,19 @@ refused, and each array must be native to the latent namespace, have the
 declared dtype kind and exactly the broadcast shape of the channel's latent
 output and observations. Arrays that would merely broadcast are refused, so
 limits recorded for another selection cannot silently align. Routed values
-equal direct `log_prob` calls per cell, including under JAX `jit` and
-gradients with a traced scale broadcast to the cell shape.
+equal direct `log_prob` calls per cell on NumPy, JAX and Torch, including
+JAX `jit` and native gradients with a traced scale broadcast to the cell shape.
+A `scale` passed through `cell_data` is outside the `JointPrior`, the forward
+parameters and the pipeline identity (which records only that an override is
+accepted); placing a prior on it and inferring it is the caller's
+responsibility.
 
 The pipeline reference records each channel's declaration, not the data
 bytes; data provenance stays with the caller's artifact manifest. Channels
 without declarations keep their earlier identity bytes. `simulate` (and
-`sample_numpy`) refuse a model with a channel requiring cell data: reports
-such as censoring status are not generated from latent draws. Sample the law
+`sample_numpy`) refuse a model with a channel declaring any cell data: reports
+such as censoring status are not generated from latent draws, and a routed
+scale could make scoring differ from the static sampling law. Sample the law
 and apply `censor` with explicit limits instead.
 
 This composition works with callable or qualified compiled forwards. No second
