@@ -1,6 +1,6 @@
 # Observe record fields
 
-Masks use true for observed cells. IID and binned laws return per-cell terms; AR1 factors require the final time-axis sum to obtain a joint marginal density and are not independent LOO units. See [statistical models](../statistical-models.md), [AR1](../ar1-observations.md) and [curvature qualification](../censoring-curvature.md). Native observation tests compare the actual laws across NumPy, JAX and Torch.
+Masks use true for observed cells. IID, binned and per-cell censored laws return per-cell terms; AR1 factors require the final time-axis sum to obtain a joint marginal density and are not independent LOO units. See [statistical models](../statistical-models.md), [AR1](../ar1-observations.md) and [curvature qualification](../censoring-curvature.md). Native observation tests compare the actual laws across NumPy, JAX and Torch.
 
 ## IIDObservation
 
@@ -29,6 +29,16 @@ Masks use true for observed cells. IID and binned laws return per-cell terms; AR
 | `offset` | Finite intercept of mean=offset+slope*latent. |
 | `scale` | Positive Normal measurement standard deviation. |
 | `slope` | Finite latent coefficient in the Normal measurement mean. |
+
+## CensoredNormalObservation
+
+`op_infer.observe.CensoredNormalObservation`
+
+| Field | Contract |
+| --- | --- |
+| `offset` | Finite intercept of mean=offset+slope*latent. |
+| `scale` | Positive static Normal measurement standard deviation; log_prob may override it with a native traced array. |
+| `slope` | Finite latent coefficient in the Normal measurement mean. Status codes and per-cell limits are scoring-time data, not fields. |
 
 ## AR1NormalObservation
 

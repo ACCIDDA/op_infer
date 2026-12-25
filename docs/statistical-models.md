@@ -79,6 +79,13 @@ Normal. Stable native log-CDF kernels retain tail derivatives. Stationary Normal
 Non-Normal censoring remains planned; unsupported censoring declarations fail
 rather than silently switching likelihood.
 
+For Normal measurements, `log_prob(..., scale=sd)` accepts a native,
+broadcastable and traceable standard deviation that overrides the static
+`scale` field, so a sampled measurement-error SD can be scored inside a NumPyro
+model. Selected cells with a nonpositive or nonfinite override score as
+impossible. Omitting it leaves values and the content reference unchanged; the
+reference records only the static field.
+
 ```python
 from op_infer.observe import IIDObservation
 
@@ -136,6 +143,52 @@ named channels. Arbitrary per-cell interval bounds, mixed exact and interval
 reports, correlated errors and a dedicated curvature API remain outside this
 interface. The implementation partially addresses
 [observation issue #6](https://github.com/ACCIDDA/op_infer/issues/6).
+
+### Per-observation censoring with explicit status
+
+`CensoredNormalObservation` scores a channel whose cells mix quantified readings
+with reports below or above limits that vary by cell (assay, site or batch).
+Each cell carries an integer `status`: `0` exact (density at `observed`), `-1`
+left-censored below `lower_limit`, `1` right-censored above `upper_limit` and `2`
+interval-censored between both limits. Censoring follows `status` only. A
+quantified value equal to its limit stays an exact density, and `observed` is
+ignored in censored cells. Status, limits, an optional traced `scale` and the
+mask are native arrays broadcast with the observations. Absent limits are
+infinite and infinite limits are allowed; empty intervals and unknown codes are
+impossible, NaN in an exact value or used limit gives NaN, and masked or unused
+NaNs contribute zero value and zero gradient.
+
+```python
+from op_infer.observe import CensoredNormalObservation
+
+assay = CensoredNormalObservation(scale=0.3)
+limits = np.array([0.5, 0.7])
+readings = assay.sample(latent, RandomKey(seed=2026, stream="assay"))
+reported, status = assay.censor(readings, lower_limit=limits)
+log_terms = assay.log_prob(latent, reported, status=status, lower_limit=limits)
+assert np.isfinite(log_terms).all()
+```
+
+`sample` draws uncensored readings with the `IIDObservation` Normal sampler;
+`censor` reports them against per-cell limits, returning the clipped values and
+`int32` status codes `-1`, `0` or `1`. Interval codes describe reporting rules
+(for example detected but below quantification) and are supplied by the caller.
+Tails use native `log_ndtr`; finite intervals use the reflected, stable log
+difference of `BinnedNormalObservation`. Tests compare NumPy, JAX and Torch with
+SciPy `logpdf`, `logcdf` and `logsf` on a grid including far tails and an exact
+value at its limit, latent and scale gradients with finite differences, JAX
+JIT/vmap and a NumPyro factor with a sampled scale, and an exact grid posterior
+whose PIT values are uniform when about half the reports are censored.
+
+Relation to the other Normal laws: `IIDObservation` clipping is the special
+case of one fixed limit per side, identifying censoring by equality with the
+limit; its values and reference are unchanged. `BinnedNormalObservation` scores
+codes on one shared partition. Here limits vary by cell and exact readings mix
+with censored reports. The content reference (kind
+`censored-normal-observation-v1`) records the status codes, affine map and
+static scale; per-cell limits and status are data supplied at scoring time.
+Correlated errors and non-Normal censoring remain outside this law. CUDA has not
+been separately qualified for it.
 
 Run the independent quantized-sensor frequency example with
 `uv run python examples/quantized_sensor.py`. This is the fixed-cutpoint Normal

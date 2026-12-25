@@ -23,6 +23,7 @@ from op_infer.rng import RandomKey
 __all__ = [
     "AR1NormalObservation",
     "BinnedNormalObservation",
+    "CensoredNormalObservation",
     "IIDObservation",
     "ObservationModel",
 ]
@@ -33,6 +34,66 @@ type _Probability = Annotated[float, Field(ge=0, le=1, allow_inf_nan=False)]
 type _Family = Literal[
     "normal", "lognormal", "poisson", "nb2", "binomial", "beta_binomial", "bernoulli"
 ]
+
+
+def _require_native_floating(array: Any, xp: Any, name: str) -> None:  # noqa: ANN401
+    if (
+        not hasattr(array, "dtype")
+        or array_namespace(array).__name__ != xp.__name__
+        or not xp.isdtype(array.dtype, "real floating")
+    ):
+        msg = f"Observation {name} must be a native real floating array"
+        raise TypeError(msg)
+
+
+def _guard_scale(spread: Any, selected: Any, valid: Any, xp: Any) -> tuple[Any, Any]:  # noqa: ANN401
+    """Mark nonpositive or nonfinite native scales invalid with a safe placeholder."""
+    if isinstance(spread, float):
+        return spread, valid
+    positive = xp.isfinite(spread) & (spread > 0)
+    return xp.where(selected & positive, spread, xp.ones_like(spread)), valid & positive
+
+
+def _log_normal_mass(a: Any, b: Any, center: Any, spread: Any, backend: str) -> Any:  # noqa: ANN401
+    """Return log P(a < Y < b) for Y ~ Normal(center, spread), stably and natively.
+
+    Infinite ends select the native tail; empty or NaN intervals are ``-inf``.
+    Finite intervals reflect right-side intervals and drop negligible lower
+    tails exactly as ``BinnedNormalObservation`` does, so no probability rounded
+    to one is subtracted and no inactive tail derivative reaches a saturated mass.
+    """
+    xp = array_namespace(center)
+    special = importlib.import_module(
+        {
+            "numpy": "scipy.special",
+            "jax": "jax.scipy.special",
+            "torch": "torch.special",
+        }[backend]
+    )
+    finite_a, finite_b = xp.isfinite(a), xp.isfinite(b)
+    za = (xp.where(finite_a, a, center) - center) / spread
+    zb = (xp.where(finite_b, b, center) - center) / spread
+    reflected = za > 0
+    low = xp.where(reflected, -zb, za)
+    high = xp.where(reflected, -za, zb)
+    log_high = special.log_ndtr(high)
+    negligible = (low < -40) & (high >= 0)
+    difference = (
+        special.log_ndtr(xp.where(negligible, xp.zeros_like(low), low)) - log_high
+    )
+    resolved = difference < 0
+    between = xp.where(
+        resolved,
+        log_high + xp.log(-xp.expm1(xp.where(resolved, difference, -1.0))),
+        -xp.inf,
+    )
+    between = xp.where(negligible, log_high, between)
+    mass = xp.where(
+        finite_a,
+        xp.where(finite_b, between, special.log_ndtr(-za)),
+        xp.where(finite_b, special.log_ndtr(zb), xp.zeros_like(zb)),
+    )
+    return xp.where(a < b, mass, -xp.inf)
 
 
 class ObservationModel(Protocol):
@@ -290,20 +351,33 @@ class IIDObservation(_Record):
         )
         return ArtifactReference.from_bytes(payload.encode(), kind="iid-observation-v1")
 
-    def log_prob(self, latent: Any, observed: Any, *, mask: Any = None) -> Any:  # noqa: ANN401
+    def log_prob(
+        self,
+        latent: Any,  # noqa: ANN401
+        observed: Any,  # noqa: ANN401
+        *,
+        mask: Any = None,  # noqa: ANN401
+        scale: Any = None,  # noqa: ANN401
+    ) -> Any:  # noqa: ANN401
         """Score measurements per cell, retaining graphs and leading batch axes.
 
         The latent input must be a native floating array. Observed arrays share
         its namespace. Masks must be boolean and match the broadcast result;
         excluded values are replaced before density evaluation, preventing
         missing NaNs from contaminating gradients.
+
+        For Normal measurements, ``scale`` may supply a native, broadcastable
+        and traceable standard deviation that overrides the static field, for
+        example a sampled measurement-error SD. Selected cells with a
+        nonpositive or nonfinite override score as impossible. The reference
+        still records the static field; the override is a parameter value.
         """
         xp = array_namespace(latent, observed)
         backend = _backend(xp)
         if not xp.isdtype(latent.dtype, "real floating"):
             msg = "Observation latent values must have real floating dtype"
             raise TypeError(msg)
-        mean, value = xp.broadcast_arrays(self.offset + self.slope * latent, observed)
+        mean, value, spread = self._scaled_inputs(latent, observed, scale, xp)
         selected = xp.ones_like(mean, dtype=xp.bool) if mask is None else mask
         if (
             array_namespace(selected).__name__ != xp.__name__
@@ -313,9 +387,10 @@ class IIDObservation(_Record):
             msg = "Observation mask must be native boolean with the broadcast shape"
             raise ValueError(msg)
         safe_mean, valid = self._safe_mean(mean, xp)
+        spread, valid = _guard_scale(spread, selected, valid, xp)
         placeholder = 1.0 if self.family == "lognormal" else 0.0
         value = xp.where(selected, value, xp.full_like(mean, placeholder))
-        law = self._native(safe_mean, backend)
+        law = self._native(safe_mean, backend, spread)
         if backend == "numpy":
             density = (
                 law.logpmf(value)
@@ -357,14 +432,14 @@ class IIDObservation(_Record):
                 }[backend]
             )
             if self.lower_limit is not None:
-                z = (self.lower_limit - safe_mean) / self.scale
+                z = (self.lower_limit - safe_mean) / spread
                 density = xp.where(
                     value == self.lower_limit,
                     special.log_ndtr(z),
                     xp.where(value < self.lower_limit, -xp.inf, density),
                 )
             if self.upper_limit is not None:
-                z = (safe_mean - self.upper_limit) / self.scale
+                z = (safe_mean - self.upper_limit) / spread
                 density = xp.where(
                     value == self.upper_limit,
                     special.log_ndtr(z),
@@ -372,6 +447,22 @@ class IIDObservation(_Record):
                 )
         density = xp.where(xp.isnan(value), xp.full_like(mean, xp.nan), density)
         return xp.where(selected, density, 0.0)
+
+    def _scaled_inputs(
+        self,
+        latent: Any,  # noqa: ANN401
+        observed: Any,  # noqa: ANN401
+        scale: Any,  # noqa: ANN401
+        xp: Any,  # noqa: ANN401
+    ) -> tuple[Any, Any, Any]:
+        mean = self.offset + self.slope * latent
+        if scale is None:
+            return (*xp.broadcast_arrays(mean, observed), self.scale)
+        if self.family != "normal":
+            msg = "A traced scale override is qualified only for Normal measurements"
+            raise ValueError(msg)
+        _require_native_floating(scale, xp, "scale")
+        return tuple(xp.broadcast_arrays(mean, observed, scale))
 
     def _safe_mean(self, mean: Any, xp: Any) -> tuple[Any, Any]:  # noqa: ANN401
         valid = xp.isfinite(mean)
@@ -386,11 +477,12 @@ class IIDObservation(_Record):
             safe = xp.where(mean == 0, xp.ones_like(mean), safe)
         return safe, valid
 
-    def _native(self, mean: Any, backend: str) -> Any:  # noqa: ANN401, PLR0911, C901
+    def _native(self, mean: Any, backend: str, scale: Any = None) -> Any:  # noqa: ANN401, PLR0911, C901
+        spread = self.scale if scale is None else scale
         if backend == "numpy":
             stats = importlib.import_module("scipy.stats")
             if self.family == "normal":
-                return stats.norm(loc=mean, scale=self.scale)
+                return stats.norm(loc=mean, scale=spread)
             if self.family == "lognormal":
                 return stats.lognorm(
                     s=self.scale, scale=importlib.import_module("numpy").exp(mean)
@@ -423,7 +515,7 @@ class IIDObservation(_Record):
         if self.family in {"normal", "lognormal"}:
             return getattr(
                 distributions, "Normal" if self.family == "normal" else "LogNormal"
-            )(mean, self.scale, validate_args=False)
+            )(mean, spread, validate_args=False)
         if self.family == "poisson":
             return distributions.Poisson(mean, validate_args=False)
         if self.family == "nb2":
@@ -585,6 +677,216 @@ class IIDObservation(_Record):
             probability,
             generator=generator,
         )
+
+
+def _check_censoring_inputs(optional: dict[str, Any], xp: Any) -> None:  # noqa: ANN401
+    for name, array in optional.items():
+        if array is None:
+            continue
+        if name != "status":
+            _require_native_floating(array, xp, name)
+        elif (
+            not hasattr(array, "dtype")
+            or array_namespace(array).__name__ != xp.__name__
+            or not xp.isdtype(array.dtype, "integral")
+        ):
+            msg = "Censoring status must be a native integer array"
+            raise TypeError(msg)
+
+
+class CensoredNormalObservation(_Record):
+    """Normal measurements with per-cell censoring status and limits.
+
+    Each selected cell is either an exact reading or a censored report with its
+    own limits, so samples below assay-, site- or batch-specific limits mix with
+    quantified values in one channel. ``status`` codes are ``0`` exact (the
+    density at ``observed``), ``-1`` left-censored (``Y < lower_limit``), ``1``
+    right-censored (``Y > upper_limit``) and ``2`` interval-censored
+    (``lower_limit < Y < upper_limit``). Censoring follows ``status`` only: a
+    quantified value equal to a limit stays exact, and ``observed`` is ignored
+    in censored cells. The mean is ``offset + slope * latent`` and ``scale``
+    is the standard deviation.
+
+    ``IIDObservation`` clipping is the special case of one fixed limit per
+    side with censoring identified by equality; ``BinnedNormalObservation``
+    scores a fixed shared partition. This law takes per-cell limits instead.
+
+    Examples:
+        >>> import numpy as np
+        >>> model = CensoredNormalObservation(scale=0.5)
+        >>> model.log_prob(
+        ...     np.zeros(3),
+        ...     np.array([0.0, np.nan, np.nan]),
+        ...     status=np.array([0, -1, 2]),
+        ...     lower_limit=np.array([np.nan, 0.0, -0.5]),
+        ...     upper_limit=np.array([np.nan, np.nan, 0.5]),
+        ... ).round(6)
+        array([-0.225791, -0.693147, -0.381715])
+    """
+
+    scale: _Positive = 1.0
+    offset: _Finite = 0.0
+    slope: _Finite = 1.0
+
+    @property
+    def reference(self) -> ArtifactReference:
+        """Identify status codes, per-cell limits, affine map and noise scale."""
+        data = {
+            "schema_version": 1,
+            "family": "normal",
+            "dependence": "iid",
+            "mask": "true-is-observed",
+            "status": {
+                "-1": "left-censored-below-lower-limit",
+                "0": "exact",
+                "1": "right-censored-above-upper-limit",
+                "2": "interval-censored-between-limits",
+            },
+            "limits": "per-cell-call-arrays",
+            "scale": "static-unless-call-override",
+            "parameters": self.model_dump(mode="json"),
+        }
+        payload = json.dumps(
+            data, sort_keys=True, separators=(",", ":"), allow_nan=False
+        )
+        return ArtifactReference.from_bytes(
+            payload.encode(), kind="censored-normal-observation-v1"
+        )
+
+    def log_prob(  # noqa: PLR0913
+        self,
+        latent: Any,  # noqa: ANN401
+        observed: Any,  # noqa: ANN401
+        *,
+        mask: Any = None,  # noqa: ANN401
+        status: Any = None,  # noqa: ANN401
+        lower_limit: Any = None,  # noqa: ANN401
+        upper_limit: Any = None,  # noqa: ANN401
+        scale: Any = None,  # noqa: ANN401
+    ) -> Any:  # noqa: ANN401
+        """Score exact densities and censored log-probabilities per cell.
+
+        All arrays share the latent namespace and broadcast together; the mask
+        must be native boolean with the broadcast shape. ``status`` needs an
+        integer dtype and defaults to all exact. Absent limits are infinite;
+        infinite limits are allowed, so a left-censored cell with
+        ``lower_limit=inf`` contributes zero. Empty intervals and unknown codes
+        score ``-inf``, as do selected cells with a nonfinite mean or, with a
+        ``scale`` override, a nonpositive or nonfinite scale. NaN in an exact
+        value or a used limit gives NaN. Masked cells and unused entries
+        contribute zero value and zero gradient, even when NaN.
+
+        Tails use native ``log_ndtr``; interval masses use the reflected, stable
+        log-difference of ``BinnedNormalObservation``. ``scale`` may be a native
+        traceable array overriding the static field, as for ``IIDObservation``.
+        """
+        xp = array_namespace(latent, observed)
+        backend = _backend(xp)
+        if not xp.isdtype(latent.dtype, "real floating"):
+            msg = "Observation latent values must have real floating dtype"
+            raise TypeError(msg)
+        optional = {
+            "status": status,
+            "lower_limit": lower_limit,
+            "upper_limit": upper_limit,
+            "scale": scale,
+        }
+        _check_censoring_inputs(optional, xp)
+        if not xp.isdtype(observed.dtype, ("integral", "real floating")):
+            msg = "Normal observations must have integer or real floating dtype"
+            raise TypeError(msg)
+        names = [name for name, array in optional.items() if array is not None]
+        mean, value, *rest = xp.broadcast_arrays(
+            self.offset + self.slope * latent,
+            observed,
+            *(optional[name] for name in names),
+        )
+        given = dict(zip(names, rest, strict=True))
+        selected = xp.ones_like(mean, dtype=xp.bool) if mask is None else mask
+        if (
+            array_namespace(selected).__name__ != xp.__name__
+            or selected.dtype != xp.bool
+            or tuple(selected.shape) != tuple(mean.shape)
+        ):
+            msg = "Observation mask must be native boolean with the broadcast shape"
+            raise ValueError(msg)
+        code = given.get("status", xp.zeros_like(mean, dtype=xp.int32))
+        lower = given.get("lower_limit", xp.full_like(mean, -xp.inf))
+        upper = given.get("upper_limit", xp.full_like(mean, xp.inf))
+        spread, valid = _guard_scale(
+            given.get("scale", self.scale), selected, xp.isfinite(mean), xp
+        )
+        center = xp.where(selected & valid, mean, xp.zeros_like(mean))
+        exact = selected & (code == 0)
+        left, right, interval = code == -1, code == 1, code == 2
+        censored = selected & (left | right | interval)
+        # Censoring reports the interval (a, b) holding the underlying reading.
+        a = xp.where(right, upper, xp.where(interval, lower, -xp.inf))
+        b = xp.where(left, lower, xp.where(interval, upper, xp.inf))
+        a = xp.where(censored, a, -xp.inf)
+        b = xp.where(censored, b, xp.inf)
+        missing_limit = xp.isnan(a) | xp.isnan(b)
+        mass = _log_normal_mass(a, b, center, spread, backend)
+        safe_value = xp.where(exact & ~xp.isnan(value), value, center)
+        density = IIDObservation(family="normal", scale=self.scale).log_prob(
+            center,
+            safe_value,
+            scale=None if "scale" not in given else spread,
+        )
+        density = xp.where(exact, density, xp.where(censored, mass, -xp.inf))
+        density = xp.where(valid, density, -xp.inf)
+        invalid_data = (exact & xp.isnan(value)) | (censored & missing_limit)
+        density = xp.where(invalid_data, xp.full_like(density, xp.nan), density)
+        return xp.where(selected, density, 0.0)
+
+    def sample(
+        self,
+        latent: Any,  # noqa: ANN401
+        key: Any,  # noqa: ANN401
+        *,
+        sample_shape: tuple[int, ...] = (),
+    ) -> Any:  # noqa: ANN401
+        """Draw uncensored native Normal readings; apply ``censor`` for reports.
+
+        Replay, leading sample axes and local-generator semantics are those of
+        ``IIDObservation``.
+        """
+        return IIDObservation(
+            family="normal", scale=self.scale, offset=self.offset, slope=self.slope
+        ).sample(latent, key, sample_shape=sample_shape)
+
+    @staticmethod
+    def censor(
+        readings: Any,  # noqa: ANN401
+        *,
+        lower_limit: Any = None,  # noqa: ANN401
+        upper_limit: Any = None,  # noqa: ANN401
+    ) -> tuple[Any, Any]:
+        """Report continuous readings against per-cell limits with explicit status.
+
+        Readings below ``lower_limit`` become ``(lower_limit, -1)``, readings
+        above ``upper_limit`` become ``(upper_limit, 1)`` and all others stay
+        exact with status ``0``. Limits broadcast with the readings and require
+        ``lower_limit < upper_limit`` where both apply. Status is ``int32``.
+        Interval codes describe reporting rules and are supplied by the caller.
+        """
+        xp = array_namespace(readings)
+        arrays = [array for array in (lower_limit, upper_limit) if array is not None]
+        for array in arrays:
+            _require_native_floating(array, xp, "limit")
+        values, *_ = xp.broadcast_arrays(readings, *arrays)
+        status = xp.zeros_like(values, dtype=xp.int32)
+        if lower_limit is not None:
+            lower = xp.broadcast_to(lower_limit, values.shape)
+            below = values < lower
+            values = xp.where(below, lower, values)
+            status = xp.where(below, -xp.ones_like(status), status)
+        if upper_limit is not None:
+            upper = xp.broadcast_to(upper_limit, values.shape)
+            above = values > upper
+            values = xp.where(above, upper, values)
+            status = xp.where(above, xp.ones_like(status), status)
+        return values, status
 
 
 class AR1NormalObservation(_Record):
