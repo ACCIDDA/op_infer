@@ -2250,6 +2250,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#censorednormalobservation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CensoredNormalObservation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#ar1normalobservation" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2910,6 +2921,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#censorednormalobservation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CensoredNormalObservation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#ar1normalobservation" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2938,7 +2960,7 @@
 
 
 <h1 id="observe-record-fields">Observe record fields</h1>
-<p>Masks use true for observed cells. IID and binned laws return per-cell terms; AR1 factors require the final time-axis sum to obtain a joint marginal density and are not independent LOO units. See <a href="../../statistical-models/">statistical models</a>, <a href="../../ar1-observations/">AR1</a> and <a href="../../censoring-curvature/">curvature qualification</a>. Native observation tests compare the actual laws across NumPy, JAX and Torch.</p>
+<p>Masks use true for observed cells. IID, binned and per-cell censored laws return per-cell terms; AR1 factors require the final time-axis sum to obtain a joint marginal density and are not independent LOO units. See <a href="../../statistical-models/">statistical models</a>, <a href="../../ar1-observations/">AR1</a> and <a href="../../censoring-curvature/">curvature qualification</a>. Native observation tests compare the actual laws across NumPy, JAX and Torch.</p>
 <h2 id="iidobservation">IIDObservation</h2>
 <p><code>op_infer.observe.IIDObservation</code></p>
 <table>
@@ -3016,6 +3038,30 @@
 <tr>
 <td><code>slope</code></td>
 <td>Finite latent coefficient in the Normal measurement mean.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="censorednormalobservation">CensoredNormalObservation</h2>
+<p><code>op_infer.observe.CensoredNormalObservation</code></p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>offset</code></td>
+<td>Finite intercept of mean=offset+slope*latent.</td>
+</tr>
+<tr>
+<td><code>scale</code></td>
+<td>Positive static Normal measurement standard deviation; log_prob may override it with a native traced array.</td>
+</tr>
+<tr>
+<td><code>slope</code></td>
+<td>Finite latent coefficient in the Normal measurement mean. Status codes and per-cell limits are scoring-time data, not fields.</td>
 </tr>
 </tbody>
 </table>
