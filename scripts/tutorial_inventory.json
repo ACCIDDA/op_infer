@@ -270,6 +270,15 @@
       "executed_by": "tests/test_documented_blocks.py",
       "test": "test_complete_core_guide_blocks",
       "scope": "Self-contained block, or continuation in this page with the same namespace."
+    },
+    {
+      "page": "docs/statistical-models.md",
+      "block": 4,
+      "sha256": "af9b5dc16599df1b8f5a224c0ce3669058764b9346f4384038e3554690f27187",
+      "mode": "context",
+      "executed_by": "tests/test_simulation.py",
+      "test": "test_routed_censoring_equals_direct_scoring_per_cell",
+      "scope": "Contextual fragment requiring a StatisticalModel with a censored assay channel, its parameters, design, key and reported status and limits; the linked complete consumer tests the operation."
     }
   ]
 }

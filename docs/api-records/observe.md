@@ -38,7 +38,7 @@ Masks use true for observed cells. IID, binned and per-cell censored laws return
 | --- | --- |
 | `offset` | Finite intercept of mean=offset+slope*latent. |
 | `scale` | Positive static Normal measurement standard deviation; log_prob may override it with a native traced array. |
-| `slope` | Finite latent coefficient in the Normal measurement mean. Status codes and per-cell limits are scoring-time data, not fields. |
+| `slope` | Finite latent coefficient in the Normal measurement mean. Status codes and per-cell limits are scoring-time data, not fields; channels must route them as declared required cell data. |
 
 ## AR1NormalObservation
 

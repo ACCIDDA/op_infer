@@ -215,7 +215,7 @@
       "fields": {
         "scale": "Positive static Normal measurement standard deviation; log_prob may override it with a native traced array.",
         "offset": "Finite intercept of mean=offset+slope*latent.",
-        "slope": "Finite latent coefficient in the Normal measurement mean. Status codes and per-cell limits are scoring-time data, not fields."
+        "slope": "Finite latent coefficient in the Normal measurement mean. Status codes and per-cell limits are scoring-time data, not fields; channels must route them as declared required cell data."
       },
       "reference": "api-records/observe/index.html#censorednormalobservation"
     },
@@ -232,7 +232,7 @@
       "fields": {
         "name": "Unique nonempty measurement-channel name used to address its observation-noise stream.",
         "latent_output": "Name of a declared forward output consumed by this channel.",
-        "model": "ObservationModel implementing the declared sampling and scoring law; its reference enters pipeline identity."
+        "model": "ObservationModel implementing the declared sampling and scoring law; its reference and any per-cell data declaration enter pipeline identity."
       },
       "reference": "api-records/simulation/index.html#observationchannel"
     },
@@ -911,7 +911,7 @@
         "design": "ForwardDesign supplying identified execution inputs to the forward.",
         "streams": "Validated SimulationStreams for the replicate; its simulation key drives the forward, while observation keys use a stream formed from simulation/observation/ followed by the hex-encoded channel name with the same seed/index.",
         "Return value": "SimulationResult retaining borrowed parameters, latent outputs, per-channel random measurements, stream addresses and pipeline reference; not an immutable array snapshot.",
-        "Failures": "Invalid stream declarations or forward parameter/output/layout contracts raise validation errors. Callback/native exceptions propagate; no retry or filtering."
+        "Failures": "Invalid stream declarations or forward parameter/output/layout contracts raise validation errors. Channels whose law declares required per-cell data raise ValueError before the forward runs. Callback/native exceptions propagate; no retry or filtering."
       },
       "reference": "api-operations/index.html#simulationstatisticalmodelsimulate"
     },
@@ -930,6 +930,7 @@
     },
     "op_infer.simulation.StatisticalModel.log_prob": {
       "parameters": [
+        "cell_data",
         "design",
         "key",
         "masks",
@@ -941,9 +942,10 @@
         "design": "Identified forward execution inputs for the observation target.",
         "key": "Explicit RandomKey passed to the forward evaluation, not an instruction to draw observation noise.",
         "observed": "Mapping whose keys exactly match all declared observation channel names; values use each law\u2019s native broadcast layout.",
+        "cell_data": "Optional mapping from each channel whose law declares per-cell data to named native arrays; required names are mandatory, each array has the declared dtype kind and exactly the channel's selected-cell shape. Declarations, not array bytes, enter pipeline identity.",
         "masks": "Optional mapping with exactly the same channel keys, each true-is-observed mask following its observation law; absent delegates the law\u2019s unmasked scoring.",
         "Return value": "Dictionary of per-channel native per-cell log probability terms. Caller chooses unit/event reductions; AR1 factors require the time-axis sum for a joint marginal.",
-        "Failures": "Observed/mask key mismatch raises ValueError before evaluation. Native law/layout failures propagate; impossible observations may contribute negative infinity under that law."
+        "Failures": "Observed/mask/cell-data key mismatch, including a missing required channel, raises ValueError before evaluation. Missing or unexpected cell-data names and shapes differing from the channel's selected cells raise ValueError; non-native arrays or wrong dtype kinds raise TypeError. Native law/layout failures propagate; impossible observations may contribute negative infinity under that law."
       },
       "reference": "api-operations/index.html#simulationstatisticalmodellog_prob"
     },

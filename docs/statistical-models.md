@@ -202,11 +202,10 @@ static scale; per-cell limits and status are data supplied at scoring time.
 Correlated errors and non-Normal censoring remain outside this law. CUDA has not
 been separately qualified for it.
 
-This is a direct-scoring law: call its `log_prob` yourself, for example inside
-a NumPyro `factor` or a custom log density. `StatisticalModel` channels pass
-only observations and masks, so `ObservationChannel` refuses this law rather
-than silently scoring censored reports as exact readings; routing per-cell
-status and limits through channels is a separate API change.
+Score the law directly, for example inside a NumPyro `factor`, or as a
+`StatisticalModel` channel. Through a channel, status and both limits are
+required for every cell (see [per-cell channel data](#per-cell-channel-data)),
+so a censored report is never scored as exact by omission.
 
 Run the independent quantized-sensor frequency example with
 `uv run python examples/quantized_sensor.py`. This is the fixed-cutpoint Normal
@@ -238,12 +237,52 @@ stream. Each channel receives independent, name-addressed observation noise.
 addresses and the complete pipeline reference separate.
 
 `log_prob` evaluates those same observation objects and returns named per-cell
-terms, with explicit optional masks. The pipeline identity includes observation
+terms, with explicit optional masks and per-cell channel data. The pipeline identity includes observation
 laws, channel bindings, prior and complete forward provenance. It does not
 silently replace a saved bank's prior/target or upgrade old artifacts. Keep the
 pipeline reference in the caller's immutable artifact manifest and supply its
 expected identity independently on reuse. Borrowed arrays remain mutable native
 objects until an explicit snapshot boundary.
+
+### Per-cell channel data
+
+A law scored from per-cell arrays besides the observations and mask declares
+them: `required_cell_data` and `optional_cell_data` map `log_prob` keyword
+names to dtype kinds (`"integral"` or `"real floating"`). For
+`CensoredNormalObservation`, `status`, `lower_limit` and `upper_limit` are
+required and a traced `scale` is optional. `log_prob(cell_data=...)` takes one
+mapping per declaring channel:
+
+Contextual fragment: Contextual fragment requiring a StatisticalModel with a censored assay channel, its parameters, design, key and reported status and limits; the linked complete consumer tests the operation.
+
+```python
+assay_channel = ObservationChannel("assay", "signal", CensoredNormalObservation())
+terms = model.log_prob(
+    parameters,
+    design,
+    key,
+    {"sensor": sensor_values, "assay": reported},
+    cell_data={
+        "assay": {"status": status, "lower_limit": lower, "upper_limit": upper}
+    },
+)
+```
+
+Before scoring, every required name must be present (a missing subset, or all
+of them, is refused), unknown names and channels without declarations are
+refused, and each array must be native to the latent namespace, have the
+declared dtype kind and exactly the broadcast shape of the channel's latent
+output and observations. Arrays that would merely broadcast are refused, so
+limits recorded for another selection cannot silently align. Routed values
+equal direct `log_prob` calls per cell, including under JAX `jit` and
+gradients with a traced scale broadcast to the cell shape.
+
+The pipeline reference records each channel's declaration, not the data
+bytes; data provenance stays with the caller's artifact manifest. Channels
+without declarations keep their earlier identity bytes. `simulate` (and
+`sample_numpy`) refuse a model with a channel requiring cell data: reports
+such as censoring status are not generated from latent draws. Sample the law
+and apply `censor` with explicit limits instead.
 
 This composition works with callable or qualified compiled forwards. No second
 ODE, sampler or trade-study runner is introduced. Optional CPU qualification
