@@ -312,13 +312,28 @@ def test_censored_normal_masks_invalid_cells_and_validation() -> None:
     assert result[5] == 0.0  # left-censored below +inf carries no information
     assert result[6] == 0.0  # right-censored above -inf carries no information
     assert np.isnan(result[7])  # missing exact value
-    assert np.isneginf(
-        model.log_prob(np.array([np.inf]), np.array([0.0]), status=np.array([0]))
-    ).all()
+    assert np.isneginf(model.log_prob(np.array([np.inf]), np.array([0.0]))).all()
+    limits = {"lower_limit": np.zeros(2), "upper_limit": np.ones(2)}
     with pytest.raises(TypeError, match="status"):
-        model.log_prob(np.zeros(2), np.zeros(2), status=np.zeros(2))
+        model.log_prob(np.zeros(2), np.zeros(2), status=np.zeros(2), **limits)
     with pytest.raises(TypeError, match="lower_limit"):
-        model.log_prob(np.zeros(2), np.zeros(2), lower_limit=np.zeros(2, dtype=int))
+        model.log_prob(
+            np.zeros(2),
+            np.zeros(2),
+            status=np.zeros(2, dtype=int),
+            lower_limit=np.zeros(2, dtype=int),
+            upper_limit=np.ones(2),
+        )
+    for partial in (
+        {"status": np.array([0, -1])},
+        {"status": np.array([0, -1]), "lower_limit": np.zeros(2)},
+        {"status": np.array([0, 1]), "upper_limit": np.zeros(2)},
+        limits,
+    ):
+        with pytest.raises(ValueError, match="supplied together"):
+            model.log_prob(np.zeros(2), np.zeros(2), **partial)
+    with pytest.raises(ValueError, match="lower_limit < upper_limit"):
+        model.censor(np.zeros(2), lower_limit=np.zeros(2), upper_limit=np.zeros(2))
     with pytest.raises(TypeError, match="scale"):
         model.log_prob(np.zeros(2), np.zeros(2), scale=0.5)
     with pytest.raises(ValueError, match="mask"):
@@ -424,7 +439,11 @@ def test_censored_normal_grid_posterior_is_calibrated_with_mass_at_limits() -> N
         censored += int((status != 0).sum())
         for codes, out in [(status, pit), (np.zeros_like(status), naive)]:
             terms = model.log_prob(
-                grid[:, None], observed, status=codes, lower_limit=lower
+                grid[:, None],
+                observed,
+                status=codes,
+                lower_limit=lower,
+                upper_limit=np.full(4, np.inf),
             ).sum(-1) + stats.norm.logpdf(grid)
             weights = np.exp(terms - terms.max())
             cdf = np.cumsum(weights) / weights.sum()

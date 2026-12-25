@@ -609,6 +609,7 @@ def test_jax_censored_normal_jit_vmap_and_numpyro_sampled_scale() -> None:
         y = xp.asarray([0.3, -0.5, 1.2])
         status = xp.asarray([0, -1, 0], dtype=xp.int32)
         lower = xp.asarray([-1.0, -0.5, 0.0])
+        upper = xp.full(3, xp.inf)
 
         def program() -> None:
             mu = numpyro.sample("mu", numpyro.distributions.Normal(0.0, 1.0))
@@ -616,7 +617,12 @@ def test_jax_censored_normal_jit_vmap_and_numpyro_sampled_scale() -> None:
             numpyro.factor(
                 "censored",
                 model.log_prob(
-                    mu, y, status=status, lower_limit=lower, scale=sigma
+                    mu,
+                    y,
+                    status=status,
+                    lower_limit=lower,
+                    upper_limit=upper,
+                    scale=sigma,
                 ).sum(),
             )
             numpyro.factor("clipped", clipped.log_prob(mu, y, scale=sigma).sum())
@@ -647,7 +653,11 @@ def test_jax_censored_normal_jit_vmap_and_numpyro_sampled_scale() -> None:
             rtol=1e-6,
         )
         batch = jax.jit(
-            jax.vmap(lambda m: model.log_prob(m, y, status=status, lower_limit=lower))
+            jax.vmap(
+                lambda m: model.log_prob(
+                    m, y, status=status, lower_limit=lower, upper_limit=upper
+                )
+            )
         )(xp.asarray([[0.0], [1.0]]))
         np.testing.assert_allclose(
             batch[:, 1], stats.norm.logcdf(-0.5, [0.0, 1.0], 1.0), rtol=1e-12

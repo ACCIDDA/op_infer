@@ -265,7 +265,7 @@
     {
       "page": "docs/statistical-models.md",
       "block": 3,
-      "sha256": "55e7f612a8a01dd168d76d61c97b5e08e6c0024964036b1e19927dd97d88fa97",
+      "sha256": "6da94e66681dc4fc0f1ad3decc5fe3b4a002eebdbd957f551b3a894be9c559c6",
       "mode": "core",
       "executed_by": "tests/test_documented_blocks.py",
       "test": "test_complete_core_guide_blocks",

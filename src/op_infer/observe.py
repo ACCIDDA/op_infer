@@ -54,40 +54,54 @@ def _guard_scale(spread: Any, selected: Any, valid: Any, xp: Any) -> tuple[Any, 
     return xp.where(selected & positive, spread, xp.ones_like(spread)), valid & positive
 
 
-def _log_normal_mass(a: Any, b: Any, center: Any, spread: Any, backend: str) -> Any:  # noqa: ANN401
-    """Return log P(a < Y < b) for Y ~ Normal(center, spread), stably and natively.
+def _log_normal_interval(lower: Any, upper: Any, special: Any, xp: Any) -> Any:  # noqa: ANN401
+    """Return log(Phi(upper) - Phi(lower)) for finite standardized ends.
 
-    Infinite ends select the native tail; empty or NaN intervals are ``-inf``.
-    Finite intervals reflect right-side intervals and drop negligible lower
-    tails exactly as ``BinnedNormalObservation`` does, so no probability rounded
-    to one is subtracted and no inactive tail derivative reaches a saturated mass.
+    Shared by ``BinnedNormalObservation`` and ``CensoredNormalObservation``.
+    Right-side intervals are reflected before subtraction, so CDFs rounded to
+    one are never subtracted. Collapsed differences give ``-inf``. Very narrow
+    intervals lose relative accuracy through cancellation.
     """
-    xp = array_namespace(center)
-    special = importlib.import_module(
+    reflected = lower > 0
+    low = xp.where(reflected, -upper, lower)
+    high = xp.where(reflected, -lower, upper)
+    log_high = special.log_ndtr(high)
+    # For intervals crossing the mean, a lower tail below -40 standard
+    # deviations has less mass than float64 can represent. Do not evaluate
+    # its native backward kernel: its undefined derivative can otherwise
+    # contaminate an exactly saturated interval through zero times infinity.
+    negligible_lower_tail = (low < -40) & (high >= 0)
+    safe_low = xp.where(negligible_lower_tail, xp.zeros_like(low), low)
+    difference = special.log_ndtr(safe_low) - log_high
+    resolved = difference < 0
+    safe_difference = xp.where(resolved, difference, -xp.ones_like(difference))
+    density = xp.where(resolved, log_high + xp.log(-xp.expm1(safe_difference)), -xp.inf)
+    return xp.where(negligible_lower_tail, log_high, density)
+
+
+def _special(backend: str) -> Any:  # noqa: ANN401
+    return importlib.import_module(
         {
             "numpy": "scipy.special",
             "jax": "jax.scipy.special",
             "torch": "torch.special",
         }[backend]
     )
+
+
+def _log_normal_mass(a: Any, b: Any, center: Any, spread: Any, backend: str) -> Any:  # noqa: ANN401
+    """Return log P(a < Y < b) for Y ~ Normal(center, spread), stably and natively.
+
+    Infinite ends select the native tail; empty or NaN intervals are ``-inf``.
+    Finite intervals use ``_log_normal_interval``, so no probability rounded
+    to one is subtracted and no inactive tail derivative reaches a saturated mass.
+    """
+    xp = array_namespace(center)
+    special = _special(backend)
     finite_a, finite_b = xp.isfinite(a), xp.isfinite(b)
     za = (xp.where(finite_a, a, center) - center) / spread
     zb = (xp.where(finite_b, b, center) - center) / spread
-    reflected = za > 0
-    low = xp.where(reflected, -zb, za)
-    high = xp.where(reflected, -za, zb)
-    log_high = special.log_ndtr(high)
-    negligible = (low < -40) & (high >= 0)
-    difference = (
-        special.log_ndtr(xp.where(negligible, xp.zeros_like(low), low)) - log_high
-    )
-    resolved = difference < 0
-    between = xp.where(
-        resolved,
-        log_high + xp.log(-xp.expm1(xp.where(resolved, difference, -1.0))),
-        -xp.inf,
-    )
-    between = xp.where(negligible, log_high, between)
+    between = _log_normal_interval(za, zb, special, xp)
     mass = xp.where(
         finite_a,
         xp.where(finite_b, between, special.log_ndtr(-za)),
@@ -222,32 +236,9 @@ class BinnedNormalObservation(_Record):
         center = xp.where(interior, mean, xp.zeros_like(mean))
         lower = (lower - center) / self.scale
         upper = (upper - center) / self.scale
-        # Reflect right-tail intervals before subtraction; never subtract CDFs
-        # rounded to one. Inactive open tails retain finite dummy endpoints.
-        reflected = lower > 0
-        low = xp.where(reflected, -upper, lower)
-        high = xp.where(reflected, -lower, upper)
-        special = importlib.import_module(
-            {
-                "numpy": "scipy.special",
-                "jax": "jax.scipy.special",
-                "torch": "torch.special",
-            }[backend]
-        )
-        log_high = special.log_ndtr(high)
-        # For intervals crossing the mean, a lower tail below -40 standard
-        # deviations has less mass than float64 can represent. Do not evaluate
-        # its native backward kernel: its undefined derivative can otherwise
-        # contaminate an exactly saturated interval through zero times infinity.
-        negligible_lower_tail = (low < -40) & (high >= 0)
-        safe_low = xp.where(negligible_lower_tail, xp.zeros_like(low), low)
-        difference = special.log_ndtr(safe_low) - log_high
-        resolved = difference < 0
-        safe_difference = xp.where(resolved, difference, -xp.ones_like(mean))
-        density = xp.where(
-            resolved, log_high + xp.log(-xp.expm1(safe_difference)), -xp.inf
-        )
-        density = xp.where(negligible_lower_tail, log_high, density)
+        # Inactive open tails retain finite dummy endpoints.
+        special = _special(backend)
+        density = _log_normal_interval(lower, upper, special, xp)
         left_mean = xp.where(code == 0, mean, xp.full_like(mean, self.cutpoints[0]))
         right_mean = xp.where(
             code == len(self.cutpoints),
@@ -680,6 +671,15 @@ class IIDObservation(_Record):
 
 
 def _check_censoring_inputs(optional: dict[str, Any], xp: Any) -> None:  # noqa: ANN401
+    supplied = [
+        optional[name] is not None for name in ("status", "lower_limit", "upper_limit")
+    ]
+    if any(supplied) and not all(supplied):
+        msg = (
+            "Censoring status, lower_limit and upper_limit must be supplied "
+            "together; use infinite or NaN limits in cells that do not use them"
+        )
+        raise ValueError(msg)
     for name, array in optional.items():
         if array is None:
             continue
@@ -692,6 +692,20 @@ def _check_censoring_inputs(optional: dict[str, Any], xp: Any) -> None:  # noqa:
         ):
             msg = "Censoring status must be a native integer array"
             raise TypeError(msg)
+
+
+def _check_limit_order(lower: Any, upper: Any, xp: Any) -> None:  # noqa: ANN401
+    reversed_limits = xp.any(lower >= upper)
+    if _backend(xp) == "jax":
+        import jax  # noqa: PLC0415
+
+        try:
+            reversed_limits = bool(reversed_limits)
+        except jax.errors.ConcretizationTypeError:
+            return
+    if bool(reversed_limits):
+        msg = "Censoring limits require lower_limit < upper_limit in every cell"
+        raise ValueError(msg)
 
 
 class CensoredNormalObservation(_Record):
@@ -710,6 +724,10 @@ class CensoredNormalObservation(_Record):
     ``IIDObservation`` clipping is the special case of one fixed limit per
     side with censoring identified by equality; ``BinnedNormalObservation``
     scores a fixed shared partition. This law takes per-cell limits instead.
+
+    It is a direct-scoring law (for example in a NumPyro ``factor``):
+    ``ObservationChannel`` refuses it because ``StatisticalModel`` forwards only
+    observations and masks, which would silently score reports as exact.
 
     Examples:
         >>> import numpy as np
@@ -768,16 +786,21 @@ class CensoredNormalObservation(_Record):
 
         All arrays share the latent namespace and broadcast together; the mask
         must be native boolean with the broadcast shape. ``status`` needs an
-        integer dtype and defaults to all exact. Absent limits are infinite;
-        infinite limits are allowed, so a left-censored cell with
-        ``lower_limit=inf`` contributes zero. Empty intervals and unknown codes
+        integer dtype; ``status``, ``lower_limit`` and ``upper_limit`` are
+        supplied together or not at all (all exact), so a censored code can
+        never meet a silently absent limit. Infinite limits are allowed: a
+        left-censored cell with ``lower_limit=inf`` contributes zero and one
+        with ``lower_limit=-inf`` scores ``-inf``. Empty intervals and unknown codes
         score ``-inf``, as do selected cells with a nonfinite mean or, with a
         ``scale`` override, a nonpositive or nonfinite scale. NaN in an exact
         value or a used limit gives NaN. Masked cells and unused entries
         contribute zero value and zero gradient, even when NaN.
 
         Tails use native ``log_ndtr``; interval masses use the reflected, stable
-        log-difference of ``BinnedNormalObservation``. ``scale`` may be a native
+        log-difference shared with ``BinnedNormalObservation``. Very narrow
+        intervals lose relative accuracy through cancellation (about 1e-8 for a
+        width of 1e-9 standard deviations in float64); collapsed ones score
+        ``-inf``. ``scale`` may be a native
         traceable array overriding the static field, as for ``IIDObservation``.
         """
         xp = array_namespace(latent, observed)
@@ -811,8 +834,8 @@ class CensoredNormalObservation(_Record):
             msg = "Observation mask must be native boolean with the broadcast shape"
             raise ValueError(msg)
         code = given.get("status", xp.zeros_like(mean, dtype=xp.int32))
-        lower = given.get("lower_limit", xp.full_like(mean, -xp.inf))
-        upper = given.get("upper_limit", xp.full_like(mean, xp.inf))
+        lower = given.get("lower_limit", xp.zeros_like(mean))
+        upper = given.get("upper_limit", xp.zeros_like(mean))
         spread, valid = _guard_scale(
             given.get("scale", self.scale), selected, xp.isfinite(mean), xp
         )
@@ -866,8 +889,9 @@ class CensoredNormalObservation(_Record):
 
         Readings below ``lower_limit`` become ``(lower_limit, -1)``, readings
         above ``upper_limit`` become ``(upper_limit, 1)`` and all others stay
-        exact with status ``0``. Limits broadcast with the readings and require
-        ``lower_limit < upper_limit`` where both apply. Status is ``int32``.
+        exact with status ``0``. Limits broadcast with the readings; where both
+        apply, ``lower_limit < upper_limit`` is required and checked whenever
+        the limits are concrete (not under a JAX trace). Status is ``int32``.
         Interval codes describe reporting rules and are supplied by the caller.
         """
         xp = array_namespace(readings)
@@ -883,6 +907,8 @@ class CensoredNormalObservation(_Record):
             status = xp.where(below, -xp.ones_like(status), status)
         if upper_limit is not None:
             upper = xp.broadcast_to(upper_limit, values.shape)
+            if lower_limit is not None:
+                _check_limit_order(lower, upper, xp)
             above = values > upper
             values = xp.where(above, upper, values)
             status = xp.where(above, xp.ones_like(status), status)

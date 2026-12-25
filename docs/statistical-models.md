@@ -153,9 +153,10 @@ left-censored below `lower_limit`, `1` right-censored above `upper_limit` and `2
 interval-censored between both limits. Censoring follows `status` only. A
 quantified value equal to its limit stays an exact density, and `observed` is
 ignored in censored cells. Status, limits, an optional traced `scale` and the
-mask are native arrays broadcast with the observations. Absent limits are
-infinite and infinite limits are allowed; empty intervals and unknown codes are
-impossible, NaN in an exact value or used limit gives NaN, and masked or unused
+mask are native arrays broadcast with the observations. Status and both limit
+arrays are passed together, so a censored code never meets a silently absent
+limit; use infinite (or NaN) limits in cells that do not need them. Infinite
+limits are allowed; empty intervals and unknown codes are impossible, NaN in an exact value or used limit gives NaN, and masked or unused
 NaNs contribute zero value and zero gradient.
 
 ```python
@@ -165,7 +166,13 @@ assay = CensoredNormalObservation(scale=0.3)
 limits = np.array([0.5, 0.7])
 readings = assay.sample(latent, RandomKey(seed=2026, stream="assay"))
 reported, status = assay.censor(readings, lower_limit=limits)
-log_terms = assay.log_prob(latent, reported, status=status, lower_limit=limits)
+log_terms = assay.log_prob(
+    latent,
+    reported,
+    status=status,
+    lower_limit=limits,
+    upper_limit=np.full(2, np.inf),
+)
 assert np.isfinite(log_terms).all()
 ```
 
@@ -173,8 +180,12 @@ assert np.isfinite(log_terms).all()
 `censor` reports them against per-cell limits, returning the clipped values and
 `int32` status codes `-1`, `0` or `1`. Interval codes describe reporting rules
 (for example detected but below quantification) and are supplied by the caller.
-Tails use native `log_ndtr`; finite intervals use the reflected, stable log
-difference of `BinnedNormalObservation`. Tests compare NumPy, JAX and Torch with
+`censor` refuses limits with `lower_limit >= upper_limit` in any cell whenever
+the limits are concrete. Tails use native `log_ndtr`; finite intervals use the
+reflected, stable log difference shared with `BinnedNormalObservation`. Very
+narrow intervals lose relative accuracy through cancellation (about `1e-8` for
+a width of `1e-9` standard deviations in float64), and intervals that collapse
+in the working precision score `-inf`. Tests compare NumPy, JAX and Torch with
 SciPy `logpdf`, `logcdf` and `logsf` on a grid including far tails and an exact
 value at its limit, latent and scale gradients with finite differences, JAX
 JIT/vmap and a NumPyro factor with a sampled scale, and an exact grid posterior
@@ -189,6 +200,12 @@ with censored reports. The content reference (kind
 static scale; per-cell limits and status are data supplied at scoring time.
 Correlated errors and non-Normal censoring remain outside this law. CUDA has not
 been separately qualified for it.
+
+This is a direct-scoring law: call its `log_prob` yourself, for example inside
+a NumPyro `factor` or a custom log density. `StatisticalModel` channels pass
+only observations and masks, so `ObservationChannel` refuses this law rather
+than silently scoring censored reports as exact readings; routing per-cell
+status and limits through channels is a separate API change.
 
 Run the independent quantized-sensor frequency example with
 `uv run python examples/quantized_sensor.py`. This is the fixed-cutpoint Normal
