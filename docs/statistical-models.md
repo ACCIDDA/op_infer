@@ -156,8 +156,9 @@ ignored in censored cells. Status, limits, an optional traced `scale` and the
 mask are native arrays broadcast with the observations. Status and both limit
 arrays are passed together, so a censored code never meets a silently absent
 limit; use infinite (or NaN) limits in cells that do not need them. Infinite
-limits are allowed; empty intervals and unknown codes are impossible, NaN in an exact value or used limit gives NaN, and masked or unused
-NaNs contribute zero value and zero gradient.
+limits are allowed; empty intervals and unknown codes are impossible, NaN in
+an exact value or used limit gives NaN, and masked or unused NaNs contribute
+zero value and zero gradient.
 
 ```python
 from op_infer.observe import CensoredNormalObservation
