@@ -4966,6 +4966,28 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#op_infer.adapters.numpyro.InitialValue" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        InitialValue
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#op_infer.adapters.numpyro.MedianInitialization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MedianInitialization
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#op_infer.adapters.numpyro.NutsResult" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5048,6 +5070,28 @@
     <span class="md-ellipsis">
       
         SiteLayout
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#op_infer.adapters.numpyro.UniformInitialization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        UniformInitialization
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#op_infer.adapters.numpyro.ValueInitialization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ValueInitialization
       
     </span>
   </a>
@@ -9923,6 +9967,28 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#op_infer.adapters.numpyro.InitialValue" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        InitialValue
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#op_infer.adapters.numpyro.MedianInitialization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MedianInitialization
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#op_infer.adapters.numpyro.NutsResult" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -10005,6 +10071,28 @@
     <span class="md-ellipsis">
       
         SiteLayout
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#op_infer.adapters.numpyro.UniformInitialization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        UniformInitialization
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#op_infer.adapters.numpyro.ValueInitialization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ValueInitialization
       
     </span>
   </a>
@@ -36997,6 +37085,228 @@ implemented here. SVI and predictive/report adapters remain planned.</p>
 
 
 
+<h3 id="op_infer.adapters.numpyro.InitialValue" class="doc doc-heading">
+            <code>InitialValue</code>
+
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="op_infer.adapters.numpyro._Record">_Record</span></code></p>
+
+
+
+        <p>Declare one latent site's constrained starting value.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.adapters.numpyro.InitialValue.name">name</span></code></td>
+            <td>
+                  <code><span title="op_infer.adapters.numpyro._Name">_Name</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Declared native latent sample site.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.adapters.numpyro.InitialValue.value">value</span></code></td>
+            <td>
+                  <code><span title="op_infer.adapters.numpyro._Finite">_Finite</span> | <span title="tuple">tuple</span>[<span title="op_infer.adapters.numpyro._Finite">_Finite</span>, ...]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>A scalar for a site without event dimensions; otherwise a flat
+row-major tuple whose length is the product of its coordinate sizes.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/op_infer/adapters/numpyro.py</code></summary>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">117</span>
+<span class="normal">118</span>
+<span class="normal">119</span>
+<span class="normal">120</span>
+<span class="normal">121</span>
+<span class="normal">122</span>
+<span class="normal">123</span>
+<span class="normal">124</span>
+<span class="normal">125</span>
+<span class="normal">126</span>
+<span class="normal">127</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">InitialValue</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Declare one latent site's constrained starting value.</span>
+
+<span class="sd">    Attributes:</span>
+<span class="sd">        name: Declared native latent sample site.</span>
+<span class="sd">        value: A scalar for a site without event dimensions; otherwise a flat</span>
+<span class="sd">            row-major tuple whose length is the product of its coordinate sizes.</span>
+<span class="sd">    """</span>
+
+    <span class="n">name</span><span class="p">:</span> <span class="n">_Name</span>
+    <span class="n">value</span><span class="p">:</span> <span class="n">_Finite</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">_Finite</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
+</code></pre></div></td></tr></table></div>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="op_infer.adapters.numpyro.MedianInitialization" class="doc doc-heading">
+            <code>MedianInitialization</code>
+
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="op_infer.adapters.numpyro._Record">_Record</span></code></p>
+
+
+
+        <p>Start each chain at the prior median estimated from prior draws.</p>
+<p>Wraps NumPyro <code>init_to_median</code>; the draws use each chain's fitting key.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.adapters.numpyro.MedianInitialization.kind">kind</span></code></td>
+            <td>
+                  <code><span title="typing.Literal">Literal</span>[&#39;median&#39;]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Discriminator recorded in the settings payload.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.adapters.numpyro.MedianInitialization.num_samples">num_samples</span></code></td>
+            <td>
+                  <code><span title="typing.Annotated">Annotated</span>[<span title="int">int</span>, <span title="pydantic.Field">Field</span>(ge=1)]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Prior draws per site used for the median estimate.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/op_infer/adapters/numpyro.py</code></summary>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">103</span>
+<span class="normal">104</span>
+<span class="normal">105</span>
+<span class="normal">106</span>
+<span class="normal">107</span>
+<span class="normal">108</span>
+<span class="normal">109</span>
+<span class="normal">110</span>
+<span class="normal">111</span>
+<span class="normal">112</span>
+<span class="normal">113</span>
+<span class="normal">114</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">MedianInitialization</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Start each chain at the prior median estimated from prior draws.</span>
+
+<span class="sd">    Wraps NumPyro ``init_to_median``; the draws use each chain's fitting key.</span>
+
+<span class="sd">    Attributes:</span>
+<span class="sd">        kind: Discriminator recorded in the settings payload.</span>
+<span class="sd">        num_samples: Prior draws per site used for the median estimate.</span>
+<span class="sd">    """</span>
+
+    <span class="n">kind</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"median"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"median"</span>
+    <span class="n">num_samples</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">Field</span><span class="p">(</span><span class="n">ge</span><span class="o">=</span><span class="mi">1</span><span class="p">)]</span> <span class="o">=</span> <span class="mi">15</span>
+</code></pre></div></td></tr></table></div>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
 <h3 id="op_infer.adapters.numpyro.NutsResult" class="doc doc-heading">
             <code>NutsResult</code>
 
@@ -37118,30 +37428,30 @@ implemented here. SVI and predictive/report adapters remain planned.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/op_infer/adapters/numpyro.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">255</span>
-<span class="normal">256</span>
-<span class="normal">257</span>
-<span class="normal">258</span>
-<span class="normal">259</span>
-<span class="normal">260</span>
-<span class="normal">261</span>
-<span class="normal">262</span>
-<span class="normal">263</span>
-<span class="normal">264</span>
-<span class="normal">265</span>
-<span class="normal">266</span>
-<span class="normal">267</span>
-<span class="normal">268</span>
-<span class="normal">269</span>
-<span class="normal">270</span>
-<span class="normal">271</span>
-<span class="normal">272</span>
-<span class="normal">273</span>
-<span class="normal">274</span>
-<span class="normal">275</span>
-<span class="normal">276</span>
-<span class="normal">277</span>
-<span class="normal">278</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">slots</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">eq</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">390</span>
+<span class="normal">391</span>
+<span class="normal">392</span>
+<span class="normal">393</span>
+<span class="normal">394</span>
+<span class="normal">395</span>
+<span class="normal">396</span>
+<span class="normal">397</span>
+<span class="normal">398</span>
+<span class="normal">399</span>
+<span class="normal">400</span>
+<span class="normal">401</span>
+<span class="normal">402</span>
+<span class="normal">403</span>
+<span class="normal">404</span>
+<span class="normal">405</span>
+<span class="normal">406</span>
+<span class="normal">407</span>
+<span class="normal">408</span>
+<span class="normal">409</span>
+<span class="normal">410</span>
+<span class="normal">411</span>
+<span class="normal">412</span>
+<span class="normal">413</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">slots</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">eq</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">NutsResult</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Preserve the common posterior and native fit.</span>
 
@@ -37229,7 +37539,8 @@ implemented here. SVI and predictive/report adapters remain planned.</p>
 
 
         <p>Declare a CPU run and its estimator-settings identity.</p>
-<p>Native defaults are tied to recorded versions.</p>
+<p>Native defaults are tied to recorded versions. Chain execution,
+initialization and compiled model arguments are part of the identity.</p>
 
 
 <p><span class="doc-section-title">Attributes:</span></p>
@@ -37315,7 +37626,7 @@ implemented here. SVI and predictive/report adapters remain planned.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Sequential CPU chains; a single chain has unavailable R-hat.</p>
+                <p>CPU chains; a single chain has unavailable R-hat.</p>
               </div>
             </td>
           </tr>
@@ -37374,6 +37685,42 @@ implemented here. SVI and predictive/report adapters remain planned.</p>
               </div>
             </td>
           </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.adapters.numpyro.NutsSettings.chain_method">chain_method</span></code></td>
+            <td>
+                  <code><span title="typing.Literal">Literal</span>[&#39;sequential&#39;, &#39;parallel&#39;, &#39;vectorized&#39;]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Native chain execution. <code>"parallel"</code> requires at least
+<code>num_chains</code> local devices configured by the caller before JAX starts.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.adapters.numpyro.NutsSettings.initialization">initialization</span></code></td>
+            <td>
+                  <code><span title="op_infer.adapters.numpyro._Initialization">_Initialization</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Native initialization strategy; uniform radius 2 by default.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.adapters.numpyro.NutsSettings.jit_model_args">jit_model_args</span></code></td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Trace model inputs as arguments rather than constants, so
+same-shape data can reuse a compiled program. Not effective natively for
+parallel chains, so that combination is refused.</p>
+              </div>
+            </td>
+          </tr>
       </tbody>
     </table>
 
@@ -37396,111 +37743,148 @@ implemented here. SVI and predictive/report adapters remain planned.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/op_infer/adapters/numpyro.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 81</span>
-<span class="normal"> 82</span>
-<span class="normal"> 83</span>
-<span class="normal"> 84</span>
-<span class="normal"> 85</span>
-<span class="normal"> 86</span>
-<span class="normal"> 87</span>
-<span class="normal"> 88</span>
-<span class="normal"> 89</span>
-<span class="normal"> 90</span>
-<span class="normal"> 91</span>
-<span class="normal"> 92</span>
-<span class="normal"> 93</span>
-<span class="normal"> 94</span>
-<span class="normal"> 95</span>
-<span class="normal"> 96</span>
-<span class="normal"> 97</span>
-<span class="normal"> 98</span>
-<span class="normal"> 99</span>
-<span class="normal">100</span>
-<span class="normal">101</span>
-<span class="normal">102</span>
-<span class="normal">103</span>
-<span class="normal">104</span>
-<span class="normal">105</span>
-<span class="normal">106</span>
-<span class="normal">107</span>
-<span class="normal">108</span>
-<span class="normal">109</span>
-<span class="normal">110</span>
-<span class="normal">111</span>
-<span class="normal">112</span>
-<span class="normal">113</span>
-<span class="normal">114</span>
-<span class="normal">115</span>
-<span class="normal">116</span>
-<span class="normal">117</span>
-<span class="normal">118</span>
-<span class="normal">119</span>
-<span class="normal">120</span>
-<span class="normal">121</span>
-<span class="normal">122</span>
-<span class="normal">123</span>
-<span class="normal">124</span>
-<span class="normal">125</span>
-<span class="normal">126</span>
-<span class="normal">127</span>
-<span class="normal">128</span>
-<span class="normal">129</span>
-<span class="normal">130</span>
-<span class="normal">131</span>
-<span class="normal">132</span>
-<span class="normal">133</span>
-<span class="normal">134</span>
-<span class="normal">135</span>
-<span class="normal">136</span>
-<span class="normal">137</span>
-<span class="normal">138</span>
-<span class="normal">139</span>
-<span class="normal">140</span>
-<span class="normal">141</span>
-<span class="normal">142</span>
-<span class="normal">143</span>
-<span class="normal">144</span>
-<span class="normal">145</span>
-<span class="normal">146</span>
-<span class="normal">147</span>
-<span class="normal">148</span>
-<span class="normal">149</span>
-<span class="normal">150</span>
-<span class="normal">151</span>
-<span class="normal">152</span>
-<span class="normal">153</span>
-<span class="normal">154</span>
-<span class="normal">155</span>
-<span class="normal">156</span>
-<span class="normal">157</span>
-<span class="normal">158</span>
-<span class="normal">159</span>
-<span class="normal">160</span>
-<span class="normal">161</span>
-<span class="normal">162</span>
-<span class="normal">163</span>
-<span class="normal">164</span>
-<span class="normal">165</span>
-<span class="normal">166</span>
-<span class="normal">167</span>
-<span class="normal">168</span>
-<span class="normal">169</span>
-<span class="normal">170</span>
-<span class="normal">171</span>
-<span class="normal">172</span>
-<span class="normal">173</span>
-<span class="normal">174</span>
-<span class="normal">175</span>
-<span class="normal">176</span>
-<span class="normal">177</span>
-<span class="normal">178</span>
-<span class="normal">179</span>
-<span class="normal">180</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">180</span>
 <span class="normal">181</span>
-<span class="normal">182</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">NutsSettings</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
+<span class="normal">182</span>
+<span class="normal">183</span>
+<span class="normal">184</span>
+<span class="normal">185</span>
+<span class="normal">186</span>
+<span class="normal">187</span>
+<span class="normal">188</span>
+<span class="normal">189</span>
+<span class="normal">190</span>
+<span class="normal">191</span>
+<span class="normal">192</span>
+<span class="normal">193</span>
+<span class="normal">194</span>
+<span class="normal">195</span>
+<span class="normal">196</span>
+<span class="normal">197</span>
+<span class="normal">198</span>
+<span class="normal">199</span>
+<span class="normal">200</span>
+<span class="normal">201</span>
+<span class="normal">202</span>
+<span class="normal">203</span>
+<span class="normal">204</span>
+<span class="normal">205</span>
+<span class="normal">206</span>
+<span class="normal">207</span>
+<span class="normal">208</span>
+<span class="normal">209</span>
+<span class="normal">210</span>
+<span class="normal">211</span>
+<span class="normal">212</span>
+<span class="normal">213</span>
+<span class="normal">214</span>
+<span class="normal">215</span>
+<span class="normal">216</span>
+<span class="normal">217</span>
+<span class="normal">218</span>
+<span class="normal">219</span>
+<span class="normal">220</span>
+<span class="normal">221</span>
+<span class="normal">222</span>
+<span class="normal">223</span>
+<span class="normal">224</span>
+<span class="normal">225</span>
+<span class="normal">226</span>
+<span class="normal">227</span>
+<span class="normal">228</span>
+<span class="normal">229</span>
+<span class="normal">230</span>
+<span class="normal">231</span>
+<span class="normal">232</span>
+<span class="normal">233</span>
+<span class="normal">234</span>
+<span class="normal">235</span>
+<span class="normal">236</span>
+<span class="normal">237</span>
+<span class="normal">238</span>
+<span class="normal">239</span>
+<span class="normal">240</span>
+<span class="normal">241</span>
+<span class="normal">242</span>
+<span class="normal">243</span>
+<span class="normal">244</span>
+<span class="normal">245</span>
+<span class="normal">246</span>
+<span class="normal">247</span>
+<span class="normal">248</span>
+<span class="normal">249</span>
+<span class="normal">250</span>
+<span class="normal">251</span>
+<span class="normal">252</span>
+<span class="normal">253</span>
+<span class="normal">254</span>
+<span class="normal">255</span>
+<span class="normal">256</span>
+<span class="normal">257</span>
+<span class="normal">258</span>
+<span class="normal">259</span>
+<span class="normal">260</span>
+<span class="normal">261</span>
+<span class="normal">262</span>
+<span class="normal">263</span>
+<span class="normal">264</span>
+<span class="normal">265</span>
+<span class="normal">266</span>
+<span class="normal">267</span>
+<span class="normal">268</span>
+<span class="normal">269</span>
+<span class="normal">270</span>
+<span class="normal">271</span>
+<span class="normal">272</span>
+<span class="normal">273</span>
+<span class="normal">274</span>
+<span class="normal">275</span>
+<span class="normal">276</span>
+<span class="normal">277</span>
+<span class="normal">278</span>
+<span class="normal">279</span>
+<span class="normal">280</span>
+<span class="normal">281</span>
+<span class="normal">282</span>
+<span class="normal">283</span>
+<span class="normal">284</span>
+<span class="normal">285</span>
+<span class="normal">286</span>
+<span class="normal">287</span>
+<span class="normal">288</span>
+<span class="normal">289</span>
+<span class="normal">290</span>
+<span class="normal">291</span>
+<span class="normal">292</span>
+<span class="normal">293</span>
+<span class="normal">294</span>
+<span class="normal">295</span>
+<span class="normal">296</span>
+<span class="normal">297</span>
+<span class="normal">298</span>
+<span class="normal">299</span>
+<span class="normal">300</span>
+<span class="normal">301</span>
+<span class="normal">302</span>
+<span class="normal">303</span>
+<span class="normal">304</span>
+<span class="normal">305</span>
+<span class="normal">306</span>
+<span class="normal">307</span>
+<span class="normal">308</span>
+<span class="normal">309</span>
+<span class="normal">310</span>
+<span class="normal">311</span>
+<span class="normal">312</span>
+<span class="normal">313</span>
+<span class="normal">314</span>
+<span class="normal">315</span>
+<span class="normal">316</span>
+<span class="normal">317</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">NutsSettings</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Declare a CPU run and its estimator-settings identity.</span>
 
-<span class="sd">    Native defaults are tied to recorded versions.</span>
+<span class="sd">    Native defaults are tied to recorded versions. Chain execution,</span>
+<span class="sd">    initialization and compiled model arguments are part of the identity.</span>
 
 <span class="sd">    Attributes:</span>
 <span class="sd">        schema_version: Adapter format; unknown versions are refused.</span>
@@ -37509,12 +37893,18 @@ implemented here. SVI and predictive/report adapters remain planned.</p>
 <span class="sd">        coordinates: Ordered event labels; chain/draw labels are generated separately.</span>
 <span class="sd">        num_warmup: Adaptation iterations per chain, excluded from returned samples.</span>
 <span class="sd">        num_samples: Retained transitions per chain, with thinning fixed at one.</span>
-<span class="sd">        num_chains: Sequential CPU chains; a single chain has unavailable R-hat.</span>
+<span class="sd">        num_chains: CPU chains; a single chain has unavailable R-hat.</span>
 <span class="sd">        target_accept_prob: Native target acceptance probability.</span>
 <span class="sd">        max_tree_depth: Native NUTS tree-depth limit.</span>
 <span class="sd">        dense_mass: Native full versus diagonal mass adaptation.</span>
 <span class="sd">        enable_x64: Required JAX precision setting, checked without changing globals.</span>
 <span class="sd">        collect_warmup: Retain separate warmup statistics and synchronized phase times.</span>
+<span class="sd">        chain_method: Native chain execution. ``"parallel"`` requires at least</span>
+<span class="sd">            ``num_chains`` local devices configured by the caller before JAX starts.</span>
+<span class="sd">        initialization: Native initialization strategy; uniform radius 2 by default.</span>
+<span class="sd">        jit_model_args: Trace model inputs as arguments rather than constants, so</span>
+<span class="sd">            same-shape data can reuse a compiled program. Not effective natively for</span>
+<span class="sd">            parallel chains, so that combination is refused.</span>
 
 <span class="sd">    Examples:</span>
 <span class="sd">        &gt;&gt;&gt; config = NutsSettings(</span>
@@ -37537,6 +37927,9 @@ implemented here. SVI and predictive/report adapters remain planned.</p>
     <span class="n">dense_mass</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
     <span class="n">enable_x64</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
     <span class="n">collect_warmup</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="n">chain_method</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"sequential"</span><span class="p">,</span> <span class="s2">"parallel"</span><span class="p">,</span> <span class="s2">"vectorized"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"sequential"</span>
+    <span class="n">initialization</span><span class="p">:</span> <span class="n">_Initialization</span> <span class="o">=</span> <span class="n">UniformInitialization</span><span class="p">()</span>
+    <span class="n">jit_model_args</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
 
     <span class="nd">@field_validator</span><span class="p">(</span><span class="s2">"schema_version"</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"before"</span><span class="p">)</span>
     <span class="nd">@classmethod</span>
@@ -37563,7 +37956,27 @@ implemented here. SVI and predictive/report adapters remain planned.</p>
         <span class="p">):</span>
             <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Event coordinates must be unique, fully used and distinct from sites"</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">jit_model_args</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">chain_method</span> <span class="o">==</span> <span class="s2">"parallel"</span><span class="p">:</span>
+            <span class="n">msg</span> <span class="o">=</span> <span class="s2">"NumPyro does not apply jit_model_args to parallel chains"</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">initialization</span><span class="p">,</span> <span class="n">ValueInitialization</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_check_initial_values</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">initialization</span><span class="p">)</span>
         <span class="k">return</span> <span class="bp">self</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_check_initial_values</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">initialization</span><span class="p">:</span> <span class="n">ValueInitialization</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">sizes</span> <span class="o">=</span> <span class="p">{</span><span class="n">item</span><span class="o">.</span><span class="n">name</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">labels</span><span class="p">)</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">coordinates</span><span class="p">}</span>
+        <span class="n">layouts</span> <span class="o">=</span> <span class="p">{</span><span class="n">site</span><span class="o">.</span><span class="n">name</span><span class="p">:</span> <span class="n">site</span><span class="o">.</span><span class="n">dims</span> <span class="k">for</span> <span class="n">site</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">sites</span><span class="p">}</span>
+        <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">initialization</span><span class="o">.</span><span class="n">values</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">item</span><span class="o">.</span><span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">layouts</span><span class="p">:</span>
+                <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Initial value site </span><span class="si">{</span><span class="n">item</span><span class="o">.</span><span class="n">name</span><span class="si">!r}</span><span class="s2"> is not a declared site"</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+            <span class="n">dims</span> <span class="o">=</span> <span class="n">layouts</span><span class="p">[</span><span class="n">item</span><span class="o">.</span><span class="n">name</span><span class="p">]</span>
+            <span class="n">size</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">prod</span><span class="p">([</span><span class="n">sizes</span><span class="p">[</span><span class="n">dim</span><span class="p">]</span> <span class="k">for</span> <span class="n">dim</span> <span class="ow">in</span> <span class="n">dims</span><span class="p">]))</span>
+            <span class="k">if</span> <span class="p">(</span><span class="ow">not</span> <span class="n">dims</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">value</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">))</span> <span class="ow">or</span> <span class="p">(</span>
+                <span class="n">dims</span> <span class="ow">and</span> <span class="p">(</span><span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">value</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">)</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">value</span><span class="p">)</span> <span class="o">!=</span> <span class="n">size</span><span class="p">)</span>
+            <span class="p">):</span>
+                <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Initial value for </span><span class="si">{</span><span class="n">item</span><span class="o">.</span><span class="n">name</span><span class="si">!r}</span><span class="s2"> must match its declared layout"</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">manifest_json</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Serialize the exact resolved settings payload for fit artifacts.</span>
@@ -37576,16 +37989,22 @@ implemented here. SVI and predictive/report adapters remain planned.</p>
         <span class="n">payload</span> <span class="o">=</span> <span class="p">{</span>
             <span class="s2">"settings"</span><span class="p">:</span> <span class="n">settings</span><span class="o">.</span><span class="n">model_dump</span><span class="p">(</span>
                 <span class="n">mode</span><span class="o">=</span><span class="s2">"json"</span><span class="p">,</span>
-                <span class="n">exclude</span><span class="o">=</span><span class="p">{</span><span class="s2">"collect_warmup"</span><span class="p">}</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">settings</span><span class="o">.</span><span class="n">collect_warmup</span> <span class="k">else</span> <span class="nb">set</span><span class="p">(),</span>
+                <span class="n">exclude</span><span class="o">=</span><span class="p">{</span>
+                    <span class="n">name</span>
+                    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">default</span> <span class="ow">in</span> <span class="n">_OPTIONAL_DEFAULTS</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+                    <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">settings</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span> <span class="o">==</span> <span class="n">default</span>
+                <span class="p">},</span>
             <span class="p">),</span>
             <span class="s2">"adapter"</span><span class="p">:</span> <span class="s2">"numpyro-nuts-cpu-v1"</span><span class="p">,</span>
-            <span class="s2">"chain_method"</span><span class="p">:</span> <span class="s2">"sequential"</span><span class="p">,</span>
+            <span class="s2">"chain_method"</span><span class="p">:</span> <span class="n">settings</span><span class="o">.</span><span class="n">chain_method</span><span class="p">,</span>
             <span class="s2">"thinning"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span>
             <span class="s2">"progress_bar"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
-            <span class="s2">"initialization"</span><span class="p">:</span> <span class="s2">"init_to_uniform(radius=2.0)"</span><span class="p">,</span>
+            <span class="s2">"initialization"</span><span class="p">:</span> <span class="n">_native_strategy</span><span class="p">(</span><span class="n">settings</span><span class="o">.</span><span class="n">initialization</span><span class="p">),</span>
             <span class="s2">"extra_fields"</span><span class="p">:</span> <span class="n">_EXTRA_FIELDS</span><span class="p">,</span>
             <span class="s2">"remaining_defaults"</span><span class="p">:</span> <span class="s2">"recorded numpyro version"</span><span class="p">,</span>
         <span class="p">}</span>
+        <span class="k">if</span> <span class="n">settings</span><span class="o">.</span><span class="n">jit_model_args</span><span class="p">:</span>
+            <span class="n">payload</span><span class="p">[</span><span class="s2">"jit_model_args"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">True</span>
         <span class="k">return</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span>
             <span class="n">payload</span><span class="p">,</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">separators</span><span class="o">=</span><span class="p">(</span><span class="s2">","</span><span class="p">,</span> <span class="s2">":"</span><span class="p">),</span> <span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span>
         <span class="p">)</span>
@@ -37687,30 +38106,36 @@ implemented here. SVI and predictive/report adapters remain planned.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/adapters/numpyro.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">149</span>
-<span class="normal">150</span>
-<span class="normal">151</span>
-<span class="normal">152</span>
-<span class="normal">153</span>
-<span class="normal">154</span>
-<span class="normal">155</span>
-<span class="normal">156</span>
-<span class="normal">157</span>
-<span class="normal">158</span>
-<span class="normal">159</span>
-<span class="normal">160</span>
-<span class="normal">161</span>
-<span class="normal">162</span>
-<span class="normal">163</span>
-<span class="normal">164</span>
-<span class="normal">165</span>
-<span class="normal">166</span>
-<span class="normal">167</span>
-<span class="normal">168</span>
-<span class="normal">169</span>
-<span class="normal">170</span>
-<span class="normal">171</span>
-<span class="normal">172</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">manifest_json</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">278</span>
+<span class="normal">279</span>
+<span class="normal">280</span>
+<span class="normal">281</span>
+<span class="normal">282</span>
+<span class="normal">283</span>
+<span class="normal">284</span>
+<span class="normal">285</span>
+<span class="normal">286</span>
+<span class="normal">287</span>
+<span class="normal">288</span>
+<span class="normal">289</span>
+<span class="normal">290</span>
+<span class="normal">291</span>
+<span class="normal">292</span>
+<span class="normal">293</span>
+<span class="normal">294</span>
+<span class="normal">295</span>
+<span class="normal">296</span>
+<span class="normal">297</span>
+<span class="normal">298</span>
+<span class="normal">299</span>
+<span class="normal">300</span>
+<span class="normal">301</span>
+<span class="normal">302</span>
+<span class="normal">303</span>
+<span class="normal">304</span>
+<span class="normal">305</span>
+<span class="normal">306</span>
+<span class="normal">307</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">manifest_json</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Serialize the exact resolved settings payload for fit artifacts.</span>
 
 <span class="sd">    Returns:</span>
@@ -37721,16 +38146,22 @@ implemented here. SVI and predictive/report adapters remain planned.</p>
     <span class="n">payload</span> <span class="o">=</span> <span class="p">{</span>
         <span class="s2">"settings"</span><span class="p">:</span> <span class="n">settings</span><span class="o">.</span><span class="n">model_dump</span><span class="p">(</span>
             <span class="n">mode</span><span class="o">=</span><span class="s2">"json"</span><span class="p">,</span>
-            <span class="n">exclude</span><span class="o">=</span><span class="p">{</span><span class="s2">"collect_warmup"</span><span class="p">}</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">settings</span><span class="o">.</span><span class="n">collect_warmup</span> <span class="k">else</span> <span class="nb">set</span><span class="p">(),</span>
+            <span class="n">exclude</span><span class="o">=</span><span class="p">{</span>
+                <span class="n">name</span>
+                <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">default</span> <span class="ow">in</span> <span class="n">_OPTIONAL_DEFAULTS</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+                <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">settings</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span> <span class="o">==</span> <span class="n">default</span>
+            <span class="p">},</span>
         <span class="p">),</span>
         <span class="s2">"adapter"</span><span class="p">:</span> <span class="s2">"numpyro-nuts-cpu-v1"</span><span class="p">,</span>
-        <span class="s2">"chain_method"</span><span class="p">:</span> <span class="s2">"sequential"</span><span class="p">,</span>
+        <span class="s2">"chain_method"</span><span class="p">:</span> <span class="n">settings</span><span class="o">.</span><span class="n">chain_method</span><span class="p">,</span>
         <span class="s2">"thinning"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span>
         <span class="s2">"progress_bar"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
-        <span class="s2">"initialization"</span><span class="p">:</span> <span class="s2">"init_to_uniform(radius=2.0)"</span><span class="p">,</span>
+        <span class="s2">"initialization"</span><span class="p">:</span> <span class="n">_native_strategy</span><span class="p">(</span><span class="n">settings</span><span class="o">.</span><span class="n">initialization</span><span class="p">),</span>
         <span class="s2">"extra_fields"</span><span class="p">:</span> <span class="n">_EXTRA_FIELDS</span><span class="p">,</span>
         <span class="s2">"remaining_defaults"</span><span class="p">:</span> <span class="s2">"recorded numpyro version"</span><span class="p">,</span>
     <span class="p">}</span>
+    <span class="k">if</span> <span class="n">settings</span><span class="o">.</span><span class="n">jit_model_args</span><span class="p">:</span>
+        <span class="n">payload</span><span class="p">[</span><span class="s2">"jit_model_args"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">True</span>
     <span class="k">return</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span>
         <span class="n">payload</span><span class="p">,</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">separators</span><span class="o">=</span><span class="p">(</span><span class="s2">","</span><span class="p">,</span> <span class="s2">":"</span><span class="p">),</span> <span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span>
     <span class="p">)</span>
@@ -37837,22 +38268,22 @@ This is not rank-normalized R-hat. Undefined values remain nonfinite.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/op_infer/adapters/numpyro.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">218</span>
-<span class="normal">219</span>
-<span class="normal">220</span>
-<span class="normal">221</span>
-<span class="normal">222</span>
-<span class="normal">223</span>
-<span class="normal">224</span>
-<span class="normal">225</span>
-<span class="normal">226</span>
-<span class="normal">227</span>
-<span class="normal">228</span>
-<span class="normal">229</span>
-<span class="normal">230</span>
-<span class="normal">231</span>
-<span class="normal">232</span>
-<span class="normal">233</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">slots</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">eq</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">353</span>
+<span class="normal">354</span>
+<span class="normal">355</span>
+<span class="normal">356</span>
+<span class="normal">357</span>
+<span class="normal">358</span>
+<span class="normal">359</span>
+<span class="normal">360</span>
+<span class="normal">361</span>
+<span class="normal">362</span>
+<span class="normal">363</span>
+<span class="normal">364</span>
+<span class="normal">365</span>
+<span class="normal">366</span>
+<span class="normal">367</span>
+<span class="normal">368</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">slots</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">eq</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">ParameterDiagnostics</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Retain NumPyro's raw host diagnostics without asserting sampler adequacy.</span>
 
@@ -37956,16 +38387,16 @@ This is not rank-normalized R-hat. Undefined values remain nonfinite.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/op_infer/adapters/numpyro.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">69</span>
-<span class="normal">70</span>
-<span class="normal">71</span>
-<span class="normal">72</span>
-<span class="normal">73</span>
-<span class="normal">74</span>
-<span class="normal">75</span>
-<span class="normal">76</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">76</span>
 <span class="normal">77</span>
-<span class="normal">78</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">SiteLayout</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
+<span class="normal">78</span>
+<span class="normal">79</span>
+<span class="normal">80</span>
+<span class="normal">81</span>
+<span class="normal">82</span>
+<span class="normal">83</span>
+<span class="normal">84</span>
+<span class="normal">85</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">SiteLayout</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Declare one complete native output layout.</span>
 
 <span class="sd">    Attributes:</span>
@@ -37975,6 +38406,255 @@ This is not rank-normalized R-hat. Undefined values remain nonfinite.</p>
 
     <span class="n">name</span><span class="p">:</span> <span class="n">_Name</span>
     <span class="n">dims</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">_Name</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">()</span>
+</code></pre></div></td></tr></table></div>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="op_infer.adapters.numpyro.UniformInitialization" class="doc doc-heading">
+            <code>UniformInitialization</code>
+
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="op_infer.adapters.numpyro._Record">_Record</span></code></p>
+
+
+
+        <p>Start each chain at an independent uniform draw in unconstrained space.</p>
+<p>Wraps NumPyro <code>init_to_uniform</code>; the default reproduces the fixed policy
+recorded before initialization became selectable.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.adapters.numpyro.UniformInitialization.kind">kind</span></code></td>
+            <td>
+                  <code><span title="typing.Literal">Literal</span>[&#39;uniform&#39;]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Discriminator recorded in the settings payload.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.adapters.numpyro.UniformInitialization.radius">radius</span></code></td>
+            <td>
+                  <code><span title="typing.Annotated">Annotated</span>[<span title="float">float</span>, <span title="pydantic.Field">Field</span>(gt=0, allow_inf_nan=False)]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Half-width of the unconstrained uniform interval around zero.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/op_infer/adapters/numpyro.py</code></summary>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 88</span>
+<span class="normal"> 89</span>
+<span class="normal"> 90</span>
+<span class="normal"> 91</span>
+<span class="normal"> 92</span>
+<span class="normal"> 93</span>
+<span class="normal"> 94</span>
+<span class="normal"> 95</span>
+<span class="normal"> 96</span>
+<span class="normal"> 97</span>
+<span class="normal"> 98</span>
+<span class="normal"> 99</span>
+<span class="normal">100</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">UniformInitialization</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Start each chain at an independent uniform draw in unconstrained space.</span>
+
+<span class="sd">    Wraps NumPyro ``init_to_uniform``; the default reproduces the fixed policy</span>
+<span class="sd">    recorded before initialization became selectable.</span>
+
+<span class="sd">    Attributes:</span>
+<span class="sd">        kind: Discriminator recorded in the settings payload.</span>
+<span class="sd">        radius: Half-width of the unconstrained uniform interval around zero.</span>
+<span class="sd">    """</span>
+
+    <span class="n">kind</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"uniform"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"uniform"</span>
+    <span class="n">radius</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="n">Field</span><span class="p">(</span><span class="n">gt</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">allow_inf_nan</span><span class="o">=</span><span class="kc">False</span><span class="p">)]</span> <span class="o">=</span> <span class="mf">2.0</span>
+</code></pre></div></td></tr></table></div>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="op_infer.adapters.numpyro.ValueInitialization" class="doc doc-heading">
+            <code>ValueInitialization</code>
+
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="op_infer.adapters.numpyro._Record">_Record</span></code></p>
+
+
+
+        <p>Start every chain at the same declared constrained values.</p>
+<p>Wraps NumPyro <code>init_to_value</code>. Values must cover every latent sample site
+exactly; no site falls back to a random strategy. Identical starts weaken
+between-chain diagnostics for multimodal targets.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.adapters.numpyro.ValueInitialization.kind">kind</span></code></td>
+            <td>
+                  <code><span title="typing.Literal">Literal</span>[&#39;value&#39;]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Discriminator recorded in the settings payload.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.adapters.numpyro.ValueInitialization.values">values</span></code></td>
+            <td>
+                  <code><span title="tuple">tuple</span>[<a class="autorefs autorefs-internal" title="InitialValue (op_infer.adapters.numpyro.InitialValue)" href="#op_infer.adapters.numpyro.InitialValue">InitialValue</a>, ...]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>One value per latent sample site, with unique names.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/op_infer/adapters/numpyro.py</code></summary>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">130</span>
+<span class="normal">131</span>
+<span class="normal">132</span>
+<span class="normal">133</span>
+<span class="normal">134</span>
+<span class="normal">135</span>
+<span class="normal">136</span>
+<span class="normal">137</span>
+<span class="normal">138</span>
+<span class="normal">139</span>
+<span class="normal">140</span>
+<span class="normal">141</span>
+<span class="normal">142</span>
+<span class="normal">143</span>
+<span class="normal">144</span>
+<span class="normal">145</span>
+<span class="normal">146</span>
+<span class="normal">147</span>
+<span class="normal">148</span>
+<span class="normal">149</span>
+<span class="normal">150</span>
+<span class="normal">151</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">ValueInitialization</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Start every chain at the same declared constrained values.</span>
+
+<span class="sd">    Wraps NumPyro ``init_to_value``. Values must cover every latent sample site</span>
+<span class="sd">    exactly; no site falls back to a random strategy. Identical starts weaken</span>
+<span class="sd">    between-chain diagnostics for multimodal targets.</span>
+
+<span class="sd">    Attributes:</span>
+<span class="sd">        kind: Discriminator recorded in the settings payload.</span>
+<span class="sd">        values: One value per latent sample site, with unique names.</span>
+<span class="sd">    """</span>
+
+    <span class="n">kind</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"value"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"value"</span>
+    <span class="n">values</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">InitialValue</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
+
+    <span class="nd">@model_validator</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"after"</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_unique_sites</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
+        <span class="n">names</span> <span class="o">=</span> <span class="p">[</span><span class="n">item</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">values</span><span class="p">]</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">names</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">names</span><span class="p">))</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">names</span><span class="p">):</span>
+            <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Declare nonempty unique initial value sites"</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span>
 </code></pre></div></td></tr></table></div>
               </details>
 
@@ -38094,23 +38774,23 @@ None in the callback invoked before sampling begins.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/op_infer/adapters/numpyro.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">236</span>
-<span class="normal">237</span>
-<span class="normal">238</span>
-<span class="normal">239</span>
-<span class="normal">240</span>
-<span class="normal">241</span>
-<span class="normal">242</span>
-<span class="normal">243</span>
-<span class="normal">244</span>
-<span class="normal">245</span>
-<span class="normal">246</span>
-<span class="normal">247</span>
-<span class="normal">248</span>
-<span class="normal">249</span>
-<span class="normal">250</span>
-<span class="normal">251</span>
-<span class="normal">252</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">slots</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">eq</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">371</span>
+<span class="normal">372</span>
+<span class="normal">373</span>
+<span class="normal">374</span>
+<span class="normal">375</span>
+<span class="normal">376</span>
+<span class="normal">377</span>
+<span class="normal">378</span>
+<span class="normal">379</span>
+<span class="normal">380</span>
+<span class="normal">381</span>
+<span class="normal">382</span>
+<span class="normal">383</span>
+<span class="normal">384</span>
+<span class="normal">385</span>
+<span class="normal">386</span>
+<span class="normal">387</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">slots</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">eq</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">WarmupRecord</span><span class="p">[</span><span class="n">ArrayT</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Separate adaptation diagnostics from retained posterior transitions.</span>
 
@@ -38353,7 +39033,9 @@ kill cannot recover device-resident partial retained transitions.</p>
             <td>
               <div class="doc-md-description">
                 <p>Settings/provenance/layout/precision/backend are incompatible,
-an augmented target is requested, or native fitting fails.</p>
+parallel chains exceed the configured local devices, declared initial
+values do not match the latent sites, an augmented target is
+requested, or native fitting fails.</p>
               </div>
             </td>
           </tr>
@@ -38373,133 +39055,133 @@ an augmented target is requested, or native fitting fails.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/adapters/numpyro.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">363</span>
-<span class="normal">364</span>
-<span class="normal">365</span>
-<span class="normal">366</span>
-<span class="normal">367</span>
-<span class="normal">368</span>
-<span class="normal">369</span>
-<span class="normal">370</span>
-<span class="normal">371</span>
-<span class="normal">372</span>
-<span class="normal">373</span>
-<span class="normal">374</span>
-<span class="normal">375</span>
-<span class="normal">376</span>
-<span class="normal">377</span>
-<span class="normal">378</span>
-<span class="normal">379</span>
-<span class="normal">380</span>
-<span class="normal">381</span>
-<span class="normal">382</span>
-<span class="normal">383</span>
-<span class="normal">384</span>
-<span class="normal">385</span>
-<span class="normal">386</span>
-<span class="normal">387</span>
-<span class="normal">388</span>
-<span class="normal">389</span>
-<span class="normal">390</span>
-<span class="normal">391</span>
-<span class="normal">392</span>
-<span class="normal">393</span>
-<span class="normal">394</span>
-<span class="normal">395</span>
-<span class="normal">396</span>
-<span class="normal">397</span>
-<span class="normal">398</span>
-<span class="normal">399</span>
-<span class="normal">400</span>
-<span class="normal">401</span>
-<span class="normal">402</span>
-<span class="normal">403</span>
-<span class="normal">404</span>
-<span class="normal">405</span>
-<span class="normal">406</span>
-<span class="normal">407</span>
-<span class="normal">408</span>
-<span class="normal">409</span>
-<span class="normal">410</span>
-<span class="normal">411</span>
-<span class="normal">412</span>
-<span class="normal">413</span>
-<span class="normal">414</span>
-<span class="normal">415</span>
-<span class="normal">416</span>
-<span class="normal">417</span>
-<span class="normal">418</span>
-<span class="normal">419</span>
-<span class="normal">420</span>
-<span class="normal">421</span>
-<span class="normal">422</span>
-<span class="normal">423</span>
-<span class="normal">424</span>
-<span class="normal">425</span>
-<span class="normal">426</span>
-<span class="normal">427</span>
-<span class="normal">428</span>
-<span class="normal">429</span>
-<span class="normal">430</span>
-<span class="normal">431</span>
-<span class="normal">432</span>
-<span class="normal">433</span>
-<span class="normal">434</span>
-<span class="normal">435</span>
-<span class="normal">436</span>
-<span class="normal">437</span>
-<span class="normal">438</span>
-<span class="normal">439</span>
-<span class="normal">440</span>
-<span class="normal">441</span>
-<span class="normal">442</span>
-<span class="normal">443</span>
-<span class="normal">444</span>
-<span class="normal">445</span>
-<span class="normal">446</span>
-<span class="normal">447</span>
-<span class="normal">448</span>
-<span class="normal">449</span>
-<span class="normal">450</span>
-<span class="normal">451</span>
-<span class="normal">452</span>
-<span class="normal">453</span>
-<span class="normal">454</span>
-<span class="normal">455</span>
-<span class="normal">456</span>
-<span class="normal">457</span>
-<span class="normal">458</span>
-<span class="normal">459</span>
-<span class="normal">460</span>
-<span class="normal">461</span>
-<span class="normal">462</span>
-<span class="normal">463</span>
-<span class="normal">464</span>
-<span class="normal">465</span>
-<span class="normal">466</span>
-<span class="normal">467</span>
-<span class="normal">468</span>
-<span class="normal">469</span>
-<span class="normal">470</span>
-<span class="normal">471</span>
-<span class="normal">472</span>
-<span class="normal">473</span>
-<span class="normal">474</span>
-<span class="normal">475</span>
-<span class="normal">476</span>
-<span class="normal">477</span>
-<span class="normal">478</span>
-<span class="normal">479</span>
-<span class="normal">480</span>
-<span class="normal">481</span>
-<span class="normal">482</span>
-<span class="normal">483</span>
-<span class="normal">484</span>
-<span class="normal">485</span>
-<span class="normal">486</span>
-<span class="normal">487</span>
-<span class="normal">488</span>
-<span class="normal">489</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">fit_nuts</span><span class="p">(</span>  <span class="c1"># noqa: PLR0913 -- explicit model, metadata, inputs and persistence hook</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">580</span>
+<span class="normal">581</span>
+<span class="normal">582</span>
+<span class="normal">583</span>
+<span class="normal">584</span>
+<span class="normal">585</span>
+<span class="normal">586</span>
+<span class="normal">587</span>
+<span class="normal">588</span>
+<span class="normal">589</span>
+<span class="normal">590</span>
+<span class="normal">591</span>
+<span class="normal">592</span>
+<span class="normal">593</span>
+<span class="normal">594</span>
+<span class="normal">595</span>
+<span class="normal">596</span>
+<span class="normal">597</span>
+<span class="normal">598</span>
+<span class="normal">599</span>
+<span class="normal">600</span>
+<span class="normal">601</span>
+<span class="normal">602</span>
+<span class="normal">603</span>
+<span class="normal">604</span>
+<span class="normal">605</span>
+<span class="normal">606</span>
+<span class="normal">607</span>
+<span class="normal">608</span>
+<span class="normal">609</span>
+<span class="normal">610</span>
+<span class="normal">611</span>
+<span class="normal">612</span>
+<span class="normal">613</span>
+<span class="normal">614</span>
+<span class="normal">615</span>
+<span class="normal">616</span>
+<span class="normal">617</span>
+<span class="normal">618</span>
+<span class="normal">619</span>
+<span class="normal">620</span>
+<span class="normal">621</span>
+<span class="normal">622</span>
+<span class="normal">623</span>
+<span class="normal">624</span>
+<span class="normal">625</span>
+<span class="normal">626</span>
+<span class="normal">627</span>
+<span class="normal">628</span>
+<span class="normal">629</span>
+<span class="normal">630</span>
+<span class="normal">631</span>
+<span class="normal">632</span>
+<span class="normal">633</span>
+<span class="normal">634</span>
+<span class="normal">635</span>
+<span class="normal">636</span>
+<span class="normal">637</span>
+<span class="normal">638</span>
+<span class="normal">639</span>
+<span class="normal">640</span>
+<span class="normal">641</span>
+<span class="normal">642</span>
+<span class="normal">643</span>
+<span class="normal">644</span>
+<span class="normal">645</span>
+<span class="normal">646</span>
+<span class="normal">647</span>
+<span class="normal">648</span>
+<span class="normal">649</span>
+<span class="normal">650</span>
+<span class="normal">651</span>
+<span class="normal">652</span>
+<span class="normal">653</span>
+<span class="normal">654</span>
+<span class="normal">655</span>
+<span class="normal">656</span>
+<span class="normal">657</span>
+<span class="normal">658</span>
+<span class="normal">659</span>
+<span class="normal">660</span>
+<span class="normal">661</span>
+<span class="normal">662</span>
+<span class="normal">663</span>
+<span class="normal">664</span>
+<span class="normal">665</span>
+<span class="normal">666</span>
+<span class="normal">667</span>
+<span class="normal">668</span>
+<span class="normal">669</span>
+<span class="normal">670</span>
+<span class="normal">671</span>
+<span class="normal">672</span>
+<span class="normal">673</span>
+<span class="normal">674</span>
+<span class="normal">675</span>
+<span class="normal">676</span>
+<span class="normal">677</span>
+<span class="normal">678</span>
+<span class="normal">679</span>
+<span class="normal">680</span>
+<span class="normal">681</span>
+<span class="normal">682</span>
+<span class="normal">683</span>
+<span class="normal">684</span>
+<span class="normal">685</span>
+<span class="normal">686</span>
+<span class="normal">687</span>
+<span class="normal">688</span>
+<span class="normal">689</span>
+<span class="normal">690</span>
+<span class="normal">691</span>
+<span class="normal">692</span>
+<span class="normal">693</span>
+<span class="normal">694</span>
+<span class="normal">695</span>
+<span class="normal">696</span>
+<span class="normal">697</span>
+<span class="normal">698</span>
+<span class="normal">699</span>
+<span class="normal">700</span>
+<span class="normal">701</span>
+<span class="normal">702</span>
+<span class="normal">703</span>
+<span class="normal">704</span>
+<span class="normal">705</span>
+<span class="normal">706</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">fit_nuts</span><span class="p">(</span>  <span class="c1"># noqa: PLR0913 -- explicit model, metadata, inputs and persistence hook</span>
     <span class="n">model</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="nb">object</span><span class="p">],</span>
     <span class="o">*</span><span class="p">,</span>
     <span class="n">settings</span><span class="p">:</span> <span class="n">NutsSettings</span><span class="p">,</span>
@@ -38533,7 +39215,9 @@ an augmented target is requested, or native fitting fails.</p>
 <span class="sd">        ImportError: The optional NumPyro/JAX dependencies are unavailable.</span>
 <span class="sd">        TypeError: The model or positional input collection is invalid.</span>
 <span class="sd">        ValueError: Settings/provenance/layout/precision/backend are incompatible,</span>
-<span class="sd">            an augmented target is requested, or native fitting fails.</span>
+<span class="sd">            parallel chains exceed the configured local devices, declared initial</span>
+<span class="sd">            values do not match the latent sites, an augmented target is</span>
+<span class="sd">            requested, or native fitting fails.</span>
 <span class="sd">        RuntimeError: Native initialization or execution fails.</span>
 <span class="sd">    """</span>
     <span class="n">settings</span> <span class="o">=</span> <span class="n">NutsSettings</span><span class="o">.</span><span class="n">model_validate</span><span class="p">(</span><span class="n">settings</span><span class="p">)</span>
@@ -38566,18 +39250,15 @@ an augmented target is requested, or native fitting fails.</p>
     <span class="k">except</span> <span class="ne">ImportError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
         <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Install op_infer[numpyro] to use the NumPyro NUTS adapter"</span>
         <span class="k">raise</span> <span class="ne">ImportError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
-    <span class="k">if</span> <span class="n">jax</span><span class="o">.</span><span class="n">default_backend</span><span class="p">()</span> <span class="o">!=</span> <span class="s2">"cpu"</span><span class="p">:</span>
-        <span class="n">msg</span> <span class="o">=</span> <span class="s2">"This NUTS adapter is qualified for the default CPU backend only"</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
-    <span class="k">if</span> <span class="nb">bool</span><span class="p">(</span><span class="n">jax</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">jax_enable_x64</span><span class="p">)</span> <span class="o">!=</span> <span class="n">settings</span><span class="o">.</span><span class="n">enable_x64</span><span class="p">:</span>
-        <span class="n">msg</span> <span class="o">=</span> <span class="s2">"JAX precision differs from the recorded enable_x64 setting"</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+    <span class="n">_check_runtime</span><span class="p">(</span><span class="n">jax</span><span class="p">,</span> <span class="n">settings</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">settings</span><span class="o">.</span><span class="n">initialization</span><span class="p">,</span> <span class="n">ValueInitialization</span><span class="p">):</span>
+        <span class="n">_check_latent_values</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">settings</span><span class="p">,</span> <span class="n">model_args</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">)</span>
     <span class="n">kernel</span> <span class="o">=</span> <span class="n">infer</span><span class="o">.</span><span class="n">NUTS</span><span class="p">(</span>
         <span class="n">model</span><span class="p">,</span>
         <span class="n">target_accept_prob</span><span class="o">=</span><span class="n">settings</span><span class="o">.</span><span class="n">target_accept_prob</span><span class="p">,</span>
         <span class="n">max_tree_depth</span><span class="o">=</span><span class="n">settings</span><span class="o">.</span><span class="n">max_tree_depth</span><span class="p">,</span>
         <span class="n">dense_mass</span><span class="o">=</span><span class="n">settings</span><span class="o">.</span><span class="n">dense_mass</span><span class="p">,</span>
-        <span class="n">init_strategy</span><span class="o">=</span><span class="n">infer</span><span class="o">.</span><span class="n">init_to_uniform</span><span class="p">(</span><span class="n">radius</span><span class="o">=</span><span class="mf">2.0</span><span class="p">),</span>
+        <span class="n">init_strategy</span><span class="o">=</span><span class="n">_init_strategy</span><span class="p">(</span><span class="n">infer</span><span class="p">,</span> <span class="n">settings</span><span class="p">),</span>
     <span class="p">)</span>
     <span class="n">native</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span>
         <span class="s2">"MCMC"</span><span class="p">,</span>
@@ -38586,9 +39267,10 @@ an augmented target is requested, or native fitting fails.</p>
             <span class="n">num_warmup</span><span class="o">=</span><span class="n">settings</span><span class="o">.</span><span class="n">num_warmup</span><span class="p">,</span>
             <span class="n">num_samples</span><span class="o">=</span><span class="n">settings</span><span class="o">.</span><span class="n">num_samples</span><span class="p">,</span>
             <span class="n">num_chains</span><span class="o">=</span><span class="n">settings</span><span class="o">.</span><span class="n">num_chains</span><span class="p">,</span>
-            <span class="n">chain_method</span><span class="o">=</span><span class="s2">"sequential"</span><span class="p">,</span>
+            <span class="n">chain_method</span><span class="o">=</span><span class="n">settings</span><span class="o">.</span><span class="n">chain_method</span><span class="p">,</span>
             <span class="n">thinning</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
             <span class="n">progress_bar</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+            <span class="n">jit_model_args</span><span class="o">=</span><span class="n">settings</span><span class="o">.</span><span class="n">jit_model_args</span><span class="p">,</span>
         <span class="p">),</span>
     <span class="p">)</span>
     <span class="n">warmup</span> <span class="o">=</span> <span class="n">_sample_native</span><span class="p">(</span><span class="n">native</span><span class="p">,</span> <span class="n">settings</span><span class="p">,</span> <span class="n">model_args</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">,</span> <span class="n">warmup_callback</span><span class="p">)</span>
@@ -38694,37 +39376,37 @@ an augmented target is requested, or native fitting fails.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/adapters/numpyro.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">185</span>
-<span class="normal">186</span>
-<span class="normal">187</span>
-<span class="normal">188</span>
-<span class="normal">189</span>
-<span class="normal">190</span>
-<span class="normal">191</span>
-<span class="normal">192</span>
-<span class="normal">193</span>
-<span class="normal">194</span>
-<span class="normal">195</span>
-<span class="normal">196</span>
-<span class="normal">197</span>
-<span class="normal">198</span>
-<span class="normal">199</span>
-<span class="normal">200</span>
-<span class="normal">201</span>
-<span class="normal">202</span>
-<span class="normal">203</span>
-<span class="normal">204</span>
-<span class="normal">205</span>
-<span class="normal">206</span>
-<span class="normal">207</span>
-<span class="normal">208</span>
-<span class="normal">209</span>
-<span class="normal">210</span>
-<span class="normal">211</span>
-<span class="normal">212</span>
-<span class="normal">213</span>
-<span class="normal">214</span>
-<span class="normal">215</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">numpyro_backend_versions</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">BackendVersion</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">320</span>
+<span class="normal">321</span>
+<span class="normal">322</span>
+<span class="normal">323</span>
+<span class="normal">324</span>
+<span class="normal">325</span>
+<span class="normal">326</span>
+<span class="normal">327</span>
+<span class="normal">328</span>
+<span class="normal">329</span>
+<span class="normal">330</span>
+<span class="normal">331</span>
+<span class="normal">332</span>
+<span class="normal">333</span>
+<span class="normal">334</span>
+<span class="normal">335</span>
+<span class="normal">336</span>
+<span class="normal">337</span>
+<span class="normal">338</span>
+<span class="normal">339</span>
+<span class="normal">340</span>
+<span class="normal">341</span>
+<span class="normal">342</span>
+<span class="normal">343</span>
+<span class="normal">344</span>
+<span class="normal">345</span>
+<span class="normal">346</span>
+<span class="normal">347</span>
+<span class="normal">348</span>
+<span class="normal">349</span>
+<span class="normal">350</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">numpyro_backend_versions</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">BackendVersion</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Collect exact fit dependencies for shared fit provenance before running.</span>
 
 <span class="sd">    Returns:</span>
