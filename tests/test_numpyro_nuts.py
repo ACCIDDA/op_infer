@@ -3,19 +3,33 @@
 from __future__ import annotations
 
 import importlib
-from typing import TYPE_CHECKING
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+from typing import TYPE_CHECKING, cast
 
 import numpy as np
 import pytest
 
 from op_infer.adapters.numpyro import (
+    InitialValue,
+    MedianInitialization,
     NutsResult,
     SiteLayout,
+    UniformInitialization,
+    ValueInitialization,
     fit_nuts,
     numpyro_backend_versions,
 )
 from op_infer.posterior import Coordinate
-from tests.test_numpyro_settings import default_precision, fit_provenance, settings
+from tests.test_numpyro_settings import (
+    default_precision,
+    fit_provenance,
+    settings,
+    unused_model,
+)
 from tests.test_provenance import reference
 
 if TYPE_CHECKING:
@@ -242,10 +256,16 @@ def test_undeclared_native_site_is_not_silently_dropped() -> None:
         )
 
 
-@pytest.mark.parametrize("chains", [1, 2])
-def test_optional_warmup_records_preserve_retained_transitions(chains: int) -> None:
+@pytest.mark.parametrize(
+    ("chains", "method"), [(1, "sequential"), (2, "sequential"), (2, "vectorized")]
+)
+def test_optional_warmup_records_preserve_retained_transitions(
+    chains: int, method: str
+) -> None:
     """Adaptation statistics stay separate without resetting the native RNG stream."""
-    config = settings(num_warmup=20, num_samples=16, num_chains=chains)
+    config = settings(
+        num_warmup=20, num_samples=16, num_chains=chains, chain_method=method
+    )
     original = run(config)
     collected = run(config.model_copy(update={"collect_warmup": True}))
     assert original.warmup is None
@@ -330,3 +350,150 @@ def test_warmup_callback_failure_stops_before_sampling(
             warmup_callback=fail,
         )
     assert calls == [False]
+
+
+_REPLAY_STATUS_CHANGED = (
+    "Bitwise replay status changed; update the replay table in docs/numpyro.md "
+    "(recorded status, not a contract)"
+)
+
+
+def assert_analytic_moments(result: NutsResult) -> None:
+    """Independent posterior mean=1, variance=1/5 for the four-observation fixture."""
+    draws = np.asarray(result.posterior.draws[0].values)
+    assert draws.shape == (2, 512)
+    assert abs(float(np.mean(draws)) - 1.0) < 0.10
+    assert abs(float(np.var(draws)) - 0.2) < 0.06
+    assert result.posterior.provenance.estimator_settings != settings().reference
+
+
+def test_vectorized_chains_are_a_distinct_estimator_setting() -> None:
+    """Vectorized chains pass the moments under their own settings digest."""
+    assert_analytic_moments(run(settings(chain_method="vectorized")))
+
+
+@pytest.mark.parametrize(
+    "start",
+    [
+        UniformInitialization(radius=0.5),
+        MedianInitialization(num_samples=7),
+        ValueInitialization(values=(InitialValue(name="theta", value=-0.5),)),
+    ],
+)
+def test_declared_initializations_reach_the_analytic_posterior(
+    start: UniformInitialization | MedianInitialization | ValueInitialization,
+) -> None:
+    """Each recorded initialization strategy runs natively and keeps the target."""
+    assert_analytic_moments(run(settings(initialization=start)))
+
+
+@pytest.mark.parametrize(
+    "values",
+    [
+        (
+            InitialValue(name="theta", value=0.0),
+            InitialValue(name="constant", value=3.0),
+        ),
+        (InitialValue(name="constant", value=3.0),),
+    ],
+)
+def test_initial_values_cover_exactly_the_latent_sites(
+    values: tuple[InitialValue, ...],
+) -> None:
+    """Deterministic sites cannot be started and no latent falls back silently."""
+    config = settings(
+        num_warmup=1,
+        num_samples=4,
+        num_chains=1,
+        sites=(SiteLayout(name="theta"), SiteLayout(name="constant")),
+        initialization=ValueInitialization(values=values),
+    )
+    with pytest.raises(ValueError, match="every latent sample site"):
+        fit_nuts(
+            normal_model,
+            settings=config,
+            provenance=fit_provenance(config, versions=numpyro_backend_versions()),
+            model_args=(xp.asarray([0.5, 1.5, 1.0, 2.0]),),
+            model_kwargs={"derived": True},
+        )
+
+
+def test_compiled_model_arguments_replay_default_fixture_draws(
+    gaussian_fit: NutsResult,
+) -> None:
+    """Traced inputs change the program, yet these fixture draws are unchanged.
+
+    Bitwise equality is recorded status for the docs/numpyro.md replay table,
+    not a contract; a backend update may change it.
+    """
+    result = run(settings(jit_model_args=True))
+    assert result.posterior.provenance.estimator_settings != settings().reference
+    for expected, actual in zip(
+        (*gaussian_fit.posterior.draws, *gaussian_fit.posterior.sample_stats),
+        (*result.posterior.draws, *result.posterior.sample_stats),
+        strict=True,
+    ):
+        np.testing.assert_array_equal(
+            expected.values, actual.values, err_msg=_REPLAY_STATUS_CHANGED
+        )
+
+
+def test_parallel_chains_require_caller_configured_devices() -> None:
+    """Missing devices are refused rather than silently running sequentially."""
+    config = settings(chain_method="parallel", num_chains=jax.local_device_count() + 1)
+    with pytest.raises(ValueError, match="local devices"):
+        fit_nuts(
+            unused_model,
+            settings=config,
+            provenance=fit_provenance(config, versions=numpyro_backend_versions()),
+        )
+
+
+def fresh_process(*args: str, **environment: str) -> dict[str, object]:
+    """Run a fit whose JAX configuration must be fixed before JAX starts."""
+    env = {
+        **{k: v for k, v in os.environ.items() if k != "JAX_ENABLE_X64"},
+        "JAX_PLATFORMS": "cpu",
+        **environment,
+    }
+    completed = subprocess.run(  # noqa: S603 -- fixed interpreter and test module
+        [sys.executable, "-m", "tests.numpyro_fresh_process", *args],
+        cwd=Path(__file__).resolve().parents[1],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=600,
+    )
+    return cast("dict[str, object]", json.loads(completed.stdout.splitlines()[-1]))
+
+
+def test_parallel_chains_replay_sequential_draws_and_warmup() -> None:
+    """Caller-configured host devices run pmap chains with retained warmup timing."""
+    flags = os.environ.get("XLA_FLAGS", "")
+    result = fresh_process(
+        "parallel",
+        XLA_FLAGS=f"{flags} --xla_force_host_platform_device_count=2".strip(),
+    )
+    assert result["devices"] == 2
+    assert result["shape"] == [2, 512]
+    assert abs(cast("float", result["mean"]) - 1.0) < 0.10
+    assert abs(cast("float", result["variance"]) - 0.2) < 0.06
+    assert result["identical_to_sequential"] is True, _REPLAY_STATUS_CHANGED
+    assert result["collection_preserves_draws"] is True
+    assert result["warmup_shapes"] == [[2, 100]]
+    assert result["phase_seconds_positive"] is True
+
+
+def test_compiled_model_arguments_reuse_programs_for_new_data(tmp_path: Path) -> None:
+    """A same-shape dataset adds no persistent-cache program with traced inputs.
+
+    Whether default constant inputs recompile depends on the JAX version: JAX
+    0.4.36 hoists array constants into arguments, while current JAX embeds them.
+    """
+    result = fresh_process("compile-cache", str(tmp_path / "jax-cache"))
+    first = cast("dict[str, int]", result["programs_added_by_first_data"])
+    added = cast("dict[str, int]", result["programs_added_by_new_data"])
+    assert first["true"] > 0
+    assert added["true"] == 0
+    assert added["false"] in {0, 1}

@@ -38,16 +38,21 @@ from op_infer.rng import RandomKey  # noqa: TC001 -- Pydantic resolves the field
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
+    from types import ModuleType
 
     from jax import Array
     from numpy.typing import NDArray
     from numpyro.infer import MCMC
 
 __all__ = [
+    "InitialValue",
+    "MedianInitialization",
     "NutsResult",
     "NutsSettings",
     "ParameterDiagnostics",
     "SiteLayout",
+    "UniformInitialization",
+    "ValueInitialization",
     "WarmupRecord",
     "fit_nuts",
     "numpyro_backend_versions",
@@ -56,6 +61,8 @@ __all__ = [
 type _Name = Annotated[str, StringConstraints(pattern=r"\A[A-Za-z_][A-Za-z0-9_]*\z")]
 
 _EXTRA_FIELDS = ("accept_prob", "diverging", "num_steps", "potential_energy", "energy")
+
+type _Finite = Annotated[float, Field(allow_inf_nan=False)]
 
 
 class _Record(BaseModel):
@@ -78,10 +85,103 @@ class SiteLayout(_Record):
     dims: tuple[_Name, ...] = ()
 
 
+class UniformInitialization(_Record):
+    """Start each chain at an independent uniform draw in unconstrained space.
+
+    Wraps NumPyro ``init_to_uniform``; the default reproduces the fixed policy
+    recorded before initialization became selectable.
+
+    Attributes:
+        kind: Discriminator recorded in the settings payload.
+        radius: Half-width of the unconstrained uniform interval around zero.
+    """
+
+    kind: Literal["uniform"] = "uniform"
+    radius: Annotated[float, Field(gt=0, allow_inf_nan=False)] = 2.0
+
+
+class MedianInitialization(_Record):
+    """Start each chain at the prior median estimated from prior draws.
+
+    Wraps NumPyro ``init_to_median``; the draws use each chain's fitting key.
+
+    Attributes:
+        kind: Discriminator recorded in the settings payload.
+        num_samples: Prior draws per site used for the median estimate.
+    """
+
+    kind: Literal["median"] = "median"
+    num_samples: Annotated[int, Field(ge=1)] = 15
+
+
+class InitialValue(_Record):
+    """Declare one latent site's constrained starting value.
+
+    Attributes:
+        name: Declared native latent sample site.
+        value: A scalar for a site without event dimensions; otherwise a flat
+            row-major tuple whose length is the product of its coordinate sizes.
+    """
+
+    name: _Name
+    value: _Finite | tuple[_Finite, ...]
+
+
+class ValueInitialization(_Record):
+    """Start every chain at the same declared constrained values.
+
+    Wraps NumPyro ``init_to_value``. Values must cover every latent sample site
+    exactly; no site falls back to a random strategy. Identical starts weaken
+    between-chain diagnostics for multimodal targets.
+
+    Attributes:
+        kind: Discriminator recorded in the settings payload.
+        values: One value per latent sample site, with unique names.
+    """
+
+    kind: Literal["value"] = "value"
+    values: tuple[InitialValue, ...]
+
+    @model_validator(mode="after")
+    def _unique_sites(self) -> Self:
+        names = [item.name for item in self.values]
+        if not names or len(set(names)) != len(names):
+            msg = "Declare nonempty unique initial value sites"
+            raise ValueError(msg)
+        return self
+
+
+def _native_strategy(
+    initialization: UniformInitialization | MedianInitialization | ValueInitialization,
+) -> str:
+    """Name the resolved native strategy recorded in the manifest."""
+    if isinstance(initialization, UniformInitialization):
+        return f"init_to_uniform(radius={initialization.radius!r})"
+    if isinstance(initialization, MedianInitialization):
+        return f"init_to_median(num_samples={initialization.num_samples})"
+    return "init_to_value(values=settings.initialization.values)"
+
+
+type _Initialization = Annotated[
+    UniformInitialization | MedianInitialization | ValueInitialization,
+    Field(discriminator="kind"),
+]
+
+# Optional fields are omitted from the manifest at these defaults, so settings
+# digests recorded before the fields existed remain valid.
+_OPTIONAL_DEFAULTS: dict[str, object] = {
+    "collect_warmup": False,
+    "chain_method": "sequential",
+    "initialization": UniformInitialization(),
+    "jit_model_args": False,
+}
+
+
 class NutsSettings(_Record):
     """Declare a CPU run and its estimator-settings identity.
 
-    Native defaults are tied to recorded versions.
+    Native defaults are tied to recorded versions. Chain execution,
+    initialization and compiled model arguments are part of the identity.
 
     Attributes:
         schema_version: Adapter format; unknown versions are refused.
@@ -90,12 +190,18 @@ class NutsSettings(_Record):
         coordinates: Ordered event labels; chain/draw labels are generated separately.
         num_warmup: Adaptation iterations per chain, excluded from returned samples.
         num_samples: Retained transitions per chain, with thinning fixed at one.
-        num_chains: Sequential CPU chains; a single chain has unavailable R-hat.
+        num_chains: CPU chains; a single chain has unavailable R-hat.
         target_accept_prob: Native target acceptance probability.
         max_tree_depth: Native NUTS tree-depth limit.
         dense_mass: Native full versus diagonal mass adaptation.
         enable_x64: Required JAX precision setting, checked without changing globals.
         collect_warmup: Retain separate warmup statistics and synchronized phase times.
+        chain_method: Native chain execution. ``"parallel"`` requires at least
+            ``num_chains`` local devices configured by the caller before JAX starts.
+        initialization: Native initialization strategy; uniform radius 2 by default.
+        jit_model_args: Trace model inputs as arguments rather than constants, so
+            same-shape data can reuse a compiled program. Not effective natively for
+            parallel chains, so that combination is refused.
 
     Examples:
         >>> config = NutsSettings(
@@ -118,6 +224,9 @@ class NutsSettings(_Record):
     dense_mass: bool = False
     enable_x64: bool = False
     collect_warmup: bool = False
+    chain_method: Literal["sequential", "parallel", "vectorized"] = "sequential"
+    initialization: _Initialization = UniformInitialization()
+    jit_model_args: bool = False
 
     @field_validator("schema_version", mode="before")
     @classmethod
@@ -144,7 +253,27 @@ class NutsSettings(_Record):
         ):
             msg = "Event coordinates must be unique, fully used and distinct from sites"
             raise ValueError(msg)
+        if self.jit_model_args and self.chain_method == "parallel":
+            msg = "NumPyro does not apply jit_model_args to parallel chains"
+            raise ValueError(msg)
+        if isinstance(self.initialization, ValueInitialization):
+            self._check_initial_values(self.initialization)
         return self
+
+    def _check_initial_values(self, initialization: ValueInitialization) -> None:
+        sizes = {item.name: len(item.labels) for item in self.coordinates}
+        layouts = {site.name: site.dims for site in self.sites}
+        for item in initialization.values:
+            if item.name not in layouts:
+                msg = f"Initial value site {item.name!r} is not a declared site"
+                raise ValueError(msg)
+            dims = layouts[item.name]
+            size = int(np.prod([sizes[dim] for dim in dims]))
+            if (not dims and isinstance(item.value, tuple)) or (
+                dims and (not isinstance(item.value, tuple) or len(item.value) != size)
+            ):
+                msg = f"Initial value for {item.name!r} must match its declared layout"
+                raise ValueError(msg)
 
     def manifest_json(self) -> str:
         """Serialize the exact resolved settings payload for fit artifacts.
@@ -157,16 +286,22 @@ class NutsSettings(_Record):
         payload = {
             "settings": settings.model_dump(
                 mode="json",
-                exclude={"collect_warmup"} if not settings.collect_warmup else set(),
+                exclude={
+                    name
+                    for name, default in _OPTIONAL_DEFAULTS.items()
+                    if getattr(settings, name) == default
+                },
             ),
             "adapter": "numpyro-nuts-cpu-v1",
-            "chain_method": "sequential",
+            "chain_method": settings.chain_method,
             "thinning": 1,
             "progress_bar": False,
-            "initialization": "init_to_uniform(radius=2.0)",
+            "initialization": _native_strategy(settings.initialization),
             "extra_fields": _EXTRA_FIELDS,
             "remaining_defaults": "recorded numpyro version",
         }
+        if settings.jit_model_args:
+            payload["jit_model_args"] = True
         return json.dumps(
             payload, sort_keys=True, separators=(",", ":"), allow_nan=False
         )
@@ -298,6 +433,88 @@ def _summaries(posterior: Posterior[Array]) -> tuple[ParameterDiagnostics, ...]:
     return tuple(result)
 
 
+def _check_runtime(jax: ModuleType, settings: NutsSettings) -> None:
+    """Check recorded backend, precision and devices without changing globals."""
+    if jax.default_backend() != "cpu":
+        msg = "This NUTS adapter is qualified for the default CPU backend only"
+        raise ValueError(msg)
+    if bool(jax.config.jax_enable_x64) != settings.enable_x64:
+        msg = "JAX precision differs from the recorded enable_x64 setting"
+        raise ValueError(msg)
+    if (
+        settings.chain_method == "parallel"
+        and jax.local_device_count() < settings.num_chains
+    ):
+        msg = (
+            f"Parallel chains need {settings.num_chains} local devices, found "
+            f"{jax.local_device_count()}; set XLA_FLAGS="
+            f"--xla_force_host_platform_device_count={settings.num_chains} or call "
+            f"numpyro.set_host_device_count({settings.num_chains}) before JAX "
+            "initializes"
+        )
+        raise ValueError(msg)
+
+
+def _initial_values(settings: NutsSettings) -> dict[str, NDArray[np.float64]]:
+    """Arrange declared flat values in each site's native event shape."""
+    initialization = settings.initialization
+    if not isinstance(initialization, ValueInitialization):
+        return {}
+    sizes = {item.name: len(item.labels) for item in settings.coordinates}
+    layouts = {site.name: site.dims for site in settings.sites}
+    return {
+        item.name: np.reshape(
+            np.asarray(item.value, dtype=np.float64),
+            tuple(sizes[dim] for dim in layouts[item.name]),
+        )
+        for item in initialization.values
+    }
+
+
+def _init_strategy(infer: ModuleType, settings: NutsSettings) -> object:
+    """Build the declared native initialization strategy."""
+    initialization = settings.initialization
+    if isinstance(initialization, UniformInitialization):
+        return infer.init_to_uniform(radius=initialization.radius)
+    if isinstance(initialization, MedianInitialization):
+        return infer.init_to_median(num_samples=initialization.num_samples)
+    xp = importlib.import_module("jax.numpy")
+    dtype = xp.float64 if settings.enable_x64 else xp.float32
+    return infer.init_to_value(
+        values={
+            name: xp.asarray(value, dtype=dtype)
+            for name, value in _initial_values(settings).items()
+        }
+    )
+
+
+def _check_latent_values(
+    model: Callable[..., object],
+    settings: NutsSettings,
+    model_args: tuple[object, ...],
+    kwargs: Mapping[str, object],
+) -> None:
+    """Require declared values to cover every latent site with its native shape."""
+    handlers = importlib.import_module("numpyro.handlers")
+    trace = handlers.trace(handlers.seed(model, rng_seed=0)).get_trace(
+        *model_args, **kwargs
+    )
+    latent = {
+        name: np.shape(site["value"])
+        for name, site in trace.items()
+        if site["type"] == "sample" and not site["is_observed"]
+    }
+    declared = _initial_values(settings)
+    if set(declared) != set(latent) or any(
+        np.shape(value) != latent[name] for name, value in declared.items()
+    ):
+        msg = (
+            "Initial values must cover every latent sample site exactly, with "
+            "native shapes"
+        )
+        raise ValueError(msg)
+
+
 def _sample_native(
     native: MCMC,
     settings: NutsSettings,
@@ -394,7 +611,9 @@ def fit_nuts(  # noqa: PLR0913 -- explicit model, metadata, inputs and persisten
         ImportError: The optional NumPyro/JAX dependencies are unavailable.
         TypeError: The model or positional input collection is invalid.
         ValueError: Settings/provenance/layout/precision/backend are incompatible,
-            an augmented target is requested, or native fitting fails.
+            parallel chains exceed the configured local devices, declared initial
+            values do not match the latent sites, an augmented target is
+            requested, or native fitting fails.
         RuntimeError: Native initialization or execution fails.
     """
     settings = NutsSettings.model_validate(settings)
@@ -427,18 +646,15 @@ def fit_nuts(  # noqa: PLR0913 -- explicit model, metadata, inputs and persisten
     except ImportError as exc:
         msg = "Install op_infer[numpyro] to use the NumPyro NUTS adapter"
         raise ImportError(msg) from exc
-    if jax.default_backend() != "cpu":
-        msg = "This NUTS adapter is qualified for the default CPU backend only"
-        raise ValueError(msg)
-    if bool(jax.config.jax_enable_x64) != settings.enable_x64:
-        msg = "JAX precision differs from the recorded enable_x64 setting"
-        raise ValueError(msg)
+    _check_runtime(jax, settings)
+    if isinstance(settings.initialization, ValueInitialization):
+        _check_latent_values(model, settings, model_args, kwargs)
     kernel = infer.NUTS(
         model,
         target_accept_prob=settings.target_accept_prob,
         max_tree_depth=settings.max_tree_depth,
         dense_mass=settings.dense_mass,
-        init_strategy=infer.init_to_uniform(radius=2.0),
+        init_strategy=_init_strategy(infer, settings),
     )
     native = cast(
         "MCMC",
@@ -447,9 +663,10 @@ def fit_nuts(  # noqa: PLR0913 -- explicit model, metadata, inputs and persisten
             num_warmup=settings.num_warmup,
             num_samples=settings.num_samples,
             num_chains=settings.num_chains,
-            chain_method="sequential",
+            chain_method=settings.chain_method,
             thinning=1,
             progress_bar=False,
+            jit_model_args=settings.jit_model_args,
         ),
     )
     warmup = _sample_native(native, settings, model_args, kwargs, warmup_callback)

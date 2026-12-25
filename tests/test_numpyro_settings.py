@@ -12,7 +12,15 @@ import pytest
 from pydantic import ValidationError
 
 from op_infer.adapters import numpyro as adapter
-from op_infer.adapters.numpyro import NutsSettings, SiteLayout, fit_nuts
+from op_infer.adapters.numpyro import (
+    InitialValue,
+    MedianInitialization,
+    NutsSettings,
+    SiteLayout,
+    UniformInitialization,
+    ValueInitialization,
+    fit_nuts,
+)
 from op_infer.posterior import (
     ArtifactReference,
     BackendVersion,
@@ -262,3 +270,140 @@ def test_warmup_recording_is_optional_and_identified() -> None:
     assert '"collect_warmup"' not in original.manifest_json()
     assert '"collect_warmup":true' in collected.manifest_json()
     assert original.reference != collected.reference
+
+
+# Digest of ``settings()`` before chain execution/initialization became selectable.
+_DEFAULT_DIGEST = (
+    "sha256:f3cabccf5cbb01496009739e9d5e8e9f1beaa90706e1a0bb9cdc2e79c5ee6c39"
+)
+
+_VALUE_START = ValueInitialization(values=(InitialValue(name="theta", value=0.5),))
+
+
+def test_execution_defaults_keep_the_existing_identity() -> None:
+    """Explicit defaults resolve to the historical manifest and digest."""
+    original = settings()
+    explicit = settings(
+        chain_method="sequential",
+        initialization=UniformInitialization(radius=2),
+        jit_model_args=False,
+    )
+    assert original.reference.digest == _DEFAULT_DIGEST
+    assert explicit.reference == original.reference
+    assert explicit.manifest_json() == original.manifest_json()
+    recorded = json.loads(original.manifest_json())
+    assert recorded["chain_method"] == "sequential"
+    assert recorded["initialization"] == "init_to_uniform(radius=2.0)"
+    assert "jit_model_args" not in recorded
+    assert not {"chain_method", "initialization", "jit_model_args"} & set(
+        recorded["settings"]
+    )
+
+
+@pytest.mark.parametrize(
+    ("updates", "native"),
+    [
+        ({"chain_method": "vectorized"}, {"chain_method": "vectorized"}),
+        ({"chain_method": "parallel"}, {"chain_method": "parallel"}),
+        (
+            {"initialization": UniformInitialization(radius=0.5)},
+            {"initialization": "init_to_uniform(radius=0.5)"},
+        ),
+        (
+            {"initialization": MedianInitialization()},
+            {"initialization": "init_to_median(num_samples=15)"},
+        ),
+        (
+            {"initialization": _VALUE_START},
+            {"initialization": "init_to_value(values=settings.initialization.values)"},
+        ),
+        ({"jit_model_args": True}, {"jit_model_args": True}),
+    ],
+)
+def test_execution_choices_change_manifest_and_digest(
+    updates: dict[str, object], native: dict[str, object]
+) -> None:
+    """Each non-default execution choice is a distinct, round-tripped identity."""
+    config = settings(**updates)
+    recorded = json.loads(config.manifest_json())
+    assert config.reference != settings().reference
+    assert {name: recorded[name] for name in native} == native
+    assert set(updates) <= set(recorded["settings"])
+    restored = NutsSettings.model_validate_json(json.dumps(recorded["settings"]))
+    assert restored == config
+    assert restored.reference == config.reference
+
+
+def test_execution_choices_have_pairwise_distinct_digests() -> None:
+    """Combinations do not alias one another's settings identities."""
+    choices = [
+        settings(chain_method=method, initialization=start, jit_model_args=jit)
+        for method in ("sequential", "vectorized")
+        for start in (UniformInitialization(), MedianInitialization(), _VALUE_START)
+        for jit in (False, True)
+    ]
+    assert len({config.reference for config in choices}) == len(choices)
+
+
+@pytest.mark.parametrize(
+    "updates",
+    [
+        {"chain_method": "pmap"},
+        {"chain_method": "parallel", "jit_model_args": True},
+        {"jit_model_args": 1},
+        {"initialization": {"kind": "uniform", "radius": 0.0}},
+        {"initialization": {"kind": "uniform", "radius": float("inf")}},
+        {"initialization": {"kind": "median", "num_samples": 0}},
+        {"initialization": {"kind": "feasible"}},
+        {"initialization": {"kind": "value", "values": ()}},
+        {
+            "initialization": {
+                "kind": "value",
+                "values": ({"name": "missing", "value": 1.0},),
+            }
+        },
+        {
+            "initialization": {
+                "kind": "value",
+                "values": ({"name": "theta", "value": float("nan")},),
+            }
+        },
+        {
+            "initialization": {
+                "kind": "value",
+                "values": ({"name": "theta", "value": (1.0,)},),
+            }
+        },
+        {
+            "initialization": {
+                "kind": "value",
+                "values": (
+                    {"name": "theta", "value": 1.0},
+                    {"name": "theta", "value": 2.0},
+                ),
+            }
+        },
+    ],
+)
+def test_invalid_execution_choices(updates: dict[str, object]) -> None:
+    """Unknown methods, ineffective combinations and bad starts fail before fitting."""
+    with pytest.raises(ValidationError):
+        settings(**updates)
+
+
+def test_vector_initial_values_follow_the_declared_layout() -> None:
+    """A vector start is a flat row-major tuple sized by its event coordinates."""
+    layout = {
+        "sites": (SiteLayout(name="theta", dims=("unit",)),),
+        "coordinates": (Coordinate(name="unit", labels=("a", "b")),),
+    }
+    start = ValueInitialization(values=(InitialValue(name="theta", value=(0.0, 1.0)),))
+    assert settings(**layout, initialization=start).initialization == start
+    for value in (0.0, (0.0, 1.0, 2.0)):
+        with pytest.raises(ValidationError, match="declared layout"):
+            settings(
+                **layout,
+                initialization=ValueInitialization(
+                    values=(InitialValue(name="theta", value=value),)
+                ),
+            )

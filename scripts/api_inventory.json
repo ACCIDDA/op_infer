@@ -207,6 +207,42 @@
       "scope": "arviz; diagnostics"
     },
     {
+      "import": "op_infer.adapters.numpyro.InitialValue",
+      "definition": "op_infer.adapters.numpyro.InitialValue",
+      "fields": [
+        "name",
+        "value"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.numpyro.InitialValue",
+      "workflows": [
+        "docs/numpyro.md"
+      ],
+      "executed_by": [
+        "tests/test_numpyro_settings.py",
+        "tests/test_numpyro_nuts.py"
+      ],
+      "scope": "numpyro"
+    },
+    {
+      "import": "op_infer.adapters.numpyro.MedianInitialization",
+      "definition": "op_infer.adapters.numpyro.MedianInitialization",
+      "fields": [
+        "kind",
+        "num_samples"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.numpyro.MedianInitialization",
+      "workflows": [
+        "docs/numpyro.md"
+      ],
+      "executed_by": [
+        "tests/test_numpyro_settings.py",
+        "tests/test_numpyro_nuts.py"
+      ],
+      "scope": "numpyro"
+    },
+    {
       "import": "op_infer.adapters.numpyro.NutsResult",
       "definition": "op_infer.adapters.numpyro.NutsResult",
       "fields": [
@@ -233,10 +269,13 @@
       "import": "op_infer.adapters.numpyro.NutsSettings",
       "definition": "op_infer.adapters.numpyro.NutsSettings",
       "fields": [
+        "chain_method",
         "collect_warmup",
         "coordinates",
         "dense_mass",
         "enable_x64",
+        "initialization",
+        "jit_model_args",
         "key",
         "max_tree_depth",
         "num_chains",
@@ -292,6 +331,42 @@
         "docs/numpyro.md"
       ],
       "executed_by": [
+        "tests/test_numpyro_nuts.py"
+      ],
+      "scope": "numpyro"
+    },
+    {
+      "import": "op_infer.adapters.numpyro.UniformInitialization",
+      "definition": "op_infer.adapters.numpyro.UniformInitialization",
+      "fields": [
+        "kind",
+        "radius"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.numpyro.UniformInitialization",
+      "workflows": [
+        "docs/numpyro.md"
+      ],
+      "executed_by": [
+        "tests/test_numpyro_settings.py",
+        "tests/test_numpyro_nuts.py"
+      ],
+      "scope": "numpyro"
+    },
+    {
+      "import": "op_infer.adapters.numpyro.ValueInitialization",
+      "definition": "op_infer.adapters.numpyro.ValueInitialization",
+      "fields": [
+        "kind",
+        "values"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.numpyro.ValueInitialization",
+      "workflows": [
+        "docs/numpyro.md"
+      ],
+      "executed_by": [
+        "tests/test_numpyro_settings.py",
         "tests/test_numpyro_nuts.py"
       ],
       "scope": "numpyro"

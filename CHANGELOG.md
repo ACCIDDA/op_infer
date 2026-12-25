@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Add selectable NumPyro NUTS chain execution (`chain_method`: sequential, vectorized or parallel), recorded initialization (uniform radius, prior median or declared latent values) and opt-in `jit_model_args` to `NutsSettings`, all in the settings manifest and digest; defaults keep existing digests. Parallel chains are refused unless the caller has configured enough local devices before JAX starts. Vectorized chains are a distinct estimator setting (on the tested fixture their draws differ from sequential draws for the same key); the guide records exploratory CPU wall time and peak RSS (#11).
 - Bound the optional ArviZ and diagnostics extras below 1.4: the current adapters and independent references support the earlier API; ArviZ 1.4 changes ECDF references, power scaling and PSIS behavior and requires separate qualification.
 - Make `write_netcdf` publication exclusive without `overwrite` (hard link, with a documented rename fallback), flush the directory entry (tolerating filesystems that cannot), keep replaced files' permissions, use short temporary names, report missing directories directly and state realistic compression savings (#140).
 - Add `write_netcdf`, a lossless zlib/shuffle-compressed, atomically written posterior snapshot that `load_netcdf` verifies unchanged (#140).
