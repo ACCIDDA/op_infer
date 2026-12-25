@@ -9,7 +9,11 @@ import pytest
 from scipy import integrate, stats
 
 from op_infer.adapters.rng import jax_key
-from op_infer.observe import BinnedNormalObservation, IIDObservation
+from op_infer.observe import (
+    BinnedNormalObservation,
+    CensoredNormalObservation,
+    IIDObservation,
+)
 from op_infer.priors import (
     Beta,
     Gamma,
@@ -20,6 +24,7 @@ from op_infer.priors import (
     Uniform,
 )
 from op_infer.rng import RandomKey
+from tests.test_observe import CENSORED_GRID, censored_reference
 
 
 @pytest.fixture(params=["jax", "torch"])
@@ -502,3 +507,185 @@ def test_clipped_normal_score_curvature_and_missing_nan(native: Any, side: str) 
         curvature = -native.autograd.grad(score, x)[0]
     np.testing.assert_allclose(host(score), expected[0], rtol=1e-9, atol=1e-9)
     np.testing.assert_allclose(host(curvature), expected[1], rtol=1e-8, atol=1e-8)
+
+
+def _censored_arguments(native: Any, dtype: Any) -> dict[str, Any]:  # noqa: ANN401
+    """Lower the shared mixed SciPy grid to native arrays."""
+    return {
+        "status": native.asarray(CENSORED_GRID["status"], dtype=native.int32),
+        "lower_limit": native.asarray(CENSORED_GRID["lower"], dtype=dtype),
+        "upper_limit": native.asarray(CENSORED_GRID["upper"], dtype=dtype),
+    }
+
+
+@pytest.mark.parametrize("dtype", ["float32", "float64"])
+def test_censored_normal_native_values_match_scipy(native: Any, dtype: str) -> None:  # noqa: ANN401
+    """Both real backends score the mixed exact/censored grid as SciPy does."""
+    model = CensoredNormalObservation(scale=0.5, offset=0.2, slope=2.0)
+    precision = getattr(native, dtype)
+    actual = model.log_prob(
+        native.asarray(CENSORED_GRID["latent"], dtype=precision),
+        native.asarray(CENSORED_GRID["observed"], dtype=precision),
+        **_censored_arguments(native, precision),
+    )
+    expected = censored_reference(
+        CENSORED_GRID, 0.2 + 2.0 * CENSORED_GRID["latent"], 0.5
+    )
+    tolerance = 1e-10 if dtype == "float64" else 2e-4
+    np.testing.assert_allclose(host(actual), expected, rtol=tolerance, atol=tolerance)
+
+
+def test_censored_normal_native_gradients_in_tails_and_masks(native: Any) -> None:  # noqa: ANN401
+    """Latent and traced-scale gradients match finite differences of SciPy terms.
+
+    Masked cells hold NaN latent values, scales, readings and limits and still
+    contribute zero value and zero gradient.
+    """
+    model = CensoredNormalObservation(offset=0.2, slope=2.0)
+    latent = CENSORED_GRID["latent"]
+    scale = np.linspace(0.3, 0.9, len(latent))
+    step = 1e-6
+    expected_latent = (
+        censored_reference(CENSORED_GRID, 0.2 + 2.0 * (latent + step), scale)
+        - censored_reference(CENSORED_GRID, 0.2 + 2.0 * (latent - step), scale)
+    ) / (2 * step)
+    expected_scale = (
+        censored_reference(CENSORED_GRID, 0.2 + 2.0 * latent, scale + step)
+        - censored_reference(CENSORED_GRID, 0.2 + 2.0 * latent, scale - step)
+    ) / (2 * step)
+    pad = np.full(2, np.nan)
+    x = native.asarray(np.concatenate([latent, pad]), dtype=native.float64)
+    s = native.asarray(np.concatenate([scale, pad]), dtype=native.float64)
+    y = native.asarray(
+        np.concatenate([CENSORED_GRID["observed"], pad]), dtype=native.float64
+    )
+    arguments = {
+        "status": native.asarray(
+            np.concatenate([CENSORED_GRID["status"], [0, 2]]), dtype=native.int32
+        ),
+        "lower_limit": native.asarray(
+            np.concatenate([CENSORED_GRID["lower"], pad]), dtype=native.float64
+        ),
+        "upper_limit": native.asarray(
+            np.concatenate([CENSORED_GRID["upper"], pad]), dtype=native.float64
+        ),
+        "mask": native.asarray([True] * len(latent) + [False, False]),
+    }
+    if native.__name__.startswith("jax"):
+        import jax  # noqa: PLC0415
+
+        def total(v: Any, w: Any) -> Any:  # noqa: ANN401
+            return model.log_prob(v, y, scale=w, **arguments).sum()
+
+        value = jax.jit(total)(x, s)
+        grad_x, grad_s = jax.jit(jax.grad(total, argnums=(0, 1)))(x, s)
+    else:
+        x.requires_grad_()
+        s.requires_grad_()
+        value = model.log_prob(x, y, scale=s, **arguments).sum()
+        grad_x, grad_s = native.autograd.grad(value, (x, s))
+    reference = censored_reference(CENSORED_GRID, 0.2 + 2.0 * latent, scale)
+    np.testing.assert_allclose(host(value), reference.sum(), rtol=1e-10)
+    for actual, expected in [(grad_x, expected_latent), (grad_s, expected_scale)]:
+        gradient = host(actual)
+        assert np.isfinite(gradient).all()
+        np.testing.assert_array_equal(gradient[-2:], 0.0)
+        np.testing.assert_allclose(gradient[:-2], expected, rtol=1e-5, atol=1e-5)
+
+
+def test_jax_censored_normal_jit_vmap_and_numpyro_sampled_scale() -> None:
+    """A sampled measurement SD is traced through a jitted NumPyro factor."""
+    jax = pytest.importorskip("jax")
+    xp = pytest.importorskip("jax.numpy")
+    numpyro = pytest.importorskip("numpyro")
+    from numpyro.infer.util import log_density  # noqa: PLC0415
+
+    enable = getattr(jax, "enable_x64", None)
+    if enable is None:
+        enable = jax.experimental.enable_x64
+    with enable():
+        model = CensoredNormalObservation()
+        clipped = IIDObservation(family="normal", lower_limit=-0.5)
+        y = xp.asarray([0.3, -0.5, 1.2])
+        status = xp.asarray([0, -1, 0], dtype=xp.int32)
+        lower = xp.asarray([-1.0, -0.5, 0.0])
+        upper = xp.full(3, xp.inf)
+
+        def program() -> None:
+            mu = numpyro.sample("mu", numpyro.distributions.Normal(0.0, 1.0))
+            sigma = numpyro.sample("sigma", numpyro.distributions.HalfNormal(1.0))
+            numpyro.factor(
+                "censored",
+                model.log_prob(
+                    mu,
+                    y,
+                    status=status,
+                    lower_limit=lower,
+                    upper_limit=upper,
+                    scale=sigma,
+                ).sum(),
+            )
+            numpyro.factor("clipped", clipped.log_prob(mu, y, scale=sigma).sum())
+
+        def joint(mu: Any, sigma: Any) -> Any:  # noqa: ANN401
+            return log_density(program, (), {}, {"mu": mu, "sigma": sigma})[0]
+
+        value, gradient = jax.jit(jax.value_and_grad(joint, argnums=(0, 1)))(
+            xp.asarray(0.1), xp.asarray(0.7)
+        )
+
+        def expected(mu: float, sigma: float) -> float:
+            return float(
+                stats.norm.logpdf(mu)
+                + stats.halfnorm.logpdf(sigma)
+                + 2 * stats.norm.logpdf([0.3, 1.2], mu, sigma).sum()
+                + 2 * stats.norm.logcdf(-0.5, mu, sigma)
+            )
+
+        step = 1e-6
+        np.testing.assert_allclose(value, expected(0.1, 0.7), rtol=1e-12)
+        np.testing.assert_allclose(
+            np.asarray(gradient),
+            [
+                (expected(0.1 + step, 0.7) - expected(0.1 - step, 0.7)) / (2 * step),
+                (expected(0.1, 0.7 + step) - expected(0.1, 0.7 - step)) / (2 * step),
+            ],
+            rtol=1e-6,
+        )
+        batch = jax.jit(
+            jax.vmap(
+                lambda m: model.log_prob(
+                    m, y, status=status, lower_limit=lower, upper_limit=upper
+                )
+            )
+        )(xp.asarray([[0.0], [1.0]]))
+        np.testing.assert_allclose(
+            batch[:, 1], stats.norm.logcdf(-0.5, [0.0, 1.0], 1.0), rtol=1e-12
+        )
+
+
+def test_censored_normal_native_sampling_frequencies(native: Any) -> None:  # noqa: ANN401
+    """Native draws reported against per-cell limits match SciPy tail masses."""
+    model = CensoredNormalObservation(scale=0.7, offset=0.1)
+    location = np.array([0.0, 0.5, -0.4])
+    lower = np.array([-0.5, 0.0, -1.0])
+    upper = np.array([np.inf, 1.0, 0.0])
+    draws = model.sample(
+        native.asarray(location, dtype=native.float64),
+        RandomKey(seed=144, stream="assay"),
+        sample_shape=(40000,),
+    )
+    observed, status = model.censor(
+        draws,
+        lower_limit=native.asarray(lower, dtype=native.float64),
+        upper_limit=native.asarray(upper, dtype=native.float64),
+    )
+    status = host(status)
+    np.testing.assert_array_equal(host(observed), np.clip(host(draws), lower, upper))
+    mean = 0.1 + location
+    np.testing.assert_allclose(
+        (status == -1).mean(0), stats.norm.cdf(lower, mean, 0.7), atol=0.01
+    )
+    np.testing.assert_allclose(
+        (status == 1).mean(0), stats.norm.sf(upper, mean, 0.7), atol=0.01
+    )

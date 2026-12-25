@@ -9,7 +9,7 @@ from numpy.typing import NDArray
 from scipy import stats
 
 from op_infer.forward import CallableForward, ForwardDesign
-from op_infer.observe import IIDObservation
+from op_infer.observe import CensoredNormalObservation, IIDObservation
 from op_infer.priors import JointPrior, LogNormal, PriorParameter
 from op_infer.rng import RandomKey, SimulationStreams
 from op_infer.simulation import ObservationChannel, StatisticalModel
@@ -126,6 +126,8 @@ def test_mismatched_prior_channel_and_data_fail_before_reuse() -> None:
                 ObservationChannel("sensor", "typo", IIDObservation(family="normal")),
             ),
         )
+    with pytest.raises(TypeError, match="score it directly"):
+        ObservationChannel("sensor", "signal", CensoredNormalObservation())
     with pytest.raises(ValueError, match="channel names"):
         model.log_prob(
             {"rate": np.array(0.5)},

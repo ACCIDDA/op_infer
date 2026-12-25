@@ -211,6 +211,14 @@
       },
       "reference": "api-records/observe/index.html#binnednormalobservation"
     },
+    "op_infer.observe.CensoredNormalObservation": {
+      "fields": {
+        "scale": "Positive static Normal measurement standard deviation; log_prob may override it with a native traced array.",
+        "offset": "Finite intercept of mean=offset+slope*latent.",
+        "slope": "Finite latent coefficient in the Normal measurement mean. Status codes and per-cell limits are scoring-time data, not fields."
+      },
+      "reference": "api-records/observe/index.html#censorednormalobservation"
+    },
     "op_infer.observe.AR1NormalObservation": {
       "fields": {
         "rho": "Fixed stationary lag-one residual correlation strictly between -1 and 1 on the equally spaced final-axis grid.",

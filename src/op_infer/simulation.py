@@ -29,6 +29,17 @@ class ObservationChannel:
     latent_output: str
     model: ObservationModel
 
+    def __post_init__(self) -> None:
+        """Refuse laws whose per-cell scoring data channels cannot route."""
+        from op_infer.observe import CensoredNormalObservation  # noqa: PLC0415
+
+        if isinstance(self.model, CensoredNormalObservation):
+            msg = (
+                "CensoredNormalObservation needs per-cell status and limits that "
+                "StatisticalModel channels do not route; score it directly"
+            )
+            raise TypeError(msg)
+
 
 @dataclass(frozen=True, slots=True)
 class SimulationResult:

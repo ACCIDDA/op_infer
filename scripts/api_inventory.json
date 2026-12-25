@@ -3298,6 +3298,30 @@
       "field_contract": "api-records/observe/index.html#binnednormalobservation"
     },
     {
+      "import": "op_infer.observe.CensoredNormalObservation",
+      "definition": "op_infer.observe.CensoredNormalObservation",
+      "fields": [
+        "offset",
+        "scale",
+        "slope"
+      ],
+      "owned_methods": [
+        "censor",
+        "log_prob",
+        "reference",
+        "sample"
+      ],
+      "reference": "api/index.html#op_infer.observe.CensoredNormalObservation",
+      "workflows": [
+        "docs/statistical-models.md"
+      ],
+      "executed_by": [
+        "tests/test_observe.py"
+      ],
+      "scope": "core; jax/torch optional",
+      "field_contract": "api-records/observe/index.html#censorednormalobservation"
+    },
+    {
       "import": "op_infer.observe.IIDObservation",
       "definition": "op_infer.observe.IIDObservation",
       "fields": [

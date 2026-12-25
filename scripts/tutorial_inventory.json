@@ -261,6 +261,15 @@
       "executed_by": "tests/test_documented_blocks.py",
       "test": "test_complete_core_guide_blocks",
       "scope": "Self-contained block, or continuation in this page with the same namespace."
+    },
+    {
+      "page": "docs/statistical-models.md",
+      "block": 3,
+      "sha256": "6da94e66681dc4fc0f1ad3decc5fe3b4a002eebdbd957f551b3a894be9c559c6",
+      "mode": "core",
+      "executed_by": "tests/test_documented_blocks.py",
+      "test": "test_complete_core_guide_blocks",
+      "scope": "Self-contained block, or continuation in this page with the same namespace."
     }
   ]
 }
