@@ -30,6 +30,8 @@ if TYPE_CHECKING:
 __all__ = [
     "CheckedCompiledForward",
     "CheckedForwardResult",
+    "DynamicFixedForwardSettings",
+    "DynamicForwardDiagnostics",
     "FixedForwardSettings",
     "compiled_forward",
     "compiled_forward_checked",
@@ -61,6 +63,24 @@ class CheckedForwardResult(NamedTuple):
     def valid(self) -> Any:  # noqa: ANN401 - backend-native Boolean array
         """Return per-member conjunction without host conversion."""
         return self.diagnostics.valid
+
+
+class DynamicForwardDiagnostics(NamedTuple):
+    """Checked dynamic-time flags: engine stage flags plus the time-domain flag.
+
+    Attributes:
+        stages: Unchanged engine fixed-stage diagnostics, accumulated over the mesh.
+        times_ordered: Per-member flag that the supplied output times are
+            finite and nondecreasing, so every substep runs forward in time.
+    """
+
+    stages: Any
+    times_ordered: Any
+
+    @property
+    def valid(self) -> Any:  # noqa: ANN401 - backend-native Boolean array
+        """Conjoin stage and time-domain flags without host conversion."""
+        return self.stages.valid & self.times_ordered
 
 
 if TYPE_CHECKING:
@@ -200,6 +220,54 @@ class FixedForwardSettings(BaseModel):
         return self
 
 
+class DynamicFixedForwardSettings(BaseModel):
+    """Static step rule for a fixed number of dynamic (traced) output times.
+
+    Output times are a native input of shape ``(output_count,)``, supplied per
+    call. The initial state applies at the first time. Each interval between
+    consecutive times takes ``steps_per_interval`` equal substeps, so the
+    partition is a deterministic function of the dynamic times with a fixed
+    loop length: one compiled forward serves units with different times under
+    ``jit``/``vmap``. Outputs are stored solver nodes; there is no interpolation
+    or dense output.
+
+    Attributes:
+        output_count: Number of requested output times, including the first.
+        steps_per_interval: Equal fixed substeps between consecutive times.
+        method: Existing engine fixed explicit method.
+        dtype: Declared native state and time precision.
+        fixed_loop: Eager stepping or namespace-native scan selection.
+        checkpoint: Rematerialize a forced scan's body during reverse mode.
+        max_internal_steps: Hard setup limit on the complete fixed loop length.
+
+    Examples:
+        >>> settings = DynamicFixedForwardSettings(
+        ...     output_count=3, steps_per_interval=8
+        ... )
+        >>> settings.method, settings.fixed_loop
+        ('rk4', 'auto')
+    """
+
+    model_config = ConfigDict(frozen=True, extra="forbid", strict=True)
+    output_count: int = Field(ge=1)
+    steps_per_interval: int = Field(ge=1)
+    method: Literal["euler", "heun", "rk4", "dopri5"] = "rk4"
+    dtype: Literal["float32", "float64"] = "float64"
+    fixed_loop: Literal["auto", "scan", "unroll"] = "auto"
+    checkpoint: bool = False
+    max_internal_steps: int = Field(default=100_000, ge=1)
+
+    @model_validator(mode="after")
+    def _static_loop(self) -> Self:
+        if (self.output_count - 1) * self.steps_per_interval > self.max_internal_steps:
+            msg = "Forward partition exceeds max_internal_steps"
+            raise ValueError(msg)
+        if self.checkpoint and self.fixed_loop != "scan":
+            msg = "Forward checkpointing requires fixed_loop='scan'"
+            raise ValueError(msg)
+        return self
+
+
 def _reference(value: object, *, kind: str) -> ArtifactReference:
     """Reference portable adapter metadata.
 
@@ -268,9 +336,14 @@ def structural_model_reference(compiled: object) -> ArtifactReference:
 
 
 def fixed_forward_settings_reference(
-    settings: FixedForwardSettings,
+    settings: FixedForwardSettings | DynamicFixedForwardSettings,
 ) -> ArtifactReference:
     """Return the solver/settings reference required by numerical provenance."""
+    if isinstance(settings, DynamicFixedForwardSettings):
+        return _reference(
+            settings.model_dump(mode="json"),
+            kind="op-dynamic-fixed-forward-settings-v1",
+        )
     values = settings.model_dump(mode="json")
     if not settings.impulse_times:
         # Preserve historical no-event identities byte for byte.
@@ -318,8 +391,27 @@ def _partition(settings: FixedForwardSettings) -> tuple[tuple[float, ...], ...]:
     return tuple(partitions)
 
 
-def fixed_forward_mesh_reference(settings: FixedForwardSettings) -> ArtifactReference:
-    """Reference actual engine-planned steps and requested observation times."""
+def fixed_forward_mesh_reference(
+    settings: FixedForwardSettings | DynamicFixedForwardSettings,
+) -> ArtifactReference:
+    """Reference engine-planned steps and times, or the dynamic-time step rule.
+
+    Dynamic settings record the rule, never per-call time values, and state that
+    derivatives with respect to the times include the mesh-motion term.
+    """
+    if isinstance(settings, DynamicFixedForwardSettings):
+        return _reference(
+            {
+                "output_count": settings.output_count,
+                "steps_per_interval": settings.steps_per_interval,
+                "times": "dynamic-native-input",
+                "initial_time": "first-output-time",
+                "rule": "equal-substeps-per-output-interval",
+                "observation": "stored-nodes-no-interpolation",
+                "time_derivative": "includes-mesh-motion",
+            },
+            kind="op-dynamic-fixed-forward-mesh-v1",
+        )
     values: dict[str, object] = {"times": settings.times, "steps": _partition(settings)}
     if settings.impulse_times:
         values.update(
@@ -345,12 +437,13 @@ def compiled_observation_reference(
 def _compiled_forward_impl(  # noqa: C901, PLR0912, PLR0913, PLR0915 - static binding
     compiled: Any,  # noqa: ANN401 - optional compiler boundary
     *,
-    settings: FixedForwardSettings,
+    settings: FixedForwardSettings | DynamicFixedForwardSettings,
     initial_state: Callable[[Mapping[str, object], object], object],
     parameter_names: tuple[str, ...],
     output_names: tuple[str, ...],
     provenance: Provenance,
     stage_checks: _StageChecks | None = None,
+    output_times: Callable[[Mapping[str, object], object], object] | None = None,
 ) -> CallableForward | CheckedCompiledForward:
     """Bind compiled latent observables to existing functional fixed-step kernels.
 
@@ -371,6 +464,8 @@ def _compiled_forward_impl(  # noqa: C901, PLR0912, PLR0913, PLR0915 - static bi
             references. Source/runtime and statistical qualification remain explicit.
         stage_checks: Optional native fixed-stage policy; absent preserves
             legacy output.
+        output_times: Native output-time factory, given parameters/design inputs;
+            required exactly when ``settings`` is dynamic.
 
     Returns:
         A callable satisfying the core forward protocol. Qualified CPU cases use
@@ -400,8 +495,30 @@ def _compiled_forward_impl(  # noqa: C901, PLR0912, PLR0913, PLR0915 - static bi
         if rhs_bounds and "stage_rhs_domain_met" not in stage_type._fields:
             msg = "Strict RHS bounds require op_engine RHS-stage diagnostics"
             raise ImportError(msg)
-    settings = FixedForwardSettings.model_validate(settings)
+    settings = (
+        settings
+        if isinstance(settings, DynamicFixedForwardSettings)
+        else FixedForwardSettings.model_validate(settings)
+    )
+    dynamic = isinstance(settings, DynamicFixedForwardSettings)
+    if dynamic != (output_times is not None):
+        msg = "output_times is required for, and only for, dynamic settings"
+        raise ValueError(msg)
+    if output_times is not None and not callable(output_times):
+        msg = "output_times must be callable"
+        raise TypeError(msg)
     provenance = Provenance.model_validate(provenance)
+    static_times: tuple[float, ...] = ()
+    impulse_times: tuple[float, ...] = ()
+    max_step = 0.0
+    output_count = substeps = 0
+    if isinstance(settings, DynamicFixedForwardSettings):
+        output_count = settings.output_count
+        substeps = settings.steps_per_interval
+    else:
+        static_times = settings.times
+        impulse_times = settings.impulse_times
+        max_step = settings.max_step
     structural = structural_model_reference(compiled)
     if provenance.schema_version != 2 or provenance.structural_model != structural:
         msg = "Compiled forward structural model identity mismatch"
@@ -413,19 +530,22 @@ def _compiled_forward_impl(  # noqa: C901, PLR0912, PLR0913, PLR0915 - static bi
         or compiled.meta.get("impulse_times")
         or compiled.meta.get("op_system_impulses_ir")
     ):
-        if not settings.impulse_times:
+        if dynamic:
+            msg = "Dynamic-time compiled forward does not execute state maps"
+            raise NotImplementedError(msg)
+        if not impulse_times:
             msg = (
                 "Compiled forward does not execute scheduled state maps (impulses) "
                 "without explicit opt-in"
             )
             raise NotImplementedError(msg)
-        if tuple(event.time for event in impulses) != settings.impulse_times:
+        if tuple(event.time for event in impulses) != impulse_times:
             msg = (
                 "Compiled impulse times/evaluators differ from "
                 "the declared fixed map schedule"
             )
             raise ValueError(msg)
-    elif settings.impulse_times:
+    elif impulse_times:
         msg = "Declared impulse times require matching compiled state-map evaluators"
         raise ValueError(msg)
     if (
@@ -440,7 +560,7 @@ def _compiled_forward_impl(  # noqa: C901, PLR0912, PLR0913, PLR0915 - static bi
             "operators/history/tables/gauge fixing"
         )
         raise NotImplementedError(msg)
-    partitions = _partition(settings)
+    partitions = () if dynamic else _partition(cast("FixedForwardSettings", settings))
     numerical = provenance.numerical
     if (
         numerical is None
@@ -479,7 +599,7 @@ def _compiled_forward_impl(  # noqa: C901, PLR0912, PLR0913, PLR0915 - static bi
         raise ValueError(msg)
     size = len(compiled.state_names)
     if stage_checks is not None:
-        if settings.impulse_times or impulses:
+        if impulse_times or impulses:
             msg = "Checked compiled forward does not yet support state maps"
             raise NotImplementedError(msg)
         if any(index >= size for index, _ in stage_checks.lower_bounds):
@@ -491,7 +611,8 @@ def _compiled_forward_impl(  # noqa: C901, PLR0912, PLR0913, PLR0915 - static bi
     core = model_module.ModelCore(
         size,
         1,
-        np.asarray(settings.times),
+        # Dynamic times are per-call inputs; history storage is disabled.
+        np.asarray(static_times or (0.0,)),
         options=model_module.ModelCoreOptions(
             store_history=False, dtype=settings.dtype
         ),
@@ -629,7 +750,39 @@ def _compiled_forward_impl(  # noqa: C901, PLR0912, PLR0913, PLR0915 - static bi
             )
             return (checked.state, checked.first_stage, combined), None
 
-        if adapter is not None:
+        times_ordered = None
+        if output_times is not None:
+            times: Any = output_times(theta, design)
+            if (
+                array_namespace(times) is not xp
+                or getattr(times, "shape", None) != (output_count,)
+                or getattr(times, "dtype", None) != state.dtype
+            ):
+                msg = (
+                    "Compiled forward output times must be a native "
+                    "(output_count,) array in the state namespace and dtype"
+                )
+                raise ValueError(msg)
+            body = (
+                advance
+                if adapter is None or not settings.checkpoint
+                else adapter.checkpoint(advance)
+            )
+            outputs, carry = _dynamic_outputs(
+                adapter,
+                xp,
+                body,
+                (state, None) if stage_checks is None else (state, None, diagnostics),
+                times=times,
+                steps=substeps,
+                observe=observe,
+            )
+            if stage_checks is not None:
+                ordered = xp.all(xp.isfinite(times))
+                if output_count > 1:
+                    ordered = xp.logical_and(ordered, xp.all(times[1:] >= times[:-1]))
+                times_ordered = xp.logical_and(xp.ones_like(diagnostics.valid), ordered)
+        elif adapter is not None:
             body = adapter.checkpoint(advance) if settings.checkpoint else advance
             initial_carry = (
                 (state, None) if stage_checks is None else (state, None, diagnostics)
@@ -639,7 +792,7 @@ def _compiled_forward_impl(  # noqa: C901, PLR0912, PLR0913, PLR0915 - static bi
                 xp,
                 body,
                 initial_carry,
-                times=settings.times,
+                times=static_times,
                 partitions=partitions,
                 observe=observe,
                 return_carry=stage_checks is not None,
@@ -649,18 +802,18 @@ def _compiled_forward_impl(  # noqa: C901, PLR0912, PLR0913, PLR0915 - static bi
             else:
                 outputs, carry = cast("tuple[tuple[object, ...], object]", scanned)
         else:
-            state = apply_maps(settings.times[0], state)
-            rows = [[value] for value in observe(settings.times[0], state)]
+            state = apply_maps(static_times[0], state)
+            rows = [[value] for value in observe(static_times[0], state)]
             carry = (
                 (state, None) if stage_checks is None else (state, None, diagnostics)
             )
             for (start, end), steps in zip(
-                pairwise(settings.times), partitions, strict=True
+                pairwise(static_times), partitions, strict=True
             ):
                 if impulses:
                     boundaries = (
                         start,
-                        *(t for t in settings.impulse_times if start < t < end),
+                        *(t for t in impulse_times if start < t < end),
                         end,
                     )
                     segments = tuple(
@@ -668,9 +821,7 @@ def _compiled_forward_impl(  # noqa: C901, PLR0912, PLR0913, PLR0915 - static bi
                             left,
                             right,
                             tuple(
-                                solver_module.fixed_step_sizes(
-                                    left, right, settings.max_step
-                                )
+                                solver_module.fixed_step_sizes(left, right, max_step)
                             ),
                         )
                         for left, right in pairwise(boundaries)
@@ -681,18 +832,20 @@ def _compiled_forward_impl(  # noqa: C901, PLR0912, PLR0913, PLR0915 - static bi
                     starts = tuple(accumulate(segment_steps, initial=left))[:-1]
                     for time, dt in zip(starts, segment_steps, strict=True):
                         carry, _ = advance(carry, (time, dt))
-                    if right in settings.impulse_times:
+                    if right in impulse_times:
                         carry = (apply_maps(right, carry[0]), None)
                 for row, value in zip(rows, observe(end, carry[0]), strict=True):
                     row.append(value)
             outputs = tuple(xp.stack(row, axis=0) for row in rows)
         named = dict(zip(output_names, outputs, strict=True))
-        return (
-            named
-            if stage_checks is None
-            else CheckedForwardResult(
-                named, cast("tuple[object, object, object]", carry)[2]
-            )
+        if stage_checks is None:
+            return named
+        stages = cast("tuple[object, object, object]", carry)[2]
+        return CheckedForwardResult(
+            named,
+            stages
+            if times_ordered is None
+            else DynamicForwardDiagnostics(stages, times_ordered),
         )
 
     if stage_checks is None:
@@ -720,13 +873,20 @@ def _compiled_forward_impl(  # noqa: C901, PLR0912, PLR0913, PLR0915 - static bi
 def compiled_forward(  # noqa: PLR0913 - stable public binding
     compiled: Any,  # noqa: ANN401 - optional compiler boundary
     *,
-    settings: FixedForwardSettings,
+    settings: FixedForwardSettings | DynamicFixedForwardSettings,
     initial_state: Callable[[Mapping[str, object], object], object],
     parameter_names: tuple[str, ...],
     output_names: tuple[str, ...],
     provenance: Provenance,
+    output_times: Callable[[Mapping[str, object], object], object] | None = None,
 ) -> CallableForward:
-    """Bind the existing observation-only fixed-step forward unchanged."""
+    """Bind the existing observation-only fixed-step forward unchanged.
+
+    With ``DynamicFixedForwardSettings``, also pass ``output_times``: a factory
+    ``(theta, design.inputs) -> native times`` of shape ``(output_count,)`` in
+    the state dtype. Times must be finite and nondecreasing (unchecked here; the
+    checked variant flags them). Repeated times give zero-length intervals.
+    """
     result = _compiled_forward_impl(
         compiled,
         settings=settings,
@@ -734,6 +894,7 @@ def compiled_forward(  # noqa: PLR0913 - stable public binding
         parameter_names=parameter_names,
         output_names=output_names,
         provenance=provenance,
+        output_times=output_times,
     )
     if not isinstance(result, CallableForward):
         msg = "Unchecked adapter unexpectedly returned a checked forward"
@@ -744,18 +905,21 @@ def compiled_forward(  # noqa: PLR0913 - stable public binding
 def compiled_forward_checked(  # noqa: PLR0913 - explicit opt-in binding
     compiled: Any,  # noqa: ANN401 - optional compiler boundary
     *,
-    settings: FixedForwardSettings,
+    settings: FixedForwardSettings | DynamicFixedForwardSettings,
     initial_state: Callable[[Mapping[str, object], object], object],
     parameter_names: tuple[str, ...],
     output_names: tuple[str, ...],
     provenance: Provenance,
     checks: object,
+    output_times: Callable[[Mapping[str, object], object], object] | None = None,
 ) -> CheckedCompiledForward:
     """Bind native stage/accepted-state flags without changing solver values.
 
     Requires an engine revision with ``FixedStageCheckConfig`` and the checked
     fixed-step API. State maps are deferred. Flags report discrete numerical
     availability; they do not certify a continuous trajectory or likelihood.
+    Dynamic settings return ``DynamicForwardDiagnostics``, which adds a
+    per-member flag that the supplied output times are finite and nondecreasing.
     """
     if checks is None:
         msg = "checks must be a FixedStageCheckConfig"
@@ -768,6 +932,7 @@ def compiled_forward_checked(  # noqa: PLR0913 - explicit opt-in binding
         output_names=output_names,
         provenance=provenance,
         stage_checks=cast("_StageChecks", checks),
+        output_times=output_times,
     )
     if not isinstance(result, CheckedCompiledForward):
         msg = "Checked adapter unexpectedly returned an unchecked forward"
@@ -843,3 +1008,69 @@ def _scan_outputs(  # noqa: PLR0913 -- native driver and static observation plan
         for index in range(len(initial))
     )
     return (outputs, carry) if return_carry else outputs
+
+
+def _dynamic_outputs(  # noqa: PLR0913 -- native driver and static step rule
+    adapter: Any,  # noqa: ANN401
+    xp: Any,  # noqa: ANN401
+    body: Any,  # noqa: ANN401
+    carry: Any,  # noqa: ANN401
+    *,
+    times: Any,  # noqa: ANN401
+    steps: int,
+    observe: Callable[[object, object], tuple[object, ...]],
+) -> tuple[tuple[object, ...], Any]:
+    """Advance equal substeps between consecutive native output times.
+
+    Interval ``k`` takes ``steps`` substeps of ``(times[k + 1] - times[k]) / steps``
+    starting at ``times[k] + j * dt``. The loop length is static, so the same
+    trace serves any time values. Eager and scanned drivers use identical step
+    arithmetic; a bootstrap step fixes DOPRI5's FSAL carry type before scanning.
+
+    Returns:
+        Stacked observations at every output time and the final carry.
+    """
+    count = times.shape[0]
+    rows = [[value] for value in observe(times[0], carry[0])]
+    if adapter is None:
+        for index in range(1, count):
+            left, right = times[index - 1], times[index]
+            size = (right - left) / steps
+            for offset in range(steps):
+                carry, _ = body(carry, (left + offset * size, size))
+            for row, value in zip(rows, observe(right, carry[0]), strict=True):
+                row.append(value)
+        return tuple(xp.stack(row, axis=0) for row in rows), carry
+    chunks = [tuple(xp.expand_dims(row[0], axis=0) for row in rows)]
+    if count == 1:
+        return chunks[0], carry
+    offsets = xp.arange(steps, dtype=times.dtype)
+    sizes = (times[1:] - times[:-1]) / steps
+    carry, _ = body(carry, (times[0], sizes[0]))
+    if steps > 1:
+        carry, _ = adapter.scan(
+            body,
+            carry,
+            (times[0] + offsets[1:] * sizes[0], xp.zeros_like(offsets[1:]) + sizes[0]),
+        )
+    chunks.append(
+        tuple(xp.expand_dims(value, axis=0) for value in observe(times[1], carry[0]))
+    )
+    if count > 2:
+
+        def interval(current: Any, inputs: Any) -> tuple[Any, tuple[object, ...]]:  # noqa: ANN401
+            left, size, right = inputs
+            current, _ = adapter.scan(
+                body, current, (left + offsets * size, xp.zeros_like(offsets) + size)
+            )
+            return current, observe(right, current[0])
+
+        carry, output = adapter.scan(
+            interval, carry, (times[1:-1], sizes[1:], times[2:])
+        )
+        chunks.append(output)
+    outputs = tuple(
+        xp.concat(tuple(chunk[index] for chunk in chunks), axis=0)
+        for index in range(len(rows))
+    )
+    return outputs, carry

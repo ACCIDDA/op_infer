@@ -93,6 +93,51 @@ cover NumPy values, JAX JIT/reused bounded `vmap`/AD, and Torch AD in float32 an
 float64. CUDA/CuPy and other devices need independent qualification. Batch size
 and chunking remain explicit caller choices; no unbounded batching API is added.
 
+## Dynamic output times
+
+`DynamicFixedForwardSettings` is an opt-in variant for units with different
+observation times. Its static inputs are the number of output times
+`output_count` (K) and `steps_per_interval` (n); `method`, `dtype`, `fixed_loop`,
+`checkpoint` and `max_internal_steps` mean the same as above. Pass it to
+`compiled_forward` or `compiled_forward_checked` with an `output_times` factory.
+That factory receives `(theta, design.inputs)` and returns a native array of shape
+`(K,)` in the state namespace and dtype; wrong shapes or dtypes are refused at
+call time. The initial state applies at the first time. Each interval
+`[t[k], t[k+1]]` takes n equal fixed substeps, starting at `t[k] + j*dt` with
+`dt = (t[k+1] - t[k]) / n`. The partition is a deterministic function of the
+dynamic times with a static loop length of `(K - 1) * n` steps, so one JAX trace
+serves different times under `jit` and `vmap`. Each unit gets the partition its
+own times define, the same as a separate per-unit call. With JAX, the scan driver
+nests an outer scan over intervals and an inner scan over substeps; NumPy and Torch
+step eagerly.
+
+Outputs remain stored solver nodes at the requested times: no interpolation and
+no dense output are introduced. A shared uniform mesh over a traced extent would
+need interpolation to reach arbitrary output times, so it is not offered here.
+Off-mesh evaluation waits for a qualified continuous extension
+([OP Engine #225](https://github.com/ACCIDDA/op_engine/issues/225)).
+
+Times must be finite and nondecreasing. A repeated time gives a zero-length
+interval and an identical output, which can pad units with fewer observations
+to a common K; mask padded outputs before forming a likelihood. The unchecked
+route does not inspect the time values. The checked route returns
+`DynamicForwardDiagnostics`: the unchanged engine stage diagnostics under `stages`,
+plus a per-member `times_ordered` flag. Its `valid` property conjoins both, so
+under `vmap` every unit carries its own stage and time flags. Static state maps
+are refused with dynamic times.
+
+The solver and mesh references record the rule (K, n, method and the remaining
+settings), never time values, under separate reference kinds. The mesh reference
+states that derivatives with respect to the times include the mesh-motion term:
+autodiff differentiates the discrete map, including the dependence of every
+substep size and start on the times, not only the exact trajectory's time
+derivative. Tests compare values and gradients with respect to the rate, initial
+state and times against closed forms and centred differences at two step counts.
+
+A fitted origin shift (initial state at a traced `tau` before the first output)
+is not yet supported. Its pre-origin output convention is open in
+[OP Engine #347](https://github.com/ACCIDDA/op_engine/issues/347).
+
 ## Static state maps
 
 To execute compiled static maps, declare their complete ordered time tuple in

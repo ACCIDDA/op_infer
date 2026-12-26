@@ -469,3 +469,63 @@ def test_jax_scan_vmap_flags_and_state_gradients_match_plain() -> None:
         np.testing.assert_array_equal(
             host(jax.jit(jax.vmap(rhs_flag))(rates)), [[True], [False]]
         )
+
+
+@pytest.mark.parametrize(("name", "loop"), [("numpy", "unroll"), ("jax", "scan")])
+def test_dynamic_times_carry_per_unit_stage_and_time_flags(
+    name: str, loop: Literal["unroll", "scan"]
+) -> None:
+    """Each unit's own times decide its RK4 stage flags and time-domain flag."""
+    from tests.test_forward_op_dynamic import (  # noqa: PLC0415
+        _initial,
+        _times,
+        dynamic_adapter,
+        dynamic_fixture,
+    )
+
+    compiled, settings, expected = dynamic_fixture(output_count=3, steps=1, loop=loop)
+    unit_times = np.asarray([[0.0, 0.5, 1.0], [0.0, 0.05, 0.1], [0.0, 0.05, 0.04]])
+    design = ForwardDesign(expected.design, None)
+    key = RandomKey(seed=3, stream="manufactured")
+    with backend(name) as (xp, jax):
+        checked = compiled_forward_checked(
+            compiled,
+            settings=settings,
+            initial_state=_initial,
+            parameter_names=("rate", "scale", "initial", "times"),
+            output_names=("value",),
+            provenance=expected,
+            checks=FixedStageCheckConfig(lower_bounds=((0, 0.0),)),
+            output_times=_times,
+        )
+        plain = dynamic_adapter(compiled, settings, expected)
+
+        def one(times: Any) -> tuple[Any, ...]:  # noqa: ANN401
+            theta = {
+                "rate": xp.asarray(4.0, dtype=xp.float64),
+                "scale": xp.asarray(1.0, dtype=xp.float64),
+                "initial": xp.asarray(1.0, dtype=xp.float64),
+                "times": times,
+            }
+            result = checked(theta, design, key)
+            return (
+                result.outputs["value"],
+                plain(theta, design, key)["value"],
+                result.diagnostics.stages.stage_lower_bounds_met,
+                result.diagnostics.times_ordered,
+                result.valid,
+            )
+
+        if jax is not None:
+            results = jax.jit(jax.vmap(one))(xp.asarray(unit_times))
+        else:
+            rows = [one(times) for times in unit_times]
+            results = tuple(np.stack(column) for column in zip(*rows, strict=True))
+    checked_values, plain_values, stages, ordered, valid = (
+        host(value) for value in results
+    )
+    np.testing.assert_array_equal(checked_values, plain_values)
+    np.testing.assert_allclose(checked_values[0], [1.0, 1 / 3, 1 / 9], rtol=1e-15)
+    np.testing.assert_array_equal(stages, [[False], [True], [True]])
+    np.testing.assert_array_equal(ordered, [[True], [True], [False]])
+    np.testing.assert_array_equal(valid, [[False], [True], [False]])
