@@ -47,8 +47,8 @@ These supplement concise source docstrings without changing hash-bound runtime s
 | Input or result | Contract |
 | --- | --- |
 | `Failures` | This helper serializes validated settings and does not invoke the optional compiler or engine. Input/JSON serialization failures propagate; actual optional planner imports belong to the mesh-reference helper. |
-| `Return value` | ArtifactReference of serialized solver settings; no planned step arrays or actual result values. Empty impulse_times is omitted to preserve legacy identity bytes; nonempty impulses bind post-event observation phase. |
-| `settings` | Validated FixedForwardSettings containing the declared method, output times, step/work bounds, dtype and optional impulses. |
+| `Return value` | ArtifactReference of serialized solver settings; no planned step arrays or actual result values. Empty impulse_times is omitted to preserve legacy identity bytes; nonempty impulses bind post-event observation phase. Dynamic settings use a separate reference kind. |
+| `settings` | Validated FixedForwardSettings containing the declared method, output times, step/work bounds, dtype and optional impulses, or DynamicFixedForwardSettings containing the output count, substeps per interval, method, loop, dtype and work bound. |
 
 ## adapters.op.fixed_forward_mesh_reference
 
@@ -56,9 +56,9 @@ These supplement concise source docstrings without changing hash-bound runtime s
 
 | Input or result | Contract |
 | --- | --- |
-| `Failures` | Planning invokes the optional engine and raises ValueError if requested setup exceeds max_internal_steps; it does not solve the ODE. |
-| `Return value` | ArtifactReference of actual engine-planned per-output-interval step tuples and requested observation times; event declarations bind post-event observation phase. |
-| `settings` | Validated output-time grid, maximum step and explicit setup step budget, with optional impulse boundaries. |
+| `Failures` | Static planning invokes the optional engine and raises ValueError if requested setup exceeds max_internal_steps; it does not solve the ODE. Dynamic settings invoke no engine planner. |
+| `Return value` | ArtifactReference of actual engine-planned per-output-interval step tuples and requested observation times; event declarations bind post-event observation phase. Dynamic settings reference the equal-substep rule and output count, never time values, and declare that time derivatives include mesh motion. |
+| `settings` | Validated output-time grid, maximum step and explicit setup step budget, with optional impulse boundaries; or dynamic-time settings. |
 
 ## adapters.op.compiled_observation_reference
 

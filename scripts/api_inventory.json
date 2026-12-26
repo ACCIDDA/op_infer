@@ -460,6 +460,47 @@
       "scope": "op; numpy/jax"
     },
     {
+      "import": "op_infer.adapters.op.DynamicFixedForwardSettings",
+      "definition": "op_infer.adapters.op.DynamicFixedForwardSettings",
+      "fields": [
+        "checkpoint",
+        "dtype",
+        "fixed_loop",
+        "max_internal_steps",
+        "method",
+        "output_count",
+        "steps_per_interval"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.op.DynamicFixedForwardSettings",
+      "workflows": [
+        "docs/forward-models.md"
+      ],
+      "executed_by": [
+        "tests/test_forward_op_dynamic.py"
+      ],
+      "scope": "op; numpy/jax/torch"
+    },
+    {
+      "import": "op_infer.adapters.op.DynamicForwardDiagnostics",
+      "definition": "op_infer.adapters.op.DynamicForwardDiagnostics",
+      "fields": [
+        "stages",
+        "times_ordered"
+      ],
+      "owned_methods": [
+        "valid"
+      ],
+      "reference": "api/index.html#op_infer.adapters.op.DynamicForwardDiagnostics",
+      "workflows": [
+        "docs/forward-models.md"
+      ],
+      "executed_by": [
+        "tests/test_forward_op_checked.py"
+      ],
+      "scope": "op; numpy/jax"
+    },
+    {
       "import": "op_infer.adapters.op.FixedForwardSettings",
       "definition": "op_infer.adapters.op.FixedForwardSettings",
       "fields": [
