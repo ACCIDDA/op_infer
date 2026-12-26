@@ -723,6 +723,27 @@ def test_partial_container_cannot_become_a_snapshot(tmp_path: Path) -> None:
         replace(part, draws=(SampledVariable("other", part.draws[0].values),))
 
 
+def test_groups_only_partial_load_is_scoped_and_not_republished(
+    tmp_path: Path,
+) -> None:
+    """Leaving groups out, without naming variables, is still a partial load."""
+    original = _two_variables()
+    file = write_netcdf(original, tmp_path / "posterior.nc")
+    part = load_netcdf(file, expected=original.provenance, groups=("posterior",))
+    assert part.selection == SnapshotSelection(
+        verified=(("posterior", ("theta", "scale")),),
+        unread=(
+            ("sample_stats", ("diverging", "steps")),
+            ("log_likelihood", ("outcome",)),
+        ),
+    )
+    with pytest.raises(ValueError, match="partially loaded"):
+        to_arviz(part)
+    with pytest.raises(ValueError, match="partially loaded"):
+        write_netcdf(part, tmp_path / "part.nc")
+    assert not (tmp_path / "part.nc").exists()
+
+
 @pytest.mark.parametrize(
     "scope",
     [
@@ -756,14 +777,21 @@ def test_unselected_variables_are_never_read(
     wrapper = netcdf4_backend.NetCDF4ArrayWrapper
     read = wrapper.__getitem__
 
-    def refuse_scale(self: object, key: object) -> object:
-        if getattr(self, "variable_name", None) == "scale":
+    refused = {"scale"}
+
+    def refuse_unselected(self: object, key: object) -> object:
+        if getattr(self, "variable_name", None) in refused:
             msg = "unselected variable was read"
             raise OSError(msg)
         return read(self, key)
 
-    monkeypatch.setattr(wrapper, "__getitem__", refuse_scale)
+    monkeypatch.setattr(wrapper, "__getitem__", refuse_unselected)
     restored = load_netcdf(file, expected=original.provenance, variables=("theta",))
     np.testing.assert_array_equal(restored.draws[0].values, original.draws[0].values)
     with pytest.raises(OSError, match="unselected variable was read"):
         load_netcdf(file, expected=original.provenance)
+    refused = {"diverging", "steps", "outcome"}
+    restored = load_netcdf(file, expected=original.provenance, groups=("posterior",))
+    assert [item.name for item in restored.draws] == ["theta", "scale"]
+    with pytest.raises(OSError, match="unselected variable was read"):
+        load_netcdf(file, expected=original.provenance, variables=("theta",))
