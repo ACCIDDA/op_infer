@@ -3189,11 +3189,11 @@
 </tr>
 <tr>
 <td><code>Return value</code></td>
-<td>ArtifactReference of serialized solver settings; no planned step arrays or actual result values. Empty impulse_times is omitted to preserve legacy identity bytes; nonempty impulses bind post-event observation phase.</td>
+<td>ArtifactReference of serialized solver settings; no planned step arrays or actual result values. Empty impulse_times is omitted to preserve legacy identity bytes; nonempty impulses bind post-event observation phase. Dynamic settings use a separate reference kind.</td>
 </tr>
 <tr>
 <td><code>settings</code></td>
-<td>Validated FixedForwardSettings containing the declared method, output times, step/work bounds, dtype and optional impulses.</td>
+<td>Validated FixedForwardSettings containing the declared method, output times, step/work bounds, dtype and optional impulses, or DynamicFixedForwardSettings containing the output count, substeps per interval, method, loop, dtype and work bound.</td>
 </tr>
 </tbody>
 </table>
@@ -3209,15 +3209,15 @@
 <tbody>
 <tr>
 <td><code>Failures</code></td>
-<td>Planning invokes the optional engine and raises ValueError if requested setup exceeds max_internal_steps; it does not solve the ODE.</td>
+<td>Static planning invokes the optional engine and raises ValueError if requested setup exceeds max_internal_steps; it does not solve the ODE. Dynamic settings invoke no engine planner.</td>
 </tr>
 <tr>
 <td><code>Return value</code></td>
-<td>ArtifactReference of actual engine-planned per-output-interval step tuples and requested observation times; event declarations bind post-event observation phase.</td>
+<td>ArtifactReference of actual engine-planned per-output-interval step tuples and requested observation times; event declarations bind post-event observation phase. Dynamic settings reference the equal-substep rule and output count, never time values, and declare that time derivatives include mesh motion.</td>
 </tr>
 <tr>
 <td><code>settings</code></td>
-<td>Validated output-time grid, maximum step and explicit setup step budget, with optional impulse boundaries.</td>
+<td>Validated output-time grid, maximum step and explicit setup step budget, with optional impulse boundaries; or dynamic-time settings.</td>
 </tr>
 </tbody>
 </table>

@@ -616,6 +616,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#dynamic-output-times" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dynamic output times
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#static-state-maps" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2944,6 +2955,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#dynamic-output-times" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dynamic output times
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#static-state-maps" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3077,6 +3099,45 @@ option, not a guaranteed application memory reduction. The qualified CPU cases
 cover NumPy values, JAX JIT/reused bounded <code>vmap</code>/AD, and Torch AD in float32 and
 float64. CUDA/CuPy and other devices need independent qualification. Batch size
 and chunking remain explicit caller choices; no unbounded batching API is added.</p>
+<h2 id="dynamic-output-times">Dynamic output times</h2>
+<p><code>DynamicFixedForwardSettings</code> is an opt-in variant for units with different
+observation times. Its static inputs are the number of output times
+<code>output_count</code> (K) and <code>steps_per_interval</code> (n); <code>method</code>, <code>dtype</code>, <code>fixed_loop</code>,
+<code>checkpoint</code> and <code>max_internal_steps</code> mean the same as above. Pass it to
+<code>compiled_forward</code> or <code>compiled_forward_checked</code> with an <code>output_times</code> factory.
+That factory receives <code>(theta, design.inputs)</code> and returns a native array of shape
+<code>(K,)</code> in the state namespace and dtype; wrong shapes or dtypes are refused at
+call time. The initial state applies at the first time. Each interval
+<code>[t[k], t[k+1]]</code> takes n equal fixed substeps, starting at <code>t[k] + j*dt</code> with
+<code>dt = (t[k+1] - t[k]) / n</code>. The partition is a deterministic function of the
+dynamic times with a static loop length of <code>(K - 1) * n</code> steps, so one JAX trace
+serves different times under <code>jit</code> and <code>vmap</code>. Each unit gets the partition its
+own times define, the same as a separate per-unit call. With JAX, the scan driver
+nests an outer scan over intervals and an inner scan over substeps; NumPy and Torch
+step eagerly.</p>
+<p>Outputs remain stored solver nodes at the requested times: no interpolation and
+no dense output are introduced. A shared uniform mesh over a traced extent would
+need interpolation to reach arbitrary output times, so it is not offered here.
+Off-mesh evaluation waits for a qualified continuous extension
+(<a href="https://github.com/ACCIDDA/op_engine/issues/225">OP Engine #225</a>).</p>
+<p>Times must be finite and nondecreasing. A repeated time gives a zero-length
+interval and an identical output, which can pad units with fewer observations
+to a common K; mask padded outputs before forming a likelihood. The unchecked
+route does not inspect the time values. The checked route returns
+<code>DynamicForwardDiagnostics</code>: the unchanged engine stage diagnostics under <code>stages</code>,
+plus a per-member <code>times_ordered</code> flag. Its <code>valid</code> property conjoins both, so
+under <code>vmap</code> every unit carries its own stage and time flags. Static state maps
+are refused with dynamic times.</p>
+<p>The solver and mesh references record the rule (K, n, method and the remaining
+settings), never time values, under separate reference kinds. The mesh reference
+states that derivatives with respect to the times include the mesh-motion term:
+autodiff differentiates the discrete map, including the dependence of every
+substep size and start on the times, not only the exact trajectory's time
+derivative. Tests compare values and gradients with respect to the rate, initial
+state and times against closed forms and centred differences at two step counts.</p>
+<p>A fitted origin shift (initial state at a traced <code>tau</code> before the first output)
+is not yet supported. Its pre-origin output convention is open in
+<a href="https://github.com/ACCIDDA/op_engine/issues/347">OP Engine #347</a>.</p>
 <h2 id="static-state-maps">Static state maps</h2>
 <p>To execute compiled static maps, declare their complete ordered time tuple in
 <code>FixedForwardSettings.impulse_times</code> and select <code>fixed_loop="unroll"</code>. The tuple
