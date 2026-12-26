@@ -14,7 +14,7 @@ import pytest
 from pydantic import ValidationError
 
 from op_infer.adapters.arviz import from_arviz, load_netcdf, to_arviz, write_netcdf
-from op_infer.posterior import Coordinate, SampledVariable
+from op_infer.posterior import Coordinate, SampledVariable, SnapshotSelection
 from tests.test_posterior import posterior
 from tests.test_provenance import reference
 
@@ -613,10 +613,10 @@ def test_selected_variables_and_groups_are_loaded_and_verified(
     _assert_same(load_netcdf(file, expected=original.provenance), original)
 
 
-def test_tampered_loaded_variable_is_refused_and_unloaded_ones_are_unread(
+def test_tampered_loaded_variable_is_refused_and_unloaded_ones_are_unverified(
     tmp_path: Path,
 ) -> None:
-    """Only loaded variables are digest-checked; the contract says so explicitly."""
+    """Only loaded variables are digest-checked; the others are recorded unread."""
     netcdf4 = pytest.importorskip("netCDF4")
     original = _two_variables()
     file = write_netcdf(original, tmp_path / "posterior.nc")
@@ -631,6 +631,8 @@ def test_tampered_loaded_variable_is_refused_and_unloaded_ones_are_unread(
         file, expected=original.provenance, variables=("scale",), groups=("posterior",)
     )
     np.testing.assert_array_equal(restored.draws[0].values, original.draws[1].values)
+    assert restored.selection is not None
+    assert ("posterior", ("theta",)) in restored.selection.unread
     with pytest.raises(ValueError, match="content"):
         load_netcdf(file, expected=original.provenance)
 
@@ -669,3 +671,99 @@ def test_selection_still_checks_unread_variable_layouts(tmp_path: Path) -> None:
     tree.to_netcdf(file, engine="netcdf4")
     with pytest.raises(ValueError, match="dtype"):
         load_netcdf(file, expected=original.provenance, variables=("scale",))
+
+
+def test_partial_load_records_exactly_what_was_verified(tmp_path: Path) -> None:
+    """Unread variables are listed as unread; only complete loads have no scope."""
+    original = _two_variables()
+    file = write_netcdf(original, tmp_path / "posterior.nc")
+    scale = load_netcdf(
+        file, expected=original.provenance, variables=("scale",), groups=("posterior",)
+    )
+    assert scale.selection == SnapshotSelection(
+        verified=(("posterior", ("scale",)),),
+        unread=(
+            ("posterior", ("theta",)),
+            ("sample_stats", ("diverging", "steps")),
+            ("log_likelihood", ("outcome",)),
+        ),
+    )
+    theta = load_netcdf(file, expected=original.provenance, variables=("theta",))
+    assert theta.selection == SnapshotSelection(
+        verified=(
+            ("posterior", ("theta",)),
+            ("sample_stats", ("diverging", "steps")),
+            ("log_likelihood", ("outcome",)),
+        ),
+        unread=(("posterior", ("scale",)),),
+    )
+    for complete in (
+        load_netcdf(file, expected=original.provenance),
+        load_netcdf(file, expected=original.provenance, variables=("scale", "theta")),
+        from_arviz(to_arviz(original), expected=original.provenance),
+    ):
+        assert complete.selection is None
+
+
+def test_partial_container_cannot_become_a_snapshot(tmp_path: Path) -> None:
+    """A part verified against whole-snapshot provenance is never republished."""
+    original = _two_variables()
+    file = write_netcdf(original, tmp_path / "posterior.nc")
+    part = load_netcdf(
+        file, expected=original.provenance, variables=("scale",), groups=("posterior",)
+    )
+    copied = replace(part, coordinates=part.coordinates)
+    for container in (part, copied):
+        with pytest.raises(ValueError, match="partially loaded"):
+            to_arviz(container)
+        with pytest.raises(ValueError, match="partially loaded"):
+            write_netcdf(container, tmp_path / "part.nc")
+    assert sorted(item.name for item in tmp_path.iterdir()) == ["posterior.nc"]
+    with pytest.raises(ValueError, match="exactly those held"):
+        replace(part, draws=(SampledVariable("other", part.draws[0].values),))
+
+
+@pytest.mark.parametrize(
+    "scope",
+    [
+        {"verified": (("posterior", ("theta",)),), "unread": ()},
+        {
+            "verified": (("sample_stats", ("steps",)),),
+            "unread": (("posterior", ("x",)),),
+        },
+        {
+            "verified": (("posterior", ("theta",)),),
+            "unread": (("posterior", ("theta",)),),
+        },
+        {"verified": (("posterior", ()),), "unread": (("posterior", ("x",)),)},
+    ],
+)
+def test_selection_scope_cannot_claim_unread_variables(
+    scope: dict[str, object],
+) -> None:
+    """A scope must leave something unread and never list a variable twice."""
+    with pytest.raises(ValidationError):
+        SnapshotSelection.model_validate(scope)
+
+
+def test_unselected_variables_are_never_read(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Reading an unselected variable fails here, so a partial load must skip it."""
+    netcdf4_backend = pytest.importorskip("xarray.backends.netCDF4_")
+    original = _two_variables()
+    file = write_netcdf(original, tmp_path / "posterior.nc")
+    wrapper = netcdf4_backend.NetCDF4ArrayWrapper
+    read = wrapper.__getitem__
+
+    def refuse_scale(self: object, key: object) -> object:
+        if getattr(self, "variable_name", None) == "scale":
+            msg = "unselected variable was read"
+            raise OSError(msg)
+        return read(self, key)
+
+    monkeypatch.setattr(wrapper, "__getitem__", refuse_scale)
+    restored = load_netcdf(file, expected=original.provenance, variables=("theta",))
+    np.testing.assert_array_equal(restored.draws[0].values, original.draws[0].values)
+    with pytest.raises(OSError, match="unselected variable was read"):
+        load_netcdf(file, expected=original.provenance)

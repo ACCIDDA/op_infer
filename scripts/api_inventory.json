@@ -269,7 +269,6 @@
       "import": "op_infer.adapters.numpyro.NutsSettings",
       "definition": "op_infer.adapters.numpyro.NutsSettings",
       "fields": [
-        "batch_size",
         "chain_method",
         "collect_warmup",
         "coordinates",
@@ -3565,7 +3564,8 @@
         "log_likelihood",
         "provenance",
         "sample_axis",
-        "sample_stats"
+        "sample_stats",
+        "selection"
       ],
       "owned_methods": [
         "estimator_stage",
@@ -3646,6 +3646,23 @@
       ],
       "executed_by": [
         "tests/test_posterior.py"
+      ],
+      "scope": "core; arviz optional"
+    },
+    {
+      "import": "op_infer.posterior.SnapshotSelection",
+      "definition": "op_infer.posterior.SnapshotSelection",
+      "fields": [
+        "unread",
+        "verified"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.posterior.SnapshotSelection",
+      "workflows": [
+        "docs/posteriors.md"
+      ],
+      "executed_by": [
+        "tests/test_posterior_arviz.py"
       ],
       "scope": "core; arviz optional"
     },

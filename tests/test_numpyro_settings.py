@@ -295,7 +295,6 @@ def test_execution_defaults_keep_the_existing_identity() -> None:
         jit_model_args=False,
         thinning=1,
         retain_sites=None,
-        batch_size=None,
     )
     assert original.reference.digest == _DEFAULT_DIGEST
     assert explicit.reference == original.reference
@@ -312,7 +311,6 @@ def test_execution_defaults_keep_the_existing_identity() -> None:
         "jit_model_args",
         "thinning",
         "retain_sites",
-        "batch_size",
     } & set(recorded["settings"])
 
 
@@ -335,7 +333,6 @@ def test_execution_defaults_keep_the_existing_identity() -> None:
         ),
         ({"jit_model_args": True}, {"jit_model_args": True}),
         ({"thinning": 2}, {"thinning": 2}),
-        ({"batch_size": 128}, {}),
         (
             {
                 "sites": (SiteLayout(name="theta"), SiteLayout(name="trajectory")),
@@ -411,9 +408,8 @@ def test_execution_choices_have_pairwise_distinct_digests() -> None:
         {"thinning": 0},
         {"thinning": 3},
         {"thinning": 256},
-        {"batch_size": 0},
-        {"batch_size": 513},
-        {"thinning": 2, "batch_size": 7},
+        {"collect_warmup": True, "thinning": 2},
+        {"batch_size": 64},
         {"retain_sites": ()},
         {"retain_sites": ("theta",)},
         {"retain_sites": ("missing",)},
@@ -424,6 +420,23 @@ def test_execution_choices_have_pairwise_distinct_digests() -> None:
 def test_invalid_execution_choices(updates: dict[str, object]) -> None:
     """Unknown methods, ineffective combinations and bad starts fail before fitting."""
     with pytest.raises(ValidationError):
+        settings(**updates)
+
+
+@pytest.mark.parametrize(
+    ("updates", "message"),
+    [
+        ({"thinning": 3}, "num_samples must be a multiple of thinning"),
+        ({"num_samples": 4, "thinning": 2}, "must retain at least 4 draws"),
+        ({"thinning": 256}, "must retain at least 4 draws"),
+        ({"collect_warmup": True, "thinning": 2}, "collect_warmup requires thinning=1"),
+    ],
+)
+def test_thinning_refusals_name_the_failed_condition(
+    updates: dict[str, object], message: str
+) -> None:
+    """Each thinning refusal reports the condition that actually failed."""
+    with pytest.raises(ValidationError, match=message):
         settings(**updates)
 
 

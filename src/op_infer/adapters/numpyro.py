@@ -176,7 +176,6 @@ _OPTIONAL_DEFAULTS: dict[str, object] = {
     "jit_model_args": False,
     "thinning": 1,
     "retain_sites": None,
-    "batch_size": None,
 }
 
 
@@ -209,15 +208,12 @@ class NutsSettings(_Record):
             parallel chains, so that combination is refused.
         thinning: Native NumPyro thinning; one keeps every post-warmup transition.
             Thinned-out transitions, including their divergences, are not retained.
+            NumPyro would thin collected warmup statistics too, so ``thinning``
+            above one is refused with ``collect_warmup``.
         retain_sites: Declared sites to retain, in declaration order; ``None``
             retains every declared site. The others are removed natively from each
             collected transition, so their draws are never materialized. Every
             native site must still be declared.
-        batch_size: Collect post-warmup transitions in batches of this size,
-            continuing the native ``post_warmup_state``, so native collection
-            buffers scale with the batch rather than ``num_samples``. A multiple
-            of ``thinning``; a final shorter batch takes the remainder. ``None``
-            collects all transitions in one native run.
 
     Examples:
         >>> config = NutsSettings(
@@ -245,7 +241,6 @@ class NutsSettings(_Record):
     jit_model_args: bool = False
     thinning: Annotated[int, Field(ge=1)] = 1
     retain_sites: tuple[_Name, ...] | None = None
-    batch_size: Annotated[int, Field(ge=1)] | None = None
 
     @field_validator("schema_version", mode="before")
     @classmethod
@@ -281,8 +276,17 @@ class NutsSettings(_Record):
         return self
 
     def _check_retention(self, names: list[str]) -> None:
-        if self.num_samples % self.thinning or self.num_samples // self.thinning < 4:
-            msg = "num_samples must be a multiple of thinning retaining >= 4 draws"
+        if self.num_samples % self.thinning:
+            msg = "num_samples must be a multiple of thinning"
+            raise ValueError(msg)
+        if self.num_samples // self.thinning < 4:
+            msg = "num_samples // thinning must retain at least 4 draws per chain"
+            raise ValueError(msg)
+        if self.collect_warmup and self.thinning > 1:
+            msg = (
+                "collect_warmup requires thinning=1; NumPyro would thin the "
+                "warmup statistics and under-count adaptation divergences"
+            )
             raise ValueError(msg)
         if self.retain_sites is not None:
             retained = set(self.retain_sites)
@@ -297,11 +301,6 @@ class NutsSettings(_Record):
                     "sites in their order; use None to retain every site"
                 )
                 raise ValueError(msg)
-        if self.batch_size is not None and (
-            self.batch_size % self.thinning or self.batch_size > self.num_samples
-        ):
-            msg = "batch_size must be a multiple of thinning and at most num_samples"
-            raise ValueError(msg)
 
     def _check_initial_values(self, initialization: ValueInitialization) -> None:
         sizes = {item.name: len(item.labels) for item in self.coordinates}
@@ -447,7 +446,6 @@ class NutsResult:
             transitions removed by thinning are not counted.
         nonfinite_values: Count of nonfinite scalar entries over all retained sites.
         native: Original MCMC instance; advanced native inspection remains available.
-            With ``batch_size`` it holds only the final batch's samples.
         warmup: Optional separate adaptation statistics and phase timings.
     """
 
@@ -592,86 +590,6 @@ def _native_draws(native: MCMC) -> _Draws:
     )
 
 
-def _collect_batches(
-    native: MCMC,
-    settings: NutsSettings,
-    model_args: tuple[object, ...],
-    kwargs: Mapping[str, object],
-) -> _Draws:
-    """Continue the native post-warmup state batch by batch into retained buffers.
-
-    Each batch starts from the previous batch's final state and RNG key, exactly as
-    one native run continues its loop. Each batch is copied into preallocated
-    retained buffers whose storage is donated, so the native collection and
-    postprocessing scale with the batch. The native object keeps the final batch
-    only; its post-warmup state is restored afterwards.
-    """
-    jax = importlib.import_module("jax")
-    lax = importlib.import_module("jax.lax")
-
-    def place(buffers: _Draws, batch: _Draws, offset: Array) -> _Draws:
-        return cast(
-            "_Draws",
-            jax.tree.map(
-                lambda buffer, values: lax.dynamic_update_slice_in_dim(
-                    buffer, values, offset, axis=1
-                ),
-                buffers,
-                batch,
-            ),
-        )
-
-    place_donated = jax.jit(place, donate_argnums=0)
-    batch_size = cast("int", settings.batch_size)
-    draws = settings.num_samples // settings.thinning
-    extra_fields = _extra_fields(settings)
-    warmup_state = native.post_warmup_state
-    buffers: _Draws | None = None
-    offset = 0
-    for start in range(0, settings.num_samples, batch_size):
-        native.num_samples = min(batch_size, settings.num_samples - start)
-        native.run(
-            native.post_warmup_state.rng_key,
-            *model_args,
-            extra_fields=extra_fields,
-            **kwargs,
-        )
-        native.post_warmup_state = native.last_state
-        batch = _native_draws(native)
-        if buffers is None:
-            buffers = cast(
-                "_Draws",
-                jax.tree.map(
-                    lambda values: jax.numpy.zeros(
-                        (values.shape[0], draws, *values.shape[2:]), values.dtype
-                    ),
-                    batch,
-                ),
-            )
-        buffers = place_donated(buffers, batch, jax.numpy.asarray(offset))
-        offset += native.num_samples // settings.thinning
-    native.post_warmup_state = warmup_state
-    return cast("_Draws", buffers)
-
-
-def _sample_retained(
-    native: MCMC,
-    settings: NutsSettings,
-    model_args: tuple[object, ...],
-    kwargs: Mapping[str, object],
-) -> _Draws:
-    """Continue the native post-warmup state in one run or in batches."""
-    if settings.batch_size is not None:
-        return _collect_batches(native, settings, model_args, kwargs)
-    native.run(
-        native.post_warmup_state.rng_key,
-        *model_args,
-        extra_fields=_extra_fields(settings),
-        **kwargs,
-    )
-    return _native_draws(native)
-
-
 def _sample_native(
     native: MCMC,
     settings: NutsSettings,
@@ -688,11 +606,8 @@ def _sample_native(
     key = jax_key(settings.key)
     extra_fields = _extra_fields(settings)
     if not settings.collect_warmup:
-        if settings.batch_size is None:
-            native.run(key, *model_args, extra_fields=extra_fields, **kwargs)
-            return None, _native_draws(native)
-        native.warmup(key, *model_args, extra_fields=extra_fields, **kwargs)
-        return None, _collect_batches(native, settings, model_args, kwargs)
+        native.run(key, *model_args, extra_fields=extra_fields, **kwargs)
+        return None, _native_draws(native)
     jax = importlib.import_module("jax")
     started = time.perf_counter()
     native.warmup(
@@ -728,7 +643,13 @@ def _sample_native(
         )
     # Restarting with the original fitting key would change retained transitions.
     started = time.perf_counter()
-    retained = _sample_retained(native, settings, model_args, kwargs)
+    native.run(
+        native.post_warmup_state.rng_key,
+        *model_args,
+        extra_fields=extra_fields,
+        **kwargs,
+    )
+    retained = _native_draws(native)
     jax.block_until_ready(retained)
     return replace(record, sampling_seconds=time.perf_counter() - started), retained
 
@@ -772,9 +693,8 @@ def fit_nuts(  # noqa: PLR0913 -- explicit model, metadata, inputs and persisten
     need declared layouts. Models receive dynamic arguments without closure
     conversion. Failures propagate; no posterior or successful gate is fabricated.
 
-    ``thinning``, ``retain_sites`` and ``batch_size`` bound retained and transient
-    draw memory. Thinning and site removal are native; batches continue the native
-    post-warmup state, so they visit the same transitions as one run.
+    ``thinning`` and ``retain_sites`` reduce retained draw memory; both are
+    native. Neither bounds peak memory by a batch of draws.
 
     Args:
         model: Trusted native NumPyro model callable.
@@ -844,7 +764,7 @@ def fit_nuts(  # noqa: PLR0913 -- explicit model, metadata, inputs and persisten
         infer.MCMC(
             kernel,
             num_warmup=settings.num_warmup,
-            num_samples=settings.batch_size or settings.num_samples,
+            num_samples=settings.num_samples,
             num_chains=settings.num_chains,
             chain_method=settings.chain_method,
             thinning=settings.thinning,

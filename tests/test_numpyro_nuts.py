@@ -511,56 +511,6 @@ def _assert_same_draws(expected: NutsResult, actual: NutsResult) -> None:
         )
 
 
-@pytest.mark.parametrize(
-    ("chains", "method", "collect", "thinning", "batch_size"),
-    [
-        (1, "sequential", False, 1, 4),
-        (2, "sequential", True, 2, 6),
-        (2, "vectorized", False, 2, 8),
-    ],
-)
-def test_batched_collection_replays_the_single_run(
-    chains: int,
-    method: str,
-    *,
-    collect: bool,
-    thinning: int,
-    batch_size: int,
-) -> None:
-    """Continuing the post-warmup state in batches visits the same transitions.
-
-    Bitwise equality is recorded status for the docs/numpyro.md replay table.
-    """
-    config = settings(
-        num_warmup=20,
-        num_samples=16,
-        num_chains=chains,
-        chain_method=method,
-        collect_warmup=collect,
-        thinning=thinning,
-    )
-    single = run(config)
-    batched = run(config.model_copy(update={"batch_size": batch_size}))
-    assert batched.posterior.provenance.estimator_settings != config.reference
-    assert batched.posterior.draws[0].values.shape == (chains, 16 // thinning)
-    assert batched.posterior.coordinates[1].labels == tuple(range(16 // thinning))
-    _assert_same_draws(single, batched)
-    assert batched.divergences_per_chain == single.divergences_per_chain
-    for expected, actual in zip(single.diagnostics, batched.diagnostics, strict=True):
-        np.testing.assert_array_equal(expected.ess, actual.ess)
-    if collect:
-        assert single.warmup is not None
-        assert batched.warmup is not None
-        for old, new in zip(
-            single.warmup.sample_stats, batched.warmup.sample_stats, strict=True
-        ):
-            np.testing.assert_array_equal(old.values, new.values)
-    # The native object holds only the final, shorter batch, not every draw.
-    last = (16 % batch_size or batch_size) // thinning
-    native = batched.native.get_samples(group_by_chain=True)["theta"]
-    assert native.shape == (chains, last)
-
-
 def test_thinning_retains_every_kth_native_transition() -> None:
     """Native thinning keeps the last transition of each block of ``thinning``."""
     config = settings(num_warmup=20, num_samples=16, num_chains=2)
@@ -573,6 +523,14 @@ def test_thinning_retains_every_kth_native_transition() -> None:
     ):
         np.testing.assert_array_equal(np.asarray(old.values)[:, 3::4], new.values)
     assert thinned.posterior.coordinates[1].labels == (0, 1, 2, 3)
+
+
+def test_thinning_refuses_collected_warmup_before_sampling() -> None:
+    """NumPyro would thin warmup statistics, under-counting adaptation divergences."""
+    config = settings(num_warmup=20, num_samples=16, num_chains=1)
+    thinned = config.model_copy(update={"collect_warmup": True, "thinning": 2})
+    with pytest.raises(ValueError, match="collect_warmup requires thinning=1"):
+        run(thinned)
 
 
 def _derived_fit(config: NutsSettings) -> NutsResult:
@@ -604,9 +562,7 @@ def test_retained_sites_drop_excluded_draws_and_their_coordinates() -> None:
         coordinates=(Coordinate(name="side", labels=("right", "left")),),
     )
     full = _derived_fit(config)
-    kept = _derived_fit(
-        config.model_copy(update={"retain_sites": ("theta",), "batch_size": 4})
-    )
+    kept = _derived_fit(config.model_copy(update={"retain_sites": ("theta",)}))
     assert [item.name for item in kept.posterior.draws] == ["theta"]
     assert [item.name for item in kept.diagnostics] == ["theta"]
     assert [item.name for item in kept.posterior.coordinates] == ["chain", "draw"]

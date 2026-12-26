@@ -29,6 +29,7 @@ from op_infer.posterior import (
     Posterior,
     Provenance,
     SampledVariable,
+    SnapshotSelection,
 )
 
 if TYPE_CHECKING:
@@ -136,9 +137,16 @@ def to_arviz[ArrayT](posterior: Posterior[ArrayT]) -> DataTree:
     Raises:
         ImportError: Install ``op_infer[arviz]`` to use this optional integration.
         TypeError: Values have not crossed the explicit host/storage boundary.
-        ValueError: The current posterior layout is invalid.
+        ValueError: The current posterior layout is invalid, or it was restored from
+            part of a snapshot (``posterior.selection`` is set).
     """
     posterior.validate()
+    if posterior.selection is not None:
+        msg = (
+            "A partially loaded posterior is not a complete snapshot; load the "
+            "whole snapshot to write or convert it"
+        )
+        raise ValueError(msg)
     for group in (posterior.draws, posterior.sample_stats, posterior.log_likelihood):
         for variable in group:
             _host(variable.values)
@@ -387,6 +395,21 @@ def _restore(
         "draw",
         *(dim for group in restored.values() for item in group for dim in item.dims),
     }
+    verified = tuple(
+        (group.name, tuple(item.name for item in restored[group.name]))
+        for group in header.groups
+        if group.name in restored
+    )
+    read = {(group, name) for group, names in verified for name in names}
+    left = (
+        (
+            group.name,
+            tuple(v.name for v in group.variables if (group.name, v.name) not in read),
+        )
+        for group in header.groups
+    )
+    unread = tuple((group, names) for group, names in left if names)
+    selection = SnapshotSelection(verified=verified, unread=unread) if unread else None
     return Posterior(
         draws=restored["posterior"],
         coordinates=tuple(item for item in header.coordinates if item.name in used),
@@ -394,6 +417,7 @@ def _restore(
         sample_axis=header.sample_axis,
         sample_stats=restored.get("sample_stats", ()),
         log_likelihood=restored.get("log_likelihood", ()),
+        selection=selection,
     )
 
 
@@ -412,7 +436,9 @@ def load_netcdf(
     coordinates and every declared variable's dimensions, shape and dtype are
     checked from metadata, but only loaded variables are read and compared with
     their recorded digests. Variables and groups left out are not read, so their
-    corruption is not detected by this call.
+    corruption is not detected by this call. ``variables`` selects only within
+    the posterior group; ``sample_stats`` and ``log_likelihood`` are read whole
+    when loaded, so leave them out of ``groups`` to avoid reading them.
 
     Args:
         path: Local file written by :func:`write_netcdf`, or from :func:`to_arviz`
@@ -425,9 +451,11 @@ def load_netcdf(
 
     Returns:
         Detached NumPy container; no lazy arrays or open file handles escape.
-        Coordinates not used by the loaded variables are omitted. The full
-        recorded provenance is retained, so a partial container is a view of
-        the snapshot, not a new artifact.
+        Coordinates not used by the loaded variables are omitted. The provenance
+        is that of the whole snapshot even when only part of it was verified, so
+        a partial container records its scope in ``selection`` (``None`` only
+        when every variable was read and verified), and :func:`to_arviz` and
+        :func:`write_netcdf` refuse it.
 
     Raises:
         ImportError: The optional ``arviz`` extra is unavailable.
@@ -487,7 +515,8 @@ def write_netcdf[ArrayT](
         ImportError: Install ``op_infer[arviz]`` to use this optional integration.
         TypeError: Values have not crossed the explicit host/storage boundary, or
             ``complevel``/``shuffle`` have the wrong type.
-        ValueError: The posterior layout is invalid or ``complevel`` is outside 0-9.
+        ValueError: The posterior layout is invalid, it was restored from part of a
+            snapshot, or ``complevel`` is outside 0-9.
         FileExistsError: ``path`` exists and ``overwrite`` is false.
         FileNotFoundError: The destination directory does not exist.
         OSError: The file cannot be written.

@@ -46,6 +46,7 @@ __all__ = [
     "Provenance",
     "Qualification",
     "SampledVariable",
+    "SnapshotSelection",
 ]
 
 type _Text = Annotated[str, StringConstraints(min_length=1, pattern=r"\S")]
@@ -460,6 +461,55 @@ class Coordinate(_Record):
         return self
 
 
+type _GroupName = Literal["posterior", "sample_stats", "log_likelihood"]
+type _GroupNames = tuple[tuple[_GroupName, tuple[_Text, ...]], ...]
+
+
+class SnapshotSelection(_Record):
+    """Verification scope of a container restored from part of a snapshot.
+
+    The provenance of such a container belongs to the whole snapshot, of which
+    only ``verified`` was read; it is therefore not itself a complete artifact.
+
+    Attributes:
+        verified: Per loaded group, in recorded order, the variables read and
+            compared with their recorded digests; exactly the container's variables.
+        unread: Per group, the recorded variables that were not read, and so not
+            verified. Nonempty: a load that reads every variable has no selection.
+
+    Examples:
+        >>> scope = SnapshotSelection(
+        ...     verified=(("posterior", ("theta",)),),
+        ...     unread=(("posterior", ("trajectory",)),),
+        ... )
+        >>> scope.unread
+        (('posterior', ('trajectory',)),)
+    """
+
+    verified: _GroupNames
+    unread: _GroupNames
+
+    @model_validator(mode="after")
+    def _check_scope(self) -> Self:
+        for groups in (self.verified, self.unread):
+            names = [group for group, _ in groups]
+            if len(set(names)) != len(names) or any(
+                not variables or len(set(variables)) != len(variables)
+                for _, variables in groups
+            ):
+                msg = "Selection groups and their variables must be nonempty, unique"
+                raise ValueError(msg)
+        read = {(group, name) for group, names in self.verified for name in names}
+        if (
+            not self.unread
+            or "posterior" not in dict(self.verified)
+            or read & {(group, name) for group, names in self.unread for name in names}
+        ):
+            msg = "A selection verifies posterior variables and leaves others unread"
+            raise ValueError(msg)
+        return self
+
+
 def _array_shape(values: object) -> tuple[int, ...]:
     """Validate a real native array without copying or inspecting its values.
 
@@ -575,6 +625,9 @@ class Posterior[ArrayT]:
         log_likelihood: Optional real floating per-unit log likelihoods, with exactly
             one event dimension named ``unit``. Integration semantics are declared in
             target provenance, not inferred or certified from the shape.
+        selection: ``None`` unless restored from part of a snapshot; then the
+            variables read and verified, and those left unread. Such a container
+            cannot be snapshotted again.
     """
 
     draws: tuple[SampledVariable[ArrayT], ...]
@@ -583,6 +636,7 @@ class Posterior[ArrayT]:
     sample_axis: Literal["chain", "seed"] = "chain"
     sample_stats: tuple[SampledVariable[ArrayT], ...] = ()
     log_likelihood: tuple[SampledVariable[ArrayT], ...] = ()
+    selection: SnapshotSelection | None = None
 
     def __post_init__(self) -> None:
         """Validate the complete layout; see :meth:`validate`."""
@@ -602,7 +656,8 @@ class Posterior[ArrayT]:
 
         Raises:
             TypeError: A collection is mutable, a record is invalid, or backends differ.
-            ValueError: Names, dimensions, coordinate lengths or sample layouts differ.
+            ValueError: Names, dimensions, coordinate lengths or sample layouts
+                differ, or a selection does not name exactly the held variables.
         """
         groups = (self.draws, self.sample_stats, self.log_likelihood)
         if any(not isinstance(group, tuple) for group in (*groups, self.coordinates)):
@@ -632,3 +687,19 @@ class Posterior[ArrayT]:
             ):
                 msg = "Log likelihoods need floating values and one 'unit' dimension"
                 raise ValueError(msg)
+        if self.selection is not None:
+            self._check_selection(SnapshotSelection.model_validate(self.selection))
+
+    def _check_selection(self, selection: SnapshotSelection) -> None:
+        held = tuple(
+            (name, tuple(variable.name for variable in group))
+            for name, group in zip(
+                ("posterior", "sample_stats", "log_likelihood"),
+                (self.draws, self.sample_stats, self.log_likelihood),
+                strict=True,
+            )
+            if group
+        )
+        if selection.verified != held:
+            msg = "A selection's verified variables must be exactly those held"
+            raise ValueError(msg)

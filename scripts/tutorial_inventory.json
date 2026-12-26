@@ -175,11 +175,11 @@
     {
       "page": "docs/numpyro.md",
       "block": 3,
-      "sha256": "489850caf81af295999465f7da9475b92065124c65df83576a80f784aaeaff7d",
+      "sha256": "c9c3758401e8e767b9703d76b3ae6383db9d03636324829d5db7546bd9ac0540",
       "mode": "core",
       "executed_by": "tests/test_documented_blocks.py",
       "test": "test_complete_core_guide_blocks",
-      "scope": "Complete settings-only example of thinning, retained sites and batched draw collection; native fits are tested in tests/test_numpyro_nuts.py."
+      "scope": "Complete settings-only example of thinning and retained sites; native fits are tested in tests/test_numpyro_nuts.py."
     },
     {
       "page": "docs/posteriors.md",

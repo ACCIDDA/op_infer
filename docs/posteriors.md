@@ -110,9 +110,19 @@ In each loaded group, the coordinates and every declared variable's dimensions,
 shape and dtype are checked from metadata. Only the loaded variables are read and
 compared with their digests; variables and groups left out are not read, so this
 call cannot detect their corruption. Load the whole snapshot to verify it
-completely. Coordinates used only by unloaded variables are omitted. The result
-keeps the full recorded provenance: it is a view of the snapshot, not a new
-artifact. Unknown, repeated or empty selections are refused.
+completely. `variables` selects only within the posterior group: a loaded
+`sample_stats` or `log_likelihood` group is read whole, so leave it out of
+`groups` to avoid reading it. Coordinates used only by unloaded variables are
+omitted. Unknown, repeated or empty selections are refused.
+
+The result keeps the provenance of the whole snapshot even though only part of
+it was verified. `partial.selection` therefore records the scope: `verified`
+lists, per group, the variables read and checked (exactly those held) and
+`unread` the recorded variables that were not. A complete load has
+`selection=None`. `to_arviz` and `write_netcdf` refuse a container with a
+selection, and `dataclasses.replace` keeps it, so a part is not republished as
+the snapshot by default. Dropping the selection or rebuilding the container is
+an explicit caller decision that this check cannot see.
 
 ArviZ 1.x uses `xarray.DataTree`, not the legacy `InferenceData` interface. The
 adapter uses [ArviZ's nested-group conversion](https://python.arviz.org/projects/base/en/stable/api/generated/arviz_base.from_dict.html)
