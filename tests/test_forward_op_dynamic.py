@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, Literal
+from typing import TYPE_CHECKING, Any, Literal, cast
 
 import numpy as np
 import pytest
@@ -411,3 +411,66 @@ def test_binding_and_call_refuse_inconsistent_times() -> None:
     for times in (np.asarray(TIMES[:3]), np.asarray(TIMES, dtype=np.float32)):
         with pytest.raises(ValueError, match="output times must be"):
             forward({**theta, "times": times}, design, KEY)
+
+
+@pytest.mark.parametrize("output_count", [1, 2, 3])
+@pytest.mark.parametrize("method", ["rk4", "dopri5"])
+def test_jax_scan_short_grids_match_eager_steps(
+    output_count: int, method: Literal["rk4", "dopri5"]
+) -> None:
+    """The scan's initial-only, bootstrap-only and grouped branches match NumPy."""
+    times = np.asarray([0.1, 0.6, 0.9][:output_count])
+    theta = {"rate": 0.7, "scale": 3.0, "initial": 2.0}
+    _, eager, eager_expected = dynamic_fixture(
+        output_count=output_count, steps=3, method=method, loop="unroll"
+    )
+    compiled, settings, expected = dynamic_fixture(
+        output_count=output_count, steps=3, method=method, loop="scan"
+    )
+    reference = host(
+        dynamic_adapter(compiled, eager, eager_expected)(
+            {**{k: np.asarray(v) for k, v in theta.items()}, "times": times},
+            ForwardDesign(eager_expected.design, None),
+            KEY,
+        )["value"]
+    )
+    with backend("jax") as (xp, jax):
+        forward = dynamic_adapter(compiled, settings, expected)
+
+        def values(t: Any) -> Any:  # noqa: ANN401
+            native = {k: xp.asarray(v, dtype=xp.float64) for k, v in theta.items()}
+            return forward(
+                {**native, "times": t}, ForwardDesign(expected.design, None), KEY
+            )["value"]
+
+        result = host(jax.jit(values)(xp.asarray(times)))
+    assert result.shape == (output_count,)
+    np.testing.assert_allclose(result, reference, rtol=1e-14)
+
+
+def test_dynamic_binding_refuses_maps_and_noncallable_times() -> None:
+    """State maps are refused with dynamic times; the time factory must be callable."""
+    compiled, settings, expected = dynamic_fixture()
+    with pytest.raises(TypeError, match="output_times must be callable"):
+        compiled_forward(
+            compiled,
+            settings=settings,
+            initial_state=_initial,
+            parameter_names=("rate", "scale", "initial", "times"),
+            output_names=("value",),
+            provenance=expected,
+            output_times=cast("Any", TIMES),
+        )
+    mapped = compiler.compile_spec(
+        {
+            **SPEC,
+            "impulses": [
+                {
+                    "time": 0.5,
+                    "updates": [{"target": "x", "operation": "add", "expr": "1.0"}],
+                }
+            ],
+        }
+    )
+    with pytest.raises(NotImplementedError, match="does not execute state maps"):
+        dynamic_adapter(mapped, settings, _bound(mapped, settings))
