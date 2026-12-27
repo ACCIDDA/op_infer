@@ -94,6 +94,36 @@ precision allows it, and store numeric arrays in snapshots rather than JSON.
 `complevel=0` writes uncompressed storage. Calling `tree.to_netcdf(...)`
 directly remains supported and keeps xarray's uncompressed default.
 
+`load_netcdf` can load part of a snapshot. `variables` names posterior-group
+variables and `groups` names the groups to load (it must include `"posterior"`).
+
+Contextual fragment: Contextual fragment requiring complete independently constructed provenance; the linked complete consumer tests the operation.
+
+```python
+partial = load_netcdf(
+    "posterior.nc", expected=provenance, variables=("theta",), groups=("posterior",)
+)
+```
+
+The header, provenance and group membership of the whole file are always checked.
+In each loaded group, the coordinates and every declared variable's dimensions,
+shape and dtype are checked from metadata. Only the loaded variables are read and
+compared with their digests; variables and groups left out are not read, so this
+call cannot detect their corruption. Load the whole snapshot to verify it
+completely. `variables` selects only within the posterior group: a loaded
+`sample_stats` or `log_likelihood` group is read whole, so leave it out of
+`groups` to avoid reading it. Coordinates used only by unloaded variables are
+omitted. Unknown, repeated or empty selections are refused.
+
+The result keeps the provenance of the whole snapshot even though only part of
+it was verified. `partial.selection` therefore records the scope: `verified`
+lists, per group, the variables read and checked (exactly those held) and
+`unread` the recorded variables that were not. A complete load has
+`selection=None`. `to_arviz` and `write_netcdf` refuse a container with a
+selection, and `dataclasses.replace` keeps it, so a part is not republished as
+the snapshot by default. Dropping the selection or rebuilding the container is
+an explicit caller decision that this check cannot see.
+
 ArviZ 1.x uses `xarray.DataTree`, not the legacy `InferenceData` interface. The
 adapter uses [ArviZ's nested-group conversion](https://python.arviz.org/projects/base/en/stable/api/generated/arviz_base.from_dict.html)
 and [xarray's netCDF support](https://docs.xarray.dev/en/stable/generated/xarray.DataTree.to_netcdf.html).
@@ -109,7 +139,7 @@ noncontiguous and non-native-endian inputs. Float16, wider floats, masks, comple
 and object arrays require explicit caller-side conversion; no silent promotion
 or truncation is performed. Restored values are detached NumPy arrays, not native
 graphs. Round trips preserve non-finite likelihood outcomes instead of dropping
-them. File loading eagerly copies the values and closes its file handles.
+them. File loading eagerly copies the loaded values and closes its file handles.
 
 The versioned header embeds the shared complete provenance, coordinate/layout
 metadata and existing `ArtifactReference` digests of canonical little-endian

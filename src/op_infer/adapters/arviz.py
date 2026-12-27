@@ -29,13 +29,14 @@ from op_infer.posterior import (
     Posterior,
     Provenance,
     SampledVariable,
+    SnapshotSelection,
 )
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
 
     from numpy.typing import NDArray
-    from xarray import DataTree
+    from xarray import Dataset, DataTree
 
 __all__ = [
     "DiagnosticComponent",
@@ -136,9 +137,16 @@ def to_arviz[ArrayT](posterior: Posterior[ArrayT]) -> DataTree:
     Raises:
         ImportError: Install ``op_infer[arviz]`` to use this optional integration.
         TypeError: Values have not crossed the explicit host/storage boundary.
-        ValueError: The current posterior layout is invalid.
+        ValueError: The current posterior layout is invalid, or it was restored from
+            part of a snapshot (``posterior.selection`` is set).
     """
     posterior.validate()
+    if posterior.selection is not None:
+        msg = (
+            "A partially loaded posterior is not a complete snapshot; load the "
+            "whole snapshot to write or convert it"
+        )
+        raise ValueError(msg)
     for group in (posterior.draws, posterior.sample_stats, posterior.log_likelihood):
         for variable in group:
             _host(variable.values)
@@ -208,9 +216,16 @@ def to_arviz[ArrayT](posterior: Posterior[ArrayT]) -> DataTree:
 
 
 def _restore_group(
-    tree: DataTree, descriptor: _Group, header: _Header
+    tree: DataTree,
+    descriptor: _Group,
+    header: _Header,
+    selected: frozenset[str] | None = None,
 ) -> tuple[SampledVariable[NDArray[np.generic]], ...]:
     """Restore one exact declared group, refusing alignment/casting/data corruption.
+
+    Every declared variable's dimensions, shape and dtype are checked from
+    metadata. Only ``selected`` variables (all when ``None``) are read and
+    digest-checked.
 
     Returns:
         Detached host variables in the original order.
@@ -223,6 +238,34 @@ def _restore_group(
     if not names or len(set(names)) != len(names) or set(node.data_vars) != set(names):
         msg = "Snapshot variables differ from the declared group"
         raise ValueError(msg)
+    _check_coordinates(node, descriptor, header)
+    restored: list[SampledVariable[NDArray[np.generic]]] = []
+    for variable in descriptor.variables:
+        data = node[variable.name]
+        dtype = np.dtype(variable.dtype)
+        if (
+            data.dims != (header.sample_axis, "draw", *variable.dims)
+            or data.shape != variable.shape
+            or (data.dtype.kind, data.dtype.itemsize) != (dtype.kind, dtype.itemsize)
+        ):
+            msg = "Snapshot dimension order, shape or dtype changed"
+            raise ValueError(msg)
+        if selected is not None and variable.name not in selected:
+            continue
+        copied = np.array(_host(np.asarray(data.values)), dtype=dtype, copy=True)
+        if _content(copied) != variable.content:
+            msg = "Snapshot array content does not match its recorded digest"
+            raise ValueError(msg)
+        restored.append(SampledVariable(variable.name, copied, variable.dims))
+    return tuple(restored)
+
+
+def _check_coordinates(node: Dataset, descriptor: _Group, header: _Header) -> None:
+    """Require the group's recorded sample meaning and exact coordinate labels.
+
+    Raises:
+        ValueError: Sample-axis meaning, coordinate identity, order or types changed.
+    """
     if tuple(node.attrs.get("sample_dims", ())) != (header.sample_axis, "draw"):
         msg = "Snapshot sample-axis meaning changed"
         raise ValueError(msg)
@@ -249,25 +292,40 @@ def _restore_group(
         ):
             msg = "Snapshot coordinate scalar types changed"
             raise ValueError(msg)
-    restored: list[SampledVariable[NDArray[np.generic]]] = []
-    for variable in descriptor.variables:
-        data = node[variable.name]
-        dtype = np.dtype(variable.dtype)
-        values = _host(np.asarray(data.values))
-        if (
-            data.dims != (header.sample_axis, "draw", *variable.dims)
-            or values.shape != variable.shape
-            or (values.dtype.kind, values.dtype.itemsize)
-            != (dtype.kind, dtype.itemsize)
-        ):
-            msg = "Snapshot dimension order, shape or dtype changed"
-            raise ValueError(msg)
-        copied = np.array(values, dtype=dtype, copy=True)
-        if _content(copied) != variable.content:
-            msg = "Snapshot array content does not match its recorded digest"
-            raise ValueError(msg)
-        restored.append(SampledVariable(variable.name, copied, variable.dims))
-    return tuple(restored)
+
+
+def _selection(
+    header: _Header,
+    variables: Sequence[str] | None,
+    groups: Sequence[str] | None,
+) -> tuple[frozenset[str] | None, frozenset[str]]:
+    """Resolve a requested posterior-variable and group subset against the header.
+
+    Raises:
+        TypeError: A selection is a bare string rather than a sequence of names.
+        ValueError: Names are empty, repeated or not declared by the snapshot.
+    """
+    declared_groups = [group.name for group in header.groups]
+    if isinstance(variables, str) or isinstance(groups, str):
+        msg = "Select variables and groups with sequences of names, not a string"
+        raise TypeError(msg)
+    loaded = frozenset(declared_groups if groups is None else groups)
+    if groups is not None and (
+        len(loaded) != len(groups)
+        or "posterior" not in loaded
+        or not loaded <= set(declared_groups)
+    ):
+        msg = "Selected groups must be unique declared groups including 'posterior'"
+        raise ValueError(msg)
+    if variables is None:
+        return None, loaded
+    posterior = next(group for group in header.groups if group.name == "posterior")
+    names = {variable.name for variable in posterior.variables}
+    selected = frozenset(variables)
+    if not selected or len(selected) != len(variables) or not selected <= names:
+        msg = "Selected variables must be unique declared posterior variables"
+        raise ValueError(msg)
+    return selected, loaded
 
 
 def from_arviz(
@@ -286,6 +344,24 @@ def from_arviz(
         ValueError: Missing/unknown schema, provenance mismatch, undeclared data or
             inconsistent layout/content. Self-recorded digests detect corruption;
             they do not authenticate a header or verify referenced scientific claims.
+    """
+    return _restore(tree, expected, None, None)
+
+
+def _restore(
+    tree: DataTree,
+    expected: Provenance,
+    variables: Sequence[str] | None,
+    groups: Sequence[str] | None,
+) -> Posterior[NDArray[np.generic]]:
+    """Check the header and layout, then restore the selected groups and variables.
+
+    Returns:
+        Detached NumPy container restricted to the selection and its coordinates.
+
+    Raises:
+        TypeError: The header is not JSON text.
+        ValueError: The guarded snapshot contract is violated.
     """
     payload = tree.attrs.get(_HEADER)
     if payload is None:
@@ -306,43 +382,94 @@ def from_arviz(
     ):
         msg = "Snapshot contains missing, duplicate or undeclared groups/root data"
         raise ValueError(msg)
-    groups = {
-        group.name: _restore_group(tree, group, header) for group in header.groups
+    selected, loaded = _selection(header, variables, groups)
+    restored = {
+        group.name: _restore_group(
+            tree, group, header, selected if group.name == "posterior" else None
+        )
+        for group in header.groups
+        if group.name in loaded
     }
+    used = {
+        header.sample_axis,
+        "draw",
+        *(dim for group in restored.values() for item in group for dim in item.dims),
+    }
+    verified = tuple(
+        (group.name, tuple(item.name for item in restored[group.name]))
+        for group in header.groups
+        if group.name in restored
+    )
+    read = {(group, name) for group, names in verified for name in names}
+    left = (
+        (
+            group.name,
+            tuple(v.name for v in group.variables if (group.name, v.name) not in read),
+        )
+        for group in header.groups
+    )
+    unread = tuple((group, names) for group, names in left if names)
+    selection = SnapshotSelection(verified=verified, unread=unread) if unread else None
     return Posterior(
-        draws=groups["posterior"],
-        coordinates=header.coordinates,
+        draws=restored["posterior"],
+        coordinates=tuple(item for item in header.coordinates if item.name in used),
         provenance=header.provenance,
         sample_axis=header.sample_axis,
-        sample_stats=groups.get("sample_stats", ()),
-        log_likelihood=groups.get("log_likelihood", ()),
+        sample_stats=restored.get("sample_stats", ()),
+        log_likelihood=restored.get("log_likelihood", ()),
+        selection=selection,
     )
 
 
 def load_netcdf(
-    path: str | Path, *, expected: Provenance
+    path: str | Path,
+    *,
+    expected: Provenance,
+    variables: Sequence[str] | None = None,
+    groups: Sequence[str] | None = None,
 ) -> Posterior[NDArray[np.generic]]:
     """Guard a netCDF snapshot before eagerly copying its sample arrays.
+
+    By default every group and variable is read and digest-checked. A selection
+    reads and checks only part of the file. The header, provenance and group
+    membership of the whole file are always checked. For each loaded group, the
+    coordinates and every declared variable's dimensions, shape and dtype are
+    checked from metadata, but only loaded variables are read and compared with
+    their recorded digests. Variables and groups left out are not read, so their
+    corruption is not detected by this call. ``variables`` selects only within
+    the posterior group; ``sample_stats`` and ``log_likelihood`` are read whole
+    when loaded, so leave them out of ``groups`` to avoid reading them.
 
     Args:
         path: Local file written by :func:`write_netcdf`, or from :func:`to_arviz`
             using netCDF4.
         expected: Independently supplied complete provenance required for reuse.
+        variables: Posterior-group variables to load, returned in their recorded
+            order; ``None`` loads all of them.
+        groups: Groups to load, which must include ``"posterior"``; ``None``
+            loads every recorded group.
 
     Returns:
         Detached NumPy container; no lazy arrays or open file handles escape.
+        Coordinates not used by the loaded variables are omitted. The provenance
+        is that of the whole snapshot even when only part of it was verified, so
+        a partial container records its scope in ``selection`` (``None`` only
+        when every variable was read and verified), and :func:`to_arviz` and
+        :func:`write_netcdf` refuse it.
 
     Raises:
         ImportError: The optional ``arviz`` extra is unavailable.
         OSError: The file cannot be read.
-        ValueError: The guarded snapshot contract is violated.
+        TypeError: A selection is a bare string rather than a sequence of names.
+        ValueError: The guarded snapshot contract is violated, or a selection is
+            empty, repeated or names undeclared variables or groups.
     """
     import xarray as xr  # noqa: PLC0415
 
     with xr.open_datatree(
         path, engine="netcdf4", mask_and_scale=False, decode_times=False
     ) as tree:
-        return from_arviz(tree, expected=expected)
+        return _restore(tree, expected, variables, groups)
 
 
 def write_netcdf[ArrayT](
@@ -388,7 +515,8 @@ def write_netcdf[ArrayT](
         ImportError: Install ``op_infer[arviz]`` to use this optional integration.
         TypeError: Values have not crossed the explicit host/storage boundary, or
             ``complevel``/``shuffle`` have the wrong type.
-        ValueError: The posterior layout is invalid or ``complevel`` is outside 0-9.
+        ValueError: The posterior layout is invalid, it was restored from part of a
+            snapshot, or ``complevel`` is outside 0-9.
         FileExistsError: ``path`` exists and ``overwrite`` is false.
         FileNotFoundError: The destination directory does not exist.
         OSError: The file cannot be written.
