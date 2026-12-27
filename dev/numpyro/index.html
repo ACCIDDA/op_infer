@@ -889,6 +889,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#retained-draw-memory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retained draw memory
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#exploratory-cpu-cost" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2950,6 +2961,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#retained-draw-memory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retained draw memory
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#exploratory-cpu-cost" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3047,8 +3069,9 @@ settings_reference = settings.reference
 <p><code>NutsSettings</code> is immutable and versioned. It validates integer budgets, finite
 acceptance controls, RNG identity and complete named event layouts. The resolved
 settings reference includes output labels/order, the chain method (sequential by
-default), thinning one, disabled progress output, the initialization strategy
-(<code>init_to_uniform(radius=2)</code> by default), whether model inputs are traced, and
+default), thinning (one by default), retained sites, disabled progress output,
+the initialization strategy (<code>init_to_uniform(radius=2)</code> by default), whether
+model inputs are traced, and
 requested sample diagnostics. Remaining native defaults are tied to the exact
 NumPyro version.
 The default numerical backend must be CPU, with JAX's <code>enable_x64</code> flag matching the
@@ -3197,6 +3220,62 @@ value and draw parity check.</p>
 same-shape dataset added no cached program with <code>jit_model_args=True</code>. With the
 default and JAX 0.12.2 it added one sampling program. JAX 0.4.36 already passes
 array constants as program arguments, so the default also added none there.</p>
+<h3 id="retained-draw-memory">Retained draw memory</h3>
+<p>Two further optional settings reduce the memory of retained draws. Each is part
+of the settings payload and digest; their defaults keep existing references.
+Neither bounds peak memory by a batch of draws: every retained draw is still
+held in memory. Streaming draws to disk in batches is not implemented.</p>
+<pre><code class="language-python">from op_infer.adapters.numpyro import NutsSettings, SiteLayout
+from op_infer.rng import RandomKey
+
+lean = NutsSettings(
+    key=RandomKey(seed=2026, stream=&quot;reference_fit&quot;, index=0),
+    sites=(SiteLayout(name=&quot;theta&quot;), SiteLayout(name=&quot;trajectory&quot;)),
+    num_samples=1000,
+    thinning=2,
+    retain_sites=(&quot;theta&quot;,),
+)
+assert lean.manifest_json().count('&quot;excluded_sites&quot;:[&quot;trajectory&quot;]') == 1
+</code></pre>
+<ul>
+<li><code>thinning=k</code> passes NumPyro's native thinning. <code>num_samples</code> still counts
+  post-warmup transitions and must be a multiple of <code>k</code>; every <code>k</code>-th transition
+  is retained, so the <code>draw</code> coordinate has <code>num_samples // k</code> labels starting at
+  zero. Sample statistics, <code>divergences_per_chain</code> and diagnostics cover retained
+  transitions only: a divergence in a thinned-out transition is not counted.
+  NumPyro would thin collected warmup statistics in the same way, so
+  <code>collect_warmup=True</code> requires <code>thinning=1</code>; otherwise adaptation divergences
+  would be under-counted.</li>
+<li><code>retain_sites</code> names the declared sites to keep, in declaration order. Every
+  native site must still be declared. The other sites are removed natively from
+  each collected transition (NumPyro's <code>~z.&lt;site&gt;</code> extra field), so, for example,
+  a large deterministic trajectory is computed during sampling but its draws are
+  never materialized. The manifest records <code>excluded_sites</code>. Coordinates used only
+  by excluded sites are omitted from the posterior. Retained values are unchanged.</li>
+</ul>
+<p><strong>Replay of reduced settings.</strong> On the analytic Normal fixture (20 warmup
+iterations, 16 or 8 transitions), with NumPyro 0.23.0/JAX 0.12.2 on CPU:</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Draws and statistics bitwise equal to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>thinning=k</code></td>
+<td>every <code>k</code>-th transition (<code>[:, k-1::k]</code>) of the unthinned run</td>
+</tr>
+<tr>
+<td><code>retain_sites</code></td>
+<td>the retained sites of the run that keeps every site</td>
+</tr>
+</tbody>
+</table>
+<p>This is observed status on that fixture, not a guarantee for other models,
+compilers or hosts. A consumer relying on equality should run its own parity
+check.</p>
 <h3 id="exploratory-cpu-cost">Exploratory CPU cost</h3>
 <p><a href="https://github.com/ACCIDDA/op_infer/blob/main/examples/numpyro_chain_methods.py"><code>examples/numpyro_chain_methods.py</code></a>
 fits the Normal-location model with four chains, 500 warmup and 2,000 retained
@@ -3278,10 +3357,12 @@ an ordered shared <code>Coordinate</code>; all event coordinates must be used ex
 must satisfy the shared posterior format's portable ASCII identifier contract.
 Native dotted names require a separately scoped explicit mapping; they are refused
 by this initial interface. Chain/draw and diagnostic names are reserved dimensions.</p>
-<p>The shared posterior contains all post-warmup draws as native JAX arrays, with shape
-<code>(chain, draw, *event_dimensions)</code> and no implicit thinning. The same objects remain
-available in <code>result.native.get_samples(group_by_chain=True)</code>. Sample statistics
-retain <code>accept_prob</code>, <code>diverging</code>, <code>num_steps</code>, <code>potential_energy</code> and <code>energy</code>,
+<p>The shared posterior contains all retained post-warmup draws as native JAX arrays,
+with shape <code>(chain, draw, *event_dimensions)</code> and no implicit thinning or site
+removal; see <a href="#retained-draw-memory">retained draw memory</a> for the explicit
+options. The same objects remain available in
+<code>result.native.get_samples(group_by_chain=True)</code>. Sample statistics retain
+<code>accept_prob</code>, <code>diverging</code>, <code>num_steps</code>, <code>potential_energy</code> and <code>energy</code>,
 including every transition. NumPyro's <code>energy</code> is the total Hamiltonian energy;
 <code>potential_energy</code> alone cannot support an energy-based BFMI diagnostic. The
 optional warmup record retains the same fields separately. Retention does not

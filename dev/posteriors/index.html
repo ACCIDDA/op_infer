@@ -2995,6 +2995,30 @@ downcast; convert to float32 yourself before snapshotting when the scientific
 precision allows it, and store numeric arrays in snapshots rather than JSON.
 <code>complevel=0</code> writes uncompressed storage. Calling <code>tree.to_netcdf(...)</code>
 directly remains supported and keeps xarray's uncompressed default.</p>
+<p><code>load_netcdf</code> can load part of a snapshot. <code>variables</code> names posterior-group
+variables and <code>groups</code> names the groups to load (it must include <code>"posterior"</code>).</p>
+<p>Contextual fragment: Contextual fragment requiring complete independently constructed provenance; the linked complete consumer tests the operation.</p>
+<pre><code class="language-python">partial = load_netcdf(
+    &quot;posterior.nc&quot;, expected=provenance, variables=(&quot;theta&quot;,), groups=(&quot;posterior&quot;,)
+)
+</code></pre>
+<p>The header, provenance and group membership of the whole file are always checked.
+In each loaded group, the coordinates and every declared variable's dimensions,
+shape and dtype are checked from metadata. Only the loaded variables are read and
+compared with their digests; variables and groups left out are not read, so this
+call cannot detect their corruption. Load the whole snapshot to verify it
+completely. <code>variables</code> selects only within the posterior group: a loaded
+<code>sample_stats</code> or <code>log_likelihood</code> group is read whole, so leave it out of
+<code>groups</code> to avoid reading it. Coordinates used only by unloaded variables are
+omitted. Unknown, repeated or empty selections are refused.</p>
+<p>The result keeps the provenance of the whole snapshot even though only part of
+it was verified. <code>partial.selection</code> therefore records the scope: <code>verified</code>
+lists, per group, the variables read and checked (exactly those held) and
+<code>unread</code> the recorded variables that were not. A complete load has
+<code>selection=None</code>. <code>to_arviz</code> and <code>write_netcdf</code> refuse a container with a
+selection, and <code>dataclasses.replace</code> keeps it, so a part is not republished as
+the snapshot by default. Dropping the selection or rebuilding the container is
+an explicit caller decision that this check cannot see.</p>
 <p>ArviZ 1.x uses <code>xarray.DataTree</code>, not the legacy <code>InferenceData</code> interface. The
 adapter uses <a href="https://python.arviz.org/projects/base/en/stable/api/generated/arviz_base.from_dict.html">ArviZ's nested-group conversion</a>
 and <a href="https://docs.xarray.dev/en/stable/generated/xarray.DataTree.to_netcdf.html">xarray's netCDF support</a>.
@@ -3009,7 +3033,7 @@ noncontiguous and non-native-endian inputs. Float16, wider floats, masks, comple
 and object arrays require explicit caller-side conversion; no silent promotion
 or truncation is performed. Restored values are detached NumPy arrays, not native
 graphs. Round trips preserve non-finite likelihood outcomes instead of dropping
-them. File loading eagerly copies the values and closes its file handles.</p>
+them. File loading eagerly copies the loaded values and closes its file handles.</p>
 <p>The versioned header embeds the shared complete provenance, coordinate/layout
 metadata and existing <code>ArtifactReference</code> digests of canonical little-endian
 C-order numeric bytes. Restoration first requires independently supplied expected
