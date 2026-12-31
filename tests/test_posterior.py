@@ -209,3 +209,39 @@ def test_optional_adapter_is_importable_in_core_install() -> None:
     )
 
     assert all(callable(function) for function in (to_arviz, from_arviz, load_netcdf))
+
+
+def _with_statistic(
+    values: NDArray[np.generic], dims: tuple[str, ...] = ()
+) -> Posterior[NDArray[np.generic]]:
+    result = posterior()
+    weights = SampledVariable("log_weight", values, dims)
+    return replace(result, sample_stats=(*result.sample_stats, weights))
+
+
+@pytest.mark.parametrize("dtype", ["float32", "float64"])
+def test_log_weights_are_returned_as_supplied(dtype: str) -> None:
+    """Zero and invalid weights stay visible, with no copy or normalisation."""
+    values = np.array([[0, -np.inf, 3], [np.nan, np.inf, -700]], dtype=dtype)
+    assert _with_statistic(values).log_weights is values
+
+
+def test_unweighted_draws_have_no_log_weights() -> None:
+    """Absence of the reserved statistic is reported, not filled in."""
+    assert posterior().log_weights is None
+
+
+@pytest.mark.parametrize(
+    ("values", "dims"),
+    [
+        (np.zeros((2, 3), dtype=np.int64), ()),
+        (np.ones((2, 3), dtype=bool), ()),
+        (np.zeros((2, 3, 2)), ("component",)),
+    ],
+)
+def test_reserved_weight_name_requires_the_weight_layout(
+    values: NDArray[np.generic], dims: tuple[str, ...]
+) -> None:
+    """Another quantity cannot be read as one weight per draw."""
+    with pytest.raises(ValueError, match="'log_weight' needs"):
+        _with_statistic(values, dims)

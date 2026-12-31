@@ -3728,6 +3728,7 @@
       ],
       "owned_methods": [
         "estimator_stage",
+        "log_weights",
         "validate"
       ],
       "reference": "api/index.html#op_infer.posterior.Posterior",

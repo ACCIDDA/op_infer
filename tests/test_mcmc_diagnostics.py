@@ -6,6 +6,7 @@ import hashlib
 import importlib
 import json
 import runpy
+from dataclasses import replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal, cast
 
@@ -356,3 +357,14 @@ def test_standalone_example_keeps_all_rows_in_table() -> None:
     assert "constant_quantity" in table
     assert "nonfinite_input" in table
     assert len(table.splitlines()) == 7
+
+
+def test_weighted_draws_are_refused() -> None:
+    """R-hat and ESS would silently describe the proposal, not the target."""
+    values = np.random.default_rng(5).normal(size=(4, 50))
+    weighted = replace(
+        sample_posterior(values),
+        sample_stats=(SampledVariable("log_weight", np.zeros((4, 50))),),
+    )
+    with pytest.raises(ValueError, match="equally weighted"):
+        diagnose_mcmc(weighted, quantities=("theta",), definition=DEFINITION)

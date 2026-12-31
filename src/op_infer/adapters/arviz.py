@@ -957,10 +957,14 @@ def diagnose_mcmc[ArrayT](
 
     Raises:
         ImportError: Install the diagnostics extra for ArviZ Stats.
-        ValueError: Selection is empty, duplicated, unknown, or layout is invalid.
+        ValueError: Selection is empty, duplicated, unknown, or layout is invalid,
+            or the draws carry importance weights, which these statistics ignore.
         TypeError: The original layout/backend is invalid or selection is a string.
     """
     posterior.validate()
+    if posterior.log_weights is not None:
+        msg = "R-hat and ESS assume equally weighted draws; these have log weights"
+        raise ValueError(msg)
     if isinstance(quantities, str):
         msg = "Select distinct nonempty names as a sequence, not one string"
         raise TypeError(msg)

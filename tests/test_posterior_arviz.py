@@ -796,3 +796,24 @@ def test_unselected_variables_are_never_read(
     assert [item.name for item in restored.draws] == ["theta", "scale"]
     with pytest.raises(OSError, match="unselected variable was read"):
         load_netcdf(file, expected=original.provenance, variables=("theta",))
+
+
+def test_log_weights_survive_storage_and_cannot_be_overlooked(tmp_path: Path) -> None:
+    """A partial load that leaves the weights unread does not look unweighted."""
+    base = _two_variables()
+    values = np.array([[0.5, -np.inf, 3.0], [np.nan, -700.0, 1.0]])
+    weighted = replace(
+        base,
+        sample_stats=(*base.sample_stats, SampledVariable("log_weight", values)),
+    )
+    file = write_netcdf(weighted, tmp_path / "weighted.nc")
+    whole = load_netcdf(file, expected=base.provenance)
+    np.testing.assert_array_equal(whole.log_weights, values)
+    draws_only = load_netcdf(file, expected=base.provenance, groups=("posterior",))
+    with pytest.raises(ValueError, match="load the 'sample_stats' group"):
+        _ = draws_only.log_weights
+    one_variable = load_netcdf(file, expected=base.provenance, variables=("scale",))
+    np.testing.assert_array_equal(one_variable.log_weights, values)
+    plain = write_netcdf(base, tmp_path / "plain.nc")
+    unweighted = load_netcdf(plain, expected=base.provenance, groups=("posterior",))
+    assert unweighted.log_weights is None
