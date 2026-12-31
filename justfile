@@ -125,6 +125,11 @@ qualify-synthetic-ode:
 	uv run --no-sync python -c 'import jax, numpyro, op_system; from op_engine.stage_diagnostics import FixedStageCheckConfig'
 	uv run --no-sync python -m scripts.require_no_skips tests/test_synthetic_ode_example.py
 
+# Required no-transition synthetic guard/reference controls; no fits or banks.
+qualify-synthetic-smoke:
+	uv run --no-sync python -c 'import jax, numpyro, op_system; from op_engine.stage_diagnostics import FixedStageCheckConfig'
+	uv run --no-sync python -m scripts.require_no_skips tests/test_synthetic_smoke_guard.py tests/test_synthetic_smoke_reference.py
+
 # Source checks plus standalone wheels; no source path or core test fixtures leak in.
 qualify-process-provider:
 	#!/usr/bin/env bash

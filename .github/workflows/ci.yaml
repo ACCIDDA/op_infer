@@ -61,6 +61,54 @@ jobs:
           include-hidden-files: true
           path: '${{ github.workspace }}/.native-store-ci'
 
+  synthetic-smoke-prefit:
+    name: 'Synthetic native prefit controls (pinned CPU, 3.12)'
+    runs-on: 'ubuntu-latest'
+    timeout-minutes: 20
+    steps:
+      - uses: 'actions/checkout@v6'
+        with:
+          persist-credentials: false
+      - name: 'Twelve guard cases and eight-grid reference without fits'
+        run: |
+          docker run --rm --cpus=4 --memory=6g --memory-swap=6g \
+            --user "$(id -u):$(id -g)" \
+            --mount "type=bind,src=$PWD,dst=/work" --workdir /work \
+            --env UV_CACHE_DIR=/tmp/uv-cache \
+            --env OMP_NUM_THREADS=1 --env OPENBLAS_NUM_THREADS=1 \
+            --env MKL_NUM_THREADS=1 --env NUMEXPR_NUM_THREADS=1 \
+            --env BLIS_NUM_THREADS=1 --env JAX_PLATFORMS=cpu --env JAX_ENABLE_X64=1 \
+            --env MPLCONFIGDIR=/tmp/mpl-config --env PYTHONHASHSEED=0 \
+            python:3.12-slim bash -euc '
+              python -m venv /tmp/tool-env
+              /tmp/tool-env/bin/python -m pip install --no-cache-dir uv
+              export PATH=/tmp/tool-env/bin:$PATH
+              export UV_PROJECT_ENVIRONMENT=/tmp/synthetic-env
+              uv sync --python /usr/local/bin/python --dev --extra op --extra numpyro --extra arviz
+              uv pip install --python /tmp/synthetic-env/bin/python "op-engine==0.11.0" "op-system==0.13.0" "jax==0.12.2" "jaxlib==0.12.2" "numpyro==0.23.0"
+              mkdir -m700 /work/.synthetic-smoke-ci
+              mkdir -m700 /work/.synthetic-smoke-ci/tmp
+              export TMPDIR=/work/.synthetic-smoke-ci/tmp
+              uv --version > /work/.synthetic-smoke-ci/tool-versions.txt
+              python --version >> /work/.synthetic-smoke-ci/tool-versions.txt
+              cp uv.lock /work/.synthetic-smoke-ci/resolved-before-overrides.lock
+              cp examples/synthetic_smoke_plan.json /work/.synthetic-smoke-ci/plan.json
+              git rev-parse HEAD > /work/.synthetic-smoke-ci/source-commit.txt
+              python -c "from pathlib import Path; root=Path(\"/sys/fs/cgroup\"); limits={name:(root/name).read_text().strip() for name in (\"memory.max\",\"memory.swap.max\",\"cpu.max\")}; assert limits=={\"memory.max\":\"6442450944\",\"memory.swap.max\":\"0\",\"cpu.max\":\"400000 100000\"},limits; print(limits)" > /work/.synthetic-smoke-ci/resource-limits.txt
+              uv pip freeze --python /tmp/synthetic-env/bin/python > /work/.synthetic-smoke-ci/dependencies.txt
+              uv run --no-sync python -m scripts.require_no_skips tests/test_synthetic_smoke_guard.py tests/test_synthetic_smoke_reference.py
+              for case in valid-and-postprocess stage-invalid nonpositive-x nonfinite-readout nonfinite-likelihood time-origin one-unit prior-overflow native-verlet retained-collection outer-vmap-refused delayed-effect; do
+                uv run --no-sync python examples/qualify_synthetic_smoke.py "$case" "/work/.synthetic-smoke-ci/$case" > "/work/.synthetic-smoke-ci/$case.log" 2>&1
+              done
+              uv run --no-sync python examples/run_synthetic_smoke.py observed-and-reference /work/.synthetic-smoke-ci/observed-reference
+            '
+      - uses: 'actions/upload-artifact@v4'
+        if: 'always()'
+        with:
+          name: 'synthetic-native-prefit-pinned-cpu'
+          include-hidden-files: true
+          path: '${{ github.workspace }}/.synthetic-smoke-ci'
+
   synthetic-ode-controls:
     name: 'Nonlinear synthetic ODE controls (CPU, 3.12)'
     runs-on: 'ubuntu-latest'
