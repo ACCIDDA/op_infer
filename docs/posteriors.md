@@ -177,8 +177,9 @@ changed coordinate/sample meanings, dtypes and array corruption. Arbitrary or
 legacy sampler trees require an explicit adapter; provenance is never invented.
 Header/digests are self-recorded integrity checks, not authentication against a
 malicious replacement, availability checks on referenced artifacts or proof of
-their scientific meaning. Full artifact availability and shard validation
-remain separate, unimplemented contracts. Direct `tree.to_netcdf` calls keep xarray's file-writing and overwrite behavior;
+their scientific meaning. The separate [posterior store](posterior-shards.md)
+adds an explicitly required local availability closure and guarded incremental
+shard coverage; it does not authenticate caller expectations. Direct `tree.to_netcdf` calls keep xarray's file-writing and overwrite behavior;
 `write_netcdf` adds atomic replacement only. Concurrent publication of one path
 is not coordinated; manage output paths accordingly.
 

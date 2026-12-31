@@ -51,6 +51,12 @@ qualify-posterior:
 	uv run --no-sync python -c 'import arviz_base, xarray, netCDF4'
 	uv run --no-sync mypy
 	uv run --no-sync pytest tests/test_posterior_arviz.py
+
+# Required native I/O: no skipped store case qualifies this bounded interface.
+qualify-posterior-store:
+	uv run --no-sync python -c 'import arviz_base, xarray, netCDF4'
+	uv run --no-sync mypy
+	uv run --no-sync pytest tests/test_posterior_store.py
 	uv run --no-sync pytest tests/test_structural_artifacts.py::test_netcdf_roundtrip_refuses_a_changed_structural_model
 
 # Run after installing both jax and torch; no skipped native cases are accepted.

@@ -1,8 +1,8 @@
 """Posterior containers and provenance.
 
 Status: native posterior containers and immutable provenance are implemented.
-Optional ArviZ snapshots live in ``op_infer.adapters.arviz``; shard merging remains
-planned.
+Optional ArviZ snapshots live in ``op_infer.adapters.arviz``; verified incremental
+shards live in ``op_infer.adapters.posterior_store`` without implicit concatenation.
 
 Scope: Posterior (draws per chain or seed, sample statistics, per-unit log-likelihoods,
 estimator stage) converting to and from ArviZ 1.x and netCDF; Provenance (prior hash,
