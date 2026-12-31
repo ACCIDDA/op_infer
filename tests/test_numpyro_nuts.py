@@ -574,6 +574,24 @@ def _derived_fit(config: NutsSettings) -> NutsResult:
     )
 
 
+def test_fit_refuses_site_exclusion_on_old_numpyro(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The public entry point refuses exclusion instead of losing derived sites."""
+    installed = importlib.metadata.version
+    monkeypatch.setattr(
+        importlib.metadata,
+        "version",
+        lambda name: "0.15.3" if name == "numpyro" else installed(name),
+    )
+    config = settings(
+        sites=(SiteLayout(name="theta"), SiteLayout(name="other")),
+        retain_sites=("theta",),
+    )
+    with pytest.raises(NotImplementedError, match=r"0\.16 or newer; found 0\.15"):
+        _derived_fit(config)
+
+
 @_REMOVES_SITES
 def test_retained_sites_drop_excluded_draws_and_their_coordinates() -> None:
     """Excluded sites are never collected; retained draws are unchanged."""
