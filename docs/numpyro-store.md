@@ -110,3 +110,24 @@ is finite software qualification, with no posterior adequacy or calibration
 claim. A separate fixed memory experiment is required for timing/RSS evidence.
 Bounded visible sample arrays alone do not imply a global JAX/XLA memory bound,
 constant process RSS or a speedup. Durable restart remains separately qualified.
+
+The memory command `python -m examples.benchmark_numpyro_store NEW_DIRECTORY ID`
+selects one fixed registry ID from 0 to 13. IDs 0–11 cross retained counts
+512/4096, chunk sizes 32/128 and seeds 14/71/113. IDs 12–13 are **one full batch
+through the same collector**, at totals 512/4096 and seed 14. All use two
+sequential chains and 256 warmup transitions. These controls isolate batch size
+within the same collection/publication pipeline; they are not performance
+measurements of ordinary `fit_nuts`. Ordinary-fit sequence parity remains
+mandatory in the separate sixteen-route correctness command.
+
+Run each ID in a fresh four-CPU, 6 GiB, 20-minute ext4 worker, at most two workers
+concurrently, with disjoint four-CPU affinities. Retain the full fourteen-worker
+denominator. Compare matching totals/seeds across fixed chunks; seed 14 also has
+the full-batch controls. Fixed-chunk visible-buffer acceptance applies to the
+twelve bounded workers; full-batch buffers intentionally scale with the total.
+The observer checks exact element/byte counts and lifetimes, records process RSS,
+actual observed thread counts, kernel cgroup memory counters, and bounded native
+cache identities. Timings include observer inspection and state serialization;
+keep this overhead explicit. Named numerical thread-pool environment controls
+set to one do not imply an internal XLA/compiler pool of one thread. Measured
+RSS/time and this small target alone establish no speedup or global memory bound.

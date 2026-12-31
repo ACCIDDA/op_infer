@@ -7,6 +7,9 @@ these fakes isolate storage failure ordering, ownership and batch lifetimes.
 from __future__ import annotations
 
 import importlib
+import os
+import subprocess
+import sys
 import weakref
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any, ClassVar, NamedTuple, cast
@@ -526,3 +529,89 @@ def test_state_equality_includes_structure() -> None:
     left = driver._state((np.asarray(1),))  # noqa: SLF001
     right = driver._state([np.asarray(1)])  # noqa: SLF001
     assert not driver._equal_state(left, right)  # noqa: SLF001
+
+
+def test_fixed_benchmark_registry_and_full_batch_control_scope() -> None:
+    """Registry identities cannot quietly omit workers or replace fixed seeds."""
+    benchmark = importlib.import_module("examples.benchmark_numpyro_store")
+    cases = benchmark._cases()  # noqa: SLF001
+    assert len(cases) == 14
+    assert [item["worker_id"] for item in cases] == list(range(14))
+    assert {(item["total"], item["chunk"], item["seed"]) for item in cases[:12]} == {
+        (total, chunk, seed)
+        for total in (512, 4096)
+        for chunk in (32, 128)
+        for seed in (14, 71, 113)
+    }
+    assert [(item["total"], item["chunk"], item["seed"]) for item in cases[12:]] == [
+        (512, 512, 14),
+        (4096, 4096, 14),
+    ]
+
+
+@pytest.mark.usefixtures("qualified")
+@pytest.mark.parametrize("oversized", [False, True])
+def test_benchmark_observes_actual_numeric_buffers_without_transitions(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, *, oversized: bool
+) -> None:
+    """A successful-looking receipt cannot hide an oversized visible buffer."""
+    benchmark = importlib.import_module("examples.benchmark_numpyro_store")
+    controls = importlib.import_module("examples.qualify_numpyro_store")
+    monkeypatch.setattr(benchmark, "_status", lambda: {"Threads": 4, "VmRSS": 123})
+
+    def bounded(
+        _output: object,
+        settings: NutsSettings,
+        _args: object,
+        _kwargs: object,
+        plan: PosteriorStorePlan,
+    ) -> tuple[SimpleNamespace, None, None, list[dict[str, int]]]:
+        count = plan.collection.chunk_size
+        actual = count + int(oversized)
+        shape = (2, actual)
+        values = {
+            name: np.zeros(shape, dtype=dtype)
+            for name, dtype in (
+                ("accept_prob", "<f8"),
+                ("diverging", "|b1"),
+                ("num_steps", "<i8"),
+                ("potential_energy", "<f8"),
+                ("energy", "<f8"),
+            )
+        }
+        native = SimpleNamespace(
+            sampler=object(),
+            _cache={},
+            _init_state_cache={},
+            _states_flat=None,
+            _states_grouped={"z": {"theta": np.zeros((2, actual, 2))}, **values},
+        )
+        shards = settings.num_samples // count
+        for _ in range(1 + shards):
+            controls._cache_identity(native)  # noqa: SLF001 -- exercise observer hook
+        return (
+            SimpleNamespace(draws_per_chain=settings.num_samples, shards=shards),
+            None,
+            None,
+            [{"chunk": count}] * shards,
+        )
+
+    monkeypatch.setattr(controls, "_bounded", bounded)
+    result = benchmark.run(tmp_path, 0)
+    assert result["passed"] is not oversized
+    assert result["native_routes"] == 1
+
+
+def test_benchmark_cli_help_uses_documented_module_invocation() -> None:
+    """Installed package invocation resolves its examples without PYTHONPATH help."""
+    environment = dict(os.environ)
+    environment.pop("PYTHONPATH", None)
+    result = subprocess.run(
+        [sys.executable, "-m", "examples.benchmark_numpyro_store", "--help"],
+        env=environment,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    assert "{0,1,2,3,4,5,6,7,8,9,10,11,12,13}" in result.stdout
