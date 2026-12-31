@@ -421,6 +421,79 @@
       "scope": "numpyro"
     },
     {
+      "import": "op_infer.adapters.numpyro_store.StoredNutsResult",
+      "definition": "op_infer.adapters.numpyro_store.StoredNutsResult",
+      "fields": [
+        "adequacy_status",
+        "diagnostics",
+        "divergences_per_chain",
+        "draws_per_chain",
+        "host_copy_seconds",
+        "initialization_warmup_seconds",
+        "nonfinite_statistics",
+        "nonfinite_values",
+        "publication_seconds",
+        "sampling_seconds",
+        "shards",
+        "store"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.numpyro_store.StoredNutsResult",
+      "workflows": [
+        "docs/numpyro-store.md",
+        "examples/qualify_numpyro_store.py"
+      ],
+      "executed_by": [
+        "tests/test_numpyro_store.py"
+      ],
+      "scope": "numpyro; arviz; exact-runtime bounded collection"
+    },
+    {
+      "import": "op_infer.adapters.numpyro_store.fit_nuts_to_store",
+      "definition": "op_infer.adapters.numpyro_store.fit_nuts_to_store",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.numpyro_store.fit_nuts_to_store",
+      "workflows": [
+        "docs/numpyro-store.md",
+        "examples/qualify_numpyro_store.py"
+      ],
+      "executed_by": [
+        "tests/test_numpyro_store.py"
+      ],
+      "scope": "numpyro; arviz; exact-runtime bounded collection"
+    },
+    {
+      "import": "op_infer.adapters.numpyro_store.numpyro_collection_reference",
+      "definition": "op_infer.adapters.numpyro_store.numpyro_collection_reference",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.numpyro_store.numpyro_collection_reference",
+      "workflows": [
+        "docs/numpyro-store.md",
+        "examples/qualify_numpyro_store.py"
+      ],
+      "executed_by": [
+        "tests/test_numpyro_store.py"
+      ],
+      "scope": "numpyro; arviz; exact-runtime bounded collection"
+    },
+    {
+      "import": "op_infer.adapters.numpyro_store.numpyro_model_arguments_reference",
+      "definition": "op_infer.adapters.numpyro_store.numpyro_model_arguments_reference",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.numpyro_store.numpyro_model_arguments_reference",
+      "workflows": [
+        "docs/numpyro-store.md",
+        "examples/qualify_numpyro_store.py"
+      ],
+      "executed_by": [
+        "tests/test_numpyro_store.py"
+      ],
+      "scope": "numpyro; arviz; exact-runtime bounded collection"
+    },
+    {
       "import": "op_infer.adapters.op.CheckedCompiledForward",
       "definition": "op_infer.adapters.op.CheckedCompiledForward",
       "fields": [
