@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Add `hierarchy.CorrelatedNormalHierarchy`: non-centred multivariate Normal effects per individual, each optionally log-normal, with an LKJ correlation prior declared through independent scalar sites. It works with the NumPyro NUTS adapter and SBC; the sbi vector prior refuses it. The guide explains how little few individuals say about a correlation (#146).
+
 ## [0.0.4] - 2026-12-31
 
 - Add `compiled_forward_checked`, an opt-in checked route for the compiled fixed forward. It returns a `CheckedCompiledForward`, whose calls give a `CheckedForwardResult`: the named outputs plus cumulative native validity flags over the initial state and every fixed step. Flags report problems; they do not reject steps or establish validity between evaluated stages. The check policy has its own reference, separate from numerical provenance. Static state maps are refused, and an op_engine version with `FixedStageCheckConfig` is required; op_engine 0.10.2, the latest published version when this was written, does not have it (#153). With an op_engine version that reports strict RHS-stage bounds, that flag is carried through as well (#155). `compiled_forward` is unchanged.
