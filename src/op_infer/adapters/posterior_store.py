@@ -17,7 +17,7 @@ import stat
 import sys
 import uuid
 from pathlib import Path, PurePosixPath
-from typing import TYPE_CHECKING, Annotated, Literal, Self, cast
+from typing import TYPE_CHECKING, Annotated, Any, Literal, Self, cast
 
 import numpy as np
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -283,6 +283,13 @@ class _Commit(_Record):
     attempt: LocalArtifact
 
 
+class _AttemptOpened(_Record):
+    schema_version: Literal[1] = 1
+    attempt: Annotated[str, Field(pattern=r"^[0-9a-f]{32}$")]
+    plan: ArtifactReference
+    event: Literal["opened"] = "opened"
+
+
 class _Head(_Record):
     schema_version: Literal[1] = 1
     generation: _Positive
@@ -323,6 +330,9 @@ def _digest(path: Path) -> str:
 
 
 def _safe(path: Path, *, directory: bool = False, publication: bool = False) -> Path:
+    if ".." in path.parts:
+        msg = "Store roots and paths must be unambiguous"
+        raise ValueError(msg)
     for component in (path, *path.parents):
         info = component.lstat()
         if stat.S_ISLNK(info.st_mode):
@@ -534,10 +544,8 @@ def _commit_metadata(
         commit.attempt, expected=commit.attempt.reference, root=root
     )
     _filesystem(attempt)
-    event = json.loads(attempt.read_bytes())
-    if event.get("event") != "opened" or event.get("plan") != plan.reference.model_dump(
-        mode="json"
-    ):
+    event = _read(attempt, _AttemptOpened)
+    if event.plan != plan.reference:
         msg = "Committed attempt identity does not belong to this plan"
         raise ValueError(msg)
     return commit, _reference(commit, "op-infer-posterior-store-commit-v1")
@@ -567,6 +575,81 @@ def _storage_dtype_matches(
 ) -> bool:
     kinds = {"b", "i"} if expected.kind == "b" else {expected.kind}
     return actual.itemsize == expected.itemsize and actual.kind in kinds
+
+
+def _physical_chunks(value: object) -> None:
+    variable = cast("Any", value)  # Optional netCDF4's untyped metadata boundary.
+    chunks = variable.chunking()
+    if chunks == "contiguous":
+        return
+    shape = variable.shape
+    if (
+        not isinstance(chunks, (list, tuple))
+        or len(chunks) != len(shape)
+        or any(
+            type(n) is not int or not 0 < n <= size
+            for n, size in zip(chunks, shape, strict=True)
+        )
+    ):
+        msg = "Snapshot physical chunks exceed the independently bounded shape"
+        raise ValueError(msg)
+
+
+def _physical_group(value: object, used: set[str], names: set[str]) -> None:
+    node = cast("Any", value)
+    if (
+        node.groups
+        or set(node.dimensions) != used
+        or set(node.variables) != used | names
+    ):
+        msg = "Snapshot physical groups/dimensions/variables differ from layout"
+        raise ValueError(msg)
+    if any(d.isunlimited() for d in node.dimensions.values()):
+        msg = "Snapshot stores require fixed physical dimensions"
+        raise ValueError(msg)
+
+
+def _physical_coordinates(
+    value: object, coordinates: tuple[Coordinate, ...], used: set[str]
+) -> None:
+    node = cast("Any", value)
+    for coordinate in coordinates:
+        if coordinate.name not in used:
+            continue
+        variable = node.variables[coordinate.name]
+        if {
+            "scale_factor",
+            "add_offset",
+            "_Unsigned",
+            "_Encoding",
+            "dtype",
+        }.intersection(variable.ncattrs()):
+            msg = "Snapshot coordinate encoding differs before numeric loading"
+            raise ValueError(msg)
+        if variable.shape != (len(coordinate.labels),) or variable.dimensions != (
+            coordinate.name,
+        ):
+            msg = "Snapshot coordinate dimensions differ from independent layout"
+            raise ValueError(msg)
+        scalar = type(coordinate.labels[0])
+        dtype = np.dtype(variable.dtype)
+        allowed = (
+            variable.dtype is str
+            if scalar is str
+            else dtype.kind == ("i" if scalar is int else "f") and dtype.itemsize == 8
+        )
+        if not allowed:
+            msg = "Snapshot coordinate dtype differs from independent scalar type"
+            raise ValueError(msg)
+        _physical_chunks(variable)
+        variable.set_auto_maskandscale(False)
+        variable.set_auto_chartostring(False)
+        labels = tuple(np.asarray(variable[:]).tolist())
+        if labels != coordinate.labels or tuple(type(v) for v in labels) != tuple(
+            type(v) for v in coordinate.labels
+        ):
+            msg = "Snapshot coordinate values differ before numeric loading"
+            raise ValueError(msg)
 
 
 def _expected_header(
@@ -608,7 +691,11 @@ def _preflight_snapshot(path: Path, plan: PosteriorStorePlan, draws: DrawRange) 
         header = _expected_header(
             dataset.getncattr("op_infer_posterior"), plan, coordinates
         )
-        if set(dataset.groups) != {g.name for g in header.groups} or dataset.variables:
+        if (
+            set(dataset.groups) != {g.name for g in header.groups}
+            or dataset.variables
+            or dataset.dimensions
+        ):
             msg = "Snapshot physical groups differ from the independent layout"
             raise ValueError(msg)
         for group in header.groups:
@@ -618,17 +705,13 @@ def _preflight_snapshot(path: Path, plan: PosteriorStorePlan, draws: DrawRange) 
                 "draw",
                 *(d for v in group.variables for d in v.dims),
             }
-            if set(node.variables) != used | {v.name for v in group.variables}:
-                msg = "Snapshot physical variables differ from the independent layout"
-                raise ValueError(msg)
-            for name in used:
-                if node.variables[name].shape != (lengths[name],):
-                    msg = "Snapshot coordinate shape exceeds the independent layout"
-                    raise ValueError(msg)
+            _physical_group(node, used, {v.name for v in group.variables})
+            _physical_coordinates(node, coordinates, used)
             for variable in group.variables:
                 dims = (plan.sample_axis, "draw", *variable.dims)
                 shape = tuple(lengths[d] for d in dims)
                 physical = node.variables[variable.name]
+                _physical_chunks(physical)
                 actual_dtype = np.dtype(physical.dtype)
                 expected_dtype = np.dtype(variable.dtype)
                 if not _storage_dtype_matches(actual_dtype, expected_dtype):
@@ -719,18 +802,13 @@ class PosteriorStore:
             for artifact in self.plan.required_artifacts:
                 resolve_artifact(artifact, expected=artifact.reference, root=self.root)
             self._recover()
-            attempt = {
-                "schema_version": 1,
-                "attempt": uuid.uuid4().hex,
-                "plan": self.plan.reference.model_dump(mode="json"),
-                "event": "opened",
-            }
-            payload = (json.dumps(attempt, sort_keys=True) + "\n").encode()
+            attempt = _AttemptOpened(attempt=uuid.uuid4().hex, plan=self.plan.reference)
+            payload = _bytes(attempt)
             self._attempt = LocalArtifact(
                 reference=ArtifactReference.from_bytes(
                     payload, kind="op-infer-posterior-store-attempt-v1"
                 ),
-                relative_path=f"attempts/{attempt['attempt']}-opened.json",
+                relative_path=f"attempts/{attempt.attempt}-opened.json",
                 bytes=len(payload),
             )
             _publish(self.root / self._attempt.relative_path, payload)
@@ -758,17 +836,7 @@ class PosteriorStore:
         """Retain any failed attempt identity/reason, then release the owner lock."""
         try:
             if exc is not None and self._attempt is not None and not self._failed:
-                event = {
-                    "schema_version": 1,
-                    "attempt": self._attempt.model_dump(mode="json"),
-                    "event": "failed",
-                    "error_type": type(exc).__name__,
-                    "reason": str(exc),
-                }
-                _publish(
-                    self.root / "attempts" / f"{uuid.uuid4().hex}-failed.json",
-                    (json.dumps(event, sort_keys=True) + "\n").encode(),
-                )
+                self._fail(exc)
         finally:
             if self._handle is not None:
                 os.close(self._handle)
@@ -799,10 +867,16 @@ class PosteriorStore:
                 "error_type": type(error).__name__,
                 "reason": str(error),
             }
-            _publish(
-                self.root / "attempts" / f"{uuid.uuid4().hex}-failed.json",
-                (json.dumps(event, sort_keys=True) + "\n").encode(),
-            )
+            try:
+                _publish(
+                    self.root / "attempts" / f"{uuid.uuid4().hex}-failed.json",
+                    (json.dumps(event, sort_keys=True) + "\n").encode(),
+                )
+            except BaseException as publication_error:
+                error.add_note(
+                    f"Failure-event publication also failed: {publication_error}"
+                )
+                raise error from publication_error
 
     def _head(self) -> _Head | None:
         path = self.root / "head.json"

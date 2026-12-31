@@ -38,7 +38,7 @@ if TYPE_CHECKING:
 
 pytest.importorskip("arviz_base")
 pytest.importorskip("xarray")
-pytest.importorskip("netCDF4")
+netcdf = pytest.importorskip("netCDF4")
 
 
 def store_plan() -> PosteriorStorePlan:
@@ -681,3 +681,141 @@ def test_actual_store_mount_is_qualified(
     ):
         pass
     assert root in calls
+
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        "nested_group",
+        "root_dimension",
+        "group_dimension",
+        "coordinate_value",
+        "coordinate_encoding",
+    ],
+)
+def test_physical_snapshot_corruption_precedes_xarray(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, case: str
+) -> None:
+    """Unknown physical metadata cannot trigger eager xarray index construction."""
+    root = tmp_path / "store"
+    with PosteriorStore(root, store_plan()) as owner:
+        owner.append(chunk(0, 2))
+    first = root / "commits/00000000000000000001.json"
+    commit = json.loads(first.read_text())
+    payload = root / commit["payload"]["relative_path"]
+    with netcdf.Dataset(payload, mode="a") as data:
+        node = data.groups["posterior"]
+        if case == "nested_group":
+            node.createGroup("unexpected").createDimension("undeclared", 100000000)
+        elif case == "root_dimension":
+            data.createDimension("unexpected", 100000000)
+        elif case == "group_dimension":
+            node.createDimension("unexpected", 100000000)
+        elif case == "coordinate_value":
+            node.variables["chain"][0] = 18
+        else:
+            node.variables["chain"].setncattr("scale_factor", 2.0)
+    commit["payload"]["bytes"] = payload.stat().st_size
+    commit["payload"]["reference"]["digest"] = (
+        "sha256:" + hashlib.sha256(payload.read_bytes()).hexdigest()
+    )
+    rewrite(first, payload=commit["payload"])
+    (root / "head.json").unlink()
+
+    def forbidden(*args: object, **kwargs: object) -> None:
+        pytest.fail(
+            f"Malformed candidate reached eager xarray loading: {args}, {kwargs}"
+        )
+
+    monkeypatch.setattr(storage, "load_netcdf", forbidden)
+    with (
+        pytest.raises(ValueError, match=r"physical|coordinate"),
+        PosteriorStore(root, store_plan()),
+    ):
+        pass
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"schema_version": 99},
+        {"schema_version": None},
+        {"attempt": "invalid"},
+        {"unexpected": "field"},
+    ],
+)
+def test_attempt_event_schema_is_not_inferred(
+    tmp_path: Path, change: dict[str, object]
+) -> None:
+    """Rehashing an unknown/missing version or malformed attempt cannot bless it."""
+    root = tmp_path / "store"
+    with PosteriorStore(root, store_plan()) as owner:
+        owner.append(chunk(0, 2))
+    first = root / "commits/00000000000000000001.json"
+    commit = json.loads(first.read_text())
+    event_path = root / commit["attempt"]["relative_path"]
+    if change.get("schema_version", 1) is None:
+        event = json.loads(event_path.read_text())
+        del event["schema_version"]
+        event_path.write_text(
+            json.dumps(event, sort_keys=True, separators=(",", ":")) + "\n"
+        )
+    else:
+        rewrite(event_path, **change)
+    commit["attempt"]["bytes"] = event_path.stat().st_size
+    commit["attempt"]["reference"]["digest"] = (
+        "sha256:" + hashlib.sha256(event_path.read_bytes()).hexdigest()
+    )
+    rewrite(first, attempt=commit["attempt"])
+    (root / "head.json").unlink()
+    with (
+        pytest.raises(ValueError, match=r"validation error|canonical"),
+        PosteriorStore(root, store_plan()),
+    ):
+        pass
+
+
+def test_physical_chunk_budget_refuses_hidden_large_allocations() -> None:
+    """An expected small logical shape does not permit a giant physical chunk."""
+    from types import SimpleNamespace  # noqa: PLC0415
+
+    candidate = SimpleNamespace(shape=(2, 2, 2), chunking=lambda: [2, 10000000, 2])
+    with pytest.raises(ValueError, match="physical chunks"):
+        storage._physical_chunks(candidate)  # noqa: SLF001 -- metadata-only negative control
+
+
+@pytest.mark.parametrize("case", ["dtype", "dimensions", "unlimited"])
+def test_physical_coordinate_contract_before_reading(case: str) -> None:
+    """Fixed coordinate scalar storage/dimensions are checked without any read."""
+    from types import SimpleNamespace  # noqa: PLC0415
+
+    if case == "unlimited":
+        node = SimpleNamespace(
+            groups={},
+            dimensions={"chain": SimpleNamespace(isunlimited=lambda: True)},
+            variables={"chain": object(), "theta": object()},
+        )
+        with pytest.raises(ValueError, match="fixed physical"):
+            storage._physical_group(node, {"chain"}, {"theta"})  # noqa: SLF001 -- metadata-only negative control
+    else:
+        variable = SimpleNamespace(
+            shape=(2,),
+            dimensions=("draw" if case == "dimensions" else "chain",),
+            dtype=np.dtype("float32" if case == "dtype" else "int64"),
+            ncattrs=list,
+        )
+        node = SimpleNamespace(variables={"chain": variable})
+        with pytest.raises(ValueError, match=r"coordinate (dimensions|dtype)"):
+            storage._physical_coordinates(node, (store_plan().members,), {"chain"})  # noqa: SLF001 -- no numeric getter exists on the malformed candidate
+
+
+def test_independent_shard_file_budget(tmp_path: Path) -> None:
+    """The file-size ceiling belongs to the independent collection policy."""
+    policy = store_plan().collection.model_copy(update={"max_shard_bytes": 1})
+    plan = store_plan().model_copy(update={"collection": policy})
+    root = tmp_path / "store"
+    with PosteriorStore(root, plan) as owner:
+        with pytest.raises(ValueError, match="file-size budget"):
+            owner.append(chunk(0, 2))
+        assert owner.generation == 0
+    assert len(list((root / "payloads").glob("*.nc"))) == 1
