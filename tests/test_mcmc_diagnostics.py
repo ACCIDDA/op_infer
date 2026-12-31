@@ -14,7 +14,12 @@ import numpy as np
 import pytest
 from pydantic import ValidationError
 
-from op_infer.adapters.arviz import MCMCDiagnostics, diagnose_mcmc
+from op_infer.adapters.arviz import (
+    MCMCDiagnostics,
+    diagnose_mcmc,
+    load_netcdf,
+    write_netcdf,
+)
 from op_infer.posterior import ArtifactReference, Coordinate, Posterior, SampledVariable
 from tests.test_provenance import provenance, reference
 
@@ -368,3 +373,17 @@ def test_weighted_draws_are_refused() -> None:
     )
     with pytest.raises(ValueError, match="equally weighted"):
         diagnose_mcmc(weighted, quantities=("theta",), definition=DEFINITION)
+
+
+def test_weights_left_unread_by_a_partial_load_are_refused(tmp_path: Path) -> None:
+    """Loading only the draws of a weighted snapshot does not hide its weights."""
+    pytest.importorskip("arviz_base")
+    pytest.importorskip("netCDF4")
+    weighted = replace(
+        sample_posterior(np.random.default_rng(6).normal(size=(4, 50))),
+        sample_stats=(SampledVariable("log_weight", np.zeros((4, 50))),),
+    )
+    file = write_netcdf(weighted, tmp_path / "weighted.nc")
+    draws = load_netcdf(file, expected=weighted.provenance, groups=("posterior",))
+    with pytest.raises(ValueError, match="load the 'sample_stats' group"):
+        diagnose_mcmc(draws, quantities=("theta",), definition=DEFINITION)

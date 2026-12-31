@@ -613,13 +613,18 @@ def _group_dimensions[ArrayT](
 
 
 def _check_log_weights[ArrayT](
+    draws: tuple[SampledVariable[ArrayT], ...],
     sample_stats: tuple[SampledVariable[ArrayT], ...],
 ) -> None:
     """Require the reserved statistic's layout, without reading its values.
 
     Raises:
-        ValueError: ``log_weight`` has event dimensions or is not real floating.
+        ValueError: ``log_weight`` is a parameter, has event dimensions or is not
+            real floating.
     """
+    if any(variable.name == _LOG_WEIGHT for variable in draws):
+        msg = "'log_weight' is a sample statistic, not a parameter"
+        raise ValueError(msg)
     for variable in sample_stats:
         if variable.name != _LOG_WEIGHT:
             continue
@@ -734,7 +739,7 @@ class Posterior[ArrayT]:
             ):
                 msg = "Log likelihoods need floating values and one 'unit' dimension"
                 raise ValueError(msg)
-        _check_log_weights(self.sample_stats)
+        _check_log_weights(self.draws, self.sample_stats)
         if self.selection is not None:
             self._check_selection(SnapshotSelection.model_validate(self.selection))
 

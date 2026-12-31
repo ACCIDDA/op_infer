@@ -245,3 +245,11 @@ def test_reserved_weight_name_requires_the_weight_layout(
     """Another quantity cannot be read as one weight per draw."""
     with pytest.raises(ValueError, match="'log_weight' needs"):
         _with_statistic(values, dims)
+
+
+def test_a_parameter_cannot_use_the_reserved_weight_name() -> None:
+    """Weights stored with the parameters would otherwise look absent."""
+    result = posterior()
+    misplaced = SampledVariable("log_weight", np.zeros((2, 3)))
+    with pytest.raises(ValueError, match="not a parameter"):
+        replace(result, draws=(*result.draws, misplaced))
