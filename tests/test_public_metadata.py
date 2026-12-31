@@ -24,7 +24,7 @@ def test_op_extra_uses_released_interface_floors() -> None:
     """A lowest-dependency install must contain both required OP interfaces."""
     project = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
     assert project["optional-dependencies"]["op"] == [
-        "op_system>=0.10.0",
+        "op_system>=0.11.0",
         "op_engine>=0.9.0",
     ]
 

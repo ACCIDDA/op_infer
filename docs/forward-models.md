@@ -184,20 +184,20 @@ no-event reference serialization remains unchanged. The complete split mesh uses
 the same `max_internal_steps` budget. Event times are fixed construction inputs:
 this interface does not differentiate event timing, locate state-triggered events
 or qualify gauge-coordinate jumps. Retain the compiler and engine versions with
-any result; the older dependency floors used by the continuous example below do
-not establish static-map support. State maps need OP System 0.11 or newer:
+any result. The optional extra now requires OP System 0.11 or newer so it
+retains state-map declarations:
 OP System 0.10 ignores an `impulses` entry without an error, so the compiled
 model runs with no events and its identity does not show the omission.
 
 ## Reproduce the complete example
 
-The compiler identity API is available in OP System 0.10.0, and the sensitivity
-interface used by the local-information bridge is available in OP Engine 0.9.0.
-The released dependency floors are therefore sufficient for this qualification:
+The compiler floor is OP System 0.11.0, which supplies identity and impulse
+metadata. The engine floor remains OP Engine 0.9.0, which supplies the ordinary
+forward and sensitivity interfaces. This qualification also checks static maps:
 
 ```shell
 uv sync --dev --extra study --extra op --extra jax
-uv pip install 'op-system==0.10.0' 'op-engine==0.9.0'
+uv pip install 'op-system==0.11.0' 'op-engine==0.9.0'
 uv pip install --index-url https://download.pytorch.org/whl/cpu 'torch>=2.6'
 just qualify-forward
 ```
@@ -239,3 +239,13 @@ ArviZ/netCDF snapshots and calibration/selection contracts. Existing loaders and
 resume guards compare the independently expected complete provenance. This adds
 no second artifact identity system, authenticated publication or general shard
 merger; broader merging stays with the existing provenance work.
+
+## Compiler compatibility floor
+
+The optional `op` extra requires op_system 0.11.0 or newer. Earlier compilers
+can omit declared impulses before returning a compiled model, so an inference
+adapter cannot recover or reliably detect the missing declaration. Reinstall
+with `pip install --upgrade 'op-infer[op]'` (or the corresponding source
+checkout extra) before compiling specifications. This raises the compiler
+floor; the ordinary engine interface floor remains op_engine 0.9.0.
+Checked-stage execution separately requires op_engine 0.11.0.
