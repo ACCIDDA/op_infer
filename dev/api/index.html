@@ -23977,12 +23977,7 @@ and equality because it is a runtime callable.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/op_infer/adapters/op.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 95</span>
-<span class="normal"> 96</span>
-<span class="normal"> 97</span>
-<span class="normal"> 98</span>
-<span class="normal"> 99</span>
-<span class="normal">100</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">100</span>
 <span class="normal">101</span>
 <span class="normal">102</span>
 <span class="normal">103</span>
@@ -24045,7 +24040,12 @@ and equality because it is a runtime callable.</p>
 <span class="normal">160</span>
 <span class="normal">161</span>
 <span class="normal">162</span>
-<span class="normal">163</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">slots</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="normal">163</span>
+<span class="normal">164</span>
+<span class="normal">165</span>
+<span class="normal">166</span>
+<span class="normal">167</span>
+<span class="normal">168</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">slots</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">CheckedCompiledForward</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Opt-in compiled forward with separate native stage-validity output.</span>
 
@@ -24146,12 +24146,7 @@ and equality because it is a runtime callable.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/adapters/op.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">140</span>
-<span class="normal">141</span>
-<span class="normal">142</span>
-<span class="normal">143</span>
-<span class="normal">144</span>
-<span class="normal">145</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">145</span>
 <span class="normal">146</span>
 <span class="normal">147</span>
 <span class="normal">148</span>
@@ -24169,7 +24164,12 @@ and equality because it is a runtime callable.</p>
 <span class="normal">160</span>
 <span class="normal">161</span>
 <span class="normal">162</span>
-<span class="normal">163</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span>
+<span class="normal">163</span>
+<span class="normal">164</span>
+<span class="normal">165</span>
+<span class="normal">166</span>
+<span class="normal">167</span>
+<span class="normal">168</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span>
     <span class="bp">self</span><span class="p">,</span> <span class="n">theta</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">object</span><span class="p">],</span> <span class="n">design</span><span class="p">:</span> <span class="n">ForwardDesign</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="n">RandomKey</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CheckedForwardResult</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Validate static identity and retain native flags with the outputs."""</span>
@@ -24365,12 +24365,12 @@ and equality because it is a runtime callable.</p>
 
         <p>Static step rule for a fixed number of dynamic (traced) output times.</p>
 <p>Output times are a native input of shape <code>(output_count,)</code>, supplied per
-call. The initial state applies at the first time. Each interval between
-consecutive times takes <code>steps_per_interval</code> equal substeps, so the
-partition is a deterministic function of the dynamic times with a fixed
+call. The initial state applies at the first time, or at a fitted origin. Each
+interval between consecutive times takes <code>steps_per_interval</code> equal substeps,
+so the partition is a deterministic function of the dynamic times with a fixed
 loop length: one compiled forward serves units with different times under
-<code>jit</code>/<code>vmap</code>. Outputs are stored solver nodes; there is no interpolation
-or dense output.</p>
+<code>jit</code>/<code>vmap</code>. Outputs are stored solver nodes; there is no interpolation or
+dense output.</p>
 
 
 <p><span class="doc-section-title">Attributes:</span></p>
@@ -24460,6 +24460,19 @@ or dense output.</p>
               </div>
             </td>
           </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.adapters.op.DynamicFixedForwardSettings.fitted_origin">fitted_origin</span></code></td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Apply the initial state at a separate traced origin, given
+by the <code>origin</code> factory, instead of at the first output time. Adds
+one interval from the origin to the first output.</p>
+              </div>
+            </td>
+          </tr>
       </tbody>
     </table>
 
@@ -24481,12 +24494,7 @@ or dense output.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/op_infer/adapters/op.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">223</span>
-<span class="normal">224</span>
-<span class="normal">225</span>
-<span class="normal">226</span>
-<span class="normal">227</span>
-<span class="normal">228</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">228</span>
 <span class="normal">229</span>
 <span class="normal">230</span>
 <span class="normal">231</span>
@@ -24526,16 +24534,26 @@ or dense output.</p>
 <span class="normal">265</span>
 <span class="normal">266</span>
 <span class="normal">267</span>
-<span class="normal">268</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">DynamicFixedForwardSettings</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+<span class="normal">268</span>
+<span class="normal">269</span>
+<span class="normal">270</span>
+<span class="normal">271</span>
+<span class="normal">272</span>
+<span class="normal">273</span>
+<span class="normal">274</span>
+<span class="normal">275</span>
+<span class="normal">276</span>
+<span class="normal">277</span>
+<span class="normal">278</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">DynamicFixedForwardSettings</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Static step rule for a fixed number of dynamic (traced) output times.</span>
 
 <span class="sd">    Output times are a native input of shape ``(output_count,)``, supplied per</span>
-<span class="sd">    call. The initial state applies at the first time. Each interval between</span>
-<span class="sd">    consecutive times takes ``steps_per_interval`` equal substeps, so the</span>
-<span class="sd">    partition is a deterministic function of the dynamic times with a fixed</span>
+<span class="sd">    call. The initial state applies at the first time, or at a fitted origin. Each</span>
+<span class="sd">    interval between consecutive times takes ``steps_per_interval`` equal substeps,</span>
+<span class="sd">    so the partition is a deterministic function of the dynamic times with a fixed</span>
 <span class="sd">    loop length: one compiled forward serves units with different times under</span>
-<span class="sd">    ``jit``/``vmap``. Outputs are stored solver nodes; there is no interpolation</span>
-<span class="sd">    or dense output.</span>
+<span class="sd">    ``jit``/``vmap``. Outputs are stored solver nodes; there is no interpolation or</span>
+<span class="sd">    dense output.</span>
 
 <span class="sd">    Attributes:</span>
 <span class="sd">        output_count: Number of requested output times, including the first.</span>
@@ -24545,6 +24563,9 @@ or dense output.</p>
 <span class="sd">        fixed_loop: Eager stepping or namespace-native scan selection.</span>
 <span class="sd">        checkpoint: Rematerialize a forced scan's body during reverse mode.</span>
 <span class="sd">        max_internal_steps: Hard setup limit on the complete fixed loop length.</span>
+<span class="sd">        fitted_origin: Apply the initial state at a separate traced origin, given</span>
+<span class="sd">            by the ``origin`` factory, instead of at the first output time. Adds</span>
+<span class="sd">            one interval from the origin to the first output.</span>
 
 <span class="sd">    Examples:</span>
 <span class="sd">        &gt;&gt;&gt; settings = DynamicFixedForwardSettings(</span>
@@ -24562,10 +24583,12 @@ or dense output.</p>
     <span class="n">fixed_loop</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"auto"</span><span class="p">,</span> <span class="s2">"scan"</span><span class="p">,</span> <span class="s2">"unroll"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"auto"</span>
     <span class="n">checkpoint</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
     <span class="n">max_internal_steps</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">100_000</span><span class="p">,</span> <span class="n">ge</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">fitted_origin</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
 
     <span class="nd">@model_validator</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"after"</span><span class="p">)</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_static_loop</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
-        <span class="k">if</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">output_count</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">steps_per_interval</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">max_internal_steps</span><span class="p">:</span>
+        <span class="n">intervals</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">output_count</span> <span class="o">-</span> <span class="p">(</span><span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">fitted_origin</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">intervals</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">steps_per_interval</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">max_internal_steps</span><span class="p">:</span>
             <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Forward partition exceeds max_internal_steps"</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">checkpoint</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">fixed_loop</span> <span class="o">!=</span> <span class="s2">"scan"</span><span class="p">:</span>
@@ -24645,7 +24668,21 @@ or dense output.</p>
             <td>
               <div class="doc-md-description">
                 <p>Per-member flag that the supplied output times are
-finite and nondecreasing, so every substep runs forward in time.</p>
+finite and nondecreasing, so every substep runs forward in time.
+With a fitted origin it also requires a finite origin.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="op_infer.adapters.op.DynamicForwardDiagnostics.after_origin">after_origin</span></code></td>
+            <td>
+                  <code><span title="typing.Any">Any</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Per-output flag that the time is at or after a fitted
+origin. False marks a placeholder that repeats the initial state;
+it does not affect <code>valid</code>. None without a fitted origin.</p>
               </div>
             </td>
           </tr>
@@ -24676,17 +24713,27 @@ finite and nondecreasing, so every substep runs forward in time.</p>
 <span class="normal">80</span>
 <span class="normal">81</span>
 <span class="normal">82</span>
-<span class="normal">83</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">DynamicForwardDiagnostics</span><span class="p">(</span><span class="n">NamedTuple</span><span class="p">):</span>
+<span class="normal">83</span>
+<span class="normal">84</span>
+<span class="normal">85</span>
+<span class="normal">86</span>
+<span class="normal">87</span>
+<span class="normal">88</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">DynamicForwardDiagnostics</span><span class="p">(</span><span class="n">NamedTuple</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Checked dynamic-time flags: engine stage flags plus the time-domain flag.</span>
 
 <span class="sd">    Attributes:</span>
 <span class="sd">        stages: Unchanged engine fixed-stage diagnostics, accumulated over the mesh.</span>
 <span class="sd">        times_ordered: Per-member flag that the supplied output times are</span>
 <span class="sd">            finite and nondecreasing, so every substep runs forward in time.</span>
+<span class="sd">            With a fitted origin it also requires a finite origin.</span>
+<span class="sd">        after_origin: Per-output flag that the time is at or after a fitted</span>
+<span class="sd">            origin. False marks a placeholder that repeats the initial state;</span>
+<span class="sd">            it does not affect ``valid``. None without a fitted origin.</span>
 <span class="sd">    """</span>
 
     <span class="n">stages</span><span class="p">:</span> <span class="n">Any</span>
     <span class="n">times_ordered</span><span class="p">:</span> <span class="n">Any</span>
+    <span class="n">after_origin</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">valid</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>  <span class="c1"># noqa: ANN401 - backend-native Boolean array</span>
@@ -24876,12 +24923,7 @@ Outputs at a map time are post-map. Empty retains the legacy refusal.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/op_infer/adapters/op.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">166</span>
-<span class="normal">167</span>
-<span class="normal">168</span>
-<span class="normal">169</span>
-<span class="normal">170</span>
-<span class="normal">171</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">171</span>
 <span class="normal">172</span>
 <span class="normal">173</span>
 <span class="normal">174</span>
@@ -24930,7 +24972,12 @@ Outputs at a map time are post-map. Empty retains the legacy refusal.</p>
 <span class="normal">217</span>
 <span class="normal">218</span>
 <span class="normal">219</span>
-<span class="normal">220</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">FixedForwardSettings</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+<span class="normal">220</span>
+<span class="normal">221</span>
+<span class="normal">222</span>
+<span class="normal">223</span>
+<span class="normal">224</span>
+<span class="normal">225</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">FixedForwardSettings</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Static bounded deterministic solver and stored-observation-time choices.</span>
 
 <span class="sd">    Attributes:</span>
@@ -25014,7 +25061,7 @@ Outputs at a map time are post-map. Empty retains the legacy refusal.</p>
 
 
 <h3 id="op_infer.adapters.op.compiled_forward" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">compiled_forward</span><span class="p">(</span><span class="n">compiled</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">settings</span><span class="p">,</span> <span class="n">initial_state</span><span class="p">,</span> <span class="n">parameter_names</span><span class="p">,</span> <span class="n">output_names</span><span class="p">,</span> <span class="n">provenance</span><span class="p">,</span> <span class="n">output_times</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
+            <code class="highlight language-python"><span class="n">compiled_forward</span><span class="p">(</span><span class="n">compiled</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">settings</span><span class="p">,</span> <span class="n">initial_state</span><span class="p">,</span> <span class="n">parameter_names</span><span class="p">,</span> <span class="n">output_names</span><span class="p">,</span> <span class="n">provenance</span><span class="p">,</span> <span class="n">output_times</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">origin</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
 
 </h3>
 
@@ -25025,41 +25072,51 @@ Outputs at a map time are post-map. Empty retains the legacy refusal.</p>
 <p>With <code>DynamicFixedForwardSettings</code>, also pass <code>output_times</code>: a factory
 <code>(theta, design.inputs) -&gt; native times</code> of shape <code>(output_count,)</code> in
 the state dtype. Times must be finite and nondecreasing (unchecked here; the
-checked variant flags them). Repeated times give zero-length intervals.</p>
+checked variant flags them). Repeated times give zero-length intervals.
+With <code>fitted_origin=True</code>, also pass <code>origin</code>: a factory
+<code>(theta, design.inputs) -&gt; native scalar</code> giving the time at which the
+initial state applies. Outputs before it repeat the initial state and have a
+zero derivative with respect to the origin; mask them before a likelihood.</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/adapters/op.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">873</span>
-<span class="normal">874</span>
-<span class="normal">875</span>
-<span class="normal">876</span>
-<span class="normal">877</span>
-<span class="normal">878</span>
-<span class="normal">879</span>
-<span class="normal">880</span>
-<span class="normal">881</span>
-<span class="normal">882</span>
-<span class="normal">883</span>
-<span class="normal">884</span>
-<span class="normal">885</span>
-<span class="normal">886</span>
-<span class="normal">887</span>
-<span class="normal">888</span>
-<span class="normal">889</span>
-<span class="normal">890</span>
-<span class="normal">891</span>
-<span class="normal">892</span>
-<span class="normal">893</span>
-<span class="normal">894</span>
-<span class="normal">895</span>
-<span class="normal">896</span>
-<span class="normal">897</span>
-<span class="normal">898</span>
-<span class="normal">899</span>
-<span class="normal">900</span>
-<span class="normal">901</span>
-<span class="normal">902</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">compiled_forward</span><span class="p">(</span>  <span class="c1"># noqa: PLR0913 - stable public binding</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">925</span>
+<span class="normal">926</span>
+<span class="normal">927</span>
+<span class="normal">928</span>
+<span class="normal">929</span>
+<span class="normal">930</span>
+<span class="normal">931</span>
+<span class="normal">932</span>
+<span class="normal">933</span>
+<span class="normal">934</span>
+<span class="normal">935</span>
+<span class="normal">936</span>
+<span class="normal">937</span>
+<span class="normal">938</span>
+<span class="normal">939</span>
+<span class="normal">940</span>
+<span class="normal">941</span>
+<span class="normal">942</span>
+<span class="normal">943</span>
+<span class="normal">944</span>
+<span class="normal">945</span>
+<span class="normal">946</span>
+<span class="normal">947</span>
+<span class="normal">948</span>
+<span class="normal">949</span>
+<span class="normal">950</span>
+<span class="normal">951</span>
+<span class="normal">952</span>
+<span class="normal">953</span>
+<span class="normal">954</span>
+<span class="normal">955</span>
+<span class="normal">956</span>
+<span class="normal">957</span>
+<span class="normal">958</span>
+<span class="normal">959</span>
+<span class="normal">960</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">compiled_forward</span><span class="p">(</span>  <span class="c1"># noqa: PLR0913 - stable public binding</span>
     <span class="n">compiled</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>  <span class="c1"># noqa: ANN401 - optional compiler boundary</span>
     <span class="o">*</span><span class="p">,</span>
     <span class="n">settings</span><span class="p">:</span> <span class="n">FixedForwardSettings</span> <span class="o">|</span> <span class="n">DynamicFixedForwardSettings</span><span class="p">,</span>
@@ -25068,6 +25125,7 @@ checked variant flags them). Repeated times give zero-length intervals.</p>
     <span class="n">output_names</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span>
     <span class="n">provenance</span><span class="p">:</span> <span class="n">Provenance</span><span class="p">,</span>
     <span class="n">output_times</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">object</span><span class="p">],</span> <span class="nb">object</span><span class="p">],</span> <span class="nb">object</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">origin</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">object</span><span class="p">],</span> <span class="nb">object</span><span class="p">],</span> <span class="nb">object</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CallableForward</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Bind the existing observation-only fixed-step forward unchanged.</span>
 
@@ -25075,6 +25133,10 @@ checked variant flags them). Repeated times give zero-length intervals.</p>
 <span class="sd">    ``(theta, design.inputs) -&gt; native times`` of shape ``(output_count,)`` in</span>
 <span class="sd">    the state dtype. Times must be finite and nondecreasing (unchecked here; the</span>
 <span class="sd">    checked variant flags them). Repeated times give zero-length intervals.</span>
+<span class="sd">    With ``fitted_origin=True``, also pass ``origin``: a factory</span>
+<span class="sd">    ``(theta, design.inputs) -&gt; native scalar`` giving the time at which the</span>
+<span class="sd">    initial state applies. Outputs before it repeat the initial state and have a</span>
+<span class="sd">    zero derivative with respect to the origin; mask them before a likelihood.</span>
 <span class="sd">    """</span>
     <span class="n">result</span> <span class="o">=</span> <span class="n">_compiled_forward_impl</span><span class="p">(</span>
         <span class="n">compiled</span><span class="p">,</span>
@@ -25084,6 +25146,7 @@ checked variant flags them). Repeated times give zero-length intervals.</p>
         <span class="n">output_names</span><span class="o">=</span><span class="n">output_names</span><span class="p">,</span>
         <span class="n">provenance</span><span class="o">=</span><span class="n">provenance</span><span class="p">,</span>
         <span class="n">output_times</span><span class="o">=</span><span class="n">output_times</span><span class="p">,</span>
+        <span class="n">origin</span><span class="o">=</span><span class="n">origin</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="n">CallableForward</span><span class="p">):</span>
         <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Unchecked adapter unexpectedly returned a checked forward"</span>
@@ -25099,7 +25162,7 @@ checked variant flags them). Repeated times give zero-length intervals.</p>
 
 
 <h3 id="op_infer.adapters.op.compiled_forward_checked" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">compiled_forward_checked</span><span class="p">(</span><span class="n">compiled</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">settings</span><span class="p">,</span> <span class="n">initial_state</span><span class="p">,</span> <span class="n">parameter_names</span><span class="p">,</span> <span class="n">output_names</span><span class="p">,</span> <span class="n">provenance</span><span class="p">,</span> <span class="n">checks</span><span class="p">,</span> <span class="n">output_times</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
+            <code class="highlight language-python"><span class="n">compiled_forward_checked</span><span class="p">(</span><span class="n">compiled</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">settings</span><span class="p">,</span> <span class="n">initial_state</span><span class="p">,</span> <span class="n">parameter_names</span><span class="p">,</span> <span class="n">output_names</span><span class="p">,</span> <span class="n">provenance</span><span class="p">,</span> <span class="n">checks</span><span class="p">,</span> <span class="n">output_times</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">origin</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
 
 </h3>
 
@@ -25111,47 +25174,51 @@ checked variant flags them). Repeated times give zero-length intervals.</p>
 fixed-step API. State maps are deferred. Flags report discrete numerical
 availability; they do not certify a continuous trajectory or likelihood.
 Dynamic settings return <code>DynamicForwardDiagnostics</code>, which adds a
-per-member flag that the supplied output times are finite and nondecreasing.</p>
+per-member flag that the supplied output times are finite and nondecreasing,
+and, with a fitted origin, a per-output <code>after_origin</code> flag.</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/adapters/op.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">905</span>
-<span class="normal">906</span>
-<span class="normal">907</span>
-<span class="normal">908</span>
-<span class="normal">909</span>
-<span class="normal">910</span>
-<span class="normal">911</span>
-<span class="normal">912</span>
-<span class="normal">913</span>
-<span class="normal">914</span>
-<span class="normal">915</span>
-<span class="normal">916</span>
-<span class="normal">917</span>
-<span class="normal">918</span>
-<span class="normal">919</span>
-<span class="normal">920</span>
-<span class="normal">921</span>
-<span class="normal">922</span>
-<span class="normal">923</span>
-<span class="normal">924</span>
-<span class="normal">925</span>
-<span class="normal">926</span>
-<span class="normal">927</span>
-<span class="normal">928</span>
-<span class="normal">929</span>
-<span class="normal">930</span>
-<span class="normal">931</span>
-<span class="normal">932</span>
-<span class="normal">933</span>
-<span class="normal">934</span>
-<span class="normal">935</span>
-<span class="normal">936</span>
-<span class="normal">937</span>
-<span class="normal">938</span>
-<span class="normal">939</span>
-<span class="normal">940</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">compiled_forward_checked</span><span class="p">(</span>  <span class="c1"># noqa: PLR0913 - explicit opt-in binding</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 963</span>
+<span class="normal"> 964</span>
+<span class="normal"> 965</span>
+<span class="normal"> 966</span>
+<span class="normal"> 967</span>
+<span class="normal"> 968</span>
+<span class="normal"> 969</span>
+<span class="normal"> 970</span>
+<span class="normal"> 971</span>
+<span class="normal"> 972</span>
+<span class="normal"> 973</span>
+<span class="normal"> 974</span>
+<span class="normal"> 975</span>
+<span class="normal"> 976</span>
+<span class="normal"> 977</span>
+<span class="normal"> 978</span>
+<span class="normal"> 979</span>
+<span class="normal"> 980</span>
+<span class="normal"> 981</span>
+<span class="normal"> 982</span>
+<span class="normal"> 983</span>
+<span class="normal"> 984</span>
+<span class="normal"> 985</span>
+<span class="normal"> 986</span>
+<span class="normal"> 987</span>
+<span class="normal"> 988</span>
+<span class="normal"> 989</span>
+<span class="normal"> 990</span>
+<span class="normal"> 991</span>
+<span class="normal"> 992</span>
+<span class="normal"> 993</span>
+<span class="normal"> 994</span>
+<span class="normal"> 995</span>
+<span class="normal"> 996</span>
+<span class="normal"> 997</span>
+<span class="normal"> 998</span>
+<span class="normal"> 999</span>
+<span class="normal">1000</span>
+<span class="normal">1001</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">compiled_forward_checked</span><span class="p">(</span>  <span class="c1"># noqa: PLR0913 - explicit opt-in binding</span>
     <span class="n">compiled</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>  <span class="c1"># noqa: ANN401 - optional compiler boundary</span>
     <span class="o">*</span><span class="p">,</span>
     <span class="n">settings</span><span class="p">:</span> <span class="n">FixedForwardSettings</span> <span class="o">|</span> <span class="n">DynamicFixedForwardSettings</span><span class="p">,</span>
@@ -25161,6 +25228,7 @@ per-member flag that the supplied output times are finite and nondecreasing.</p>
     <span class="n">provenance</span><span class="p">:</span> <span class="n">Provenance</span><span class="p">,</span>
     <span class="n">checks</span><span class="p">:</span> <span class="nb">object</span><span class="p">,</span>
     <span class="n">output_times</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">object</span><span class="p">],</span> <span class="nb">object</span><span class="p">],</span> <span class="nb">object</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">origin</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">object</span><span class="p">],</span> <span class="nb">object</span><span class="p">],</span> <span class="nb">object</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CheckedCompiledForward</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Bind native stage/accepted-state flags without changing solver values.</span>
 
@@ -25168,7 +25236,8 @@ per-member flag that the supplied output times are finite and nondecreasing.</p>
 <span class="sd">    fixed-step API. State maps are deferred. Flags report discrete numerical</span>
 <span class="sd">    availability; they do not certify a continuous trajectory or likelihood.</span>
 <span class="sd">    Dynamic settings return ``DynamicForwardDiagnostics``, which adds a</span>
-<span class="sd">    per-member flag that the supplied output times are finite and nondecreasing.</span>
+<span class="sd">    per-member flag that the supplied output times are finite and nondecreasing,</span>
+<span class="sd">    and, with a fitted origin, a per-output ``after_origin`` flag.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">checks</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">msg</span> <span class="o">=</span> <span class="s2">"checks must be a FixedStageCheckConfig"</span>
@@ -25182,6 +25251,7 @@ per-member flag that the supplied output times are finite and nondecreasing.</p>
         <span class="n">provenance</span><span class="o">=</span><span class="n">provenance</span><span class="p">,</span>
         <span class="n">stage_checks</span><span class="o">=</span><span class="n">cast</span><span class="p">(</span><span class="s2">"_StageChecks"</span><span class="p">,</span> <span class="n">checks</span><span class="p">),</span>
         <span class="n">output_times</span><span class="o">=</span><span class="n">output_times</span><span class="p">,</span>
+        <span class="n">origin</span><span class="o">=</span><span class="n">origin</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="n">CheckedCompiledForward</span><span class="p">):</span>
         <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Checked adapter unexpectedly returned an unchecked forward"</span>
@@ -25209,18 +25279,18 @@ per-member flag that the supplied output times are finite and nondecreasing.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/adapters/op.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">423</span>
-<span class="normal">424</span>
-<span class="normal">425</span>
-<span class="normal">426</span>
-<span class="normal">427</span>
-<span class="normal">428</span>
-<span class="normal">429</span>
-<span class="normal">430</span>
-<span class="normal">431</span>
-<span class="normal">432</span>
-<span class="normal">433</span>
-<span class="normal">434</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">compiled_observation_reference</span><span class="p">(</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">436</span>
+<span class="normal">437</span>
+<span class="normal">438</span>
+<span class="normal">439</span>
+<span class="normal">440</span>
+<span class="normal">441</span>
+<span class="normal">442</span>
+<span class="normal">443</span>
+<span class="normal">444</span>
+<span class="normal">445</span>
+<span class="normal">446</span>
+<span class="normal">447</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">compiled_observation_reference</span><span class="p">(</span>
     <span class="n">compiled</span><span class="p">:</span> <span class="nb">object</span><span class="p">,</span> <span class="n">output_names</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArtifactReference</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Reference the selected ordered latent outputs on stored solver nodes."""</span>
@@ -25256,18 +25326,7 @@ derivatives with respect to the times include the mesh-motion term.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/adapters/op.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">394</span>
-<span class="normal">395</span>
-<span class="normal">396</span>
-<span class="normal">397</span>
-<span class="normal">398</span>
-<span class="normal">399</span>
-<span class="normal">400</span>
-<span class="normal">401</span>
-<span class="normal">402</span>
-<span class="normal">403</span>
-<span class="normal">404</span>
-<span class="normal">405</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">405</span>
 <span class="normal">406</span>
 <span class="normal">407</span>
 <span class="normal">408</span>
@@ -25282,7 +25341,20 @@ derivatives with respect to the times include the mesh-motion term.</p>
 <span class="normal">417</span>
 <span class="normal">418</span>
 <span class="normal">419</span>
-<span class="normal">420</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">fixed_forward_mesh_reference</span><span class="p">(</span>
+<span class="normal">420</span>
+<span class="normal">421</span>
+<span class="normal">422</span>
+<span class="normal">423</span>
+<span class="normal">424</span>
+<span class="normal">425</span>
+<span class="normal">426</span>
+<span class="normal">427</span>
+<span class="normal">428</span>
+<span class="normal">429</span>
+<span class="normal">430</span>
+<span class="normal">431</span>
+<span class="normal">432</span>
+<span class="normal">433</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">fixed_forward_mesh_reference</span><span class="p">(</span>
     <span class="n">settings</span><span class="p">:</span> <span class="n">FixedForwardSettings</span> <span class="o">|</span> <span class="n">DynamicFixedForwardSettings</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArtifactReference</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Reference engine-planned steps and times, or the dynamic-time step rule.</span>
@@ -25291,18 +25363,20 @@ derivatives with respect to the times include the mesh-motion term.</p>
 <span class="sd">    derivatives with respect to the times include the mesh-motion term.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">settings</span><span class="p">,</span> <span class="n">DynamicFixedForwardSettings</span><span class="p">):</span>
-        <span class="k">return</span> <span class="n">_reference</span><span class="p">(</span>
-            <span class="p">{</span>
-                <span class="s2">"output_count"</span><span class="p">:</span> <span class="n">settings</span><span class="o">.</span><span class="n">output_count</span><span class="p">,</span>
-                <span class="s2">"steps_per_interval"</span><span class="p">:</span> <span class="n">settings</span><span class="o">.</span><span class="n">steps_per_interval</span><span class="p">,</span>
-                <span class="s2">"times"</span><span class="p">:</span> <span class="s2">"dynamic-native-input"</span><span class="p">,</span>
-                <span class="s2">"initial_time"</span><span class="p">:</span> <span class="s2">"first-output-time"</span><span class="p">,</span>
-                <span class="s2">"rule"</span><span class="p">:</span> <span class="s2">"equal-substeps-per-output-interval"</span><span class="p">,</span>
-                <span class="s2">"observation"</span><span class="p">:</span> <span class="s2">"stored-nodes-no-interpolation"</span><span class="p">,</span>
-                <span class="s2">"time_derivative"</span><span class="p">:</span> <span class="s2">"includes-mesh-motion"</span><span class="p">,</span>
-            <span class="p">},</span>
-            <span class="n">kind</span><span class="o">=</span><span class="s2">"op-dynamic-fixed-forward-mesh-v1"</span><span class="p">,</span>
-        <span class="p">)</span>
+        <span class="n">rule</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">object</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s2">"output_count"</span><span class="p">:</span> <span class="n">settings</span><span class="o">.</span><span class="n">output_count</span><span class="p">,</span>
+            <span class="s2">"steps_per_interval"</span><span class="p">:</span> <span class="n">settings</span><span class="o">.</span><span class="n">steps_per_interval</span><span class="p">,</span>
+            <span class="s2">"times"</span><span class="p">:</span> <span class="s2">"dynamic-native-input"</span><span class="p">,</span>
+            <span class="s2">"initial_time"</span><span class="p">:</span> <span class="s2">"first-output-time"</span><span class="p">,</span>
+            <span class="s2">"rule"</span><span class="p">:</span> <span class="s2">"equal-substeps-per-output-interval"</span><span class="p">,</span>
+            <span class="s2">"observation"</span><span class="p">:</span> <span class="s2">"stored-nodes-no-interpolation"</span><span class="p">,</span>
+            <span class="s2">"time_derivative"</span><span class="p">:</span> <span class="s2">"includes-mesh-motion"</span><span class="p">,</span>
+        <span class="p">}</span>
+        <span class="k">if</span> <span class="n">settings</span><span class="o">.</span><span class="n">fitted_origin</span><span class="p">:</span>
+            <span class="n">rule</span><span class="p">[</span><span class="s2">"initial_time"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"dynamic-native-origin"</span>
+            <span class="n">rule</span><span class="p">[</span><span class="s2">"before_origin"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"initial-state-with-zero-origin-derivative"</span>
+            <span class="n">rule</span><span class="p">[</span><span class="s2">"observation_time"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"requested-output-time"</span>
+        <span class="k">return</span> <span class="n">_reference</span><span class="p">(</span><span class="n">rule</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"op-dynamic-fixed-forward-mesh-v1"</span><span class="p">)</span>
     <span class="n">values</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">object</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"times"</span><span class="p">:</span> <span class="n">settings</span><span class="o">.</span><span class="n">times</span><span class="p">,</span> <span class="s2">"steps"</span><span class="p">:</span> <span class="n">_partition</span><span class="p">(</span><span class="n">settings</span><span class="p">)}</span>
     <span class="k">if</span> <span class="n">settings</span><span class="o">.</span><span class="n">impulse_times</span><span class="p">:</span>
         <span class="n">values</span><span class="o">.</span><span class="n">update</span><span class="p">(</span>
@@ -25331,30 +25405,32 @@ derivatives with respect to the times include the mesh-motion term.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/adapters/op.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">338</span>
-<span class="normal">339</span>
-<span class="normal">340</span>
-<span class="normal">341</span>
-<span class="normal">342</span>
-<span class="normal">343</span>
-<span class="normal">344</span>
-<span class="normal">345</span>
-<span class="normal">346</span>
-<span class="normal">347</span>
-<span class="normal">348</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">348</span>
 <span class="normal">349</span>
 <span class="normal">350</span>
 <span class="normal">351</span>
 <span class="normal">352</span>
-<span class="normal">353</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">fixed_forward_settings_reference</span><span class="p">(</span>
+<span class="normal">353</span>
+<span class="normal">354</span>
+<span class="normal">355</span>
+<span class="normal">356</span>
+<span class="normal">357</span>
+<span class="normal">358</span>
+<span class="normal">359</span>
+<span class="normal">360</span>
+<span class="normal">361</span>
+<span class="normal">362</span>
+<span class="normal">363</span>
+<span class="normal">364</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">fixed_forward_settings_reference</span><span class="p">(</span>
     <span class="n">settings</span><span class="p">:</span> <span class="n">FixedForwardSettings</span> <span class="o">|</span> <span class="n">DynamicFixedForwardSettings</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArtifactReference</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return the solver/settings reference required by numerical provenance."""</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">settings</span><span class="p">,</span> <span class="n">DynamicFixedForwardSettings</span><span class="p">):</span>
-        <span class="k">return</span> <span class="n">_reference</span><span class="p">(</span>
-            <span class="n">settings</span><span class="o">.</span><span class="n">model_dump</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"json"</span><span class="p">),</span>
-            <span class="n">kind</span><span class="o">=</span><span class="s2">"op-dynamic-fixed-forward-settings-v1"</span><span class="p">,</span>
-        <span class="p">)</span>
+        <span class="n">dynamic</span> <span class="o">=</span> <span class="n">settings</span><span class="o">.</span><span class="n">model_dump</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"json"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">settings</span><span class="o">.</span><span class="n">fitted_origin</span><span class="p">:</span>
+            <span class="c1"># Preserve identities recorded before the option existed.</span>
+            <span class="n">dynamic</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"fitted_origin"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">_reference</span><span class="p">(</span><span class="n">dynamic</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"op-dynamic-fixed-forward-settings-v1"</span><span class="p">)</span>
     <span class="n">values</span> <span class="o">=</span> <span class="n">settings</span><span class="o">.</span><span class="n">model_dump</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"json"</span><span class="p">)</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">settings</span><span class="o">.</span><span class="n">impulse_times</span><span class="p">:</span>
         <span class="c1"># Preserve historical no-event identities byte for byte.</span>
@@ -25438,17 +25514,7 @@ derivatives with respect to the times include the mesh-motion term.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/adapters/op.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">314</span>
-<span class="normal">315</span>
-<span class="normal">316</span>
-<span class="normal">317</span>
-<span class="normal">318</span>
-<span class="normal">319</span>
-<span class="normal">320</span>
-<span class="normal">321</span>
-<span class="normal">322</span>
-<span class="normal">323</span>
-<span class="normal">324</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">324</span>
 <span class="normal">325</span>
 <span class="normal">326</span>
 <span class="normal">327</span>
@@ -25459,7 +25525,17 @@ derivatives with respect to the times include the mesh-motion term.</p>
 <span class="normal">332</span>
 <span class="normal">333</span>
 <span class="normal">334</span>
-<span class="normal">335</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">structural_model_reference</span><span class="p">(</span><span class="n">compiled</span><span class="p">:</span> <span class="nb">object</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArtifactReference</span><span class="p">:</span>
+<span class="normal">335</span>
+<span class="normal">336</span>
+<span class="normal">337</span>
+<span class="normal">338</span>
+<span class="normal">339</span>
+<span class="normal">340</span>
+<span class="normal">341</span>
+<span class="normal">342</span>
+<span class="normal">343</span>
+<span class="normal">344</span>
+<span class="normal">345</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">structural_model_reference</span><span class="p">(</span><span class="n">compiled</span><span class="p">:</span> <span class="nb">object</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArtifactReference</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Reuse the compiler's exact schema-1 manifest digest.</span>
 
 <span class="sd">    Args:</span>

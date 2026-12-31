@@ -624,6 +624,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Dynamic output times">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#an-unknown-start-time" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        An unknown start time
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2963,6 +2980,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Dynamic output times">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#an-unknown-start-time" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        An unknown start time
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3135,9 +3169,50 @@ autodiff differentiates the discrete map, including the dependence of every
 substep size and start on the times, not only the exact trajectory's time
 derivative. Tests compare values and gradients with respect to the rate, initial
 state and times against closed forms and centred differences at two step counts.</p>
-<p>A fitted origin shift (initial state at a traced <code>tau</code> before the first output)
-is not yet supported. Its pre-origin output convention is open in
-<a href="https://github.com/ACCIDDA/op_engine/issues/347">OP Engine #347</a>.</p>
+<h3 id="an-unknown-start-time">An unknown start time</h3>
+<p>Set <code>fitted_origin=True</code> when the initial state applies at an unknown time <code>tau</code>,
+such as an infection time before the first measurement. Also pass an <code>origin</code>
+factory, which receives <code>(theta, design.inputs)</code> and returns a native scalar in the
+state dtype. The grid gains one interval, from <code>tau</code> to the first output, with the
+same n substeps, so the loop has <code>K * n</code> steps. The right-hand side still receives
+the time on the same axis as <code>output_times</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Output time</th>
+<th>Returned value</th>
+<th>Derivative with respect to <code>tau</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>After <code>tau</code></td>
+<td>Observable of the solution started at <code>tau</code></td>
+<td>Includes the mesh motion</td>
+</tr>
+<tr>
+<td>Equal to <code>tau</code></td>
+<td>Observable of the initial state</td>
+<td>Zero by choice; the one-sided derivatives differ</td>
+</tr>
+<tr>
+<td>Before <code>tau</code></td>
+<td>Observable of the initial state, as a placeholder</td>
+<td>Zero</td>
+</tr>
+</tbody>
+</table>
+<p>Observables are always evaluated at the requested output time. One that depends on
+time explicitly, <code>g(t, y)</code>, therefore returns <code>g(t, y0)</code> before <code>tau</code>.</p>
+<p>A value before <code>tau</code> is not a model prediction. The checked route returns the
+per-output flag <code>after_origin</code> for choosing the observation model there; it does
+not affect <code>valid</code>. On the unchecked route, compute the same flag as
+<code>times &gt;= tau</code>. A likelihood has a kink where <code>tau</code> crosses an observation time, and
+a jump if the observation model used before <code>tau</code> does not match the initial state.
+Choose n for the earliest plausible origin, where the first interval is longest.</p>
+<p>This is the convention of OP Engine's guide to fitting an unknown start time
+(<a href="https://github.com/ACCIDDA/op_engine/issues/347">OP Engine #347</a>). References
+record the rule, not the value of <code>tau</code>, and are unchanged when the option is off.</p>
 <h2 id="static-state-maps">Static state maps</h2>
 <p>To execute compiled static maps, declare their complete ordered time tuple in
 <code>FixedForwardSettings.impulse_times</code> and select <code>fixed_loop="unroll"</code>. The tuple
