@@ -143,6 +143,114 @@ def test_cell_data_round_trip_preserves_integer_range() -> None:
     )
 
 
+@pytest.mark.parametrize(
+    "times",
+    [np.array([[2, 1]], dtype=np.uint64), np.array([[2**63 - 1, -(2**63)]])],
+)
+def test_integer_time_order_does_not_use_overflowing_subtraction(
+    times: np.ndarray,
+) -> None:
+    """Both public constructors refuse descending signed/unsigned grids."""
+    with pytest.raises(ValueError, match="nondecreasing"):
+        UnitTimes(times, {})
+    layout = CohortLayout(units=("a",), channels=(ChannelLayout(name="x", size=2),))
+    with pytest.raises(ValueError, match="nondecreasing"):
+        UnitCohort(
+            layout,
+            {"x": times},
+            {"x": np.ones((1, 2))},
+            {"x": np.ones((1, 2), dtype=bool)},
+            {"x": {}},
+        )
+
+
+@pytest.mark.parametrize("value", [2**53 + 1, 2**64 - 1])
+def test_float64_boundaries_refuse_rounded_integers(value: int) -> None:
+    """Times, measurements and selected features cannot lose integer identity."""
+    layout = CohortLayout(units=("a",), channels=(ChannelLayout(name="x", size=1),))
+    integers = np.array([value], dtype=np.uint64)
+    with pytest.raises(ValueError, match="exactly representable"):
+        ChannelRecords(("a",), integers, [0.0])
+    with pytest.raises(ValueError, match="exactly representable"):
+        UnitTimes(integers[None, :], {})
+    records = ChannelRecords(("a",), [0.0], integers)
+    assert int(records.values[0]) == value
+    with pytest.raises(ValueError, match="exactly representable"):
+        layout.align({"x": records})
+    masks = {"x": np.ones((1, 1), dtype=bool)}
+    with pytest.raises(ValueError, match="exactly representable"):
+        UnitCohort(
+            layout, {"x": np.zeros((1, 1))}, {"x": integers[None, :]}, masks, {"x": {}}
+        )
+    with pytest.raises(ValueError, match="exactly representable"):
+        UnitCohort(
+            layout, {"x": integers[None, :]}, {"x": np.zeros((1, 1))}, masks, {"x": {}}
+        )
+    aligned = layout.align(
+        {"x": ChannelRecords(("a",), [0.0], [1.0], {"id": integers})}
+    )
+    assert int(aligned.records()["x"].cell_data["id"][0]) == value
+    with pytest.raises(ValueError, match="exactly representable"):
+        aligned.features()
+    assert np.isfinite(aligned.features(columns={"x": ()})).all()
+    with pytest.raises(ValueError, match="exactly representable"):
+        aligned.features({"x": integers[None, None, :]}, columns={"x": ()})
+
+
+def test_float64_boundaries_retain_exact_large_integers() -> None:
+    """Large representable values round-trip and remain distinct identities."""
+    layout = CohortLayout(units=("a",), channels=(ChannelLayout(name="x", size=1),))
+    references = set()
+    for value in [2**53, 2**53 + 2, 2**63]:
+        source = np.array([value], dtype=np.uint64)
+        cohort = layout.align(
+            {"x": ChannelRecords(("a",), source, source, {"id": source})}
+        )
+        table = cohort.records()["x"]
+        assert int(table.times[0]) == value
+        assert int(table.values[0]) == value
+        features = cohort.features()
+        assert (
+            int(features[0, 1]) == int(features[0, 2]) == int(features[0, 3]) == value
+        )
+        references.add(cohort.reference.digest)
+    assert len(references) == 3
+
+
+def test_mixed_numeric_inputs_cannot_round_before_validation() -> None:
+    """Python integer/float columns are checked before NumPy promotes them."""
+    for name in ("times", "values", "metadata"):
+        kwargs: dict[str, Any] = {
+            "units": ("a", "a"),
+            "times": [0.0, 1.0],
+            "values": [1.0, 2.0],
+        }
+        mixed = [2**53 + 1, 0.5]
+        if name == "metadata":
+            kwargs["cell_data"] = {"id": mixed}
+        else:
+            kwargs[name] = mixed
+        with pytest.raises(
+            ValueError, match=r"preserve values exactly|exactly representable"
+        ):
+            ChannelRecords(**kwargs)
+
+
+def test_extended_precision_requires_lossless_float64_admission() -> None:
+    """Wider floats are refused if an extra significand bit would be lost."""
+    if np.finfo(np.longdouble).nmant <= np.finfo(np.float64).nmant:
+        return
+    value = np.array([np.longdouble(1) + np.finfo(np.longdouble).eps])
+    with pytest.raises(ValueError, match="exactly representable"):
+        ChannelRecords(("a",), value, [1.0])
+    layout = CohortLayout(units=("a",), channels=(ChannelLayout(name="x", size=1),))
+    with pytest.raises(ValueError, match="exactly representable"):
+        layout.align({"x": ChannelRecords(("a",), [0.0], value)})
+    cohort = layout.align({"x": ChannelRecords(("a",), [0.0], [1.0], {"id": value})})
+    with pytest.raises(ValueError, match="exactly representable"):
+        cohort.features()
+
+
 @pytest.mark.parametrize("backend", ["numpy", "jax.numpy", "torch"])
 def test_time_grid_selects_each_channel(cohort: UnitCohort, backend: str) -> None:
     """A solve on merged times gives each channel its own cells, with batches."""

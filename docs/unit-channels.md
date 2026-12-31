@@ -56,6 +56,15 @@ Records, cohorts and grids copy their arrays and expose read-only buffers and
 mappings. The layout reference identifies units, channel order and padded sizes;
 the cohort reference also identifies times, values, masks and cell-data columns.
 
+Times and aligned measurement values use float64. Conversion must preserve each
+numeric value exactly; an integer such as `2**53 + 1`, or a wider floating value
+that would round, is refused. Large exactly representable integers remain valid.
+Cell-data columns retain their input numeric dtype during storage and round trips.
+Selected observed feature columns must also convert to float64 without rounding;
+exclude an unused identifier column when encoding it would lose precision.
+Native backend conversions and the NPE example's explicit float32 training choice
+retain their own precision requirements.
+
 ## The same cohort in native NUTS and masked NPE
 
 `examples/unit_channels.py` composes one `StatisticalModel` with two families:

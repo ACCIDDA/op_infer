@@ -33,8 +33,34 @@ type _Name = Annotated[str, StringConstraints(min_length=1, pattern=r"\S")]
 
 def _frozen(values: ArrayLike) -> NDArray[Any]:
     array = np.array(values)
+    if array.dtype.kind in "iuf" and not _same_numbers(values, array):
+        msg = "Numeric array construction must preserve values exactly"
+        raise ValueError(msg)
     array.setflags(write=False)
     return array
+
+
+def _same_numbers(values: ArrayLike, converted: NDArray[Any]) -> bool:
+    # Object comparisons use Python's exact integer/float comparison, avoiding
+    # NumPy's promotion of large integers to an already rounded float64 value.
+    original = np.asarray(values, dtype=object)
+    same = original == converted.astype(object)
+    if converted.dtype.kind == "f":
+        same |= np.not_equal(original, original) & np.isnan(converted)
+    return bool(np.all(same))
+
+
+def _float64_exact(values: ArrayLike) -> NDArray[np.float64]:
+    source = np.asarray(values)
+    if source.dtype.kind not in "iuf":
+        msg = "Columns must contain numeric values"
+        raise ValueError(msg)
+    with np.errstate(over="ignore", invalid="ignore"):
+        converted = np.asarray(values, dtype=np.float64)
+    if not _same_numbers(values, converted):
+        msg = "Numeric values must be exactly representable as float64"
+        raise ValueError(msg)
+    return converted
 
 
 @dataclass(frozen=True, slots=True, init=False)
@@ -44,7 +70,8 @@ class ChannelRecords:
     Rows can be in any order, and a unit can have several rows at one time. Leave
     out missing measurements instead of recording NaN. ``cell_data`` holds the
     extra columns a law scores with, such as ``status`` and ``lower_limit`` for
-    ``CensoredNormalObservation``.
+    ``CensoredNormalObservation``. Times convert to float64 without rounding;
+    numeric input columns must retain their values when NumPy constructs them.
 
     Examples:
         >>> records = ChannelRecords(
@@ -72,7 +99,7 @@ class ChannelRecords:
             msg = "Measurement units must be nonempty strings"
             raise ValueError(msg)
         columns = {
-            "times": _frozen(np.asarray(times, dtype=np.float64)),
+            "times": _frozen(_float64_exact(times)),
             "values": _frozen(values),
         }
         extra = {name: _frozen(column) for name, column in (cell_data or {}).items()}
@@ -160,7 +187,8 @@ class CohortLayout(_Record):
         measurements get time zero. Padded values are NaN.
 
         Raises:
-            ValueError: Channels, units or measurement counts do not fit.
+            ValueError: Channels, units or measurement counts do not fit, or
+                measurement values would round when converted to float64.
         """
         names = [channel.name for channel in self.channels]
         if set(records) != set(names):
@@ -213,7 +241,7 @@ class CohortLayout(_Record):
                 cells: tuple[NDArray[Any], ...] = cells,
                 shape: tuple[int, int] = shape,
             ) -> NDArray[Any]:
-                source = np.asarray(column)
+                source = _float64_exact(column) if floating else np.asarray(column)
                 if floating or source.dtype.kind == "f":
                     padded = np.full(
                         shape, np.nan, dtype=np.float64 if floating else source.dtype
@@ -251,7 +279,7 @@ class UnitTimes:
             or min(times.shape) < 1
             or times.dtype.kind not in "iuf"
             or not np.isfinite(times).all()
-            or np.any(np.diff(times, axis=1) < 0)
+            or np.any(times[:, 1:] < times[:, :-1])
         ):
             msg = "Unit times must be a finite, nondecreasing two-dimensional grid"
             raise ValueError(msg)
@@ -268,7 +296,7 @@ class UnitTimes:
                     "Channel positions must be integer indices within each unit's grid"
                 )
                 raise ValueError(msg)
-        object.__setattr__(self, "times", times)
+        object.__setattr__(self, "times", _frozen(_float64_exact(times)))
         object.__setattr__(self, "positions", MappingProxyType(positions))
 
     def select(self, channel: str, solution: Any) -> Any:  # noqa: ANN401
@@ -331,7 +359,7 @@ class UnitCohort:
             if (
                 times.dtype.kind not in "iuf"
                 or not np.isfinite(times).all()
-                or np.any(np.diff(times, axis=1) < 0)
+                or np.any(times[:, 1:] < times[:, :-1])
             ):
                 msg = "Cohort times must be finite and nondecreasing"
                 raise ValueError(msg)
@@ -344,6 +372,17 @@ class UnitCohort:
         ):
             msg = "Cohort values and cell data must be numeric"
             raise ValueError(msg)
+        for name in ("times", "values"):
+            object.__setattr__(
+                self,
+                name,
+                MappingProxyType(
+                    {
+                        key: _frozen(_float64_exact(array))
+                        for key, array in getattr(self, name).items()
+                    }
+                ),
+            )
         object.__setattr__(self, "cell_data", MappingProxyType(extra))
 
     def _check(self, arrays: Mapping[str, Any]) -> None:
@@ -461,7 +500,7 @@ class UnitCohort:
 
         Raises:
             ValueError: Channels, shapes or columns differ, or an observed cell is
-                not finite.
+                not finite or cannot be represented exactly as float64.
         """
         if values is None:
             if cell_data is not None:
@@ -487,12 +526,13 @@ class UnitCohort:
                 raise ValueError(msg)
             mask = self.masks[name]
             fields = [
-                np.asarray(column, dtype=np.float64)
+                _frozen(column)
                 for column in (values[name], *(supplied[key] for key in chosen))
             ]
             if any(column.shape[-2:] != mask.shape for column in fields):
                 msg = f"Channel {name!r} arrays must end with shape {mask.shape}"
                 raise ValueError(msg)
+            fields = [_float64_exact(np.where(mask, column, 0)) for column in fields]
             if any(not np.isfinite(column[..., mask]).all() for column in fields):
                 msg = (
                     f"Channel {name!r} has a nonfinite observed cell. Record a limit "

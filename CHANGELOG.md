@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Refuse integer time grids whose descending order would be hidden by subtraction
+  overflow, and refuse cohort time, value or selected-feature conversions that
+  would lose numeric precision. Stored cell-data dtypes remain unchanged (#145).
+
 - Add unit-aligned multi-channel cohorts, per-channel masks and cell data, merged per-unit time grids and masked NPE features, with a shared native NUTS/NPE example and independent row-likelihood references (#145).
 
 - Add `DynamicFixedForwardSettings(fitted_origin=True)` with an `origin` factory: the initial state applies at a traced origin before, between or after the output times. Outputs before the origin are observables of the initial state, evaluated at the requested time, with a zero origin derivative. The new third field `DynamicForwardDiagnostics.after_origin` flags them, so code that unpacks this tuple needs one more name. References are unchanged when the option is off (#159).
