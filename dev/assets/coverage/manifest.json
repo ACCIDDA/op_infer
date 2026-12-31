@@ -1,5 +1,5 @@
 {
-  "source_sha256": "56e16894b2dafdfe0c353aa8543a790fa068c6682bf353c9b8ee222a815d159b",
+  "source_sha256": "a8783d2def3e5e0e2449d51f4b99dc0352cec22e171c554f3e07fe3bbb97a944",
   "data_sha256": "9d57332bfb9766f5ccb17c1f3e9934ab62ec8c8a65f8f89132609f2dcb21b84e",
   "sources": [
     "coverage_diagnostics.py",
@@ -9,7 +9,7 @@
     "posterior.py"
   ],
   "rendered_with": {
-    "numpy": "2.5.4",
+    "numpy": "2.6.0",
     "matplotlib": "3.11.2"
   },
   "exports": {
@@ -20,6 +20,6 @@
   "reference_versions": {
     "scipy": "1.18.1",
     "tarp": "0.1.1",
-    "op_infer": "0.0.1"
+    "op_infer": "0.0.4"
   }
 }

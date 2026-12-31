@@ -3157,7 +3157,9 @@ the same <code>max_internal_steps</code> budget. Event times are fixed construct
 this interface does not differentiate event timing, locate state-triggered events
 or qualify gauge-coordinate jumps. Retain the compiler and engine versions with
 any result; the older dependency floors used by the continuous example below do
-not establish static-map support.</p>
+not establish static-map support. State maps need OP System 0.11 or newer:
+OP System 0.10 ignores an <code>impulses</code> entry without an error, so the compiled
+model runs with no events and its identity does not show the omission.</p>
 <h2 id="reproduce-the-complete-example">Reproduce the complete example</h2>
 <p>The compiler identity API is available in OP System 0.10.0, and the sensitivity
 interface used by the local-information bridge is available in OP Engine 0.9.0.

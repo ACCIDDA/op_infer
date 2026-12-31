@@ -37091,8 +37091,7 @@ must preserve shape/order; it does not authorize a new transformation.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/adapters/arviz.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 927</span>
-<span class="normal"> 928</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 928</span>
 <span class="normal"> 929</span>
 <span class="normal"> 930</span>
 <span class="normal"> 931</span>
@@ -37199,7 +37198,8 @@ must preserve shape/order; it does not authorize a new transformation.</p>
 <span class="normal">1032</span>
 <span class="normal">1033</span>
 <span class="normal">1034</span>
-<span class="normal">1035</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">diagnose_mcmc</span><span class="p">[</span><span class="n">ArrayT</span><span class="p">](</span>
+<span class="normal">1035</span>
+<span class="normal">1036</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">diagnose_mcmc</span><span class="p">[</span><span class="n">ArrayT</span><span class="p">](</span>
     <span class="n">posterior</span><span class="p">:</span> <span class="n">Posterior</span><span class="p">[</span><span class="n">ArrayT</span><span class="p">],</span>
     <span class="o">*</span><span class="p">,</span>
     <span class="n">quantities</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
@@ -37536,8 +37536,7 @@ not treat it as adequate. No threshold or automatic recovery is applied.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/adapters/arviz.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1038</span>
-<span class="normal">1039</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1039</span>
 <span class="normal">1040</span>
 <span class="normal">1041</span>
 <span class="normal">1042</span>
@@ -37569,7 +37568,8 @@ not treat it as adequate. No threshold or automatic recovery is applied.</p>
 <span class="normal">1068</span>
 <span class="normal">1069</span>
 <span class="normal">1070</span>
-<span class="normal">1071</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">importance_pareto_k</span><span class="p">(</span>
+<span class="normal">1071</span>
+<span class="normal">1072</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">importance_pareto_k</span><span class="p">(</span>
     <span class="n">log_weights</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">relative_efficiency</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Diagnose the upper importance-weight tail with native arviz-stats 1.x.</span>
@@ -41303,6 +41303,16 @@ native site, an augmented target is requested, or native fitting fails.</p>
           </tr>
           <tr class="doc-section-item">
             <td>
+                  <code><span title="NotImplementedError">NotImplementedError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Sites are excluded on NumPyro older than 0.16.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
                   <code><span title="RuntimeError">RuntimeError</span></code>
             </td>
             <td>
@@ -41317,22 +41327,7 @@ native site, an augmented target is requested, or native fitting fails.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/adapters/numpyro.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">680</span>
-<span class="normal">681</span>
-<span class="normal">682</span>
-<span class="normal">683</span>
-<span class="normal">684</span>
-<span class="normal">685</span>
-<span class="normal">686</span>
-<span class="normal">687</span>
-<span class="normal">688</span>
-<span class="normal">689</span>
-<span class="normal">690</span>
-<span class="normal">691</span>
-<span class="normal">692</span>
-<span class="normal">693</span>
-<span class="normal">694</span>
-<span class="normal">695</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">695</span>
 <span class="normal">696</span>
 <span class="normal">697</span>
 <span class="normal">698</span>
@@ -41451,7 +41446,24 @@ native site, an augmented target is requested, or native fitting fails.</p>
 <span class="normal">811</span>
 <span class="normal">812</span>
 <span class="normal">813</span>
-<span class="normal">814</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">fit_nuts</span><span class="p">(</span>  <span class="c1"># noqa: PLR0913 -- explicit model, metadata, inputs and persistence hook</span>
+<span class="normal">814</span>
+<span class="normal">815</span>
+<span class="normal">816</span>
+<span class="normal">817</span>
+<span class="normal">818</span>
+<span class="normal">819</span>
+<span class="normal">820</span>
+<span class="normal">821</span>
+<span class="normal">822</span>
+<span class="normal">823</span>
+<span class="normal">824</span>
+<span class="normal">825</span>
+<span class="normal">826</span>
+<span class="normal">827</span>
+<span class="normal">828</span>
+<span class="normal">829</span>
+<span class="normal">830</span>
+<span class="normal">831</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">fit_nuts</span><span class="p">(</span>  <span class="c1"># noqa: PLR0913 -- explicit model, metadata, inputs and persistence hook</span>
     <span class="n">model</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="nb">object</span><span class="p">],</span>
     <span class="o">*</span><span class="p">,</span>
     <span class="n">settings</span><span class="p">:</span> <span class="n">NutsSettings</span><span class="p">,</span>
@@ -41491,6 +41503,7 @@ native site, an augmented target is requested, or native fitting fails.</p>
 <span class="sd">            parallel chains exceed the configured local devices, declared initial</span>
 <span class="sd">            values do not match the latent sites, an excluded site is not a</span>
 <span class="sd">            native site, an augmented target is requested, or native fitting fails.</span>
+<span class="sd">        NotImplementedError: Sites are excluded on NumPyro older than 0.16.</span>
 <span class="sd">        RuntimeError: Native initialization or execution fails.</span>
 <span class="sd">    """</span>
     <span class="n">settings</span> <span class="o">=</span> <span class="n">NutsSettings</span><span class="o">.</span><span class="n">model_validate</span><span class="p">(</span><span class="n">settings</span><span class="p">)</span>
@@ -41524,6 +41537,7 @@ native site, an augmented target is requested, or native fitting fails.</p>
         <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Install op_infer[numpyro] to use the NumPyro NUTS adapter"</span>
         <span class="k">raise</span> <span class="ne">ImportError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
     <span class="n">_check_runtime</span><span class="p">(</span><span class="n">jax</span><span class="p">,</span> <span class="n">settings</span><span class="p">)</span>
+    <span class="n">_check_site_removal</span><span class="p">(</span><span class="n">settings</span><span class="p">)</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">settings</span><span class="o">.</span><span class="n">initialization</span><span class="p">,</span> <span class="n">ValueInitialization</span><span class="p">):</span>
         <span class="n">_check_latent_values</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">settings</span><span class="p">,</span> <span class="n">model_args</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">)</span>
     <span class="n">kernel</span> <span class="o">=</span> <span class="n">infer</span><span class="o">.</span><span class="n">NUTS</span><span class="p">(</span>
@@ -49837,9 +49851,7 @@ both scorings share is invisible to the audit.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/op_infer/audit.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">67</span>
-<span class="normal">68</span>
-<span class="normal">69</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">69</span>
 <span class="normal">70</span>
 <span class="normal">71</span>
 <span class="normal">72</span>
@@ -49854,7 +49866,9 @@ both scorings share is invisible to the audit.</p>
 <span class="normal">81</span>
 <span class="normal">82</span>
 <span class="normal">83</span>
-<span class="normal">84</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="normal">84</span>
+<span class="normal">85</span>
+<span class="normal">86</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">AuditSample</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""The audited units, the stratum of each, and the stratum population sizes.</span>
 
@@ -49932,9 +49946,7 @@ has fewer than two usable audited units its noise cannot be estimated:
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/op_infer/audit.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">145</span>
-<span class="normal">146</span>
-<span class="normal">147</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">147</span>
 <span class="normal">148</span>
 <span class="normal">149</span>
 <span class="normal">150</span>
@@ -49949,7 +49961,9 @@ has fewer than two usable audited units its noise cannot be estimated:
 <span class="normal">159</span>
 <span class="normal">160</span>
 <span class="normal">161</span>
-<span class="normal">162</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="normal">162</span>
+<span class="normal">163</span>
+<span class="normal">164</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">StabilityEstimate</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Monte Carlo noise of a total and the shift between the two scorings.</span>
 
@@ -50043,9 +50057,7 @@ is empty.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/audit.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 87</span>
-<span class="normal"> 88</span>
-<span class="normal"> 89</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 89</span>
 <span class="normal"> 90</span>
 <span class="normal"> 91</span>
 <span class="normal"> 92</span>
@@ -50098,7 +50110,9 @@ is empty.</p>
 <span class="normal">139</span>
 <span class="normal">140</span>
 <span class="normal">141</span>
-<span class="normal">142</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">audit_sample</span><span class="p">(</span>
+<span class="normal">142</span>
+<span class="normal">143</span>
+<span class="normal">144</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">audit_sample</span><span class="p">(</span>
     <span class="n">diagnostic</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">,</span>
     <span class="o">*</span><span class="p">,</span>
     <span class="n">edges</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span>
@@ -50227,9 +50241,7 @@ audited units makes the estimate <code>insufficient</code> instead of raising.</
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/audit.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">181</span>
-<span class="normal">182</span>
-<span class="normal">183</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">183</span>
 <span class="normal">184</span>
 <span class="normal">185</span>
 <span class="normal">186</span>
@@ -50296,7 +50308,9 @@ audited units makes the estimate <code>insufficient</code> instead of raising.</
 <span class="normal">247</span>
 <span class="normal">248</span>
 <span class="normal">249</span>
-<span class="normal">250</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">stability_estimate</span><span class="p">(</span>
+<span class="normal">250</span>
+<span class="normal">251</span>
+<span class="normal">252</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">stability_estimate</span><span class="p">(</span>
     <span class="n">original</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">,</span> <span class="n">audit</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">,</span> <span class="n">sample</span><span class="p">:</span> <span class="n">AuditSample</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">StabilityEstimate</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Estimate the Monte Carlo noise and the shift of a contrast total.</span>
@@ -50429,9 +50443,7 @@ rerun, not accurate.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/audit.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">253</span>
-<span class="normal">254</span>
-<span class="normal">255</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">255</span>
 <span class="normal">256</span>
 <span class="normal">257</span>
 <span class="normal">258</span>
@@ -50486,7 +50498,9 @@ rerun, not accurate.</p>
 <span class="normal">307</span>
 <span class="normal">308</span>
 <span class="normal">309</span>
-<span class="normal">310</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">stability_label</span><span class="p">(</span>
+<span class="normal">310</span>
+<span class="normal">311</span>
+<span class="normal">312</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">stability_label</span><span class="p">(</span>
     <span class="n">estimate</span><span class="p">:</span> <span class="n">StabilityEstimate</span><span class="p">,</span>
     <span class="n">se</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
     <span class="o">*</span><span class="p">,</span>
@@ -50622,7 +50636,9 @@ assigned to the <strong>top</strong> stratum, never dropped.</p>
 <span class="normal">61</span>
 <span class="normal">62</span>
 <span class="normal">63</span>
-<span class="normal">64</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">stratify</span><span class="p">(</span><span class="n">diagnostic</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">,</span> <span class="n">edges</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">float</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">intp</span><span class="p">]:</span>
+<span class="normal">64</span>
+<span class="normal">65</span>
+<span class="normal">66</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">stratify</span><span class="p">(</span><span class="n">diagnostic</span><span class="p">:</span> <span class="n">ArrayLike</span><span class="p">,</span> <span class="n">edges</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">float</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">intp</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Assign each unit to a stratum by a tail diagnostic.</span>
 
 <span class="sd">    Stratum ``k`` holds values from ``edges[k-1]`` (inclusive) up to ``edges[k]``</span>
@@ -50644,7 +50660,9 @@ assigned to the <strong>top</strong> stratum, never dropped.</p>
         <span class="n">msg</span> <span class="o">=</span> <span class="s2">"edges must be strictly increasing"</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
     <span class="n">values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">diagnostic</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
-    <span class="n">labels</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">searchsorted</span><span class="p">(</span><span class="n">cuts</span><span class="p">,</span> <span class="n">values</span><span class="p">,</span> <span class="n">side</span><span class="o">=</span><span class="s2">"right"</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">intp</span><span class="p">)</span>
+    <span class="n">labels</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">intp</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">searchsorted</span><span class="p">(</span><span class="n">cuts</span><span class="p">,</span> <span class="n">values</span><span class="p">,</span> <span class="n">side</span><span class="o">=</span><span class="s2">"right"</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">intp</span>
+    <span class="p">)</span>
     <span class="n">labels</span><span class="p">[</span><span class="o">~</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">values</span><span class="p">)]</span> <span class="o">=</span> <span class="n">cuts</span><span class="o">.</span><span class="n">size</span>
     <span class="k">return</span> <span class="n">labels</span>
 </code></pre></div></td></tr></table></div>
