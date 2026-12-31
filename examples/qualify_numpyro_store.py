@@ -20,13 +20,14 @@ import time
 import traceback
 import weakref
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 from unittest.mock import patch
 
 import numpy as np
 
 # Native state/instrumentation has optional backend-defined types.
-# ruff: noqa: ANN401, SLF001
+# Phase markers are retained compiler-attribution evidence on stderr.
+# ruff: noqa: ANN401, SLF001, T201
 from op_infer.adapters import numpyro as fitting
 from op_infer.adapters import numpyro_store as collector
 from op_infer.adapters.posterior_store import (
@@ -135,8 +136,14 @@ def _case(  # noqa: PLR0913 -- fixed prospective experiment controls
     return settings, args, kwargs, provenance
 
 
-def _plan(
-    settings: Any, args: Any, kwargs: Any, provenance: Any, chunk: int
+def _plan(  # noqa: PLR0913 -- explicit settings/input/provenance/dispatch bindings
+    settings: Any,
+    args: Any,
+    kwargs: Any,
+    provenance: Any,
+    chunk: int,
+    *,
+    dispatch: Literal["compiled", "native_host"] = "compiled",
 ) -> PosteriorStorePlan:
     retained = fitting._retained(settings)
     used = {dim for site in retained for dim in site.dims}
@@ -164,7 +171,12 @@ def _plan(
             )
         ),
         collection=CollectionPolicy(
-            chunk_size=chunk, implementation=collector.numpyro_collection_reference()
+            chunk_size=chunk,
+            implementation=(
+                collector.numpyro_collection_reference()
+                if dispatch == "compiled"
+                else collector.numpyro_host_collection_reference()
+            ),
         ),
     )
 
@@ -233,7 +245,8 @@ def _posterior_arrays(posterior: Any) -> dict[str, Any]:
 def _equal(left: dict[str, Any], right: dict[str, Any]) -> bool:
     return set(left) == set(right) and all(
         left[key].dtype == right[key].dtype
-        and np.array_equal(left[key], right[key], equal_nan=True)
+        and left[key].shape == right[key].shape
+        and left[key].tobytes() == right[key].tobytes()
         for key in left
     )
 
@@ -257,8 +270,14 @@ def _cache_identity(native: Any) -> tuple[Any, ...]:
     )
 
 
-def _bounded(
-    output: Path, settings: Any, args: Any, kwargs: Any, plan: PosteriorStorePlan
+def _bounded(  # noqa: PLR0913 -- explicit native lifecycle boundaries
+    output: Path,
+    settings: Any,
+    args: Any,
+    kwargs: Any,
+    plan: PosteriorStorePlan,
+    *,
+    dispatch: Literal["compiled", "native_host"] = "compiled",
 ) -> tuple[Any, Any, Any, list[Any]]:
     """Observe native state/lifetimes without retaining past sample batches."""
     jax = importlib.import_module("jax")
@@ -283,12 +302,23 @@ def _bounded(
         observing_warmup = False
 
         def warmup(self, *values: Any, **options: Any) -> None:
+            print(
+                f"NATIVE_PHASE_START {dispatch} bounded-warmup {output.name}",
+                file=sys.stderr,
+                flush=True,
+            )
             self.observing_warmup = True
             try:
                 super().warmup(*values, **options)
             finally:
                 self.observing_warmup = False
             jax.block_until_ready(self.post_warmup_state)
+            jax.effects_barrier()
+            print(
+                f"NATIVE_PHASE_END {dispatch} bounded-warmup {output.name}",
+                file=sys.stderr,
+                flush=True,
+            )
             common.append(self.post_warmup_state)
             cache_layout.append(_cache_identity(self))
             _save_state(output / "post-warmup-state", self.post_warmup_state)
@@ -308,9 +338,22 @@ def _bounded(
                 msg = "Previous native or host sample batch remains reachable"
                 raise RuntimeError(msg)
             previous.clear()
+            print(
+                f"NATIVE_PHASE_START {dispatch} "
+                f"bounded-chunk-{len(observations)} {output.name}",
+                file=sys.stderr,
+                flush=True,
+            )
             super().run(*values, **options)
             jax.block_until_ready(
                 (self.last_state, self._states_flat, self._states_grouped)
+            )
+            jax.effects_barrier()
+            print(
+                f"NATIVE_PHASE_END {dispatch} "
+                f"bounded-chunk-{len(observations)} {output.name}",
+                file=sys.stderr,
+                flush=True,
             )
             if _cache_identity(self) != cache_layout[0]:
                 msg = "Fixed-input native sampler/cache identities changed or grew"
@@ -333,6 +376,8 @@ def _bounded(
                     "shapes": shapes,
                     "native_cache": len(self._cache),
                     "init_cache": len(self._init_state_cache),
+                    "dispatch": dispatch,
+                    "effective_progress_bar": self.progress_bar,
                 }
             )
             if len({item["chunk"] for item in observations}) > 2:
@@ -352,6 +397,7 @@ def _bounded(
             root=output / "store",
             model_args=args,
             model_kwargs=kwargs,
+            dispatch=dispatch,
         )
     gc.collect()
     if any(item() is not None for item in previous):
@@ -377,7 +423,9 @@ def _bounded(
     return result, common[0], final["state"], observations
 
 
-def _correctness(output: Path) -> dict[str, Any]:
+def _correctness(  # noqa: PLR0915 -- fixed six-case route and failure ledger
+    output: Path, dispatch: Literal["compiled", "native_host"] = "compiled"
+) -> dict[str, Any]:
     jax = importlib.import_module("jax")
     infer = importlib.import_module("numpyro.infer")
     cases = [
@@ -398,17 +446,27 @@ def _correctness(output: Path) -> dict[str, Any]:
             warmup=32 if index < 4 else 16,
             seed=14 if index < 4 else 71,
         )
-        plan = _plan(settings, args, kwargs, provenance, 4)
+        plan = _plan(settings, args, kwargs, provenance, 4, dispatch=dispatch)
         _json(case / "plan.json", json.loads(plan.model_dump_json()))
         try:
             # Always execute the ordinary seeded route.
             routes += 1
+            print(
+                f"NATIVE_PHASE_START compiled ordinary {case.name}",
+                file=sys.stderr,
+                flush=True,
+            )
             ordinary = fitting.fit_nuts(
                 _model,
                 settings=settings,
                 provenance=provenance,
                 model_args=args,
                 model_kwargs=kwargs,
+            )
+            print(
+                f"NATIVE_PHASE_END compiled ordinary {case.name}",
+                file=sys.stderr,
+                flush=True,
             )
             ordinary_arrays = _posterior_arrays(ordinary.posterior)
             ordinary_state = _state(ordinary.native.last_state)
@@ -417,7 +475,7 @@ def _correctness(output: Path) -> dict[str, Any]:
             del ordinary
             routes += 1
             result, common, bounded_state, observations = _bounded(
-                case, settings, args, kwargs, plan
+                case, settings, args, kwargs, plan, dispatch=dispatch
             )
             # Explicit materialization budget: thirteen/eight engineering draws.
             pieces: dict[str, list[Any]] = {}
@@ -454,6 +512,11 @@ def _correctness(output: Path) -> dict[str, Any]:
                     progress_bar=False,
                 )
                 native.post_warmup_state = common
+                print(
+                    f"NATIVE_PHASE_START compiled common-state {case.name}",
+                    file=sys.stderr,
+                    flush=True,
+                )
                 native.run(
                     common.rng_key,
                     *args,
@@ -462,6 +525,11 @@ def _correctness(output: Path) -> dict[str, Any]:
                 )
                 jax.block_until_ready(native.last_state)
                 jax.effects_barrier()
+                print(
+                    f"NATIVE_PHASE_END compiled common-state {case.name}",
+                    file=sys.stderr,
+                    flush=True,
+                )
                 continuation: dict[str, Any] = {
                     **{
                         f"posterior__{name}": np.array(value, copy=True)
@@ -508,7 +576,24 @@ def _correctness(output: Path) -> dict[str, Any]:
             }
         _json(case / "receipt.json", record)
         records.append(record)
+        if dispatch == "native_host" and "error" in record:
+            for remaining, (rest_kind, rest_chains, rest_initialization) in enumerate(
+                cases[index + 1 :], start=index + 1
+            ):
+                missing = {
+                    "case": remaining,
+                    "kind": rest_kind,
+                    "chains": rest_chains,
+                    "initialization": rest_initialization,
+                    "passed": False,
+                    "status": "not_run_after_fatal_error",
+                    "planned_routes": 3 if remaining < 4 else 2,
+                }
+                records.append(missing)
+                _json(output / f"case-{remaining}-not-run.json", missing)
+            break
     return {
+        "dispatch": dispatch,
         "planned_cases": 6,
         "planned_execution_routes": 16,
         "attempted_execution_routes": routes,
@@ -521,6 +606,9 @@ def main() -> None:
     """Run one immutable finite qualification command with explicit evidence."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
+    parser.add_argument(
+        "--dispatch", choices=("compiled", "native_host"), default="compiled"
+    )
     options = parser.parse_args()
     options.output.mkdir(mode=0o700, parents=False, exist_ok=False)
     output = options.output
@@ -528,6 +616,7 @@ def main() -> None:
     try:
         metadata = {
             "command": sys.argv,
+            "dispatch": options.dispatch,
             "python": platform.python_version(),
             "versions": {
                 name: importlib.metadata.version(name)
@@ -549,17 +638,21 @@ def main() -> None:
             "scope": "finite engineering controls; no adequacy or restart/RSS claim",
         }
         _json(output / "execution.json", metadata)
-        collector.numpyro_collection_reference()
+        (
+            collector.numpyro_collection_reference()
+            if options.dispatch == "compiled"
+            else collector.numpyro_host_collection_reference()
+        )
         settings, args, kwargs, provenance = _case("scalar", 1)
         # Filesystem/owner/availability preflight before any native model route.
         with PosteriorStore(
             output / "filesystem-preflight",
-            _plan(settings, args, kwargs, provenance, 4),
+            _plan(settings, args, kwargs, provenance, 4, dispatch=options.dispatch),
         ):
             pass
         jax = importlib.import_module("jax")
         with jax.enable_x64():
-            result = _correctness(output)
+            result = _correctness(output, options.dispatch)
         result.update(
             wall_seconds=time.perf_counter() - started,
             peak_rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,

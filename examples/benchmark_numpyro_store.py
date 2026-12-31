@@ -61,13 +61,18 @@ def _status() -> dict[str, int]:
     return values
 
 
-def run(output: Path, worker_id: int) -> dict[str, Any]:
+def run(output: Path, worker_id: int, dispatch: str = "compiled") -> dict[str, Any]:
     """Run exactly one predetermined correlated-Normal native execution route."""
+    if dispatch == "native_host" and worker_id not in (0, 3, 6, 9):
+        msg = "Native host memory controls permit only fixed seed14 IDs0/3/6/9"
+        raise ValueError(msg)
     case = _cases()[worker_id]
     settings, args, kwargs, provenance = controls._case(
         "correlated", 2, total=case["total"], warmup=256, seed=case["seed"]
     )
-    plan = controls._plan(settings, args, kwargs, provenance, case["chunk"])
+    plan = controls._plan(
+        settings, args, kwargs, provenance, case["chunk"], dispatch=dispatch
+    )
     controls._json(output / "plan.json", json.loads(plan.model_dump_json()))
     # Refuse resources/filesystems through the reviewed external worker as well.
     with PosteriorStore(output / "filesystem-preflight", plan):
@@ -105,7 +110,7 @@ def run(output: Path, worker_id: int) -> dict[str, Any]:
     started = time.perf_counter()
     with jax.enable_x64(), patch.object(controls, "_cache_identity", inspected):
         result, common, final, observations = controls._bounded(
-            output, settings, args, kwargs, plan
+            output, settings, args, kwargs, plan, dispatch=dispatch
         )
     del common, final
     # Six native sample arrays: two-component theta plus five scalar statistics.
@@ -124,7 +129,8 @@ def run(output: Path, worker_id: int) -> dict[str, Any]:
     }
     return {
         "case": case,
-        "planned_workers": 14,
+        "planned_workers": 4 if dispatch == "native_host" else 14,
+        "dispatch": dispatch,
         "native_routes": 1,
         "warmup_per_chain": 256,
         "chains": 2,
@@ -151,6 +157,9 @@ def main() -> None:
     """Require one valid registry ID and a fresh evidence directory."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
+    parser.add_argument(
+        "--dispatch", choices=("compiled", "native_host"), default="compiled"
+    )
     parser.add_argument("worker_id", type=int, choices=range(14))
     options = parser.parse_args()
     options.output.mkdir(mode=0o700, parents=False, exist_ok=False)
@@ -165,7 +174,13 @@ def main() -> None:
                 "command": sys.argv,
                 "python": platform.python_version(),
                 "case": _cases()[options.worker_id],
-                "planned_workers": _cases(),
+                "planned_workers": [
+                    case
+                    for case in _cases()
+                    if options.dispatch == "compiled"
+                    or case["worker_id"] in (0, 3, 6, 9)
+                ],
+                "dispatch": options.dispatch,
                 "source_sha256": hashlib.sha256(
                     Path(__file__).read_bytes()
                 ).hexdigest(),
@@ -187,7 +202,7 @@ def main() -> None:
                 "initial_status": _status(),
             },
         )
-        result = run(options.output, options.worker_id)
+        result = run(options.output, options.worker_id, options.dispatch)
         controls._json(options.output / "benchmark.json", result)
     except Exception as error:
         controls._json(
@@ -195,7 +210,8 @@ def main() -> None:
             {
                 "passed": False,
                 "worker_id": options.worker_id,
-                "planned_workers": 14,
+                "planned_workers": 4 if options.dispatch == "native_host" else 14,
+                "dispatch": options.dispatch,
                 "error": repr(error),
                 "traceback": traceback.format_exc(),
             },

@@ -22,6 +22,7 @@ from op_infer.adapters.numpyro import NutsSettings, SiteLayout, numpyro_backend_
 from op_infer.adapters.numpyro_store import (
     fit_nuts_to_store,
     numpyro_collection_reference,
+    numpyro_host_collection_reference,
     numpyro_model_arguments_reference,
 )
 from op_infer.adapters.posterior_store import (
@@ -115,6 +116,7 @@ class _FakeMCMC:
 
     def __init__(self, kernel: Any, **options: Any) -> None:  # noqa: ANN401 -- native constructor boundary
         self.sampler = kernel
+        self.progress_bar = options["progress_bar"]
         self.num_samples = options["num_samples"]
         self.num_chains = options["num_chains"]
         self.num_warmup = options["num_warmup"]
@@ -689,3 +691,118 @@ def test_python_float_input_identity_preserves_every_binary64_bit() -> None:
     assert numpyro_model_arguments_reference(
         (1.0,)
     ) != numpyro_model_arguments_reference((True,))
+
+
+@pytest.mark.usefixtures("qualified")
+@pytest.mark.parametrize("chains", [1, 2])
+def test_host_dispatch_keeps_batch_lifetimes_and_separate_identity(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, chains: int
+) -> None:
+    """Opt-in dispatch retains the same complete batches and full continuation."""
+    monkeypatch.setattr(importlib.import_module("numpyro.infer"), "MCMC", _FakeMCMC)
+    settings = _settings(chains)
+    compiled = _plan(settings)
+    host_reference = numpyro_host_collection_reference()
+    assert host_reference != numpyro_collection_reference()
+    plan = compiled.model_copy(
+        update={
+            "collection": compiled.collection.model_copy(
+                update={"implementation": host_reference}
+            ),
+        }
+    )
+    result = fit_nuts_to_store(
+        lambda: None,
+        settings=settings,
+        plan=plan,
+        root=tmp_path,
+        dispatch="native_host",
+    )
+    native = _FakeMCMC.instances[-1]
+    assert native.progress_bar is True
+    assert native.calls == [4, 4, 4, 1]
+    assert native.last_state.i == 45
+    assert all(item() is None for item in native.weak_arrays)
+    assert result.shards == 4
+    assert result.nonfinite_values == 4 * chains
+
+
+@pytest.mark.usefixtures("qualified")
+@pytest.mark.parametrize("variable", ["CI", "PYTEST_XDIST_WORKER"])
+@pytest.mark.parametrize("value", ["", "0", "true"])
+def test_native_environment_override_refused_before_model_or_value_trace(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, variable: str, value: str
+) -> None:
+    """Use actual native constructors, with zero transitions or model evaluation."""
+    fitting = importlib.import_module("op_infer.adapters.numpyro")
+    settings = _settings().model_copy(
+        update={
+            "initialization": fitting.ValueInitialization(
+                values=(fitting.InitialValue(name="theta", value=0.0),)
+            ),
+        }
+    )
+    compiled = _plan(settings)
+    plan = compiled.model_copy(
+        update={
+            "collection": compiled.collection.model_copy(
+                update={
+                    "implementation": numpyro_host_collection_reference(),
+                }
+            ),
+        }
+    )
+    monkeypatch.setenv(variable, value)
+
+    def forbidden(*_args: object, **_kwargs: object) -> None:
+        pytest.fail(
+            "Host dispatch refusal evaluated the model or ValueInitialization trace"
+        )
+
+    monkeypatch.setattr(fitting, "_check_latent_values", forbidden)
+    with pytest.raises(RuntimeError, match="host dispatch was disabled"):
+        fit_nuts_to_store(
+            forbidden,
+            settings=settings,
+            plan=plan,
+            root=tmp_path,
+            dispatch="native_host",
+        )
+    assert os.environ[variable] == value
+
+
+@pytest.mark.usefixtures("qualified")
+@pytest.mark.parametrize("dispatch", ["unknown", "native_host"])
+def test_dispatch_and_plan_mismatch_refused_before_native_constructor(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    dispatch: Any,  # noqa: ANN401 -- invalid mode boundary
+) -> None:
+    """Unknown dispatch or a compiled plan cannot select an implicit fallback."""
+
+    def forbidden(*_args: object, **_kwargs: object) -> None:
+        pytest.fail("Dispatch preflight reached native construction")
+
+    monkeypatch.setattr(importlib.import_module("numpyro.infer"), "MCMC", forbidden)
+    settings = _settings()
+    with pytest.raises(ValueError, match=r"dispatch|identity mismatch"):
+        fit_nuts_to_store(
+            forbidden,
+            settings=settings,
+            plan=_plan(settings),
+            root=tmp_path,
+            dispatch=dispatch,
+        )
+
+
+def test_qualification_rejects_equal_numeric_values_with_different_bits() -> None:
+    """Parity cannot erase signed zero, NaN payload, dtype or native shape."""
+    controls = importlib.import_module("examples.qualify_numpyro_store")
+    positive = np.asarray([0.0], dtype=np.float64)
+    assert not controls._equal({"x": positive}, {"x": -positive})  # noqa: SLF001 -- qualification acceptance boundary
+    first = np.asarray([0x7FF8000000000001], dtype=np.uint64).view(np.float64)
+    second = np.asarray([0x7FF8000000000002], dtype=np.uint64).view(np.float64)
+    assert not controls._equal({"x": first}, {"x": second})  # noqa: SLF001 -- payload preservation
+    assert controls._equal({"x": first}, {"x": first.copy()})  # noqa: SLF001 -- exact NaN bytes remain admissible
+    assert not controls._equal({"x": positive}, {"x": positive.reshape(1, 1)})  # noqa: SLF001 -- native shape
+    assert not controls._equal({"x": positive}, {"x": positive.astype(np.float32)})  # noqa: SLF001 -- native dtype

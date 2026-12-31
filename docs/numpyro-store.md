@@ -65,6 +65,31 @@ cyclic containers and implicit device transfers are refused. These checks do not
 inspect a trusted callable's closure or establish scientific provenance; pass
 fixed data explicitly and retain its original payload.
 
+## Native host dispatch
+
+The default `dispatch="compiled"` uses the original compiled collection policy.
+To select NumPyro's own host collection branch, independently plan the store with
+`numpyro_host_collection_reference()` and pass `dispatch="native_host"` to the
+same entry point. A compiled-mode plan cannot select host dispatch or conversely.
+The host collection reference records this dispatch override separately from the
+ordinary `NutsSettings` manifest, whose native progress default remains false.
+Native initialization, adaptation, sequential chain ordering, original key
+splitting, full states and publication/release rules stay the same.
+
+Host dispatch requests `MCMC(progress_bar=True)` and verifies the effective flag
+before any ValueInitialization trace or model call. Pinned NumPyro forces that
+flag false when `CI` or `PYTEST_XDIST_WORKER` is present, including empty or `"0"`
+values. Such calls fail closed. The library never edits environment variables,
+forces native fields back on, patches NumPyro or silently falls back to compiled
+collection. A caller wanting quiet host dispatch can set `TQDM_DISABLE=1` before
+importing tqdm. This controls presentation; it is not a sampler setting.
+
+The native single-chain host collection branch also applies within NumPyro's
+sequential multi-chain mapping. The same single MCMC object and native chain/key
+mapping are retained. The profile addresses repeated collection dispatch;
+visible buffer limits remain distinct from total JAX/compiler/allocator memory.
+No constant RSS, general speedup or adequacy claim follows from choosing it.
+
 ## Collection, failures and reading
 
 The initial native object requests one chunk, including its unused uncollected
@@ -139,3 +164,21 @@ cache identities. Timings include observer inspection and state serialization;
 keep this overhead explicit. Named numerical thread-pool environment controls
 set to one do not imply an internal XLA/compiler pool of one thread. Measured
 RSS/time and this small target alone establish no speedup or global memory bound.
+
+
+The opt-in host correctness command adds `--dispatch native_host` to the same
+six-case, sixteen-route command in a new worker and evidence directory. Its
+caller must establish an explicit environment without native CI/xdist overrides.
+Compiler phase markers distinguish ordinary/common compiled routes from bounded
+host warmup and each retained chunk. Numerical comparisons require matching
+dtype, shape and raw bytes. Nonfatal parity findings do not suppress the
+unconditional common-state control; fatal host errors retain later cases as
+not run. Keep all planned routes in the denominator.
+
+For the separate host memory experiment, the benchmark command accepts
+`--dispatch native_host` only with IDs 0, 3, 6 and 9: the original correlated
+Normal target, two sequential chains, diagonal mass, seed 14, counts 512/4096
+and chunks 32/128. Budget these four fresh workers explicitly, at most one
+concurrent. Compare against accurately labeled retained compiled controls only
+after verifying identical target/arguments/settings/native sources; do not
+relabel the old source or infer a timing speedup across different campaigns.
