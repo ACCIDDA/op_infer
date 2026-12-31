@@ -14,7 +14,7 @@
         <link rel="prev" href="../random-streams/">
       
       
-        <link rel="next" href="../numpyro/">
+        <link rel="next" href="../posterior-shards/">
       
       
         
@@ -902,6 +902,34 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../posterior-shards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Verified posterior shards
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -3145,8 +3173,9 @@ changed coordinate/sample meanings, dtypes and array corruption. Arbitrary or
 legacy sampler trees require an explicit adapter; provenance is never invented.
 Header/digests are self-recorded integrity checks, not authentication against a
 malicious replacement, availability checks on referenced artifacts or proof of
-their scientific meaning. Full artifact availability and shard validation
-remain separate, unimplemented contracts. Direct <code>tree.to_netcdf</code> calls keep xarray's file-writing and overwrite behavior;
+their scientific meaning. The separate <a href="../posterior-shards/">posterior store</a>
+adds an explicitly required local availability closure and guarded incremental
+shard coverage; it does not authenticate caller expectations. Direct <code>tree.to_netcdf</code> calls keep xarray's file-writing and overwrite behavior;
 <code>write_netcdf</code> adds atomic replacement only. Concurrent publication of one path
 is not coordinated; manage output paths accordingly.</p>
 <p>Run <code>just ci</code> for core submission checks. After installing <code>arviz</code>, run
