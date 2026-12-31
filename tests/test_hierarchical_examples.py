@@ -187,8 +187,8 @@ def test_correlated_example_matches_the_integrated_posterior(
     for row in range(size):
         truth[f"host_growth_z_{row}"] = individual[row, 0]
         truth[f"host_clearance_z_{row}"] = individual[row, 1]
-    truth = {name: np.float64(value) for name, value in truth.items()}
-    observed = module["simulate"](declaration, truth, RandomKey(seed=3, stream="data"))
+    values = {name: np.asarray(value) for name, value in truth.items()}
+    observed = module["simulate"](declaration, values, RandomKey(seed=3, stream="data"))
     precision = getattr(jax, "enable_x64", None)
     if precision is None:
         precision = jax.experimental.enable_x64
