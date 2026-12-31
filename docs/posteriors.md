@@ -67,13 +67,15 @@ Record weighted draws, such as importance samples, with their unnormalised log
 weights in the sample statistic `log_weight`:
 
 - It has no event dimensions and a real floating dtype: one value per member and
-  draw. Construction refuses other layouts under this name, and a parameter with
-  this name.
+  draw. Construction refuses other layouts under this name.
+- Only the sample statistic has this meaning. A parameter that happens to be called
+  `log_weight` is an ordinary parameter and is never read as weights.
 - All values share one unknown additive constant. Subtract the largest value and
   normalise over all members and draws together. Weights that are known only up to
   a different constant per member must be put on a common scale first.
-- `-inf` is a zero weight. If every weight is zero they cannot be normalised. NaN and `+inf` are kept as supplied and are not valid
-  weights; readers must refuse or count them.
+- `-inf` is a zero weight. If every weight is zero they cannot be normalised. NaN and
+  `+inf` are kept as supplied and are not valid weights; readers must refuse or
+  count them.
 
 `result.log_weights` returns the array, or `None` when no weights are recorded.
 Without recorded weights, treat draws as equally weighted unless their producer
