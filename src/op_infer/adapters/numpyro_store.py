@@ -45,6 +45,7 @@ __all__ = [
     "StoredNutsResult",
     "fit_nuts_to_store",
     "numpyro_collection_reference",
+    "numpyro_host_collection_reference",
     "numpyro_model_arguments_reference",
 ]
 
@@ -90,16 +91,37 @@ def _runtime() -> None:
 
 
 def numpyro_collection_reference() -> ArtifactReference:
-    """Identify the exact guarded collector, native sources and continuation policy.
+    """Identify exact compiled collection, native sources and continuation policy.
 
     Ordinary fit settings have their own unchanged reference. This additional
     reference belongs in ``CollectionPolicy.implementation`` before collection.
     """
+    return _collection_reference("compiled")
+
+
+def numpyro_host_collection_reference() -> ArtifactReference:
+    """Identify opt-in native host collection without changing sampler settings.
+
+    Use this distinct reference in ``CollectionPolicy.implementation`` with
+    ``fit_nuts_to_store(dispatch="native_host")``. Native host dispatch requires
+    effective ``MCMC.progress_bar=True``; environments where NumPyro disables it
+    are refused before model execution. Quiet progress output is a caller choice.
+    """
+    return _collection_reference("native_host")
+
+
+def _collection_reference(
+    dispatch: Literal["compiled", "native_host"],
+) -> ArtifactReference:
     _runtime()
     return _reference(
         {
             "schema_version": 1,
-            "mode": "numpyro-bounded-cpu-v1",
+            "mode": (
+                "numpyro-bounded-cpu-v1"
+                if dispatch == "compiled"
+                else "numpyro-native-host-bounded-cpu-v1"
+            ),
             "versions": _VERSIONS,
             "native_sources": _NATIVE_SOURCES,
             "collector_source": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
@@ -117,7 +139,11 @@ def numpyro_collection_reference() -> ArtifactReference:
             "diagnostics": "not_assessed",
             "durable_native_restart": False,
         },
-        "numpyro-bounded-collection-v1",
+        (
+            "numpyro-bounded-collection-v1"
+            if dispatch == "compiled"
+            else "numpyro-native-host-bounded-collection-v1"
+        ),
     )
 
 
@@ -315,7 +341,10 @@ def _release(native: Any) -> None:  # noqa: ANN401 -- exact-version guarded nati
 
 
 def _binding(
-    settings: NutsSettings, plan: PosteriorStorePlan, arguments: ArtifactReference
+    settings: NutsSettings,
+    plan: PosteriorStorePlan,
+    arguments: ArtifactReference,
+    dispatch: Literal["compiled", "native_host"],
 ) -> None:
     if (
         settings.chain_method != "sequential"
@@ -338,7 +367,7 @@ def _binding(
     if (
         plan.provenance.estimator_settings != settings.reference
         or plan.model_arguments != arguments
-        or plan.collection.implementation != numpyro_collection_reference()
+        or plan.collection.implementation != _collection_reference(dispatch)
     ):
         msg = "Store settings/argument/collection identity mismatch"
         raise ValueError(msg)
@@ -432,6 +461,7 @@ def fit_nuts_to_store(  # noqa: PLR0913, PLR0915 -- explicit bounded native life
     root: str | Path,
     model_args: tuple[object, ...] = (),
     model_kwargs: Mapping[str, object] | None = None,
+    dispatch: Literal["compiled", "native_host"] = "compiled",
 ) -> StoredNutsResult:
     """Collect native CPU NUTS in bounded batches into an independently planned store.
 
@@ -440,6 +470,12 @@ def fit_nuts_to_store(  # noqa: PLR0913, PLR0915 -- explicit bounded native life
     the separately qualified native-state adapter. Failures propagate with the
     previous verified store prefix retained. No automatic retry or adequacy
     judgement is made, including when retained values are nonfinite.
+
+    ``dispatch="native_host"`` uses NumPyro's own host collection branch with
+    the same sequential MCMC, chain keys and states. It requires the distinct
+    host collection reference and effective native progress flag before any model
+    call. The default compiled mode remains separately qualified. No environment
+    variables or native implementation are modified.
     """
     # Keep Unix-only storage and optional numerical imports off the ordinary
     # NumPyro adapter's import path, including on unsupported operating systems.
@@ -448,6 +484,9 @@ def fit_nuts_to_store(  # noqa: PLR0913, PLR0915 -- explicit bounded native life
         PosteriorStorePlan,
     )
 
+    if dispatch not in ("compiled", "native_host"):
+        msg = "Collection dispatch must be compiled or native_host"
+        raise ValueError(msg)
     settings = fitting.NutsSettings.model_validate(settings)
     plan = PosteriorStorePlan.model_validate(plan)
     if not callable(model):
@@ -455,7 +494,7 @@ def fit_nuts_to_store(  # noqa: PLR0913, PLR0915 -- explicit bounded native life
         raise TypeError(msg)
     _runtime()
     args, kwargs, arguments = _arguments(model_args, model_kwargs)
-    _binding(settings, plan, arguments)
+    _binding(settings, plan, arguments, dispatch)
     jax, infer = (
         importlib.import_module("jax"),
         importlib.import_module("numpyro.infer"),
@@ -484,10 +523,16 @@ def fit_nuts_to_store(  # noqa: PLR0913, PLR0915 -- explicit bounded native life
             num_chains=settings.num_chains,
             chain_method="sequential",
             thinning=1,
-            progress_bar=False,
+            progress_bar=dispatch == "native_host",
             jit_model_args=settings.jit_model_args,
         )
         _preflight(native, kernel)
+        if dispatch == "native_host" and native.progress_bar is not True:
+            msg = (
+                "Native host dispatch was disabled by NumPyro; "
+                "check CI/PYTEST_XDIST_WORKER environment overrides"
+            )
+            raise RuntimeError(msg)
         if isinstance(settings.initialization, fitting.ValueInitialization):
             fitting._check_latent_values(model, settings, args, kwargs)  # noqa: SLF001
         extra = fitting._extra_fields(settings)  # noqa: SLF001 -- native exclusions

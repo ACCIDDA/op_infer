@@ -22,6 +22,7 @@ from op_infer.adapters.numpyro import NutsSettings, SiteLayout, numpyro_backend_
 from op_infer.adapters.numpyro_store import (
     fit_nuts_to_store,
     numpyro_collection_reference,
+    numpyro_host_collection_reference,
     numpyro_model_arguments_reference,
 )
 from op_infer.adapters.posterior_store import (
@@ -115,6 +116,7 @@ class _FakeMCMC:
 
     def __init__(self, kernel: Any, **options: Any) -> None:  # noqa: ANN401 -- native constructor boundary
         self.sampler = kernel
+        self.progress_bar = options["progress_bar"]
         self.num_samples = options["num_samples"]
         self.num_chains = options["num_chains"]
         self.num_warmup = options["num_warmup"]
@@ -582,7 +584,10 @@ def test_benchmark_observes_actual_numeric_buffers_without_transitions(
         _args: object,
         _kwargs: object,
         plan: PosteriorStorePlan,
+        *,
+        dispatch: str = "compiled",
     ) -> tuple[SimpleNamespace, None, None, list[dict[str, int]]]:
+        assert dispatch == "compiled"
         count = plan.collection.chunk_size
         actual = count + int(oversized)
         shape = (2, actual)
@@ -689,3 +694,185 @@ def test_python_float_input_identity_preserves_every_binary64_bit() -> None:
     assert numpyro_model_arguments_reference(
         (1.0,)
     ) != numpyro_model_arguments_reference((True,))
+
+
+@pytest.mark.usefixtures("qualified")
+@pytest.mark.parametrize("chains", [1, 2])
+def test_host_dispatch_keeps_batch_lifetimes_and_separate_identity(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, chains: int
+) -> None:
+    """Opt-in dispatch retains the same complete batches and full continuation."""
+    monkeypatch.setattr(importlib.import_module("numpyro.infer"), "MCMC", _FakeMCMC)
+    settings = _settings(chains)
+    compiled = _plan(settings)
+    host_reference = numpyro_host_collection_reference()
+    assert host_reference != numpyro_collection_reference()
+    plan = compiled.model_copy(
+        update={
+            "collection": compiled.collection.model_copy(
+                update={"implementation": host_reference}
+            ),
+        }
+    )
+    result = fit_nuts_to_store(
+        lambda: None,
+        settings=settings,
+        plan=plan,
+        root=tmp_path,
+        dispatch="native_host",
+    )
+    native = _FakeMCMC.instances[-1]
+    assert native.progress_bar is True
+    assert native.calls == [4, 4, 4, 1]
+    assert native.last_state.i == 45
+    assert all(item() is None for item in native.weak_arrays)
+    assert result.shards == 4
+    assert result.nonfinite_values == 4 * chains
+
+
+@pytest.mark.usefixtures("qualified")
+@pytest.mark.parametrize("variable", ["CI", "PYTEST_XDIST_WORKER"])
+@pytest.mark.parametrize("value", ["", "0", "true"])
+def test_native_environment_override_refused_before_model_or_value_trace(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, variable: str, value: str
+) -> None:
+    """Use actual native constructors, with zero transitions or model evaluation."""
+    fitting = importlib.import_module("op_infer.adapters.numpyro")
+    settings = _settings().model_copy(
+        update={
+            "initialization": fitting.ValueInitialization(
+                values=(fitting.InitialValue(name="theta", value=0.0),)
+            ),
+        }
+    )
+    compiled = _plan(settings)
+    plan = compiled.model_copy(
+        update={
+            "collection": compiled.collection.model_copy(
+                update={
+                    "implementation": numpyro_host_collection_reference(),
+                }
+            ),
+        }
+    )
+    monkeypatch.setenv(variable, value)
+
+    def forbidden(*_args: object, **_kwargs: object) -> None:
+        pytest.fail(
+            "Host dispatch refusal evaluated the model or ValueInitialization trace"
+        )
+
+    monkeypatch.setattr(fitting, "_check_latent_values", forbidden)
+    with pytest.raises(RuntimeError, match="host dispatch was disabled"):
+        fit_nuts_to_store(
+            forbidden,
+            settings=settings,
+            plan=plan,
+            root=tmp_path,
+            dispatch="native_host",
+        )
+    assert os.environ[variable] == value
+
+
+@pytest.mark.usefixtures("qualified")
+@pytest.mark.parametrize("dispatch", ["unknown", "native_host"])
+def test_dispatch_and_plan_mismatch_refused_before_native_constructor(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    dispatch: Any,  # noqa: ANN401 -- invalid mode boundary
+) -> None:
+    """Unknown dispatch or a compiled plan cannot select an implicit fallback."""
+
+    def forbidden(*_args: object, **_kwargs: object) -> None:
+        pytest.fail("Dispatch preflight reached native construction")
+
+    monkeypatch.setattr(importlib.import_module("numpyro.infer"), "MCMC", forbidden)
+    settings = _settings()
+    with pytest.raises(ValueError, match=r"dispatch|identity mismatch"):
+        fit_nuts_to_store(
+            forbidden,
+            settings=settings,
+            plan=_plan(settings),
+            root=tmp_path,
+            dispatch=dispatch,
+        )
+
+
+def test_qualification_rejects_equal_numeric_values_with_different_bits() -> None:
+    """Parity cannot erase signed zero, NaN payload, dtype or native shape."""
+    controls = importlib.import_module("examples.qualify_numpyro_store")
+    positive = np.asarray([0.0], dtype=np.float64)
+    assert not controls._equal({"x": positive}, {"x": -positive})  # noqa: SLF001 -- qualification acceptance boundary
+    first = np.asarray([0x7FF8000000000001], dtype=np.uint64).view(np.float64)
+    second = np.asarray([0x7FF8000000000002], dtype=np.uint64).view(np.float64)
+    assert not controls._equal({"x": first}, {"x": second})  # noqa: SLF001 -- payload preservation
+    assert controls._equal({"x": first}, {"x": first.copy()})  # noqa: SLF001 -- exact NaN bytes remain admissible
+    assert not controls._equal({"x": positive}, {"x": positive.reshape(1, 1)})  # noqa: SLF001 -- native shape
+    assert not controls._equal({"x": positive}, {"x": positive.astype(np.float32)})  # noqa: SLF001 -- native dtype
+
+
+@pytest.mark.usefixtures("qualified")
+@pytest.mark.parametrize("failure", ["setup", "ordinary", "bounded"])
+def test_host_qualification_retains_all_routes_after_fatal_failure(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, failure: str
+) -> None:
+    """Manufactured failures cannot silently shrink the sixteen-route denominator."""
+    controls = importlib.import_module("examples.qualify_numpyro_store")
+
+    def fail(*_args: object, **_kwargs: object) -> None:
+        msg = "manufactured qualification failure, zero native transitions"
+        raise RuntimeError(msg)
+
+    if failure == "setup":
+        monkeypatch.setattr(controls, "_case", fail)
+    else:
+        monkeypatch.setattr(
+            controls.fitting,
+            "fit_nuts",
+            fail
+            if failure == "ordinary"
+            else lambda *_args, **_kwargs: SimpleNamespace(
+                posterior=None, native=SimpleNamespace(last_state=None)
+            ),
+        )
+        monkeypatch.setattr(controls, "_posterior_arrays", lambda _value: {})
+        monkeypatch.setattr(controls, "_state", lambda _value: ({}, {}))
+        monkeypatch.setattr(controls, "_save_state", lambda *_args: None)
+        monkeypatch.setattr(controls, "_bounded", fail)
+    result = controls._correctness(tmp_path, "native_host")  # noqa: SLF001 -- fatal qualification boundary
+    assert not result["passed"]
+    assert len(result["route_ledger"]) == 16
+    assert len({r["route_id"] for r in result["route_ledger"]}) == 16
+    expected_attempts = {"setup": 0, "ordinary": 1, "bounded": 2}[failure]
+    assert result["attempted_execution_routes"] == expected_attempts
+    statuses = [r["status"] for r in result["route_ledger"]]
+    assert statuses.count("completed") == int(failure == "bounded")
+    assert statuses.count("failed") == int(failure != "setup")
+    assert statuses.count("not_run_after_fatal_error") == 16 - expected_attempts
+    assert len(result["cases"]) == 6
+
+
+@pytest.mark.usefixtures("qualified")
+def test_host_qualification_preflight_retains_all_unattempted_routes(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """A fatal source preflight records all sixteen routes before model work."""
+    import json  # noqa: PLC0415 -- evidence readback
+
+    controls = importlib.import_module("examples.qualify_numpyro_store")
+    output = tmp_path / "preflight-failure"
+    monkeypatch.setattr(
+        sys, "argv", ["qualify", str(output), "--dispatch", "native_host"]
+    )
+
+    def fail() -> None:
+        msg = "manufactured source preflight failure"
+        raise RuntimeError(msg)
+
+    monkeypatch.setattr(controls.collector, "numpyro_host_collection_reference", fail)
+    with pytest.raises(RuntimeError, match="manufactured source"):
+        controls.main()
+    ledger = json.loads((output / "route-ledger.json").read_text())
+    assert len(ledger) == 16
+    assert all(row["status"] == "not_run_after_fatal_preflight" for row in ledger)
+    assert (output / "failed.json").is_file()

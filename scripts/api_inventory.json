@@ -479,6 +479,21 @@
       "scope": "numpyro; arviz; exact-runtime bounded collection"
     },
     {
+      "import": "op_infer.adapters.numpyro_store.numpyro_host_collection_reference",
+      "definition": "op_infer.adapters.numpyro_store.numpyro_host_collection_reference",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.numpyro_store.numpyro_host_collection_reference",
+      "workflows": [
+        "docs/numpyro-store.md",
+        "examples/qualify_numpyro_store.py"
+      ],
+      "executed_by": [
+        "tests/test_numpyro_store.py"
+      ],
+      "scope": "numpyro; arviz; exact-runtime opt-in native host bounded collection"
+    },
+    {
       "import": "op_infer.adapters.numpyro_store.numpyro_model_arguments_reference",
       "definition": "op_infer.adapters.numpyro_store.numpyro_model_arguments_reference",
       "fields": [],
