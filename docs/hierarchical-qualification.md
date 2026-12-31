@@ -67,7 +67,7 @@ its diagnostics and the calibration gate passed:
 
 | Quantity | Uniformity p | 50% interval coverage | 90% interval coverage | Posterior SD / prior SD |
 | --- | --- | --- | --- | --- |
-| Correlation | 0.68 | 0.490 | 0.902 | 0.65 |
+| Correlation | 0.68 | 0.490 | 0.902 | 0.64 |
 | Growth log-scale | 0.08 | 0.464 | 0.873 | 0.71 |
 | First individual's clearance | 0.45 | 0.500 | 0.905 | 0.14 |
 
