@@ -1,0 +1,145 @@
+{
+  "schema": "synthetic-ode-native-smoke-plan-v2",
+  "scope": "Finite engineering wiring only; no application adequacy or calibration claim",
+  "dependency": "Merged deterministic PR181; DOPRI5,64substeps,CPUfloat64,nonlinear kappa0.75 and unchanged seven-site Normal prior/reporting/ragged design",
+  "observed": {
+    "truth": "unchanged deterministic plan point0",
+    "seed": 867147,
+    "stream": "synthetic-smoke.observed",
+    "generator": "qualified discrete forward then independent per-unit/channel noise and fresh censor statuses"
+  },
+  "restricted_reference": {
+    "coordinates": [
+      "rate_location",
+      "origin_latent"
+    ],
+    "fixed_log_scale": "log(0.15)",
+    "fixed_eta": [
+      0.2,
+      -0.7,
+      0.5,
+      1.1
+    ],
+    "normal_prior_domains_sd": [
+      8,
+      10
+    ],
+    "nested_grid_points": [
+      65,
+      129,
+      257,
+      513
+    ],
+    "quadrature": "tensor composite Simpson on independent log-root likelihood plus two Normal priors; no solver stages reused",
+    "root": "vectorized bracketed bisection for u+kappa*exp(u)=kappa-r*(t-tau), initial[-r*(t-tau),min(0,kappa-r*(t-tau))],64iterations; scalarbrentq and analytic kappa0 controls",
+    "checks": {
+      "finest_two_abs_mean_difference": 0.0001,
+      "finest_two_abs_sd_difference": 0.0001,
+      "domain_expansion_moment_difference": 0.0001,
+      "native_density_abs_difference": 0.0001,
+      "native_gradient_scaled_difference": 0.0002,
+      "finest_two_absolute_log_evidence_difference": 0.0001
+    },
+    "tail": "Report union prior-tail upper bound4*NormalSF(domainSD) and exp(log-likelihood-envelope-logZestimate)*prior-tail estimate, explicitly capped1 and labeled quadrature-dependent estimate, not rigorous posterior-tail certificate or adequacy gate.",
+    "native_control": "same restricted native model log_density/grad values at prospectively fixed deterministic-plan points0/1/2/3 projected to two coordinates; no extra native fit. Restrictedreference does not certify joint seven-site marginal posterior",
+    "acceptance": "Each domain independently: only257vs513 must satisfy absolute logZ/mean/SD thresholds; all65/129/257/513 retained. Compare finest513 moments across8/10SD domains; covariance descriptive. Nonfinite anywhere fails. No posthoc grid/domain/tolerance expansion."
+  },
+  "numerical_guard": {
+    "runtime": {
+      "jax": "0.12.2",
+      "jaxlib": "0.12.2",
+      "numpyro": "0.23.0",
+      "device": "cpu",
+      "dtype": "float64"
+    },
+    "policy": "ordered io_callback(None) outside pure inner-unit vmap, stopped Boolean/integer metadata, durable first failure then raise; no clipping/-inf/rejection/retry/truncation/replacement; require finite seven latent coordinates, existing native prior density and joint density",
+    "scope": "checked primal stages/state/domain/time/origin/readout/likelihood; not all backward primitives; no outer vmap/remat/parallel chains/deterministic site replay",
+    "prefit_controls": "actual valid density and seven gradients bitwise unchanged eager/jit; finite/accurate reference gradients; one-unit/stage/nonpositive-x/nonfinite-readout/likelihood/time/origin faults; actual-model native velocity-Verlet invalid discarded proposal; init/warmup/sample guard composition using deterministic native loops; delayed ignored callback failure caught by synchronize+effects_barrier before success. No NUTS sampling in controls",
+    "publication": "fresh output directory, source/config/versions/commands before execution, synchronous leaf+effect barrier before posterior/success, preserve original and secondary draining failures"
+  },
+  "nuts": {
+    "fits": 1,
+    "target": "full seven-site hierarchy",
+    "chains": 2,
+    "chain_method": "sequential",
+    "warmup_per_chain": 256,
+    "retained_per_chain": 256,
+    "seed": 867148,
+    "stream": "synthetic-smoke.nuts",
+    "initialization": "ValueInitialization at fixed observed truth for both chains; native per-chain RNG streams remain addressed",
+    "target_accept_prob": 0.9,
+    "max_tree_depth": 6,
+    "dense_mass": false,
+    "report": "all native warnings/divergences/nonfinite outcomes, Rhat/ESS if available; assess all latent sites; adequacy only if finite,no divergences,Rhat<=1.05,ESSbulk>=100,ESStail>=100 per selected population latent; otherwise unassessed/failed evidence, never loosen thresholds",
+    "resource": {
+      "cpus": 4,
+      "memory_gib": 8,
+      "wall_minutes": 45
+    },
+    "automatic_retry": false,
+    "diagnostic_runtime": {
+      "arviz-stats": "1.3.3",
+      "arviz-base": "1.3.1"
+    },
+    "diagnostic_gate_sites": [
+      "rate_location",
+      "rate_log_scale",
+      "origin_latent"
+    ],
+    "diagnostic_methods": "existing diagnose_mcmc, rank-normalized splitRhat, absolute bulkESS and tailESS(0.05,0.95); report all7latents but threshold3population sites only; identical starts explicitly limit multimodal detection"
+  },
+  "npe": {
+    "fits": 1,
+    "target": "three population latent coordinates; independent marginalized eta per simulation",
+    "total_bank_rows_including_validation": 512,
+    "bank_seed": 867149,
+    "bank_stream": "synthetic-smoke.bank",
+    "training_seed": 867150,
+    "training_stream": "synthetic-smoke.npe",
+    "conditional_seed": 867151,
+    "conditional_stream": "synthetic-smoke.conditional",
+    "conditional_draws": 256,
+    "precision": "same CPUfloat64 generative solve/reporting, explicit recorded cast of parameters/features to CPUfloat32 for native training and posterior; no silent float32 scientific storage",
+    "features": "existing cohort.features per-unit values/times/masks/status/lower-limit in fixed channel order, excludes infinite upper-limit; existing permutation invariant native set encoder, four units, no named eta output",
+    "settings": {
+      "hidden_features": 16,
+      "latent_dim": 8,
+      "embedding_dim": 8,
+      "num_transforms": 2,
+      "max_epochs": 19,
+      "maximum_actual_completed_epochs": 20,
+      "batch_size": 64,
+      "mask_probability": 0,
+      "validation_fraction": 0.1,
+      "stop_after_epochs": 20
+    },
+    "resource": {
+      "cpus": 4,
+      "memory_gib": 8,
+      "wall_minutes": 30
+    },
+    "automatic_retry": false,
+    "no_accuracy_gate": "report finite conditional values and selected population summaries/deterministic sigma,tau pushforwards against native NUTS only if its adequacy gate passes; small NPE bank cannot establish agreement/calibration",
+    "runtime": {
+      "torch": "2.16.0+cpu",
+      "sbi": "0.28.0",
+      "device": "cpu"
+    }
+  },
+  "denominator": "one observed dataset, one restricted reference, one NUTS fit and one NPE fit/512bankrows; all failed/missing/unassessed outcomes retained; fail-stop numerical bank draw never replaced",
+  "serialization": "numeric NPZ/netCDF only; posterior write_netcdf and load_netcdf verify exact values, native NPE model through existing reviewed save/load helpers; retain source/env/logs/warnings/adverse outcomes",
+  "later": "eight fixed held-out SBC IDs and bounded projections in separate PR/plan; no SBC here",
+  "predecessor_sha256": "c5cfab503464bc744096fa01ce1e7faad250d2c0b2192c0aeae1159314c251ed",
+  "prefit_resource": {
+    "cpus": 4,
+    "memory_gib": 6,
+    "wall_minutes": 20,
+    "maximum_concurrent": 1,
+    "grid_batch_rows": 16,
+    "grid_cases": 8,
+    "native_NUTS_fits": 0,
+    "native_MCMC_adaptation": 0,
+    "controls": "fixed standalone guard/fault/effect/native-Verlet controls, at most12fresh subprocesses; all failures retained and no retries"
+  },
+  "execution_order": "no fits until exact source+prefit controls independently approved; if prefit fails retain failed attempt and do not launch fits. NUTS failure does not authorize retry; NPE may proceed on same valid observed dataset only if its own preflight succeeds, reporting comparison unavailable."
+}
