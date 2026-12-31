@@ -51,6 +51,7 @@ nav:
       - Posteriors: posteriors.md
       - Verified posterior shards: posterior-shards.md
       - Native NumPyro NUTS: numpyro.md
+      - Bounded native NUTS: numpyro-store.md
       - Named MCMC diagnostics: mcmc-diagnostics.md
       - Native masked NPE: sbi-npe.md
       - Trained NPE design reuse: trained-npe-design.md

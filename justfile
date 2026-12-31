@@ -81,6 +81,11 @@ qualify-numpyro:
 	uv run --no-sync pytest tests/test_numpyro_settings.py tests/test_numpyro_nuts.py tests/test_cohort.py::test_nuts_fits_the_declared_cohort
 	JAX_ENABLE_X64=1 uv run --no-sync pytest tests/test_numpyro_nuts.py
 
+# Exact-runtime no-transition collector controls; native parity is separate.
+qualify-numpyro-store-contracts:
+	uv run --no-sync python -c 'from op_infer.adapters.numpyro_store import numpyro_collection_reference; numpyro_collection_reference()'
+	uv run --no-sync python -m scripts.require_no_skips tests/test_numpyro_store.py
+
 example-numpyro:
 	uv run --no-sync python examples/numpyro_normal.py
 
