@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Add `DynamicFixedForwardSettings(fitted_origin=True)` with an `origin` factory: the initial state applies at a traced origin before, between or after the output times. Outputs before the origin repeat the initial state with a zero origin derivative, and `DynamicForwardDiagnostics.after_origin` flags them. References are unchanged when the option is off (#159).
+
 ## [0.0.4] - 2026-12-31
 
 - Add `compiled_forward_checked`, an opt-in checked route for the compiled fixed forward. It returns a `CheckedCompiledForward`, whose calls give a `CheckedForwardResult`: the named outputs plus cumulative native validity flags over the initial state and every fixed step. Flags report problems; they do not reject steps or establish validity between evaluated stages. The check policy has its own reference, separate from numerical provenance. Static state maps are refused, and an op_engine version with `FixedStageCheckConfig` is required; op_engine 0.10.2, the latest published version when this was written, does not have it (#153). With an op_engine version that reports strict RHS-stage bounds, that flag is carried through as well (#155). `compiled_forward` is unchanged.
