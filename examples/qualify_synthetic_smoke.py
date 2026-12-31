@@ -113,7 +113,7 @@ def _same_bits(actual: Any, expected: Any) -> None:  # noqa: ANN401 -- native co
         raise RuntimeError(msg)
 
 
-def _valid(problem: Any, point: Any, guard: ProposalGuard, output: Path) -> None:  # noqa: ANN401 -- fixed native control
+def _valid(problem: Any, point: Any, guard: ProposalGuard, output: Path) -> None:  # noqa: ANN401, PLR0915 -- fixed native control with explicit evidence gates
     util = importlib.import_module("numpyro.infer.util")
     initialization = importlib.import_module("numpyro.infer.initialization")
     parameters = dict(zip(PRIOR.parameter_names, point, strict=True))
@@ -157,6 +157,9 @@ def _valid(problem: Any, point: Any, guard: ProposalGuard, output: Path) -> None
             - 3.5 * np.log(2 * np.pi)
         )
         expected_gradient = gradient - (host - centers) / scales**2
+        if not np.isfinite(expected_value) or not np.isfinite(expected_gradient).all():
+            msg = f"Independent joint reference is nonfinite at point {index}"
+            raise RuntimeError(msg)
         root_values.append(expected_value)
         root_gradients.append(expected_gradient)
         by_mode_values, by_mode_gradients = [], []
@@ -176,10 +179,15 @@ def _valid(problem: Any, point: Any, guard: ProposalGuard, output: Path) -> None
                     / (1 + np.abs(expected_gradient))
                 )
             )
-            if value_error > 1e-4 or gradient_error > 2e-4:
+            if (
+                not np.isfinite(value_error)
+                or not np.isfinite(gradient_error)
+                or value_error > 1e-4
+                or gradient_error > 2e-4
+            ):
                 msg = (
                     "Native joint density/gradient failed the frozen "
-                    "root-reference thresholds"
+                    f"root-reference thresholds at point {index}, mode {mode}"
                 )
                 raise RuntimeError(msg)
             by_mode_values.append(np.asarray(actual[0]))
