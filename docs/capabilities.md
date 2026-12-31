@@ -148,3 +148,18 @@ importance diagnostics and failure-preserving qualified refits.
 The [development geometry vignette](development-geometry.md) compares native
 weight-only and bounded diagonal Gaussian geometry fits on retained development
 banks, including fixed-work refusals and independent missed-mode/heavy-tail controls.
+
+## Strict Array API conformance slice
+
+`just qualify-strict` installs a pinned test-only dependency and requires ten
+CPU cases without skips. Under standard revisions 2024.12 and 2025.12, with
+optional extensions, boolean indexing and data-dependent shapes disabled,
+float32/float64 controls check masked Gaussian mean-information calculations
+and native posterior/log-weight payload retention. Independent weighted-design
+values check information; a missing NaN row must not contaminate it. Posterior
+construction retains native payload identity and nonfinite cells.
+
+Native prior/observation distributions and RNG remain qualified only through
+NumPy/SciPy, JAX/NumPyro and Torch. The strict slice explicitly checks their
+refusal on an unqualified namespace. It adds no sampler, distribution backend,
+AD, tracing, device or whole-package qualification.

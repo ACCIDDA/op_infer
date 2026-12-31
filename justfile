@@ -220,3 +220,9 @@ qualify-psis:
 qualify-cohort:
 	uv run --no-sync python -c 'import jax, torch, numpyro, sbi'
 	uv run --no-sync python -m scripts.require_no_skips tests/test_cohort.py src/op_infer/cohort.py
+
+# CPU generic-array conformance; distributions retain native-library lowerings.
+qualify-strict:
+	uv sync --dev --group strict
+	uv run --no-sync python -c 'import array_api_strict'
+	uv run --no-sync python -m scripts.require_no_skips tests/test_array_api_strict.py
