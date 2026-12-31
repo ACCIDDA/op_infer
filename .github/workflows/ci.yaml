@@ -18,6 +18,49 @@ permissions:
   contents: 'read'
 
 jobs:
+  bounded-native-nuts:
+    name: 'Bounded native NUTS (pinned CPU, 3.12)'
+    runs-on: 'ubuntu-latest'
+    timeout-minutes: 20
+    steps:
+      - uses: 'actions/checkout@v6'
+        with:
+          persist-credentials: false
+      - name: 'Fixed contracts and sixteen-route qualification'
+        run: |
+          docker run --rm --cpus=4 --memory=6g --memory-swap=6g \
+            --user "$(id -u):$(id -g)" \
+            --mount "type=bind,src=$PWD,dst=/work" --workdir /work \
+            --env UV_CACHE_DIR=/tmp/uv-cache \
+            --env OMP_NUM_THREADS=1 --env OPENBLAS_NUM_THREADS=1 \
+            --env MKL_NUM_THREADS=1 --env NUMEXPR_NUM_THREADS=1 \
+            --env BLIS_NUM_THREADS=1 --env JAX_PLATFORMS=cpu \
+            --env MPLCONFIGDIR=/tmp/mpl-config --env PYTHONHASHSEED=0 \
+            python:3.12-slim bash -euc '
+              python -m venv /tmp/tool-env
+              /tmp/tool-env/bin/python -m pip install --no-cache-dir uv
+              export PATH=/tmp/tool-env/bin:$PATH
+              export UV_PROJECT_ENVIRONMENT=/tmp/native-env
+              uv sync --python /usr/local/bin/python --dev --extra numpyro --extra arviz
+              uv pip install --python /tmp/native-env/bin/python "jax==0.12.2" "jaxlib==0.12.2" "numpyro==0.23.0"
+              mkdir -m700 /work/.native-store-ci
+              mkdir -m700 /work/.native-store-ci/tmp
+              export TMPDIR=/work/.native-store-ci/tmp
+              uv --version > /work/.native-store-ci/tool-versions.txt
+              python --version >> /work/.native-store-ci/tool-versions.txt
+              cp uv.lock /work/.native-store-ci/resolved-before-overrides.lock
+              python -c "from pathlib import Path; root=Path(\"/sys/fs/cgroup\"); limits={name:(root/name).read_text().strip() for name in (\"memory.max\",\"memory.swap.max\",\"cpu.max\")}; assert limits=={\"memory.max\":\"6442450944\",\"memory.swap.max\":\"0\",\"cpu.max\":\"400000 100000\"},limits; print(limits)" > /work/.native-store-ci/resource-limits.txt
+              uv pip freeze --python /tmp/native-env/bin/python > /work/.native-store-ci/dependencies.txt
+              uv run --no-sync python -m scripts.require_no_skips tests/test_numpyro_store.py
+              uv run --no-sync python examples/qualify_numpyro_store.py /work/.native-store-ci/results
+            '
+      - uses: 'actions/upload-artifact@v4'
+        if: 'always()'
+        with:
+          name: 'bounded-native-nuts-pinned-cpu'
+          include-hidden-files: true
+          path: '${{ github.workspace }}/.native-store-ci'
+
   synthetic-ode-controls:
     name: 'Nonlinear synthetic ODE controls (CPU, 3.12)'
     runs-on: 'ubuntu-latest'
