@@ -16,7 +16,7 @@ trade-study. No sampler, scoring-rule library or executor is reimplemented here.
 | Random streams | `RandomKey`, `SimulationStreams`, native NumPy and optional JAX/Torch lowering | [Streams](random-streams.md); task addresses separate parameter and simulation randomness. |
 | Raw per-unit importance integration | `integration.integrate_unit_importance`, `evaluate_importance_nodes`, frozen defensive mixtures and retained results | [Unit control](unit-integration.md); NumPy CPU raw mixture weights, explicit failures and independent multimodal references. [Retained bounded multistart construction](multistart-proposals.md), native local Laplace construction and development-bank cross-entropy weight fitting are separate qualified operations; no mode-coverage or adequacy verdict. |
 | Paired integration precision/cost | `integration_study.assess_integration_pair` with complete attempt/cost records | [Unit control](unit-integration.md); native trade-study paired intervals, separate complete-evaluation spread, full planned failures and measured/unknown costs. Conditional fixed-proposal summaries do not certify precision or finite variance. |
-| Bounded hierarchical declarations | `hierarchy.NormalHierarchy`, `population_indicator_mean` | [Non-centred Normal/log-normal effects](hierarchical-priors.md), native two-level fit/SBC controls and population observables; caller-owned likelihoods and explicit coordinate measures. [Synthetic qualification](hierarchical-qualification.md) does not certify an applied model. |
+| Bounded hierarchical declarations | `hierarchy.NormalHierarchy`, `hierarchy.CorrelatedNormalHierarchy`, `population_indicator_mean` | [Non-centred Normal/log-normal effects](hierarchical-priors.md), independent or correlated with an LKJ prior, native two-level fit/SBC controls and population observables; caller-owned likelihoods and explicit coordinate measures. [Synthetic qualification](hierarchical-qualification.md) does not certify an applied model. |
 | Stationary Normal dependence | `AR1NormalObservation` | [Exact missing-gap marginals](ar1-observations.md) on a fixed time grid; other correlated and count laws are separate. |
 | Unit predictive comparison | `loo.run_unit_refits`, `paired_refit_summary` | [Complete-complement refits](unit-refits.md), retained failures and actual paired finite denominators; caller-owned fitting and adequacy. |
 | Native PSIS and explicit recovery | `adapters.psis.psis_unit`, `PSISRefitRecovery` | [Native importance diagnostics](psis-recovery.md); unsuccessful values remain diagnostic, and independently qualified matching refits preserve the original failure. No automatic general recovery. |
@@ -42,7 +42,8 @@ trade-study. No sampler, scoring-rule library or executor is reimplemented here.
 | Numerical likelihood/gradient checks | Provenance records and optional synthetic reference tests | [Numerical provenance](design/numerical-provenance.md); limited to declared references/backends and tolerances. |
 | flepimop2 workflows | Separate GPL `flepimop2-op_infer` process provider | Executes calibration/SBC/design plans; the MIT core never imports flepimop2. |
 
-General parameter/transform catalogs, arbitrary correlated random effects,
+General parameter/transform catalogs, correlated random effects beyond the
+multivariate Normal block,
 non-Normal per-cell censoring, general/global mode-search
 unit-integration algorithms, automatic general recovery or gate qualification, general Fisher/profile
 or general structural identifiability, other estimator adapters and EVSI remain planned.

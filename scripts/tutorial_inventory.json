@@ -110,6 +110,15 @@
       "scope": "Self-contained block, or continuation in this page with the same namespace."
     },
     {
+      "page": "docs/hierarchical-priors.md",
+      "block": 1,
+      "sha256": "abce5d6dd5c8ae5feb231c6e6f48ecd0bfa11b56e409152b6b52c0d6514e8094",
+      "mode": "core",
+      "executed_by": "tests/test_documented_blocks.py",
+      "test": "test_complete_core_guide_blocks",
+      "scope": "Self-contained block, or continuation in this page with the same namespace."
+    },
+    {
       "page": "docs/identifiability.md",
       "block": 0,
       "sha256": "f768a3b008e5dd6a87ef70d691ea9c4f22bc9d53f20fb393760858433320c0a1",
