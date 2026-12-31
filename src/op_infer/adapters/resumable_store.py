@@ -231,17 +231,17 @@ def _adaptation(
         raise ValueError(msg)
     names: list[str] = []
 
-    def walk(value: dict[str, Any]) -> None:
+    def walk(value: dict[str, Any], recur: Any) -> None:
         if value["kind"] == "leaf":
             names.append(value["name"])
         elif value["kind"] in {"dict", "ordered_dict"}:
             for _key, item in value["items"]:
-                walk(item)
+                recur(item, recur)
         else:
             for item in value.get("items", []):
-                walk(item)
+                recur(item, recur)
 
-    walk(node)
+    walk(node, walk)
     return _json_reference(
         {
             "tree": node,
@@ -268,6 +268,14 @@ def _iterations(
         raise ValueError(msg)
     array = arrays[first["name"]]
     chains = len(plan.posterior.members.labels)
+    for node in (tree["items"][12], tree["items"][11]["items"][7]):
+        if (
+            node.get("kind") != "leaf"
+            or node.get("rng") != "threefry2x32"
+            or node.get("shape") != ([] if chains == 1 else [chains])
+        ):
+            msg = "Saved native keys must be typed threefry with exact chain layout"
+            raise ValueError(msg)
     if (
         array.dtype.kind != "i"
         or array.shape != (() if chains == 1 else (chains,))
@@ -317,6 +325,7 @@ class _ResumableStore:
             storage._safe(self.root / "OWNER.lock")
             fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
             self._handle = handle
+            self._attempt, self._failed = None, False
             for name in ("commits", "payloads", "attempts", "checkpoints", "envelopes"):
                 directory = self.root / name
                 directory.mkdir(mode=0o700, exist_ok=True)
@@ -335,20 +344,24 @@ class _ResumableStore:
                     raise ValueError(msg)  # noqa: TRY301 -- release owner on all plan failures
             else:
                 storage._publish(path, storage._bytes(self.plan))
-            for artifact in self.plan.posterior.required_artifacts:
-                storage.resolve_artifact(
-                    artifact, expected=artifact.reference, root=self.root
-                )
-            self._recover()
             opened = _Opened(attempt=uuid.uuid4().hex, plan=self.plan.reference)
             self._attempt = self._publish_record(
                 f"attempts/{opened.attempt}-opened.json",
                 opened,
                 "op-infer-resumable-attempt-v2",
             )
-        except BaseException:
-            self._handle = None
-            os.close(handle)
+            for artifact in self.plan.posterior.required_artifacts:
+                storage.resolve_artifact(
+                    artifact, expected=artifact.reference, root=self.root
+                )
+            self._recover()
+        except BaseException as error:
+            try:
+                if self._attempt is not None and not self._failed:
+                    self._fail(error)
+            finally:
+                self._handle = None
+                os.close(handle)
             raise
         return self
 

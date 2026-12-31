@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import copy
+import gc
 import importlib
 import io
 import json
+import weakref
 import zipfile
 from collections import OrderedDict
 from typing import TYPE_CHECKING, Any, ClassVar
@@ -372,3 +374,253 @@ def test_mixed_schema_and_explicit_null_refused() -> None:
     del missing["codec"]
     with pytest.raises(ValidationError):
         storage.ResumableStorePlan.model_validate_json(json.dumps(missing))
+
+
+@pytest.mark.usefixtures("qualified_restart")
+@pytest.mark.parametrize("problem", ["bytes", "dtype", "shape"])
+def test_leaf_preflight_precedes_any_host_copy(
+    monkeypatch: pytest.MonkeyPatch, problem: str
+) -> None:
+    """Refused first leaves never reach the potentially allocating host copy."""
+    xp = importlib.import_module("jax.numpy")
+    state, limits = _state(), storage.CheckpointLimits()
+    if problem == "bytes":
+        limits = limits.model_copy(update={"numeric_bytes": 1})
+    elif problem == "dtype":
+        state = state._replace(i=xp.zeros(2, dtype=xp.complex64))
+    else:
+        state = state._replace(i=xp.zeros((2, 2), dtype=xp.int64))
+        limits = limits.model_copy(update={"rank": 1})
+    monkeypatch.setattr(
+        np,
+        "array",
+        lambda *_a, **_k: pytest.fail("preflight allocated a host leaf"),
+    )
+    with pytest.raises(ValueError, match=r"budget|Unsupported|shape"):
+        codec._encode(state, limits)
+
+
+@pytest.mark.usefixtures("qualified_restart")
+@pytest.mark.parametrize("chains", [1, 2])
+@pytest.mark.parametrize("weak", [False, True])
+def test_checkpoint_host_arrays_release_without_cyclic_gc(
+    *, chains: int, weak: bool
+) -> None:
+    """Encoded and decoded host leaves die while their device result remains live."""
+    enabled = gc.isenabled()
+    gc.disable()
+    try:
+        native = _state(chains)
+        payload = np.asarray(0.0) if chains == 1 else np.asarray([0.0, -0.0])
+        converted = importlib.import_module("jax._src.lax.lax")._convert_element_type(
+            payload, payload.dtype, weak_type=weak
+        )
+        native = native._replace(
+            energy=converted,
+            adapt_state=native.adapt_state._replace(step_size=converted),
+        )
+        tree, arrays = codec._encode(native, storage.CheckpointLimits())
+        encoded = [weakref.ref(value) for value in arrays.values()]
+        del arrays
+        assert all(reference() is None for reference in encoded)
+        tree, arrays = codec._encode(native, storage.CheckpointLimits())
+        decoded = [weakref.ref(value) for value in arrays.values()]
+        state = codec._restore(tree, arrays, storage.CheckpointLimits())
+        del arrays
+        assert all(reference() is None for reference in decoded)
+        assert np.asarray(state.i).reshape(-1).tolist() == [32] * chains
+        assert bool(state.energy.weak_type) is weak
+    finally:
+        if enabled:
+            gc.enable()
+
+
+@pytest.mark.usefixtures("qualified_restart")
+def test_failed_decoder_releases_host_leaves_without_cyclic_gc(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """An interrupted reconstruction leaves no recursive host-array cycle."""
+    tree, arrays = codec._encode(_state(), storage.CheckpointLimits())
+    references = [weakref.ref(value) for value in arrays.values()]
+    enabled = gc.isenabled()
+    gc.disable()
+
+    def fail(*_args: object, **_kwargs: object) -> None:
+        msg = "manufactured native conversion failure"
+        raise RuntimeError(msg)
+
+    monkeypatch.setattr(
+        importlib.import_module("jax._src.lax.lax"), "_convert_element_type", fail
+    )
+    try:
+        try:
+            codec._restore(tree, arrays, storage.CheckpointLimits())
+        except RuntimeError:
+            pass
+        else:
+            pytest.fail("conversion failure was suppressed")
+        del arrays
+        assert all(reference() is None for reference in references)
+    finally:
+        if enabled:
+            gc.enable()
+
+
+@pytest.mark.usefixtures("qualified_restart")
+def test_npy_length_checked_before_header_read(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A declared 65,535-byte header is rejected before any oversized read."""
+    limits = storage.CheckpointLimits()
+    tree, arrays = codec._encode(_state(), limits)
+    path = tmp_path / "oversized-header.npz"
+    with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        for index, (name, value) in enumerate(arrays.items()):
+            output = io.BytesIO()
+            np.save(output, value)
+            payload = output.getvalue()
+            if index == 0:
+                payload = payload[:8] + b"\xff\xff" + payload[10:]
+            archive.writestr(f"{name}.npy", payload)
+    original = zipfile.ZipFile.open
+    requested: list[int] = []
+
+    class Tracking:
+        def __init__(self, stream: Any) -> None:
+            self.stream = stream
+
+        def __enter__(self) -> Any:
+            return self
+
+        def __exit__(self, *_args: object) -> None:
+            self.stream.close()
+
+        def read(self, size: int) -> bytes:
+            requested.append(size)
+            assert 0 <= size <= limits.npy_header_bytes
+            return bytes(self.stream.read(size))
+
+        def tell(self) -> int:
+            return int(self.stream.tell())
+
+    def opened(instance: Any, *args: Any, **kwargs: Any) -> Tracking:
+        return Tracking(original(instance, *args, **kwargs))
+
+    monkeypatch.setattr(zipfile.ZipFile, "open", opened)
+    with pytest.raises(ValueError, match="pre-read"):
+        codec._load_arrays(path, tree, limits)
+    assert requested
+    assert max(requested) <= limits.npy_header_bytes
+
+
+def _rewrite_record(path: Path, value: dict[str, Any]) -> None:
+    path.write_text(json.dumps(value, sort_keys=True, separators=(",", ":")) + "\n")
+
+
+def _update_artifact(artifact: dict[str, Any], path: Path) -> None:
+    artifact["bytes"] = path.stat().st_size
+    artifact["reference"]["digest"] = old_storage._digest(path)
+
+
+@pytest.mark.usefixtures("qualified_restart")
+@pytest.mark.parametrize("problem", ["rbg", "legacy", "shape", "adapt_rbg"])
+def test_saved_key_profile_refused_before_native_constructor(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, problem: str
+) -> None:
+    """Individually valid alternate native keys cannot cross the fit profile."""
+    monkeypatch.setattr(importlib.import_module("numpyro.infer"), "MCMC", _FakeRestart)
+    plan, settings = _resume_plan(), _settings()
+    adapter.fit_nuts_resumable(
+        lambda: None, settings=settings, plan=plan, root=tmp_path
+    )
+    baseline_path = tmp_path / "baseline.json"
+    baseline = json.loads(baseline_path.read_text())
+    envelope_path = tmp_path / baseline["checkpoint"]["relative_path"]
+    envelope = json.loads(envelope_path.read_text())
+    state = _state()
+    if problem in {"rbg", "adapt_rbg"}:
+        key = jax.random.split(jax.random.key(314, impl="rbg"), 2)
+    elif problem == "legacy":
+        key = jax.random.key_data(state.rng_key)
+    else:
+        key = jax.random.key(314)
+    state = (
+        state._replace(adapt_state=state.adapt_state._replace(rng_key=key))
+        if problem == "adapt_rbg"
+        else state._replace(rng_key=key)
+    )
+    tree, arrays = codec._encode(state, plan.limits)
+    numeric_path = tmp_path / envelope["numeric"]["relative_path"]
+    writer: Any = np.savez_compressed
+    writer(numeric_path, **arrays)
+    _update_artifact(envelope["numeric"], numeric_path)
+    envelope.update(
+        tree=tree,
+        layout=storage._layout(tree).model_dump(mode="json"),
+        adaptation=storage._adaptation(tree, arrays).model_dump(mode="json"),
+    )
+    _rewrite_record(envelope_path, envelope)
+    _update_artifact(baseline["checkpoint"], envelope_path)
+    _rewrite_record(baseline_path, baseline)
+    previous = len(list((tmp_path / "attempts").glob("*-failed.json")))
+    monkeypatch.setattr(
+        importlib.import_module("numpyro.infer"),
+        "MCMC",
+        lambda *_a, **_k: pytest.fail("invalid checkpoint constructed native MCMC"),
+    )
+    with pytest.raises(ValueError, match="Saved native keys"):
+        adapter.fit_nuts_resumable(
+            lambda: pytest.fail("invalid checkpoint executed model"),
+            settings=settings,
+            plan=plan,
+            root=tmp_path,
+        )
+    assert len(list((tmp_path / "attempts").glob("*-failed.json"))) == previous + 1
+
+
+@pytest.mark.usefixtures("qualified_restart")
+@pytest.mark.parametrize("problem", ["missing_state", "counter", "generation"])
+def test_bad_committed_checkpoint_keeps_failed_resume_record(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, problem: str
+) -> None:
+    """Missing/mispaired state and false counters fail before native/model work."""
+    monkeypatch.setattr(importlib.import_module("numpyro.infer"), "MCMC", _FakeRestart)
+    plan, settings = _resume_plan(), _settings()
+    adapter.fit_nuts_resumable(
+        lambda: None, settings=settings, plan=plan, root=tmp_path
+    )
+    commit_path = old_storage._commit_path(tmp_path, 1)
+    commit = json.loads(commit_path.read_text())
+    envelope_path = tmp_path / commit["checkpoint"]["relative_path"]
+    envelope = json.loads(envelope_path.read_text())
+    if problem == "missing_state":
+        (tmp_path / envelope["numeric"]["relative_path"]).unlink()
+    elif problem == "counter":
+        envelope["counters"]["divergences"][0] += 1
+        _rewrite_record(envelope_path, envelope)
+        _update_artifact(commit["checkpoint"], envelope_path)
+        _rewrite_record(commit_path, commit)
+    else:
+        second = json.loads(old_storage._commit_path(tmp_path, 2).read_text())
+        commit["checkpoint"] = second["checkpoint"]
+        _rewrite_record(commit_path, commit)
+    retained = {p.name: p.read_bytes() for p in (tmp_path / "commits").glob("*.json")}
+    before_open = len(list((tmp_path / "attempts").glob("*-opened.json")))
+    before_fail = len(list((tmp_path / "attempts").glob("*-failed.json")))
+    monkeypatch.setattr(
+        importlib.import_module("numpyro.infer"),
+        "MCMC",
+        lambda *_a, **_k: pytest.fail("bad recovery constructed native MCMC"),
+    )
+    with pytest.raises((OSError, ValueError)):
+        adapter.fit_nuts_resumable(
+            lambda: pytest.fail("bad recovery executed model"),
+            settings=settings,
+            plan=plan,
+            root=tmp_path,
+        )
+    assert len(list((tmp_path / "attempts").glob("*-opened.json"))) == before_open + 1
+    assert len(list((tmp_path / "attempts").glob("*-failed.json"))) == before_fail + 1
+    assert retained == {
+        p.name: p.read_bytes() for p in (tmp_path / "commits").glob("*.json")
+    }

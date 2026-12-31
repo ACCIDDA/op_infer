@@ -8,6 +8,7 @@ envelope. JSON stores only tree/layout metadata; numeric values remain in NPZ.
 from __future__ import annotations
 
 import importlib
+import io
 import math
 import stat
 import zipfile
@@ -127,7 +128,7 @@ def _encode(
     active: set[int] = set()
     nodes, numeric_bytes = 0, 0
 
-    def walk(value: Any, depth: int) -> dict[str, Any]:
+    def walk(value: Any, depth: int, recur: Any) -> dict[str, Any]:
         nonlocal nodes, numeric_bytes
         nodes += 1
         if nodes > limits.nodes or depth > limits.depth or id(value) in active:
@@ -155,13 +156,13 @@ def _encode(
                     return {
                         "kind": kind,
                         "items": [
-                            [_key(key), walk(item, depth + 1)]
+                            [_key(key), recur(item, depth + 1, recur)]
                             for key, item in value.items()
                         ],
                     }
                 return {
                     "kind": kind,
-                    "items": [walk(item, depth + 1) for item in value],
+                    "items": [recur(item, depth + 1, recur) for item in value],
                 }
             finally:
                 active.remove(id(value))
@@ -170,17 +171,15 @@ def _encode(
         ):
             msg = "Native state leaves must be explicit CPU JAX arrays"
             raise TypeError(msg)
-        value.block_until_ready()
         rng = jax.dtypes.issubdtype(value.dtype, jax.dtypes.prng_key)
         implementation = str(jax.random.key_impl(value)) if rng else None
-        host = np.array(
-            jax.random.key_data(value) if rng else value, order="C", copy=True
-        )
+        numeric = jax.random.key_data(value) if rng else value
         logical_shape = _shape(list(value.shape), limits)
-        physical_shape = _shape(list(host.shape), limits)
+        physical_shape = _shape(list(numeric.shape), limits)
+        dtype = np.dtype(numeric.dtype)
         if (
             len(arrays) >= limits.leaves
-            or host.dtype.str not in _DTYPES
+            or dtype.str not in _DTYPES
             or (
                 rng
                 and (
@@ -191,9 +190,14 @@ def _encode(
         ):
             msg = "Unsupported native leaf dtype, PRNG implementation or leaf count"
             raise ValueError(msg)
-        numeric_bytes += host.nbytes
+        numeric_bytes += math.prod(physical_shape) * dtype.itemsize
         if numeric_bytes > limits.numeric_bytes:
             msg = "Native state exceeds the uncompressed numeric budget"
+            raise ValueError(msg)
+        value.block_until_ready()
+        host = np.array(numeric, order="C", copy=True)
+        if host.shape != physical_shape or host.dtype != dtype:
+            msg = "Native host copy changed its preflighted dtype or shape"
             raise ValueError(msg)
         name = f"leaf{len(arrays):05d}"
         arrays[name] = host
@@ -207,7 +211,9 @@ def _encode(
             "rng": implementation,
         }
 
-    tree = walk(state, 0)
+    # Pass recursion explicitly: a self-capturing local function would retain
+    # host arrays in a cycle until cyclic GC, across subsequent retained chunks.
+    tree = walk(state, 0, walk)
     _leaves(tree, limits)
     return tree, arrays
 
@@ -217,7 +223,7 @@ def _leaves(tree: object, limits: _Limits) -> dict[str, dict[str, Any]]:  # noqa
     leaves: dict[str, dict[str, Any]] = {}
     nodes, numeric_bytes = 0, 0
 
-    def walk(value: Any, depth: int) -> None:  # noqa: C901, PLR0912 -- explicit allowlisted node types
+    def walk(value: Any, depth: int, recur: Any) -> None:  # noqa: C901, PLR0912 -- explicit allowlisted node types
         nonlocal nodes, numeric_bytes
         nodes += 1
         if nodes > limits.nodes or depth > limits.depth or type(value) is not dict:
@@ -238,7 +244,7 @@ def _leaves(tree: object, limits: _Limits) -> dict[str, dict[str, Any]]:  # noqa
                         msg = "Invalid native dictionary entry"
                         raise ValueError(msg)
                     keys.append(_decode_key(pair[0]))
-                    walk(pair[1], depth + 1)
+                    recur(pair[1], depth + 1, recur)
                 if len(set(keys)) != len(keys):
                     msg = "Duplicate native dictionary keys"
                     raise ValueError(msg)
@@ -249,7 +255,7 @@ def _leaves(tree: object, limits: _Limits) -> dict[str, dict[str, Any]]:  # noqa
                     msg = "Native state field count differs"
                     raise ValueError(msg)
                 for item in items:
-                    walk(item, depth + 1)
+                    recur(item, depth + 1, recur)
             return
         if kind != "leaf" or set(value) != {
             "kind",
@@ -295,7 +301,7 @@ def _leaves(tree: object, limits: _Limits) -> dict[str, dict[str, Any]]:  # noqa
             raise ValueError(msg)
         leaves[name] = value
 
-    walk(tree, 0)
+    walk(tree, 0, walk)
     if type(tree) is not dict or tree.get("kind") != "hmc":
         msg = "Checkpoint root must be the exact native HMCState"
         raise ValueError(msg)
@@ -334,8 +340,22 @@ def _load_arrays(path: Path, tree: object, limits: _Limits) -> dict[str, NDArray
                 if version != (1, 0):
                     msg = "Native checkpoint requires bounded NPY version1 headers"
                     raise ValueError(msg)
+                length_bytes = stream.read(2)
+                length = int.from_bytes(length_bytes, "little")
+                if (
+                    len(length_bytes) != 2
+                    or length > limits.npy_header_bytes
+                    or 10 + length + numeric != member.file_size
+                ):
+                    msg = "Native NPY header length exceeds its pre-read budget"
+                    raise ValueError(msg)
+                header = stream.read(length)
+                if len(header) != length:
+                    msg = "Native NPY header is truncated"
+                    raise ValueError(msg)
                 shape, fortran, dtype = np.lib.format.read_array_header_1_0(
-                    stream, max_header_size=limits.npy_header_bytes
+                    io.BytesIO(length_bytes + header),
+                    max_header_size=limits.npy_header_bytes,
                 )
                 if (
                     tuple(metadata["physical_shape"]) != shape
@@ -357,21 +377,24 @@ def _restore(tree: object, arrays: dict[str, NDArray[Any]], limits: _Limits) -> 
         msg = "Numeric checkpoint members differ from validated metadata"
         raise ValueError(msg)
     jax = importlib.import_module("jax")
-    if not jax.config.x64_enabled:
+    if not jax.config.x64_enabled or jax.default_backend() != "cpu":
         msg = "Native checkpoint reconstruction requires CPU float64 enabled"
         raise ValueError(msg)
     convert = importlib.import_module("jax._src.lax.lax")._convert_element_type
+    xp = importlib.import_module("jax.numpy")
     hmc, adapt = _classes()
 
-    def walk(value: Any) -> Any:
+    def walk(value: Any, recur: Any) -> Any:
         kind = value["kind"]
         if kind == "none":
             return None
         if kind in {"dict", "ordered_dict"}:
-            pairs = [(_decode_key(key), walk(item)) for key, item in value["items"]]
+            pairs = [
+                (_decode_key(key), recur(item, recur)) for key, item in value["items"]
+            ]
             return dict(pairs) if kind == "dict" else OrderedDict(pairs)
         if kind in {"tuple", "hmc", "adapt"}:
-            items = tuple(walk(item) for item in value["items"])
+            items = tuple(recur(item, recur) for item in value["items"])
             return (
                 hmc(*items)
                 if kind == "hmc"
@@ -387,10 +410,14 @@ def _restore(tree: object, arrays: dict[str, NDArray[Any]], limits: _Limits) -> 
         ):
             msg = "Decoded numeric leaf differs from expected dtype or shape"
             raise ValueError(msg)
+        # device_put(may_alias=False) and array(copy=True) can still retain the
+        # input ndarray on this CPU runtime. Copy the converted device value.
+        device = xp.asarray(array).copy()
+        device.block_until_ready()
         restored = (
-            jax.random.wrap_key_data(jax.device_put(array), impl=value["rng"])
+            jax.random.wrap_key_data(device, impl=value["rng"])
             if value["rng"] is not None
-            else convert(array, array.dtype, weak_type=value["weak_type"])
+            else convert(device, array.dtype, weak_type=value["weak_type"])
         )
         restored.block_until_ready()
         numeric = np.asarray(
@@ -409,4 +436,4 @@ def _restore(tree: object, arrays: dict[str, NDArray[Any]], limits: _Limits) -> 
             raise ValueError(msg)
         return restored
 
-    return walk(tree)
+    return walk(tree, walk)
