@@ -679,6 +679,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../unit-channels/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Channels per unit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../hierarchical-priors/" class="md-nav__link">
         
   
@@ -2291,6 +2319,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../api-records/cohort/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cohort
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../api-records/simulation/" class="md-nav__link">
         
   
@@ -2992,6 +3048,11 @@ trade-study. No sampler, scoring-rule library or executor is reimplemented here.
 <td>Identified forward models</td>
 <td><code>ForwardModel</code>, <code>CallableForward</code>, <code>ForwardDesign</code>, optional <code>adapters.op.compiled_forward</code> and opt-in <code>compiled_forward_checked</code>, with static or dynamic (<code>DynamicFixedForwardSettings</code>) output times</td>
 <td><a href="../forward-models/">Forward models</a>; schema-2 structural provenance, qualified fixed explicit CPU subset and observation-only retention. Checked-stage flags require a newer separately qualified OP Engine revision than the current <code>op</code> extra floor. Legacy schema-1 identities remain unchanged.</td>
+</tr>
+<tr>
+<td>Channels per unit</td>
+<td><code>CohortLayout</code>, <code>ChannelRecords</code>, <code>UnitCohort</code>, <code>UnitTimes</code></td>
+<td><a href="../unit-channels/">Ragged channel alignment</a>, per-channel masks and cell data, shared per-unit grids and masked NPE features. Native NUTS and NPE share one synthetic declaration; this does not establish calibration.</td>
 </tr>
 <tr>
 <td>Statistical priors and observations</td>
