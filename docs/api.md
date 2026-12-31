@@ -62,6 +62,8 @@ package doctest and installed-wheel checks execute this import.
 
 ::: op_infer.adapters.arviz
 
+::: op_infer.adapters.posterior_store
+
 ::: op_infer.adapters.rng
 
 ::: op_infer.adapters.numpyro

@@ -687,6 +687,8 @@ jobs:
         run: 'uv sync --dev --extra arviz'
       - name: 'Qualify real ArviZ/netCDF round trips'
         run: 'just qualify-posterior'
+      - name: 'Qualify bounded posterior store publication and recovery'
+        run: 'just qualify-posterior-store'
 
   io-dependency-floor:
     name: 'I/O dependency floor'
@@ -715,7 +717,7 @@ jobs:
           print(numpy.__version__, netCDF4.__version__, xarray.__version__)
           PY
       - name: 'Qualify snapshots with minimum I/O dependencies'
-        run: 'uv run --no-sync pytest tests/test_posterior_arviz.py'
+        run: 'uv run --no-sync pytest tests/test_posterior_arviz.py tests/test_posterior_store.py'
 
   hierarchical-qualification:
     name: 'Hierarchical examples (${{ matrix.environment }})'

@@ -658,6 +658,190 @@
       "scope": "op; jax/torch"
     },
     {
+      "import": "op_infer.adapters.posterior_store.CollectionPolicy",
+      "definition": "op_infer.adapters.posterior_store.CollectionPolicy",
+      "fields": [
+        "chunk_size",
+        "diagnostics",
+        "final_partial_chunk",
+        "implementation",
+        "max_shard_bytes",
+        "schema_version"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.posterior_store.CollectionPolicy",
+      "workflows": [
+        "docs/posterior-shards.md",
+        "examples/posterior_shards.py"
+      ],
+      "executed_by": [
+        "tests/test_posterior_store.py"
+      ],
+      "scope": "optional arviz; Linux ext4 local stores"
+    },
+    {
+      "import": "op_infer.adapters.posterior_store.DrawRange",
+      "definition": "op_infer.adapters.posterior_store.DrawRange",
+      "fields": [
+        "start",
+        "stop",
+        "stride"
+      ],
+      "owned_methods": [
+        "count"
+      ],
+      "reference": "api/index.html#op_infer.adapters.posterior_store.DrawRange",
+      "workflows": [
+        "docs/posterior-shards.md",
+        "examples/posterior_shards.py"
+      ],
+      "executed_by": [
+        "tests/test_posterior_store.py"
+      ],
+      "scope": "optional arviz; Linux ext4 local stores"
+    },
+    {
+      "import": "op_infer.adapters.posterior_store.LocalArtifact",
+      "definition": "op_infer.adapters.posterior_store.LocalArtifact",
+      "fields": [
+        "bytes",
+        "reference",
+        "relative_path"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.posterior_store.LocalArtifact",
+      "workflows": [
+        "docs/posterior-shards.md",
+        "examples/posterior_shards.py"
+      ],
+      "executed_by": [
+        "tests/test_posterior_store.py"
+      ],
+      "scope": "optional arviz; Linux ext4 local stores"
+    },
+    {
+      "import": "op_infer.adapters.posterior_store.PosteriorStore",
+      "definition": "op_infer.adapters.posterior_store.PosteriorStore",
+      "fields": [],
+      "owned_methods": [
+        "append",
+        "committed_draws",
+        "complete",
+        "generation",
+        "plan",
+        "root"
+      ],
+      "reference": "api/index.html#op_infer.adapters.posterior_store.PosteriorStore",
+      "workflows": [
+        "docs/posterior-shards.md",
+        "examples/posterior_shards.py"
+      ],
+      "executed_by": [
+        "tests/test_posterior_store.py"
+      ],
+      "scope": "optional arviz; Linux ext4 local stores"
+    },
+    {
+      "import": "op_infer.adapters.posterior_store.PosteriorStorePlan",
+      "definition": "op_infer.adapters.posterior_store.PosteriorStorePlan",
+      "fields": [
+        "collection",
+        "draws",
+        "events",
+        "filesystem",
+        "fit_id",
+        "members",
+        "model_arguments",
+        "provenance",
+        "required_artifacts",
+        "sample_axis",
+        "schema_version",
+        "thinning",
+        "variables"
+      ],
+      "owned_methods": [
+        "generations",
+        "reference"
+      ],
+      "reference": "api/index.html#op_infer.adapters.posterior_store.PosteriorStorePlan",
+      "workflows": [
+        "docs/posterior-shards.md",
+        "examples/posterior_shards.py"
+      ],
+      "executed_by": [
+        "tests/test_posterior_store.py"
+      ],
+      "scope": "optional arviz; Linux ext4 local stores"
+    },
+    {
+      "import": "op_infer.adapters.posterior_store.StoreReference",
+      "definition": "op_infer.adapters.posterior_store.StoreReference",
+      "fields": [
+        "completion",
+        "plan"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.posterior_store.StoreReference",
+      "workflows": [
+        "docs/posterior-shards.md",
+        "examples/posterior_shards.py"
+      ],
+      "executed_by": [
+        "tests/test_posterior_store.py"
+      ],
+      "scope": "optional arviz; Linux ext4 local stores"
+    },
+    {
+      "import": "op_infer.adapters.posterior_store.VariableLayout",
+      "definition": "op_infer.adapters.posterior_store.VariableLayout",
+      "fields": [
+        "dims",
+        "dtype",
+        "group",
+        "name"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.posterior_store.VariableLayout",
+      "workflows": [
+        "docs/posterior-shards.md",
+        "examples/posterior_shards.py"
+      ],
+      "executed_by": [
+        "tests/test_posterior_store.py"
+      ],
+      "scope": "optional arviz; Linux ext4 local stores"
+    },
+    {
+      "import": "op_infer.adapters.posterior_store.iter_posterior_shards",
+      "definition": "op_infer.adapters.posterior_store.iter_posterior_shards",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.posterior_store.iter_posterior_shards",
+      "workflows": [
+        "docs/posterior-shards.md",
+        "examples/posterior_shards.py"
+      ],
+      "executed_by": [
+        "tests/test_posterior_store.py"
+      ],
+      "scope": "optional arviz; Linux ext4 local stores"
+    },
+    {
+      "import": "op_infer.adapters.posterior_store.resolve_artifact",
+      "definition": "op_infer.adapters.posterior_store.resolve_artifact",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.posterior_store.resolve_artifact",
+      "workflows": [
+        "docs/posterior-shards.md",
+        "examples/posterior_shards.py"
+      ],
+      "executed_by": [
+        "tests/test_posterior_store.py"
+      ],
+      "scope": "optional arviz; Linux ext4 local stores"
+    },
+    {
       "import": "op_infer.adapters.psis.PSISAttempt",
       "definition": "op_infer.adapters.psis.PSISAttempt",
       "fields": [
