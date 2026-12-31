@@ -71,13 +71,21 @@ its diagnostics and the calibration gate passed:
 | Growth log-scale | 0.08 | 0.464 | 0.873 | 0.71 |
 | First individual's clearance | 0.45 | 0.500 | 0.905 | 0.14 |
 
-Coverage of the growth log-scale is about 3 standard errors low at 90%. To check
-whether the sampler was responsible, 200 further data sets were compared with a grid
-posterior that integrates out the locations and individuals. Standardized errors of
-the NUTS means had mean 0.01 and SD 0.96 for the log-scale (0.07 and 1.05 for the
-correlation), and NUTS and grid SDs agreed within 0.4% on average. This gives no sign
-of a sampler error, and the low figure is consistent with chance among six coverage
-checks. A test repeats the comparison for one data set.
+The growth log-scale's 90% interval coverage is below nominal, about three
+estimated standard errors low. Passing the fixed calibration gate does not remove
+this discrepancy. A separate numerical grid calculation integrates out the
+locations and individuals on the same 1,100 generated datasets. Its 90% coverage
+is 0.876 for the growth log-scale and 0.910 for the correlation, compared with
+0.873 and 0.902 from NUTS. The mean NUTS-minus-grid PIT differences are 0.0006 and
+-0.0002; their standard deviations are 0.0237 and 0.0251. The low log-scale coverage
+therefore also appears in this numerical reference. Neither agreement nor the
+finite grid independently validates the shared simulation and bank assumptions.
+
+On 200 further datasets, standardized errors of the NUTS means relative to the
+grid had mean 0.01 and SD 0.96 for the log-scale (0.07 and 1.05 for the correlation),
+and NUTS and grid SDs agreed within 0.4% on average. These are numerical comparisons,
+not a general sampler or calibration guarantee. A test repeats the comparison for
+one dataset.
 
 A smaller bank of 100 replicates with 40 individuals **failed** its gate: 7 fits did
 not meet the diagnostic rule, above the 5% limit. The median effective sample size of
