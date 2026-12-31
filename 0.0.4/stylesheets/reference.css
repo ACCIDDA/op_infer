@@ -1,0 +1,4 @@
+/* Keep public field names readable; Material provides horizontal table scrolling. */
+.md-typeset table td:first-child code {
+  white-space: nowrap;
+}

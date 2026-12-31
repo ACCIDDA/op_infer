@@ -1,0 +1,488 @@
+[
+  {
+    "name": "separated-complete",
+    "known_modes": 3,
+    "matched_known_modes": [
+      true,
+      true,
+      true
+    ],
+    "matching_rule": "absolute distance < 0.2 to declared true centers",
+    "retained_modes": 3,
+    "planned_starts": 4,
+    "statuses": [
+      "retained",
+      "excluded",
+      "retained",
+      "retained"
+    ],
+    "planned_evaluations": 8,
+    "draws_per_evaluation": 2048,
+    "analytic_integral": 1.0,
+    "estimates": [
+      1.0003744748279244,
+      0.9997989044620134,
+      0.999809711832724,
+      0.999876459491154,
+      1.00035205954159,
+      1.0000005902789175,
+      1.0001740287072782,
+      0.9994223562117471
+    ],
+    "known_mode_control_passed": true,
+    "application_adequacy_admitted": false,
+    "construction_seconds": 0.020376476022647694,
+    "attempts": [
+      {
+        "attempt_id": "separated-complete:0",
+        "plan_identity": "sha256:e3bf81b1f95eac2d9208235643ca5739ffe7e965a57376a47fae9c1feccf9381",
+        "status": "constructed",
+        "reason": "Local Gaussian constructed; mode coverage and importance adequacy unqualified",
+        "optimizer_success": true,
+        "iterations": 0,
+        "evaluations": 1,
+        "gradient_norm": 3.677846699755277e-33,
+        "precision_min_eigenvalue": 6.249999999999999,
+        "precision_condition": 1.0,
+        "proposal_identity": "sha256:98fee3586a072b5a25fd45315143532c64750d2bac169901615061e1430f637b"
+      },
+      {
+        "attempt_id": "separated-complete:1",
+        "plan_identity": "sha256:2a8b370664e08476f2d6379059be55ce32d392058baee69a8944a345b473a9e5",
+        "status": "constructed",
+        "reason": "Local Gaussian constructed; mode coverage and importance adequacy unqualified",
+        "optimizer_success": true,
+        "iterations": 1,
+        "evaluations": 3,
+        "gradient_norm": 3.677846699755277e-33,
+        "precision_min_eigenvalue": 6.249999999999999,
+        "precision_condition": 1.0,
+        "proposal_identity": "sha256:b929ff2d312039886014ab17cfbbf89686ee45beb5672f229e022651c2ea0ded"
+      },
+      {
+        "attempt_id": "separated-complete:2",
+        "plan_identity": "sha256:862051070115077c0c1e747f0651a4f7db484f2adf23adf1703466aeb0a8789c",
+        "status": "constructed",
+        "reason": "Local Gaussian constructed; mode coverage and importance adequacy unqualified",
+        "optimizer_success": true,
+        "iterations": 0,
+        "evaluations": 1,
+        "gradient_norm": 4.8218746199061156e-21,
+        "precision_min_eigenvalue": 6.249999999999999,
+        "precision_condition": 1.0,
+        "proposal_identity": "sha256:23a2ba16eddda81308add9e39dc1742120b4c56d928f4a8cc797be649bb9ab8d"
+      },
+      {
+        "attempt_id": "separated-complete:3",
+        "plan_identity": "sha256:53b45b6d8f07cf3c519d9a25830b8bccca6f92b0f514d6c65da955c7f0b99c60",
+        "status": "constructed",
+        "reason": "Local Gaussian constructed; mode coverage and importance adequacy unqualified",
+        "optimizer_success": true,
+        "iterations": 0,
+        "evaluations": 1,
+        "gradient_norm": 4.821874619909794e-21,
+        "precision_min_eigenvalue": 6.249999999999999,
+        "precision_condition": 1.0,
+        "proposal_identity": "sha256:37673f89ca6cee3df72411aaa278695edb02b15f2d86e8e726c2cfd61c3b090d"
+      }
+    ]
+  },
+  {
+    "name": "separated-missed",
+    "known_modes": 3,
+    "matched_known_modes": [
+      true,
+      true,
+      false
+    ],
+    "matching_rule": "absolute distance < 0.2 to declared true centers",
+    "retained_modes": 2,
+    "planned_starts": 3,
+    "statuses": [
+      "retained",
+      "excluded",
+      "retained"
+    ],
+    "planned_evaluations": 8,
+    "draws_per_evaluation": 2048,
+    "analytic_integral": 1.0,
+    "estimates": [
+      0.6670273844218847,
+      0.6667007174673928,
+      0.6670280472332388,
+      0.6779397393690261,
+      0.7464468367968408,
+      0.6668883633946562,
+      0.666696188236701,
+      0.6670483265608688
+    ],
+    "known_mode_control_passed": false,
+    "application_adequacy_admitted": false,
+    "construction_seconds": 0.014668460004031658,
+    "attempts": [
+      {
+        "attempt_id": "separated-missed:0",
+        "plan_identity": "sha256:38dfd8edaa3798db654908105ef654f812947a2f5f5dbd647ac6fe573dca648d",
+        "status": "constructed",
+        "reason": "Local Gaussian constructed; mode coverage and importance adequacy unqualified",
+        "optimizer_success": true,
+        "iterations": 0,
+        "evaluations": 1,
+        "gradient_norm": 3.677846699755277e-33,
+        "precision_min_eigenvalue": 6.249999999999999,
+        "precision_condition": 1.0,
+        "proposal_identity": "sha256:04059e8d82b913115b117aab7fb2c966e21337eb1d8f0e871c9c28790be36479"
+      },
+      {
+        "attempt_id": "separated-missed:1",
+        "plan_identity": "sha256:ad7d3ccca3669209b6b18d45b8ce6f6ad1f1842c01f1a93a370a2f07e774b063",
+        "status": "constructed",
+        "reason": "Local Gaussian constructed; mode coverage and importance adequacy unqualified",
+        "optimizer_success": true,
+        "iterations": 1,
+        "evaluations": 3,
+        "gradient_norm": 3.677846699755277e-33,
+        "precision_min_eigenvalue": 6.249999999999999,
+        "precision_condition": 1.0,
+        "proposal_identity": "sha256:56fb23157db1f474bea7ab701ad416165570c957dacca9cfae259f410fd26e17"
+      },
+      {
+        "attempt_id": "separated-missed:2",
+        "plan_identity": "sha256:dc9f12c136e9f0e09350fe011acd67dddf460579a244e8b87e2d485eab8825b7",
+        "status": "constructed",
+        "reason": "Local Gaussian constructed; mode coverage and importance adequacy unqualified",
+        "optimizer_success": true,
+        "iterations": 0,
+        "evaluations": 1,
+        "gradient_norm": 4.8218746199061156e-21,
+        "precision_min_eigenvalue": 6.249999999999999,
+        "precision_condition": 1.0,
+        "proposal_identity": "sha256:b7dbaf1062a0b4e6bac9a5756f8ebc1360b9ea01eec55a832a2f7cace150ef86"
+      }
+    ]
+  },
+  {
+    "name": "unequal-complete",
+    "known_modes": 3,
+    "matched_known_modes": [
+      true,
+      true,
+      true
+    ],
+    "matching_rule": "absolute distance < 0.2 to declared true centers",
+    "retained_modes": 3,
+    "planned_starts": 4,
+    "statuses": [
+      "retained",
+      "excluded",
+      "retained",
+      "retained"
+    ],
+    "planned_evaluations": 8,
+    "draws_per_evaluation": 2048,
+    "analytic_integral": 1.0,
+    "estimates": [
+      0.996312529281739,
+      1.0251679316079332,
+      0.9927242642657982,
+      1.0103760939607032,
+      1.0048542950682662,
+      0.9907296337957006,
+      1.0081907814959483,
+      0.9898476070048178
+    ],
+    "known_mode_control_passed": true,
+    "application_adequacy_admitted": false,
+    "construction_seconds": 0.02029793299152516,
+    "attempts": [
+      {
+        "attempt_id": "unequal-complete:0",
+        "plan_identity": "sha256:8768a9e109bd1830c4a9837befd34f29415bcabc6d1c1c25f97e5beda450c4ac",
+        "status": "constructed",
+        "reason": "Local Gaussian constructed; mode coverage and importance adequacy unqualified",
+        "optimizer_success": true,
+        "iterations": 0,
+        "evaluations": 1,
+        "gradient_norm": 7.355693399510464e-33,
+        "precision_min_eigenvalue": 6.249999999999999,
+        "precision_condition": 1.0,
+        "proposal_identity": "sha256:5601e547905ab729e6ad07806fdd39ea0d8ca5030219e9bee7159c5c63b0c353"
+      },
+      {
+        "attempt_id": "unequal-complete:1",
+        "plan_identity": "sha256:5b0168e059df879cbe96076016df4089c0e4e9c6ec14c0232bfe8e6191c6029c",
+        "status": "constructed",
+        "reason": "Local Gaussian constructed; mode coverage and importance adequacy unqualified",
+        "optimizer_success": true,
+        "iterations": 1,
+        "evaluations": 3,
+        "gradient_norm": 7.355693399510464e-33,
+        "precision_min_eigenvalue": 6.249999999999999,
+        "precision_condition": 1.0,
+        "proposal_identity": "sha256:b6aa767349308b38b173bab7dd0ca7a2e6cd11117ccb942fd318dedf2d37bb3e"
+      },
+      {
+        "attempt_id": "unequal-complete:2",
+        "plan_identity": "sha256:d772f89606e06579af1a7e4395f3ebad48b7f98bc4662f358b6190ecae557f61",
+        "status": "constructed",
+        "reason": "Local Gaussian constructed; mode coverage and importance adequacy unqualified",
+        "optimizer_success": true,
+        "iterations": 0,
+        "evaluations": 1,
+        "gradient_norm": 8.036457699831271e-22,
+        "precision_min_eigenvalue": 6.249999999999999,
+        "precision_condition": 1.0,
+        "proposal_identity": "sha256:1cd6c6a7efbeda07e74a8039d4c164008051d7a23d2212d4e4ceb18cae502d93"
+      },
+      {
+        "attempt_id": "unequal-complete:3",
+        "plan_identity": "sha256:5d8d14040edf907542fc8def50712f06b7d3837e70d7730770ca62aa2123a6f4",
+        "status": "constructed",
+        "reason": "Local Gaussian constructed; mode coverage and importance adequacy unqualified",
+        "optimizer_success": true,
+        "iterations": 0,
+        "evaluations": 1,
+        "gradient_norm": 2.893124771945875e-20,
+        "precision_min_eigenvalue": 6.249999999999999,
+        "precision_condition": 1.0,
+        "proposal_identity": "sha256:e5109462fff44903fd800446cac94b3e2b2172ed696e80e1e225b7a652146bc9"
+      }
+    ]
+  },
+  {
+    "name": "unequal-missed",
+    "known_modes": 3,
+    "matched_known_modes": [
+      true,
+      true,
+      false
+    ],
+    "matching_rule": "absolute distance < 0.2 to declared true centers",
+    "retained_modes": 2,
+    "planned_starts": 3,
+    "statuses": [
+      "retained",
+      "excluded",
+      "retained"
+    ],
+    "planned_evaluations": 8,
+    "draws_per_evaluation": 2048,
+    "analytic_integral": 1.0,
+    "estimates": [
+      0.90558149421903,
+      0.892523435713039,
+      0.8910728187386877,
+      0.9029411250251841,
+      0.9242931185611676,
+      0.9073360558145461,
+      0.9018667094291144,
+      0.9110239297836021
+    ],
+    "known_mode_control_passed": false,
+    "application_adequacy_admitted": false,
+    "construction_seconds": 0.014078145002713427,
+    "attempts": [
+      {
+        "attempt_id": "unequal-missed:0",
+        "plan_identity": "sha256:52ce9d10d2255a5b827f852ef32aec4fc473d9dd85db0ee512ae259d8af42618",
+        "status": "constructed",
+        "reason": "Local Gaussian constructed; mode coverage and importance adequacy unqualified",
+        "optimizer_success": true,
+        "iterations": 0,
+        "evaluations": 1,
+        "gradient_norm": 7.355693399510464e-33,
+        "precision_min_eigenvalue": 6.249999999999999,
+        "precision_condition": 1.0,
+        "proposal_identity": "sha256:3a8db8a5c8df05330395fffa49e262507e0fc81ebf6dc72e23210f564aff22b3"
+      },
+      {
+        "attempt_id": "unequal-missed:1",
+        "plan_identity": "sha256:3c221372252bf1c393fb5e3b4e7a7a56a045a7f6618f81f513e7357c60b9042a",
+        "status": "constructed",
+        "reason": "Local Gaussian constructed; mode coverage and importance adequacy unqualified",
+        "optimizer_success": true,
+        "iterations": 1,
+        "evaluations": 3,
+        "gradient_norm": 7.355693399510464e-33,
+        "precision_min_eigenvalue": 6.249999999999999,
+        "precision_condition": 1.0,
+        "proposal_identity": "sha256:672c0c9b2d394df2eeb51901df8bf5ee70a558ef80d5ed2ba71ce338169e27e1"
+      },
+      {
+        "attempt_id": "unequal-missed:2",
+        "plan_identity": "sha256:c180f9a9815a58d2fe68fffb9980bee4fa4bdbb65c92b48ca252a6d60a2fc27a",
+        "status": "constructed",
+        "reason": "Local Gaussian constructed; mode coverage and importance adequacy unqualified",
+        "optimizer_success": true,
+        "iterations": 0,
+        "evaluations": 1,
+        "gradient_norm": 8.036457699831271e-22,
+        "precision_min_eigenvalue": 6.249999999999999,
+        "precision_condition": 1.0,
+        "proposal_identity": "sha256:e446f92db6e10351a8aa12ec2e0364e7fac09efdeee4214fb7f2314d8061ad0e"
+      }
+    ]
+  },
+  {
+    "name": "narrow-complete",
+    "known_modes": 3,
+    "matched_known_modes": [
+      true,
+      true,
+      true
+    ],
+    "matching_rule": "absolute distance < 0.2 to declared true centers",
+    "retained_modes": 3,
+    "planned_starts": 4,
+    "statuses": [
+      "retained",
+      "excluded",
+      "retained",
+      "retained"
+    ],
+    "planned_evaluations": 8,
+    "draws_per_evaluation": 2048,
+    "analytic_integral": 1.0,
+    "estimates": [
+      0.9955678793189406,
+      1.0255220237317526,
+      0.9928146833678189,
+      1.0113553063189942,
+      1.0037544386096884,
+      0.991500879926683,
+      1.007829269343428,
+      0.9904516918807135
+    ],
+    "known_mode_control_passed": true,
+    "application_adequacy_admitted": false,
+    "construction_seconds": 0.02046743899700232,
+    "attempts": [
+      {
+        "attempt_id": "narrow-complete:0",
+        "plan_identity": "sha256:88a40d155848848430ffb71f2f5ccfc9f89d07e455054541fa2e556a298fe602",
+        "status": "constructed",
+        "reason": "Local Gaussian constructed; mode coverage and importance adequacy unqualified",
+        "optimizer_success": true,
+        "iterations": 1,
+        "evaluations": 3,
+        "gradient_norm": 1.013084215584388e-12,
+        "precision_min_eigenvalue": 6.249466212066404,
+        "precision_condition": 1.0,
+        "proposal_identity": "sha256:f2ee2a11181f986add888ee4ff2214edacb48598b48018bd5167b29fabd640e5"
+      },
+      {
+        "attempt_id": "narrow-complete:1",
+        "plan_identity": "sha256:5482b56a87bbf5a36744c6f0fa4109f328e7c7ed38a50808ad96ce52dd65a4bd",
+        "status": "constructed",
+        "reason": "Local Gaussian constructed; mode coverage and importance adequacy unqualified",
+        "optimizer_success": true,
+        "iterations": 2,
+        "evaluations": 4,
+        "gradient_norm": 8.436307360700813e-10,
+        "precision_min_eigenvalue": 6.249466212066847,
+        "precision_condition": 1.0,
+        "proposal_identity": "sha256:4c4549a71fb8962fc52529e5948fae962e47ce7978ee8666a419eeffb4500c68"
+      },
+      {
+        "attempt_id": "narrow-complete:2",
+        "plan_identity": "sha256:c243830f013bfcb7ea56d82f40baf240eddbdb17cb54870f5ebb9ead63ed875a",
+        "status": "constructed",
+        "reason": "Local Gaussian constructed; mode coverage and importance adequacy unqualified",
+        "optimizer_success": true,
+        "iterations": 0,
+        "evaluations": 1,
+        "gradient_norm": 5.057039212163452e-33,
+        "precision_min_eigenvalue": 0.8264462809917354,
+        "precision_condition": 1.0,
+        "proposal_identity": "sha256:4047698bb564fdb0515387d41a1b25187840bb92f50c4ba1a751fd5e32a6944d"
+      },
+      {
+        "attempt_id": "narrow-complete:3",
+        "plan_identity": "sha256:016c3d5fd578e7dd1fb456f8c169c65e36acb0a9e5307d9455a1a5118aba71a2",
+        "status": "constructed",
+        "reason": "Local Gaussian constructed; mode coverage and importance adequacy unqualified",
+        "optimizer_success": true,
+        "iterations": 1,
+        "evaluations": 3,
+        "gradient_norm": 8.161535006850906e-10,
+        "precision_min_eigenvalue": 44.384468370682804,
+        "precision_condition": 1.0,
+        "proposal_identity": "sha256:5663d8fa5f58c67f827f8c901c116232c2f1c2cbf723fbb5a0dc4b5f6dd0b360"
+      }
+    ]
+  },
+  {
+    "name": "narrow-missed",
+    "known_modes": 3,
+    "matched_known_modes": [
+      true,
+      true,
+      false
+    ],
+    "matching_rule": "absolute distance < 0.2 to declared true centers",
+    "retained_modes": 2,
+    "planned_starts": 3,
+    "statuses": [
+      "retained",
+      "excluded",
+      "retained"
+    ],
+    "planned_evaluations": 8,
+    "draws_per_evaluation": 2048,
+    "analytic_integral": 1.0,
+    "estimates": [
+      0.9058066441315641,
+      0.9813540847977362,
+      0.8921870908895991,
+      1.332788735426814,
+      0.9131352568941157,
+      0.9070848515703711,
+      0.9039909741182707,
+      0.9157277075354087
+    ],
+    "known_mode_control_passed": false,
+    "application_adequacy_admitted": false,
+    "construction_seconds": 0.016423501016106457,
+    "attempts": [
+      {
+        "attempt_id": "narrow-missed:0",
+        "plan_identity": "sha256:ba985407609bda5b28ec168b491d0e98f7cf770c48fd4a5d5b7140e705010228",
+        "status": "constructed",
+        "reason": "Local Gaussian constructed; mode coverage and importance adequacy unqualified",
+        "optimizer_success": true,
+        "iterations": 1,
+        "evaluations": 3,
+        "gradient_norm": 1.013084215584388e-12,
+        "precision_min_eigenvalue": 6.249466212066404,
+        "precision_condition": 1.0,
+        "proposal_identity": "sha256:e88088b9e4f154be13e53ad79a866e6db8b32ed63e3403b5a021b3d49644523c"
+      },
+      {
+        "attempt_id": "narrow-missed:1",
+        "plan_identity": "sha256:56b2ff8ce48249a9abc998904a4f05a49d961cc89f56bc321a370b82c0d9450d",
+        "status": "constructed",
+        "reason": "Local Gaussian constructed; mode coverage and importance adequacy unqualified",
+        "optimizer_success": true,
+        "iterations": 2,
+        "evaluations": 4,
+        "gradient_norm": 8.436307360700813e-10,
+        "precision_min_eigenvalue": 6.249466212066847,
+        "precision_condition": 1.0,
+        "proposal_identity": "sha256:4d7f8d8737af4465d8c457537bc9b0ee5abed8a87b30ec99ba05160a3def591d"
+      },
+      {
+        "attempt_id": "narrow-missed:2",
+        "plan_identity": "sha256:b9a23478ba48812cf289d77e7903994901cd3b1b056902c38722e6fa30309bd3",
+        "status": "constructed",
+        "reason": "Local Gaussian constructed; mode coverage and importance adequacy unqualified",
+        "optimizer_success": true,
+        "iterations": 0,
+        "evaluations": 1,
+        "gradient_norm": 5.057039212163452e-33,
+        "precision_min_eigenvalue": 0.8264462809917354,
+        "precision_condition": 1.0,
+        "proposal_identity": "sha256:dbec7e95e59a5f1b59bf9b5c150ecbc4c927f10d318b5d3d72e466b65f0dc366"
+      }
+    ]
+  }
+]

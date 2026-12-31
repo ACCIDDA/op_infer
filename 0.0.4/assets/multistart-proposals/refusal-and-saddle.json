@@ -1,0 +1,90 @@
+[
+  {
+    "index": 0,
+    "status": "failed",
+    "local": {
+      "attempt_id": "refusal-and-saddle:0",
+      "plan_identity": "sha256:013a80df1bd5417b7b52e2512273840ae5339573e5f99dbf59402f57d615541e",
+      "status": "failed",
+      "reason": "Numerical callback/native failure: ValueError: Manufactured numerical refusal",
+      "optimizer_success": null,
+      "iterations": null,
+      "evaluations": null,
+      "gradient_norm": null,
+      "precision_min_eigenvalue": null,
+      "precision_condition": null,
+      "proposal_identity": null
+    },
+    "reason": "Numerical callback/native failure: ValueError: Manufactured numerical refusal",
+    "proposal_identity": null,
+    "duplicate_of": null,
+    "local_elapsed_seconds": 0.002639279991853982,
+    "elapsed_seconds": 0.002713285997742787
+  },
+  {
+    "index": 1,
+    "status": "failed",
+    "local": {
+      "attempt_id": "refusal-and-saddle:1",
+      "plan_identity": "sha256:ee06617ef96f9b413967fe2b116736b835f3f67a45be03e12ab545d87632064e",
+      "status": "failed",
+      "reason": "Hessian is not positive definite; no stabilization applied",
+      "optimizer_success": true,
+      "iterations": 0,
+      "evaluations": 1,
+      "gradient_norm": 0.0,
+      "precision_min_eigenvalue": -4.0,
+      "precision_condition": null,
+      "proposal_identity": null
+    },
+    "reason": "Hessian is not positive definite; no stabilization applied",
+    "proposal_identity": null,
+    "duplicate_of": null,
+    "local_elapsed_seconds": 0.006920786981936544,
+    "elapsed_seconds": 0.006947935005882755
+  },
+  {
+    "index": 2,
+    "status": "retained",
+    "local": {
+      "attempt_id": "refusal-and-saddle:2",
+      "plan_identity": "sha256:2bdd692ac61d4afba5d4549a1d65899f9141d48b0ad555e96911ad783a0e57f5",
+      "status": "constructed",
+      "reason": "Local Gaussian constructed; mode coverage and importance adequacy unqualified",
+      "optimizer_success": true,
+      "iterations": 0,
+      "evaluations": 1,
+      "gradient_norm": 0.0,
+      "precision_min_eigenvalue": 8.0,
+      "precision_condition": 1.0,
+      "proposal_identity": "sha256:7e338245197ca60de61778f15f56cf125a14cc02f39e84091a33ee8c02894975"
+    },
+    "reason": null,
+    "proposal_identity": "sha256:7e338245197ca60de61778f15f56cf125a14cc02f39e84091a33ee8c02894975",
+    "duplicate_of": null,
+    "local_elapsed_seconds": 0.0026066309947054833,
+    "elapsed_seconds": 0.0030562609899789095
+  },
+  {
+    "index": 3,
+    "status": "retained",
+    "local": {
+      "attempt_id": "refusal-and-saddle:3",
+      "plan_identity": "sha256:055ef26b506c69f29e0ea133aaabac5baa368781590ad1c0ad27a917ffab6769",
+      "status": "constructed",
+      "reason": "Local Gaussian constructed; mode coverage and importance adequacy unqualified",
+      "optimizer_success": true,
+      "iterations": 0,
+      "evaluations": 1,
+      "gradient_norm": 0.0,
+      "precision_min_eigenvalue": 8.0,
+      "precision_condition": 1.0,
+      "proposal_identity": "sha256:efa6c45dcc5a4e6840280365d71285a820fd5bcc0007d75413eb37399d34e139"
+    },
+    "reason": null,
+    "proposal_identity": "sha256:efa6c45dcc5a4e6840280365d71285a820fd5bcc0007d75413eb37399d34e139",
+    "duplicate_of": null,
+    "local_elapsed_seconds": 0.0020582870056387037,
+    "elapsed_seconds": 0.002442307013552636
+  }
+]
