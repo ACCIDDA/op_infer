@@ -86,18 +86,26 @@ entries describe the earlier primitive check; the separate statistical receipts
 qualify the public sampling interface.
 
 
-## Deferred workstation rerun
+## Completed workstation qualification (23 October 2026)
 
-Further CuPy, JAX and Torch GPU execution is on hold until the maintainer resumes
-it on the GPU workstation. The earlier A100 receipts above remain historical
-and do not qualify another device or a changed source build.
+The workstation handoff was completed: [op_system PR #339](https://github.com/ACCIDDA/op_system/pull/339)
+merged and issue #182 closed after independent exact-source/receipt review. The
+[compiler device receipt](https://github.com/ACCIDDA/op_system/blob/main/docs/guides/cupy.md#device-evidence)
+records compiler `271fd43d59874c3c910fe180252bb7108c3d52ee`, engine
+`76edf594f5d4462f9c359482378e662e58668234` and inference
+`713a2b76119e174dab75290eaf5bff9ffce63af6`, built as isolated wheels.
 
-The [workstation handoff in op_system PR #339](https://github.com/ACCIDDA/op_system/pull/339)
-includes `docs/guides/gpu-workstation.md` and a bounded core fixture. It records
-exact engine/inference revisions, the required candidate compiler head, isolated
-current/minimum CuPy and separate JAX/Torch CUDA environments, expected counts,
-commands and metadata to retain. CuPy requires ten zero-skip compiler tests in
-each dependency lane; JAX/Torch require four core cases and the existing 24-case
-statistical fixture plus its masked/censored gradient check. The separate Torch
-compiled-loop adapter remains a CPU qualification. No estimator training,
-consumer adoption or package publication is part of this handoff.
+On the recorded Blackwell workstation, current and minimum CuPy lanes each
+passed ten compiler cases. Separate JAX/Torch lanes each passed four core cases,
+14 observation density/replay cases, ten prior-density cases and the
+masked/censored gradient check. Torch also checked local/global RNG isolation
+and refused a CPU generator for CUDA sampling. All required recorded commands
+exited successfully; CPU skips did not satisfy a device gate. The linked receipt
+retains the exact hardware, library versions, source identities and scope.
+
+The earlier A100 records remain historical evidence for their own workloads.
+Neither device receipt qualifies later source revisions, every newly added law
+or solver, estimator training, compiled Torch GPU loops, Diffrax GPU execution,
+multiple devices or consumer adoption. The separate compiled Torch loop remains
+a CPU qualification. New device campaigns require their own hardware, operation
+scope and resource approval; this status correction starts no GPU run or release.
