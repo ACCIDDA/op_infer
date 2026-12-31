@@ -133,7 +133,10 @@ def _run(directory: Path) -> None:  # noqa: C901, PLR0915 -- fixed prospective l
     Raises:
         RuntimeError: A frozen numerical control fails or execution is not float64 CPU.
     """
-    if not bool(jax.config.jax_enable_x64) or jax.default_backend() != "cpu":
+    if (
+        not bool(_native_effect_api.config.jax_enable_x64)
+        or jax.default_backend() != "cpu"
+    ):
         msg = "Synthetic controls require explicitly enabled float64 CPU execution"
         raise RuntimeError(msg)
     (directory / "plan.json").write_bytes(PLAN_PATH.read_bytes())
