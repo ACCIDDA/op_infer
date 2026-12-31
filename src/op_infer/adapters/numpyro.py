@@ -167,8 +167,8 @@ type _Initialization = Annotated[
     Field(discriminator="kind"),
 ]
 
-# Optional fields are omitted from the manifest at these defaults, so settings
-# digests recorded before the fields existed remain valid.
+# Optional fields are omitted from the manifest at these defaults, so adding one
+# does not by itself change the digest of settings that leave it alone.
 _OPTIONAL_DEFAULTS: dict[str, object] = {
     "collect_warmup": False,
     "chain_method": "sequential",
