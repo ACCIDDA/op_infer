@@ -615,3 +615,17 @@ def test_benchmark_cli_help_uses_documented_module_invocation() -> None:
     )
     assert result.returncode == 0, result.stderr
     assert "{0,1,2,3,4,5,6,7,8,9,10,11,12,13}" in result.stdout
+
+
+def test_benchmark_requires_an_identifiable_control_source(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """A missing module-file identity refuses before the benchmark's model route."""
+    benchmark = importlib.import_module("examples.benchmark_numpyro_store")
+    controls = importlib.import_module("examples.qualify_numpyro_store")
+    output = tmp_path / "unavailable-source"
+    monkeypatch.setattr("sys.argv", ["benchmark", str(output), "0"])
+    monkeypatch.setattr(controls, "__file__", None)
+    with pytest.raises(RuntimeError, match="source file is unavailable"):
+        benchmark.main()
+    assert (output / "failed.json").is_file()

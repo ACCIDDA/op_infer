@@ -155,6 +155,10 @@ def main() -> None:
     options = parser.parse_args()
     options.output.mkdir(mode=0o700, parents=False, exist_ok=False)
     try:
+        controls_file = controls.__file__
+        if controls_file is None:
+            msg = "Qualification controls source file is unavailable"
+            raise RuntimeError(msg)  # noqa: TRY301 -- retain pre-fit identity failure
         controls._json(
             options.output / "execution.json",
             {
@@ -166,7 +170,7 @@ def main() -> None:
                     Path(__file__).read_bytes()
                 ).hexdigest(),
                 "controls_source_sha256": hashlib.sha256(
-                    Path(controls.__file__).read_bytes()
+                    Path(controls_file).read_bytes()
                 ).hexdigest(),
                 "versions": {
                     name: importlib.metadata.version(name)
