@@ -5771,6 +5771,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#op_infer.adapters.numpyro_store.numpyro_host_collection_reference" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        numpyro_host_collection_reference
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#op_infer.adapters.numpyro_store.numpyro_model_arguments_reference" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -11453,6 +11464,17 @@
     <span class="md-ellipsis">
       
         numpyro_collection_reference
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#op_infer.adapters.numpyro_store.numpyro_host_collection_reference" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        numpyro_host_collection_reference
       
     </span>
   </a>
@@ -46705,37 +46727,37 @@ Ordinary <code>numpyro.fit_nuts</code> and its dependency floors remain independ
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/op_infer/adapters/numpyro_store.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">214</span>
-<span class="normal">215</span>
-<span class="normal">216</span>
-<span class="normal">217</span>
-<span class="normal">218</span>
-<span class="normal">219</span>
-<span class="normal">220</span>
-<span class="normal">221</span>
-<span class="normal">222</span>
-<span class="normal">223</span>
-<span class="normal">224</span>
-<span class="normal">225</span>
-<span class="normal">226</span>
-<span class="normal">227</span>
-<span class="normal">228</span>
-<span class="normal">229</span>
-<span class="normal">230</span>
-<span class="normal">231</span>
-<span class="normal">232</span>
-<span class="normal">233</span>
-<span class="normal">234</span>
-<span class="normal">235</span>
-<span class="normal">236</span>
-<span class="normal">237</span>
-<span class="normal">238</span>
-<span class="normal">239</span>
-<span class="normal">240</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">240</span>
 <span class="normal">241</span>
 <span class="normal">242</span>
 <span class="normal">243</span>
-<span class="normal">244</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">slots</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="normal">244</span>
+<span class="normal">245</span>
+<span class="normal">246</span>
+<span class="normal">247</span>
+<span class="normal">248</span>
+<span class="normal">249</span>
+<span class="normal">250</span>
+<span class="normal">251</span>
+<span class="normal">252</span>
+<span class="normal">253</span>
+<span class="normal">254</span>
+<span class="normal">255</span>
+<span class="normal">256</span>
+<span class="normal">257</span>
+<span class="normal">258</span>
+<span class="normal">259</span>
+<span class="normal">260</span>
+<span class="normal">261</span>
+<span class="normal">262</span>
+<span class="normal">263</span>
+<span class="normal">264</span>
+<span class="normal">265</span>
+<span class="normal">266</span>
+<span class="normal">267</span>
+<span class="normal">268</span>
+<span class="normal">269</span>
+<span class="normal">270</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">slots</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">StoredNutsResult</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Completed store identity and bounded counters, without native sample state.</span>
 
@@ -46795,7 +46817,7 @@ Ordinary <code>numpyro.fit_nuts</code> and its dependency floors remain independ
 
 
 <h3 id="op_infer.adapters.numpyro_store.fit_nuts_to_store" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">fit_nuts_to_store</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">settings</span><span class="p">,</span> <span class="n">plan</span><span class="p">,</span> <span class="n">root</span><span class="p">,</span> <span class="n">model_args</span><span class="o">=</span><span class="p">(),</span> <span class="n">model_kwargs</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
+            <code class="highlight language-python"><span class="n">fit_nuts_to_store</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">settings</span><span class="p">,</span> <span class="n">plan</span><span class="p">,</span> <span class="n">root</span><span class="p">,</span> <span class="n">model_args</span><span class="o">=</span><span class="p">(),</span> <span class="n">model_kwargs</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">dispatch</span><span class="o">=</span><span class="s1">'compiled'</span><span class="p">)</span></code>
 
 </h3>
 
@@ -46808,40 +46830,16 @@ Recovered committed prefixes are refused: durable sampler restart requires
 the separately qualified native-state adapter. Failures propagate with the
 previous verified store prefix retained. No automatic retry or adequacy
 judgement is made, including when retained values are nonfinite.</p>
+<p><code>dispatch="native_host"</code> uses NumPyro's own host collection branch with
+the same sequential MCMC, chain keys and states. It requires the distinct
+host collection reference and effective native progress flag before any model
+call. The default compiled mode remains separately qualified. No environment
+variables or native implementation are modified.</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/adapters/numpyro_store.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">427</span>
-<span class="normal">428</span>
-<span class="normal">429</span>
-<span class="normal">430</span>
-<span class="normal">431</span>
-<span class="normal">432</span>
-<span class="normal">433</span>
-<span class="normal">434</span>
-<span class="normal">435</span>
-<span class="normal">436</span>
-<span class="normal">437</span>
-<span class="normal">438</span>
-<span class="normal">439</span>
-<span class="normal">440</span>
-<span class="normal">441</span>
-<span class="normal">442</span>
-<span class="normal">443</span>
-<span class="normal">444</span>
-<span class="normal">445</span>
-<span class="normal">446</span>
-<span class="normal">447</span>
-<span class="normal">448</span>
-<span class="normal">449</span>
-<span class="normal">450</span>
-<span class="normal">451</span>
-<span class="normal">452</span>
-<span class="normal">453</span>
-<span class="normal">454</span>
-<span class="normal">455</span>
-<span class="normal">456</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">456</span>
 <span class="normal">457</span>
 <span class="normal">458</span>
 <span class="normal">459</span>
@@ -46949,7 +46947,52 @@ judgement is made, including when retained values are nonfinite.</p>
 <span class="normal">561</span>
 <span class="normal">562</span>
 <span class="normal">563</span>
-<span class="normal">564</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">fit_nuts_to_store</span><span class="p">(</span>  <span class="c1"># noqa: PLR0913, PLR0915 -- explicit bounded native lifecycle</span>
+<span class="normal">564</span>
+<span class="normal">565</span>
+<span class="normal">566</span>
+<span class="normal">567</span>
+<span class="normal">568</span>
+<span class="normal">569</span>
+<span class="normal">570</span>
+<span class="normal">571</span>
+<span class="normal">572</span>
+<span class="normal">573</span>
+<span class="normal">574</span>
+<span class="normal">575</span>
+<span class="normal">576</span>
+<span class="normal">577</span>
+<span class="normal">578</span>
+<span class="normal">579</span>
+<span class="normal">580</span>
+<span class="normal">581</span>
+<span class="normal">582</span>
+<span class="normal">583</span>
+<span class="normal">584</span>
+<span class="normal">585</span>
+<span class="normal">586</span>
+<span class="normal">587</span>
+<span class="normal">588</span>
+<span class="normal">589</span>
+<span class="normal">590</span>
+<span class="normal">591</span>
+<span class="normal">592</span>
+<span class="normal">593</span>
+<span class="normal">594</span>
+<span class="normal">595</span>
+<span class="normal">596</span>
+<span class="normal">597</span>
+<span class="normal">598</span>
+<span class="normal">599</span>
+<span class="normal">600</span>
+<span class="normal">601</span>
+<span class="normal">602</span>
+<span class="normal">603</span>
+<span class="normal">604</span>
+<span class="normal">605</span>
+<span class="normal">606</span>
+<span class="normal">607</span>
+<span class="normal">608</span>
+<span class="normal">609</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">fit_nuts_to_store</span><span class="p">(</span>  <span class="c1"># noqa: PLR0913, PLR0915 -- explicit bounded native lifecycle</span>
     <span class="n">model</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="nb">object</span><span class="p">],</span>
     <span class="o">*</span><span class="p">,</span>
     <span class="n">settings</span><span class="p">:</span> <span class="n">NutsSettings</span><span class="p">,</span>
@@ -46957,6 +47000,7 @@ judgement is made, including when retained values are nonfinite.</p>
     <span class="n">root</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span>
     <span class="n">model_args</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">object</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">(),</span>
     <span class="n">model_kwargs</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">object</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">dispatch</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"compiled"</span><span class="p">,</span> <span class="s2">"native_host"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"compiled"</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">StoredNutsResult</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Collect native CPU NUTS in bounded batches into an independently planned store.</span>
 
@@ -46965,6 +47009,12 @@ judgement is made, including when retained values are nonfinite.</p>
 <span class="sd">    the separately qualified native-state adapter. Failures propagate with the</span>
 <span class="sd">    previous verified store prefix retained. No automatic retry or adequacy</span>
 <span class="sd">    judgement is made, including when retained values are nonfinite.</span>
+
+<span class="sd">    ``dispatch="native_host"`` uses NumPyro's own host collection branch with</span>
+<span class="sd">    the same sequential MCMC, chain keys and states. It requires the distinct</span>
+<span class="sd">    host collection reference and effective native progress flag before any model</span>
+<span class="sd">    call. The default compiled mode remains separately qualified. No environment</span>
+<span class="sd">    variables or native implementation are modified.</span>
 <span class="sd">    """</span>
     <span class="c1"># Keep Unix-only storage and optional numerical imports off the ordinary</span>
     <span class="c1"># NumPyro adapter's import path, including on unsupported operating systems.</span>
@@ -46973,6 +47023,9 @@ judgement is made, including when retained values are nonfinite.</p>
         <span class="n">PosteriorStorePlan</span><span class="p">,</span>
     <span class="p">)</span>
 
+    <span class="k">if</span> <span class="n">dispatch</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"compiled"</span><span class="p">,</span> <span class="s2">"native_host"</span><span class="p">):</span>
+        <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Collection dispatch must be compiled or native_host"</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
     <span class="n">settings</span> <span class="o">=</span> <span class="n">fitting</span><span class="o">.</span><span class="n">NutsSettings</span><span class="o">.</span><span class="n">model_validate</span><span class="p">(</span><span class="n">settings</span><span class="p">)</span>
     <span class="n">plan</span> <span class="o">=</span> <span class="n">PosteriorStorePlan</span><span class="o">.</span><span class="n">model_validate</span><span class="p">(</span><span class="n">plan</span><span class="p">)</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="nb">callable</span><span class="p">(</span><span class="n">model</span><span class="p">):</span>
@@ -46980,7 +47033,7 @@ judgement is made, including when retained values are nonfinite.</p>
         <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
     <span class="n">_runtime</span><span class="p">()</span>
     <span class="n">args</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">,</span> <span class="n">arguments</span> <span class="o">=</span> <span class="n">_arguments</span><span class="p">(</span><span class="n">model_args</span><span class="p">,</span> <span class="n">model_kwargs</span><span class="p">)</span>
-    <span class="n">_binding</span><span class="p">(</span><span class="n">settings</span><span class="p">,</span> <span class="n">plan</span><span class="p">,</span> <span class="n">arguments</span><span class="p">)</span>
+    <span class="n">_binding</span><span class="p">(</span><span class="n">settings</span><span class="p">,</span> <span class="n">plan</span><span class="p">,</span> <span class="n">arguments</span><span class="p">,</span> <span class="n">dispatch</span><span class="p">)</span>
     <span class="n">jax</span><span class="p">,</span> <span class="n">infer</span> <span class="o">=</span> <span class="p">(</span>
         <span class="n">importlib</span><span class="o">.</span><span class="n">import_module</span><span class="p">(</span><span class="s2">"jax"</span><span class="p">),</span>
         <span class="n">importlib</span><span class="o">.</span><span class="n">import_module</span><span class="p">(</span><span class="s2">"numpyro.infer"</span><span class="p">),</span>
@@ -47009,10 +47062,16 @@ judgement is made, including when retained values are nonfinite.</p>
             <span class="n">num_chains</span><span class="o">=</span><span class="n">settings</span><span class="o">.</span><span class="n">num_chains</span><span class="p">,</span>
             <span class="n">chain_method</span><span class="o">=</span><span class="s2">"sequential"</span><span class="p">,</span>
             <span class="n">thinning</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
-            <span class="n">progress_bar</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+            <span class="n">progress_bar</span><span class="o">=</span><span class="n">dispatch</span> <span class="o">==</span> <span class="s2">"native_host"</span><span class="p">,</span>
             <span class="n">jit_model_args</span><span class="o">=</span><span class="n">settings</span><span class="o">.</span><span class="n">jit_model_args</span><span class="p">,</span>
         <span class="p">)</span>
         <span class="n">_preflight</span><span class="p">(</span><span class="n">native</span><span class="p">,</span> <span class="n">kernel</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">dispatch</span> <span class="o">==</span> <span class="s2">"native_host"</span> <span class="ow">and</span> <span class="n">native</span><span class="o">.</span><span class="n">progress_bar</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">True</span><span class="p">:</span>
+            <span class="n">msg</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="s2">"Native host dispatch was disabled by NumPyro; "</span>
+                <span class="s2">"check CI/PYTEST_XDIST_WORKER environment overrides"</span>
+            <span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">settings</span><span class="o">.</span><span class="n">initialization</span><span class="p">,</span> <span class="n">fitting</span><span class="o">.</span><span class="n">ValueInitialization</span><span class="p">):</span>
             <span class="n">fitting</span><span class="o">.</span><span class="n">_check_latent_values</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">settings</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">)</span>  <span class="c1"># noqa: SLF001</span>
         <span class="n">extra</span> <span class="o">=</span> <span class="n">fitting</span><span class="o">.</span><span class="n">_extra_fields</span><span class="p">(</span><span class="n">settings</span><span class="p">)</span>  <span class="c1"># noqa: SLF001 -- native exclusions</span>
@@ -47104,24 +47163,53 @@ judgement is made, including when retained values are nonfinite.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Identify the exact guarded collector, native sources and continuation policy.</p>
+        <p>Identify exact compiled collection, native sources and continuation policy.</p>
 <p>Ordinary fit settings have their own unchanged reference. This additional
 reference belongs in <code>CollectionPolicy.implementation</code> before collection.</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/adapters/numpyro_store.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 92</span>
-<span class="normal"> 93</span>
-<span class="normal"> 94</span>
-<span class="normal"> 95</span>
-<span class="normal"> 96</span>
-<span class="normal"> 97</span>
-<span class="normal"> 98</span>
-<span class="normal"> 99</span>
-<span class="normal">100</span>
-<span class="normal">101</span>
-<span class="normal">102</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">93</span>
+<span class="normal">94</span>
+<span class="normal">95</span>
+<span class="normal">96</span>
+<span class="normal">97</span>
+<span class="normal">98</span>
+<span class="normal">99</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">numpyro_collection_reference</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">ArtifactReference</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Identify exact compiled collection, native sources and continuation policy.</span>
+
+<span class="sd">    Ordinary fit settings have their own unchanged reference. This additional</span>
+<span class="sd">    reference belongs in ``CollectionPolicy.implementation`` before collection.</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">_collection_reference</span><span class="p">(</span><span class="s2">"compiled"</span><span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="op_infer.adapters.numpyro_store.numpyro_host_collection_reference" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">numpyro_host_collection_reference</span><span class="p">()</span></code>
+
+</h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Identify opt-in native host collection without changing sampler settings.</p>
+<p>Use this distinct reference in <code>CollectionPolicy.implementation</code> with
+<code>fit_nuts_to_store(dispatch="native_host")</code>. Native host dispatch requires
+effective <code>MCMC.progress_bar=True</code>; environments where NumPyro disables it
+are refused before model execution. Quiet progress output is a caller choice.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/op_infer/adapters/numpyro_store.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">102</span>
 <span class="normal">103</span>
 <span class="normal">104</span>
 <span class="normal">105</span>
@@ -47129,47 +47217,15 @@ reference belongs in <code>CollectionPolicy.implementation</code> before collect
 <span class="normal">107</span>
 <span class="normal">108</span>
 <span class="normal">109</span>
-<span class="normal">110</span>
-<span class="normal">111</span>
-<span class="normal">112</span>
-<span class="normal">113</span>
-<span class="normal">114</span>
-<span class="normal">115</span>
-<span class="normal">116</span>
-<span class="normal">117</span>
-<span class="normal">118</span>
-<span class="normal">119</span>
-<span class="normal">120</span>
-<span class="normal">121</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">numpyro_collection_reference</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">ArtifactReference</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Identify the exact guarded collector, native sources and continuation policy.</span>
+<span class="normal">110</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">numpyro_host_collection_reference</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">ArtifactReference</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Identify opt-in native host collection without changing sampler settings.</span>
 
-<span class="sd">    Ordinary fit settings have their own unchanged reference. This additional</span>
-<span class="sd">    reference belongs in ``CollectionPolicy.implementation`` before collection.</span>
+<span class="sd">    Use this distinct reference in ``CollectionPolicy.implementation`` with</span>
+<span class="sd">    ``fit_nuts_to_store(dispatch="native_host")``. Native host dispatch requires</span>
+<span class="sd">    effective ``MCMC.progress_bar=True``; environments where NumPyro disables it</span>
+<span class="sd">    are refused before model execution. Quiet progress output is a caller choice.</span>
 <span class="sd">    """</span>
-    <span class="n">_runtime</span><span class="p">()</span>
-    <span class="k">return</span> <span class="n">_reference</span><span class="p">(</span>
-        <span class="p">{</span>
-            <span class="s2">"schema_version"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span>
-            <span class="s2">"mode"</span><span class="p">:</span> <span class="s2">"numpyro-bounded-cpu-v1"</span><span class="p">,</span>
-            <span class="s2">"versions"</span><span class="p">:</span> <span class="n">_VERSIONS</span><span class="p">,</span>
-            <span class="s2">"native_sources"</span><span class="p">:</span> <span class="n">_NATIVE_SOURCES</span><span class="p">,</span>
-            <span class="s2">"collector_source"</span><span class="p">:</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">(),</span>
-            <span class="s2">"ordinary_adapter_source"</span><span class="p">:</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span>
-                <span class="n">Path</span><span class="p">(</span><span class="n">fitting</span><span class="o">.</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">()</span>
-            <span class="p">)</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">(),</span>
-            <span class="s2">"chains"</span><span class="p">:</span> <span class="s2">"sequential"</span><span class="p">,</span>
-            <span class="s2">"precision"</span><span class="p">:</span> <span class="s2">"float64"</span><span class="p">,</span>
-            <span class="s2">"warmup"</span><span class="p">:</span> <span class="s2">"uncollected; release unused native sample buffers"</span><span class="p">,</span>
-            <span class="s2">"continuation"</span><span class="p">:</span> <span class="s2">"full last_state and its RNG; no adaptation restart"</span><span class="p">,</span>
-            <span class="s2">"sample_release"</span><span class="p">:</span> <span class="p">(</span>
-                <span class="s2">"after verified commit; clear only two sample backing references"</span>
-            <span class="p">),</span>
-            <span class="s2">"thinning"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span>
-            <span class="s2">"diagnostics"</span><span class="p">:</span> <span class="s2">"not_assessed"</span><span class="p">,</span>
-            <span class="s2">"durable_native_restart"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
-        <span class="p">},</span>
-        <span class="s2">"numpyro-bounded-collection-v1"</span><span class="p">,</span>
-    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">_collection_reference</span><span class="p">(</span><span class="s2">"native_host"</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
     </div>
@@ -47196,18 +47252,18 @@ provenance; pass fixed data explicitly and retain its original payload.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/adapters/numpyro_store.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">200</span>
-<span class="normal">201</span>
-<span class="normal">202</span>
-<span class="normal">203</span>
-<span class="normal">204</span>
-<span class="normal">205</span>
-<span class="normal">206</span>
-<span class="normal">207</span>
-<span class="normal">208</span>
-<span class="normal">209</span>
-<span class="normal">210</span>
-<span class="normal">211</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">numpyro_model_arguments_reference</span><span class="p">(</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">226</span>
+<span class="normal">227</span>
+<span class="normal">228</span>
+<span class="normal">229</span>
+<span class="normal">230</span>
+<span class="normal">231</span>
+<span class="normal">232</span>
+<span class="normal">233</span>
+<span class="normal">234</span>
+<span class="normal">235</span>
+<span class="normal">236</span>
+<span class="normal">237</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">numpyro_model_arguments_reference</span><span class="p">(</span>
     <span class="n">model_args</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">object</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">(),</span>
     <span class="n">model_kwargs</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">object</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArtifactReference</span><span class="p">:</span>
