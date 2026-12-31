@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Require op_system 0.11.0 in the optional `op` extra so older compilers cannot silently omit declared impulses. The engine floor remains 0.9.0; checked-stage CI uses released engine 0.11.0, and current compiled-inference CI uses system 0.13.0/engine 0.11.0 while retaining the historical pair (#167).
+
 - Correct spacing in the `importance_pareto_k` refusal message and in the `Coordinate` and `Posterior` docstrings (#172).
 - Reserve the sample statistic `log_weight` for unnormalised log importance weights and add `Posterior.log_weights`, which raises when a partial load left recorded weights unread. `diagnose_mcmc` refuses weighted draws. A sample statistic already using this name must now hold one real floating value per member and draw; parameters may still use the name, and other snapshots are unaffected (#36).
 

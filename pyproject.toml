@@ -50,9 +50,9 @@ diagnostics = ["arviz-stats>=1.0,<1.4"]
 tarp = ["tarp>=0.1.1,<0.2", "deprecation>=2.1", "tqdm>=4.66"]
 arviz = ["arviz>=1.0,<1.4", "xarray>=2024.11", "netcdf4>=1.7.2"]
 study = ["trade-study[parallel]>=0.4"]
-# Released floors containing the structural-identity and sensitivity interfaces
-# required by the OP bridges.
-op = ["op_system>=0.10.0", "op_engine>=0.9.0"]
+# Released floors containing structural identity, impulse metadata and the
+# sensitivity interfaces required by the OP bridges.
+op = ["op_system>=0.11.0", "op_engine>=0.9.0"]
 # Identifiability bridges
 julia = ["juliacall>=0.9"]
 pypesto = ["pypesto>=0.5"]

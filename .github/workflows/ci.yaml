@@ -202,8 +202,8 @@ jobs:
             engine: '0.10.0'
             system: '0.11.0'
           - pair: 'current'
-            engine: '0.10.1'
-            system: '0.12.0'
+            engine: '0.11.0'
+            system: '0.13.0'
     runs-on: 'ubuntu-latest'
     timeout-minutes: 20
     env:
@@ -224,7 +224,7 @@ jobs:
         run: |
           uv pip install --index-url https://download.pytorch.org/whl/cpu 'torch>=2.6'
           uv run --no-sync python -c 'from op_system import CompiledImpulse; import op_engine, jax, torch'
-          uv run --no-sync pytest tests/test_forward_impulses.py
+          uv run --no-sync python -m scripts.require_no_skips tests/test_forward_impulses.py
       - name: 'Require real compiler, integrator, sampler and scheduler'
         run: |
           uv run --no-sync python -c 'import op_system, op_engine, jax, numpyro, trade_study'
@@ -477,13 +477,13 @@ jobs:
       - name: 'Install released OP floors and CPU backends'
         run: |
           uv sync --dev --extra study --extra op --extra jax
-          uv pip install 'op-system==0.10.0' 'op-engine==0.9.0'
+          uv pip install 'op-system==0.11.0' 'op-engine==0.9.0'
           uv pip install --index-url https://download.pytorch.org/whl/cpu 'torch>=2.6'
       - run: 'just qualify-forward'
       - run: 'just qualify-identify'
 
   compiled-forward-checked:
-    name: 'Checked compiled forward (reviewed OP Engine source, CPU)'
+    name: 'Checked compiled forward (released OP Engine 0.11.0, CPU)'
     runs-on: 'ubuntu-latest'
     timeout-minutes: 20
     env:
@@ -501,16 +501,15 @@ jobs:
       - uses: 'astral-sh/setup-uv@v7.2.0'
         with:
           python-version: '3.12'
-      - name: 'Install checked engine source and CPU backends'
+      - name: 'Install released checked engine and CPU backends'
         run: |
           uv sync --dev --extra study --extra op --extra jax
-          uv pip install --no-deps 'op-engine @ git+https://github.com/ACCIDDA/op_engine.git@95e8a5470becc5d4e10b9c305d41d973d1879d45'
+          uv pip install 'op-engine==0.11.0' 'op-system==0.13.0'
           uv pip install --index-url https://download.pytorch.org/whl/cpu 'torch>=2.6'
-      - name: 'Verify installed engine source commit'
+      - name: 'Verify installed engine release'
         run: >-
-          uv run --no-sync python -c 'import importlib.metadata as m, json;
-          source = json.loads(m.distribution("op-engine").read_text("direct_url.json"));
-          assert source["vcs_info"]["commit_id"] == "95e8a5470becc5d4e10b9c305d41d973d1879d45"'
+          uv run --no-sync python -c 'import importlib.metadata as m;
+          assert m.version("op-engine") == "0.11.0"'
       - run: 'just qualify-forward-checked'
 
   numpyro-nuts:
