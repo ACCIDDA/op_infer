@@ -16,6 +16,7 @@ import os
 import platform
 import resource
 import sys
+import tempfile
 import time
 import traceback
 import weakref
@@ -423,6 +424,33 @@ def _bounded(  # noqa: PLR0913 -- explicit native lifecycle boundaries
     return result, common[0], final["state"], observations
 
 
+def _save_ledger(output: Path, ledger: list[dict[str, Any]]) -> None:
+    """Keep immutable ledger snapshots and atomically replace only their head."""
+    data = (json.dumps(ledger, indent=2, allow_nan=False) + "\n").encode()
+    snapshots = output / "route-ledger-snapshots"
+    snapshots.mkdir(exist_ok=True)
+    payload = snapshots / (hashlib.sha256(data).hexdigest() + ".json")
+    if payload.exists():
+        if payload.read_bytes() != data:
+            msg = "Ledger content identity collision"
+            raise RuntimeError(msg)
+    else:
+        with payload.open("xb") as saved:
+            saved.write(data)
+            saved.flush()
+            os.fsync(saved.fileno())
+    descriptor, name = tempfile.mkstemp(dir=output, prefix="ledger-", suffix=".tmp")
+    scratch = Path(name)
+    try:
+        with os.fdopen(descriptor, "wb") as temporary:
+            temporary.write(data)
+            temporary.flush()
+            os.fsync(temporary.fileno())
+        scratch.replace(output / "route-ledger.json")
+    finally:
+        scratch.unlink(missing_ok=True)
+
+
 def _planned_routes() -> list[dict[str, Any]]:
     """Retain all sixteen route IDs even when setup or a prior route fails."""
     return [
@@ -460,7 +488,7 @@ def _correctness(  # noqa: C901, PLR0912, PLR0915 -- fixed six-case route and fa
             item for item in ledger if item["case"] == case_id and item["role"] == role
         )
         entry["status"] = status
-        _json(output / "route-ledger.json", ledger)
+        _save_ledger(output, ledger)
 
     for index, (kind, chains, initialization) in enumerate(cases):
         case = output / f"case-{index}"
@@ -604,7 +632,7 @@ def _correctness(  # noqa: C901, PLR0912, PLR0915 -- fixed six-case route and fa
                         entry["status"] = "failed"
                     elif entry["status"] == "not_run":
                         entry["status"] = "not_run_after_fatal_error"
-            _json(output / "route-ledger.json", ledger)
+            _save_ledger(output, ledger)
             record = {
                 "case": index,
                 "kind": kind,
@@ -620,7 +648,7 @@ def _correctness(  # noqa: C901, PLR0912, PLR0915 -- fixed six-case route and fa
             for entry in ledger:
                 if entry["status"] == "not_run":
                     entry["status"] = "not_run_after_fatal_error"
-            _json(output / "route-ledger.json", ledger)
+            _save_ledger(output, ledger)
             for remaining, (rest_kind, rest_chains, rest_initialization) in enumerate(
                 cases[index + 1 :], start=index + 1
             ):
@@ -659,7 +687,7 @@ def main() -> None:
     output = options.output
     started = time.perf_counter()
     try:
-        _json(output / "route-ledger.json", _planned_routes())
+        _save_ledger(output, _planned_routes())
         metadata = {
             "command": sys.argv,
             "dispatch": options.dispatch,
@@ -713,7 +741,7 @@ def main() -> None:
         for entry in ledger:
             if entry["status"] == "not_run":
                 entry["status"] = "not_run_after_fatal_preflight"
-        _json(ledger_path, ledger)
+        _save_ledger(output, ledger)
         _json(
             output / "failed.json",
             {
