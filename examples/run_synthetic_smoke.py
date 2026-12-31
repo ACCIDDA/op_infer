@@ -130,7 +130,14 @@ def _restricted_native(problem: Any, directory: Path) -> list[dict[str, float]]:
         )[0]
 
     evaluate = jax.jit(jax.value_and_grad(density))
-    values, gradients, roots, root_gradients, reports = [], [], [], [], []
+    values, gradients, roots, root_gradients, bisection_values, reports = (
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+    )
     for index, old_point in enumerate(PLAN["points"]):
         point = np.asarray((old_point[0], old_point[-1]), dtype=np.float64)
         theta = np.concatenate((point[:1], [FIXED_LOG_SCALE], FIXED_ETA, point[1:]))
@@ -151,6 +158,14 @@ def _restricted_native(problem: Any, directory: Path) -> list[dict[str, float]]:
         expected_gradient = expected_gradient[[0, 6]] - np.asarray(
             ((point[0] + 0.75) / 0.04, point[1])
         )
+        bisection_value = conditional_log_density(
+            np.asarray(point[0]),
+            np.asarray(point[1]),
+            times=problem.cohort.times,
+            observed=problem.cohort.values,
+            masks=problem.cohort.masks,
+            statuses={n: d["status"] for n, d in problem.cohort.cell_data.items()},
+        )
         actual_value, actual_gradient = evaluate(jnp.asarray(point))
         synchronize((actual_value, actual_gradient))
         actual_value, actual_gradient = (
@@ -167,6 +182,7 @@ def _restricted_native(problem: Any, directory: Path) -> list[dict[str, float]]:
                     actual_gradient,
                     expected_value,
                     expected_gradient,
+                    bisection_value,
                 )
             )
         ):
@@ -185,11 +201,18 @@ def _restricted_native(problem: Any, directory: Path) -> list[dict[str, float]]:
             {
                 "density_absolute_error": density_error,
                 "gradient_scaled_error": gradient_error,
+                "bisection_brentq_absolute_error": float(
+                    abs(bisection_value - expected_value)
+                ),
+                "native_bisection_absolute_error": float(
+                    abs(actual_value - bisection_value)
+                ),
             }
         )
         values.append(actual_value)
         gradients.append(actual_gradient)
         roots.append(expected_value)
+        bisection_values.append(bisection_value)
         root_gradients.append(expected_gradient)
     np.savez_compressed(
         directory / "restricted-native.npz",
@@ -197,10 +220,16 @@ def _restricted_native(problem: Any, directory: Path) -> list[dict[str, float]]:
         gradients=np.asarray(gradients),
         independent_values=np.asarray(roots),
         independent_gradients=np.asarray(root_gradients),
+        bisection_values=np.asarray(bisection_values),
     )
     write_record(directory / "restricted-native.json", reports)
     if any(
-        r["density_absolute_error"] > 1e-4 or r["gradient_scaled_error"] > 2e-4
+        r["density_absolute_error"] > 1e-4
+        or r["gradient_scaled_error"] > 2e-4
+        or not math.isfinite(r["bisection_brentq_absolute_error"])
+        or r["bisection_brentq_absolute_error"] > 1e-4
+        or not math.isfinite(r["native_bisection_absolute_error"])
+        or r["native_bisection_absolute_error"] > 1e-4
         for r in reports
     ):
         msg = "Restricted native density/gradients failed fixed independent thresholds"
@@ -369,6 +398,7 @@ def run_nuts(cohort: UnitCohort, directory: Path) -> dict[str, object]:
         num_samples=256,
         num_chains=2,
         target_accept_prob=0.9,
+        enable_x64=True,
         max_tree_depth=6,
         dense_mass=False,
         initialization=ValueInitialization(
@@ -721,29 +751,29 @@ def main() -> None:
         )
     args.directory.mkdir(mode=0o700)
     started = time.monotonic()
-    write_record(
-        args.directory / "started.json",
-        {
-            "stage": args.stage,
-            "source": source_reference().model_dump(mode="json"),
-            "plan_sha256": file_digest(SMOKE_PLAN_PATH),
-            "python": platform.python_version(),
-            "versions": {
-                name: version(name)
-                for name in (
-                    "jax",
-                    "jaxlib",
-                    "numpyro",
-                    "numpy",
-                    "scipy",
-                    "op-engine",
-                    "op-system",
-                )
-            },
-            "dataset_sha256": args.expected_dataset_sha256,
-        },
-    )
     try:
+        write_record(
+            args.directory / "started.json",
+            {
+                "stage": args.stage,
+                "source": source_reference().model_dump(mode="json"),
+                "plan_sha256": file_digest(SMOKE_PLAN_PATH),
+                "python": platform.python_version(),
+                "versions": {
+                    name: version(name)
+                    for name in (
+                        "jax",
+                        "jaxlib",
+                        "numpyro",
+                        "numpy",
+                        "scipy",
+                        "op-engine",
+                        "op-system",
+                    )
+                },
+                "dataset_sha256": args.expected_dataset_sha256,
+            },
+        )
         _require_runtime()
         if args.stage == "observed-and-reference":
             result = observed_and_reference(args.directory)
@@ -762,14 +792,27 @@ def main() -> None:
             },
         )
     except BaseException as error:
+        original_trace = traceback.format_exc()
+        secondary_record = None
+        try:
+            synchronize(None)
+        except BaseException as secondary:  # noqa: BLE001 -- retain both failures
+            secondary_record = {
+                "type": type(secondary).__name__,
+                "traceback": traceback.format_exc(),
+            }
         write_record(
             args.directory / "failed.json",
             {
                 "type": type(error).__name__,
-                "traceback": traceback.format_exc(),
+                "traceback": original_trace,
                 "wall_seconds": time.monotonic() - started,
             },
         )
+        if secondary_record is not None:
+            write_record(
+                args.directory / "secondary-drain-error.json", secondary_record
+            )
         raise
 
 
