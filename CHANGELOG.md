@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Reconcile the completed October workstation GPU qualification with the older handoff status, retaining exact source identities and the separation between historical operation coverage and new device campaigns (#178).
+
 - Require op_system 0.11.0 in the optional `op` extra so older compilers cannot silently omit declared impulses. The engine floor remains 0.9.0; checked-stage CI uses released engine 0.11.0, and current compiled-inference CI uses system 0.13.0/engine 0.11.0 while retaining the historical pair (#167).
 - Add a required test-only strict Array API CPU slice for masked Gaussian mean information and native posterior/log-weight containers under standard revisions 2024.12 and 2025.12. Distribution/RNG lowerings remain limited to their qualified native libraries and are explicitly refused on the strict namespace; AD, tracing and devices retain separate qualification scopes (#175).
 
