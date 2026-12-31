@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import runpy
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 import pytest
@@ -18,6 +18,9 @@ from op_infer.cohort import (
     UnitTimes,
 )
 from op_infer.observe import CensoredNormalObservation, IIDObservation
+
+if TYPE_CHECKING:
+    from numpy.typing import NDArray
 
 LAYOUT = CohortLayout(
     units=("c", "a", "b", "d"),
@@ -53,14 +56,18 @@ def test_alignment_sorts_pads_and_masks(cohort: UnitCohort) -> None:
     nan = np.nan
     np.testing.assert_array_equal(
         cohort.values["load"],
-        [[40, nan, nan], [5, 20, 21], [10, nan, nan], [nan, nan, nan]],
+        np.asarray(
+            [[40, nan, nan], [5, 20, 21], [10, nan, nan], [nan, nan, nan]], dtype=float
+        ),
     )
     np.testing.assert_array_equal(
-        cohort.times["load"], [[4, 4, 4], [0.5, 2, 2], [1, 1, 1], [0, 0, 0]]
+        cohort.times["load"],
+        np.asarray([[4, 4, 4], [0.5, 2, 2], [1, 1, 1], [0, 0, 0]], dtype=float),
     )
     # Unit a's count is padded with its last time on any channel.
     np.testing.assert_array_equal(
-        cohort.times["count"], [[0.25, 4], [3, 3], [1, 1], [0, 0]]
+        cohort.times["count"],
+        np.asarray([[0.25, 4], [3, 3], [1, 1], [0, 0]], dtype=float),
     )
     np.testing.assert_array_equal(
         cohort.masks["count"], [[1, 0], [1, 0], [0, 0], [0, 0]]
@@ -78,7 +85,12 @@ def test_round_trip_returns_the_same_measurements(cohort: UnitCohort) -> None:
     tables = cohort.records()
     for name, original in _records().items():
         rank = {unit: index for index, unit in enumerate(LAYOUT.units)}
-        order = np.lexsort((original.times, [rank[unit] for unit in original.units]))
+        order = np.lexsort(
+            (
+                original.times,
+                np.asarray([rank[unit] for unit in original.units], dtype=np.intp),
+            )
+        )
         table = tables[name]
         assert table.units == tuple(original.units[row] for row in order)
         np.testing.assert_array_equal(table.times, np.asarray(original.times)[order])
@@ -148,7 +160,7 @@ def test_cell_data_round_trip_preserves_integer_range() -> None:
     [np.array([[2, 1]], dtype=np.uint64), np.array([[2**63 - 1, -(2**63)]])],
 )
 def test_integer_time_order_does_not_use_overflowing_subtraction(
-    times: np.ndarray,
+    times: NDArray[Any],
 ) -> None:
     """Both public constructors refuse descending signed/unsigned grids."""
     with pytest.raises(ValueError, match="nondecreasing"):
