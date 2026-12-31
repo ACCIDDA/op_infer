@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 - Correct spacing in the `importance_pareto_k` refusal message and in the `Coordinate` and `Posterior` docstrings (#172).
+- Reserve the sample statistic `log_weight` for unnormalised log importance weights and add `Posterior.log_weights`, which raises when a partial load left recorded weights unread. `diagnose_mcmc` refuses weighted draws. A sample statistic already using this name must now hold one real floating value per member and draw; parameters may still use the name, and other snapshots are unaffected (#36).
 
 ## [0.0.4] - 2026-12-31
 

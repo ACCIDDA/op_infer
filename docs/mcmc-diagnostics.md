@@ -71,6 +71,7 @@ exceed the number of draws for antithetic samples; the wrapper does not cap it.
 | Fewer than four draws per chain | All three diagnostics unavailable. |
 | Constant quantity, or each chain stuck at its own constant | All three undefined. Constants remain selected elements. |
 | Any NaN or infinity in an element | All three unavailable; the number of nonfinite values is retained. No draws are filtered. |
+| Draws with recorded log weights | The call is refused: these statistics assume equally weighted draws. |
 | Training-seed axis | All three unavailable. Seeds retain their meaning and are never relabeled as MCMC chains. |
 | Unsupported host conversion, mask or dtype | All affected elements unavailable with conversion reasons; no selected row disappears. |
 | Reference calculation fails or returns a nonpositive/nonfinite result | That metric is undefined with a reason; other metrics remain independently visible. |

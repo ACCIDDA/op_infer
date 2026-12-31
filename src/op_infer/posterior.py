@@ -61,6 +61,9 @@ type _ErrorKind = Literal[
     "sampler",
 ]
 
+# Reserved sample-statistic name; see Posterior.log_weights.
+_LOG_WEIGHT = "log_weight"
+
 _ERROR_KINDS = frozenset(
     {
         "time",
@@ -609,6 +612,24 @@ def _group_dimensions[ArrayT](
     return used
 
 
+def _check_log_weights[ArrayT](
+    sample_stats: tuple[SampledVariable[ArrayT], ...],
+) -> None:
+    """Require the reserved statistic's layout, without reading its values.
+
+    Raises:
+        ValueError: ``log_weight`` has event dimensions or is not real floating.
+    """
+    for variable in sample_stats:
+        if variable.name != _LOG_WEIGHT:
+            continue
+        xp = array_namespace(variable.values)
+        dtype = getattr(variable.values, "dtype", None)
+        if variable.dims or not xp.isdtype(dtype, "real floating"):
+            msg = "'log_weight' needs one real floating value per member and draw"
+            raise ValueError(msg)
+
+
 @dataclass(frozen=True, slots=True, eq=False)
 class Posterior[ArrayT]:
     """Coordinate-aware native samples, with shared provenance.
@@ -622,6 +643,8 @@ class Posterior[ArrayT]:
         provenance: Existing complete target, numerical and estimator-stage identity.
         sample_axis: Independent chains or training seeds; seeds are not MCMC chains.
         sample_stats: Optional sampled diagnostics, with the same member/draw ordering.
+            The name ``log_weight`` is reserved for unnormalised log importance
+            weights; see :attr:`log_weights`.
         log_likelihood: Optional real floating per-unit log likelihoods, with exactly
             one event dimension named ``unit``. Integration semantics are declared in
             target provenance, not inferred or certified from the shape.
@@ -646,6 +669,30 @@ class Posterior[ArrayT]:
     def estimator_stage(self) -> str:
         """Return the shared provenance stage without duplicating its identity."""
         return self.provenance.estimator_stage
+
+    @property
+    def log_weights(self) -> ArrayT | None:
+        """Return the draws' unnormalised log importance weights, if any.
+
+        Weights are stored as the sample statistic ``log_weight``, with one real
+        floating value per member and draw. Every value is relative to one common
+        constant, so normalise over all members and draws together. ``-inf`` is a
+        zero weight. NaN and ``+inf`` are kept as supplied and are not valid weights.
+
+        ``None`` means that no weights are recorded: treat the draws as equally
+        weighted unless their producer says otherwise.
+
+        Raises:
+            ValueError: A partial load left recorded weights unread.
+        """
+        for variable in self.sample_stats:
+            if variable.name == _LOG_WEIGHT:
+                return variable.values
+        unread = dict(self.selection.unread) if self.selection is not None else {}
+        if _LOG_WEIGHT in unread.get("sample_stats", ()):
+            msg = "These draws are weighted; load the 'sample_stats' group as well"
+            raise ValueError(msg)
+        return None
 
     def validate(self) -> None:
         """Check current array shapes/backend and immutable coordinate metadata.
@@ -687,6 +734,7 @@ class Posterior[ArrayT]:
             ):
                 msg = "Log likelihoods need floating values and one 'unit' dimension"
                 raise ValueError(msg)
+        _check_log_weights(self.sample_stats)
         if self.selection is not None:
             self._check_selection(SnapshotSelection.model_validate(self.selection))
 
