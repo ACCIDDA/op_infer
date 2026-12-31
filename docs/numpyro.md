@@ -104,9 +104,10 @@ frozen-random target never makes ordinary NUTS an exact pseudo-marginal algorith
 ## Chain execution, initialization and compiled model inputs
 
 Three optional settings select native execution; each is part of the settings
-payload and digest. Their defaults reproduce the earlier fixed policy, so existing
-settings references are unchanged. A non-default value appears in the `settings`
-record and in the resolved `chain_method` or `initialization` entry;
+payload and digest. Their defaults reproduce the earlier fixed policy and do not
+by themselves change the settings digest. Digests still differ from 0.0.3,
+because `energy` is now a recorded statistic. A non-default value appears in the
+`settings` record and in the resolved `chain_method` or `initialization` entry;
 `jit_model_args=True` also adds a top-level entry.
 
 ```python
@@ -187,7 +188,8 @@ array constants as program arguments, so the default also added none there.
 ### Retained draw memory
 
 Two further optional settings reduce the memory of retained draws. Each is part
-of the settings payload and digest; their defaults keep existing references.
+of the settings payload and digest; at their defaults they do not
+change the digest.
 Neither bounds peak memory by a batch of draws: every retained draw is still
 held in memory. Streaming draws to disk in batches is not implemented.
 
@@ -219,6 +221,7 @@ assert lean.manifest_json().count('"excluded_sites":["trajectory"]') == 1
   a large deterministic trajectory is computed during sampling but its draws are
   never materialized. The manifest records `excluded_sites`. Coordinates used only
   by excluded sites are omitted from the posterior. Retained values are unchanged.
+  Excluding sites requires NumPyro 0.16 or newer; older releases are refused.
 
 **Replay of reduced settings.** On the analytic Normal fixture (20 warmup
 iterations, 16 or 8 transitions), with NumPyro 0.23.0/JAX 0.12.2 on CPU:

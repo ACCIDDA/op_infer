@@ -70,7 +70,8 @@ def test_round_trip_preserves_all_groups_and_unit_failures(
             assert old.values.dtype == new.values.dtype
             np.testing.assert_array_equal(old.values, new.values)
             assert not np.shares_memory(old.values, new.values)
-        assert np.count_nonzero(~np.isfinite(restored.log_likelihood[0].values)) == 3
+        scores = cast("NDArray[np.float64]", restored.log_likelihood[0].values)
+        assert np.count_nonzero(~np.isfinite(scores)) == 3
     file.unlink()  # Restoration must not retain a lazy file reference.
 
 

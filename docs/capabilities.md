@@ -1,6 +1,6 @@
 # Implemented capabilities and executable examples
 
-`op_infer` is pre-alpha; core and provider release metadata is 0.0.3. The architecture note describes the
+`op_infer` is pre-alpha; core and provider release metadata is 0.0.4. The architecture note describes the
 intended statistical layer; the table below describes the implementation.
 Adapters wrap native libraries and the `study` extra delegates orchestration to
 trade-study. No sampler, scoring-rule library or executor is reimplemented here.

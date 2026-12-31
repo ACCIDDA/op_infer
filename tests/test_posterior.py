@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import FrozenInstanceError, replace
-from typing import TYPE_CHECKING, Any, Literal
+from typing import TYPE_CHECKING, Any, Literal, cast
 
 import numpy as np
 import pytest
@@ -51,7 +51,8 @@ def test_native_arrays_and_provenance_are_retained() -> None:
     assert result.estimator_stage == result.provenance.estimator_stage
     assert result.coordinates[3].labels == ("u3", "u1", "u2")
     np.testing.assert_array_equal(result.draws[0].values[1, 2], [10, 11])
-    assert np.count_nonzero(~np.isfinite(result.log_likelihood[0].values)) == 3
+    scores = cast("NDArray[np.float64]", result.log_likelihood[0].values)
+    assert np.count_nonzero(~np.isfinite(scores)) == 3
     assert result.log_likelihood[0].values.shape == (2, 3, 3)
     values = result.draws[0].values
     assert replace(result).draws[0].values is values

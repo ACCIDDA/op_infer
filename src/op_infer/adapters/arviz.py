@@ -17,7 +17,7 @@ import platform
 import stat
 import uuid
 from pathlib import Path
-from typing import TYPE_CHECKING, Annotated, Literal, Protocol, Self, cast
+from typing import TYPE_CHECKING, Annotated, Any, Literal, Protocol, Self, cast
 
 import numpy as np
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -858,7 +858,8 @@ class _ArrayDiagnostics(Protocol):
 def _diagnose_component(
     values: NDArray[np.generic], index: tuple[int, ...], stats: object
 ) -> DiagnosticComponent:
-    nonfinite = int(np.count_nonzero(~np.isfinite(values)))
+    numeric = cast("NDArray[np.number[Any]]", values)
+    nonfinite = int(np.count_nonzero(~np.isfinite(numeric)))
     if nonfinite:
         return _unavailable_component(index, "nonfinite_input", nonfinite=nonfinite)
     if values.shape[1] < 4:

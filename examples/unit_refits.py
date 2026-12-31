@@ -31,7 +31,9 @@ def fit_factory(
     """Return a closed-form Gaussian conditioning callback that saves each fit."""
 
     def fit(training: tuple[LOOUnit, ...], key: RandomKey) -> LOOFit:
-        values = np.array([float(u.data) for u in training])  # type: ignore[arg-type]
+        values = np.array(
+            [float(cast("float", u.data)) for u in training], dtype=np.float64
+        )
         variance = 1 / (1 + len(values))
         mean = float((prior_mean + values.sum()) * variance)
         payload = json.dumps(

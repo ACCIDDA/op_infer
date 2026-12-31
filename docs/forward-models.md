@@ -160,7 +160,9 @@ the same `max_internal_steps` budget. Event times are fixed construction inputs:
 this interface does not differentiate event timing, locate state-triggered events
 or qualify gauge-coordinate jumps. Retain the compiler and engine versions with
 any result; the older dependency floors used by the continuous example below do
-not establish static-map support.
+not establish static-map support. State maps need OP System 0.11 or newer:
+OP System 0.10 ignores an `impulses` entry without an error, so the compiled
+model runs with no events and its identity does not show the omission.
 
 ## Reproduce the complete example
 

@@ -28,10 +28,10 @@ _MEDIAN_ABS_NORMAL = 0.6744897501960817
 
 
 def _phi(z: NDArray[np.float64]) -> NDArray[np.float64]:
-    return cast(
-        "NDArray[np.float64]",
-        0.5 * (1.0 + np.vectorize(math.erf)(z / math.sqrt(2.0))),
+    result: NDArray[np.float64] = 0.5 * (
+        1.0 + np.vectorize(math.erf)(z / math.sqrt(2.0))
     )
+    return result
 
 
 def _bank(delta: float, n: int = 8000, seed: int = 0) -> MemberRecords:

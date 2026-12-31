@@ -140,7 +140,7 @@ def test_mismatched_prior_channel_and_data_fail_before_reuse() -> None:
 
 
 # Exact, left, right and interval reports, including infinite limits.
-ROUTED = {
+ROUTED: dict[str, NDArray[Any]] = {
     "status": np.array([0, 0, -1, -1, -1, 1, 1, 1, 2, 2, 2, 2], dtype=np.int32),
     "observed": np.array(
         [0.5, -0.2, np.nan, 7.0, np.nan, np.nan, 0.0, np.nan, np.nan, 3.0, 0, 0]
