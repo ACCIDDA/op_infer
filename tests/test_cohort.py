@@ -169,10 +169,12 @@ def test_float64_boundaries_refuse_rounded_integers(value: int) -> None:
     """Times, measurements and selected features cannot lose integer identity."""
     layout = CohortLayout(units=("a",), channels=(ChannelLayout(name="x", size=1),))
     integers = np.array([value], dtype=np.uint64)
+    # Deliberately invalid constructor inputs exercise runtime validation.
+    integer_grid: Any = integers[None, :]
     with pytest.raises(ValueError, match="exactly representable"):
         ChannelRecords(("a",), integers, [0.0])
     with pytest.raises(ValueError, match="exactly representable"):
-        UnitTimes(integers[None, :], {})
+        UnitTimes(integer_grid, {})
     records = ChannelRecords(("a",), [0.0], integers)
     assert int(records.values[0]) == value
     with pytest.raises(ValueError, match="exactly representable"):
@@ -180,11 +182,11 @@ def test_float64_boundaries_refuse_rounded_integers(value: int) -> None:
     masks = {"x": np.ones((1, 1), dtype=bool)}
     with pytest.raises(ValueError, match="exactly representable"):
         UnitCohort(
-            layout, {"x": np.zeros((1, 1))}, {"x": integers[None, :]}, masks, {"x": {}}
+            layout, {"x": np.zeros((1, 1))}, {"x": integer_grid}, masks, {"x": {}}
         )
     with pytest.raises(ValueError, match="exactly representable"):
         UnitCohort(
-            layout, {"x": integers[None, :]}, {"x": np.zeros((1, 1))}, masks, {"x": {}}
+            layout, {"x": integer_grid}, {"x": np.zeros((1, 1))}, masks, {"x": {}}
         )
     aligned = layout.align(
         {"x": ChannelRecords(("a",), [0.0], [1.0], {"id": integers})}
