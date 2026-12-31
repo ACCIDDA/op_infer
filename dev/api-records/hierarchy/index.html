@@ -2211,6 +2211,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#correlatedeffect" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CorrelatedEffect
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#correlatednormalhierarchy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CorrelatedNormalHierarchy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#populationestimate" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2888,6 +2910,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#correlatedeffect" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CorrelatedEffect
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#correlatednormalhierarchy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CorrelatedNormalHierarchy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#populationestimate" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2930,7 +2974,7 @@
 <tbody>
 <tr>
 <td><code>family</code></td>
-<td>normal for an affine non-centred map or lognormal for its exponential; not a correlated hierarchy.</td>
+<td>normal for an affine non-centred map or lognormal for its exponential; see CorrelatedNormalHierarchy for correlated effects.</td>
 </tr>
 <tr>
 <td><code>location</code></td>
@@ -2947,6 +2991,62 @@
 <tr>
 <td><code>size</code></td>
 <td>Positive number of individual effects on the final decoded axis.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="correlatedeffect">CorrelatedEffect</h2>
+<p><code>op_infer.hierarchy.CorrelatedEffect</code></p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>family</code></td>
+<td>normal, or lognormal to exponentiate the effect.</td>
+</tr>
+<tr>
+<td><code>location</code></td>
+<td>Normal hyperprior on the population location; logarithmic for lognormal effects.</td>
+</tr>
+<tr>
+<td><code>log_scale</code></td>
+<td>Normal hyperprior on the logarithm of the population standard deviation.</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>Identifier used in latent site names; unique within the hierarchy.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="correlatednormalhierarchy">CorrelatedNormalHierarchy</h2>
+<p><code>op_infer.hierarchy.CorrelatedNormalHierarchy</code></p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>concentration</code></td>
+<td>Positive LKJ concentration; 1 is uniform over correlation matrices.</td>
+</tr>
+<tr>
+<td><code>effects</code></td>
+<td>At least two CorrelatedEffect declarations; their order is the last decoded axis.</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>Identifier prefix for every latent site.</td>
+</tr>
+<tr>
+<td><code>size</code></td>
+<td>Positive number of individuals on the second-to-last decoded axis.</td>
 </tr>
 </tbody>
 </table>

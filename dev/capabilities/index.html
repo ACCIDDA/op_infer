@@ -3030,8 +3030,8 @@ trade-study. No sampler, scoring-rule library or executor is reimplemented here.
 </tr>
 <tr>
 <td>Bounded hierarchical declarations</td>
-<td><code>hierarchy.NormalHierarchy</code>, <code>population_indicator_mean</code></td>
-<td><a href="../hierarchical-priors/">Non-centred Normal/log-normal effects</a>, native two-level fit/SBC controls and population observables; caller-owned likelihoods and explicit coordinate measures. <a href="../hierarchical-qualification/">Synthetic qualification</a> does not certify an applied model.</td>
+<td><code>hierarchy.NormalHierarchy</code>, <code>hierarchy.CorrelatedNormalHierarchy</code>, <code>population_indicator_mean</code></td>
+<td><a href="../hierarchical-priors/">Non-centred Normal/log-normal effects</a>, independent or correlated with an LKJ prior, native two-level fit/SBC controls and population observables; caller-owned likelihoods and explicit coordinate measures. <a href="../hierarchical-qualification/">Synthetic qualification</a> does not certify an applied model.</td>
 </tr>
 <tr>
 <td>Stationary Normal dependence</td>
@@ -3155,7 +3155,8 @@ trade-study. No sampler, scoring-rule library or executor is reimplemented here.
 </tr>
 </tbody>
 </table>
-<p>General parameter/transform catalogs, arbitrary correlated random effects,
+<p>General parameter/transform catalogs, correlated random effects beyond the
+multivariate Normal block,
 non-Normal per-cell censoring, general/global mode-search
 unit-integration algorithms, automatic general recovery or gate qualification, general Fisher/profile
 or general structural identifiability, other estimator adapters and EVSI remain planned.

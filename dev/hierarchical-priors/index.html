@@ -593,6 +593,24 @@
         
       
       
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hierarchical priors
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
       <a href="./" class="md-nav__link md-nav__link--active">
         
   
@@ -609,6 +627,64 @@
   
 
       </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#correlated-effects" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Correlated effects
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Correlated effects">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-the-data-can-say-about-a-correlation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the data can say about a correlation
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#population-observables" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Population observables
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -2811,6 +2887,53 @@
     
   
   
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#correlated-effects" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Correlated effects
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Correlated effects">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-the-data-can-say-about-a-correlation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the data can say about a correlation
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#population-observables" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Population observables
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
 </nav>
                   </div>
                 </div>
@@ -2858,6 +2981,69 @@ population size; the latent-prior reference alone does not identify them. Extrem
 coordinates can overflow or underflow: a scale or log-normal effect can become
 zero numerically. No flooring or degenerate-law interpretation is supplied; the
 caller must retain and handle such numerical failures.</p>
+<h2 id="correlated-effects">Correlated effects</h2>
+<p><code>CorrelatedNormalHierarchy</code> declares several effects per individual that vary
+together, such as growth rate, clearance rate and initial level. Effects follow a
+multivariate Normal distribution, and each one can be log-normal instead.</p>
+<pre><code class="language-python">from op_infer.hierarchy import CorrelatedEffect, CorrelatedNormalHierarchy
+
+correlated = CorrelatedNormalHierarchy(
+    name=&quot;host&quot;,
+    size=20,
+    concentration=2.0,
+    effects=(
+        CorrelatedEffect(
+            name=&quot;growth&quot;,
+            location=Normal(loc=0.5, scale=0.5),
+            log_scale=Normal(loc=-1.0, scale=0.5),
+            family=&quot;lognormal&quot;,
+        ),
+        CorrelatedEffect(
+            name=&quot;initial&quot;,
+            location=Normal(loc=-2.0, scale=1.0),
+            log_scale=Normal(loc=-0.5, scale=0.5),
+        ),
+    ),
+)
+values = correlated.latent_prior.sample(RandomKey(seed=53, stream=&quot;population&quot;))
+effects = correlated.decode(values)  # shape (20, 2), in declared effect order
+factor = correlated.correlation_cholesky(values)
+correlation = factor @ factor.T
+</code></pre>
+<p>The correlation matrix has an LKJ prior with density proportional to
+<code>det(R) ** (concentration - 1)</code>. A concentration of 1 is uniform over correlation
+matrices, and larger values favour weaker correlation. For log-normal effects the
+correlation applies to their logarithms.</p>
+<p>The prior is declared through independent scalar sites: locations, log-scales, one
+Beta coordinate per pair of effects, and standard Normal individual coordinates. It
+therefore works with <code>JointPrior</code>, the NumPyro NUTS adapter and SBC like any other
+scalar prior. The Beta sites, named <code>&lt;name&gt;_partial_&lt;a&gt;_&lt;b&gt;</code>, are partial
+correlations rescaled to (0, 1). With more than two effects they are not the
+correlations themselves, so report <code>factor @ factor.T</code>. The sbi vector prior accepts
+Normal sites only and refuses this declaration.</p>
+<p>Every individual coordinate is a separate sampling site, so compilation time grows
+with <code>size</code> times the number of effects. Compile once and reuse the program across
+fits of the same size.</p>
+<p>The non-centred form samples best when each individual is weakly informed. Mixing
+slows as individuals become numerous and precisely measured, so check effective
+sample size and allow more draws there.</p>
+<h3 id="what-the-data-can-say-about-a-correlation">What the data can say about a correlation</h3>
+<p>With few individuals, the posterior correlation is mostly the prior. In the
+<a href="../hierarchical-qualification/#correlated-effects">synthetic calibration example</a>
+the posterior SD of one correlation was, on average, 64% of the prior SD with 8
+individuals and 31% with 40, even with precise measurements of each individual.</p>
+<ul>
+<li>Compare the posterior with the prior, and refit with another <code>concentration</code>. If
+  the correlation moves with the prior, report that it is not identified.</li>
+<li>Noisy individual measurements weaken the information further. An effect that is
+  poorly measured in every individual has a poorly determined correlation too.</li>
+<li>When a scale is close to zero, its correlations have almost no effect on the data
+  and return to the prior.</li>
+<li>A correlation between posterior means of individual effects is not an estimate of
+  the population correlation, because shrinkage changes it. Use the population
+  parameter.</li>
+</ul>
+<h2 id="population-observables">Population observables</h2>
 <p>For independent population draws, an indicator such as
 <code>initial_titer * exp(-rate * time) &gt; cutoff</code> can be averaged with
 <code>population_indicator_mean</code>. Supply artifact references for the actual draws and

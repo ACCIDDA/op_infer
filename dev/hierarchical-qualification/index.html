@@ -989,6 +989,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#correlated-effects" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Correlated effects
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#population-observables-and-survey-timing" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2899,6 +2910,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#correlated-effects" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Correlated effects
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#population-observables-and-survey-timing" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2977,6 +2999,74 @@ by estimated ESS; that bookkeeping does not establish independence. A small run
 can check execution but is explicitly underpowered and cannot establish
 calibration. A powered pass is a check of this finite bank, not a general proof.
 Use an external runtime limit and preserve incomplete banks if interrupted.</p>
+<h2 id="correlated-effects">Correlated effects</h2>
+<p><code>examples/correlated_effects.py</code> checks <code>CorrelatedNormalHierarchy</code> by
+simulation-based calibration. Each individual has two correlated Normal effects and
+three noisy measurements of each. Every replicate draws the population values,
+correlation, individuals and data from the declared model, then fits them with NUTS
+(two chains, 500 warmup and 500 retained draws). A fit with more than five
+divergences, split R-hat above 1.05 or effective sample size below 100 counts as
+failed.</p>
+<pre><code class="language-shell">python examples/correlated_effects.py NEW_DIRECTORY --replicates 1100
+</code></pre>
+<p>The bank run for this release used 8 individuals and 1,100 replicates. No fit failed
+its diagnostics and the calibration gate passed:</p>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Uniformity p</th>
+<th>50% interval coverage</th>
+<th>90% interval coverage</th>
+<th>Posterior SD / prior SD</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Correlation</td>
+<td>0.68</td>
+<td>0.490</td>
+<td>0.902</td>
+<td>0.64</td>
+</tr>
+<tr>
+<td>Growth log-scale</td>
+<td>0.08</td>
+<td>0.464</td>
+<td>0.873</td>
+<td>0.71</td>
+</tr>
+<tr>
+<td>First individual's clearance</td>
+<td>0.45</td>
+<td>0.500</td>
+<td>0.905</td>
+<td>0.14</td>
+</tr>
+</tbody>
+</table>
+<p>The growth log-scale's 90% interval coverage is below nominal, about three
+estimated standard errors low. Passing the fixed calibration gate does not remove
+this discrepancy. A separate numerical grid calculation integrates out the
+locations and individuals on the same 1,100 generated datasets. Its 90% coverage
+is 0.876 for the growth log-scale and 0.910 for the correlation, compared with
+0.873 and 0.902 from NUTS. The mean NUTS-minus-grid PIT differences are 0.0006 and
+-0.0002; their standard deviations are 0.0237 and 0.0251. The low log-scale coverage
+therefore also appears in this numerical reference. Neither agreement nor the
+finite grid independently validates the shared simulation and bank assumptions.</p>
+<p>On 200 further datasets, standardized errors of the NUTS means relative to the
+grid had mean 0.01 and SD 0.96 for the log-scale (0.07 and 1.05 for the correlation),
+and NUTS and grid SDs agreed within 0.4% on average. These are numerical comparisons,
+not a general sampler or calibration guarantee. A test repeats the comparison for
+one dataset.</p>
+<p>A smaller bank of 100 replicates with 40 individuals <strong>failed</strong> its gate: 7 fits did
+not meet the diagnostic rule, above the 5% limit. The median effective sample size of
+the retained fits was 165, compared with 332 for 8 individuals. Mixing slows because
+the non-centred form suits weakly informed individuals, and here each one is measured
+precisely. With many well-measured individuals, plan for more draws than this example
+uses and check effective sample size. That configuration has not been calibrated.</p>
+<p>Separate tests compare the latent density with a multivariate Normal and a published
+LKJ density for two, three and four effects, using a numerical Jacobian.</p>
 <h2 id="population-observables-and-survey-timing">Population observables and survey timing</h2>
 <p><code>examples/survey_identification.py</code> models positive counts in independent
 cross-sectional samples at times 4 and 12. Among infected individuals, waning
