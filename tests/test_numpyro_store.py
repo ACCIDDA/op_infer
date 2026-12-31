@@ -48,6 +48,7 @@ pytest.importorskip("numpyro")
 pytest.importorskip("arviz_base")
 pytest.importorskip("netCDF4")
 collector = importlib.import_module("op_infer.adapters.numpyro_store")
+_masked_array_factory: Any = np.ma.array
 
 
 @pytest.fixture
@@ -268,7 +269,7 @@ def test_argument_identity_and_detached_readonly_ownership() -> None:
         np.asarray(["text"]),
         {1: "a"},
         np.float64(1),
-        np.ma.array([1.0], mask=[True]),
+        _masked_array_factory([1.0], mask=[True]),
     ],
 )
 def test_unsupported_arguments_refused(value: object) -> None:
