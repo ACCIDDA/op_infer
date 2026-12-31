@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Add unit-aligned multi-channel cohorts, per-channel masks and cell data, merged per-unit time grids and masked NPE features, with a shared native NUTS/NPE example and independent row-likelihood references (#145).
+
 - Add `hierarchy.CorrelatedNormalHierarchy`: non-centred multivariate Normal effects per individual, each optionally log-normal, with an LKJ correlation prior declared through independent scalar sites. It works with the NumPyro NUTS adapter and SBC; the sbi vector prior refuses it. The guide explains how little few individuals say about a correlation (#146).
 
 ## [0.0.4] - 2026-12-31

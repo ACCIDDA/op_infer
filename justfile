@@ -60,7 +60,7 @@ qualify-native-posterior:
 # Required statistical families: native imports fail rather than hiding skips.
 qualify-statistics:
 	uv run --no-sync python -c 'import jax, numpyro, torch'
-	uv run --no-sync pytest tests/test_priors.py tests/test_hierarchy.py tests/test_correlated_hierarchy.py tests/test_observe.py tests/test_statistical_backends.py tests/test_ar1_observe.py tests/test_simulation.py tests/test_identify.py src/op_infer/priors.py src/op_infer/observe.py
+	uv run --no-sync pytest tests/test_priors.py tests/test_hierarchy.py tests/test_correlated_hierarchy.py tests/test_observe.py tests/test_statistical_backends.py tests/test_ar1_observe.py tests/test_simulation.py tests/test_cohort.py -k "not fits_the_declared_cohort and not masked_npe_accepts" tests/test_identify.py src/op_infer/priors.py src/op_infer/observe.py
 
 # Task keys must replay on both real backends; missing extras fail this recipe.
 qualify-rng:
@@ -71,7 +71,7 @@ qualify-rng:
 qualify-numpyro:
 	uv run --no-sync python -c 'import jax, numpyro'
 	uv run --no-sync mypy
-	uv run --no-sync pytest tests/test_numpyro_settings.py tests/test_numpyro_nuts.py
+	uv run --no-sync pytest tests/test_numpyro_settings.py tests/test_numpyro_nuts.py tests/test_cohort.py::test_nuts_fits_the_declared_cohort
 	JAX_ENABLE_X64=1 uv run --no-sync pytest tests/test_numpyro_nuts.py
 
 example-numpyro:
@@ -194,7 +194,7 @@ qualify-unit-refits:
 # Native versions, masking and guarded training/snapshot APIs must really execute.
 qualify-sbi:
 	uv run --no-sync python -c 'import torch, sbi; from op_infer.adapters._sbi_training import require_checkpoint_runtime; require_checkpoint_runtime()'
-	uv run --no-sync pytest tests/test_sbi_npe.py tests/test_sbi_training.py tests/test_structural_sbi.py tests/test_npe_gaussian_reference.py
+	uv run --no-sync pytest tests/test_sbi_npe.py tests/test_sbi_training.py tests/test_structural_sbi.py tests/test_npe_gaussian_reference.py tests/test_cohort.py::test_masked_npe_accepts_the_same_declaration
 
 # Qualify hierarchical declaration/native-fit/reference examples explicitly.
 qualify-hierarchy:
@@ -214,3 +214,8 @@ qualify-static-field:
 qualify-psis:
 	uv run --no-sync python -c 'import arviz_stats'
 	uv run --no-sync pytest tests/test_psis_recovery.py
+
+# All native cohort paths must execute, including both estimators.
+qualify-cohort:
+	uv run --no-sync python -c 'import jax, torch, numpyro, sbi'
+	uv run --no-sync python -m scripts.require_no_skips tests/test_cohort.py src/op_infer/cohort.py

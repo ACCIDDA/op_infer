@@ -41,6 +41,7 @@ nav:
   - Models and statistical specification:
       - Forward models: forward-models.md
       - Priors and observations: statistical-models.md
+      - Channels per unit: unit-channels.md
       - Hierarchical priors: hierarchical-priors.md
       - AR1 observations: ar1-observations.md
       - Censoring scores and curvature: censoring-curvature.md
@@ -93,6 +94,7 @@ nav:
       - Priors: api-records/priors.md
       - Hierarchy: api-records/hierarchy.md
       - Observe: api-records/observe.md
+      - Cohort: api-records/cohort.md
       - Simulation: api-records/simulation.md
       - Posterior: api-records/posterior.md
       - adapters.sbi: api-records/adapters-sbi.md

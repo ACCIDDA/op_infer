@@ -306,6 +306,15 @@
       "executed_by": "tests/test_simulation.py",
       "test": "test_routed_censoring_equals_direct_scoring_per_cell",
       "scope": "Contextual fragment requiring a StatisticalModel with a censored assay channel, its parameters, design, key and reported status and limits; the linked complete consumer tests the operation."
+    },
+    {
+      "page": "docs/unit-channels.md",
+      "block": 0,
+      "sha256": "068f3ddff229e74f668344fcde57a6d1bfb34b1062b046d2990ea5edda030d5c",
+      "mode": "core",
+      "scope": "complete ragged-cohort alignment, grid selection and feature encoding",
+      "executed_by": "tests/test_documented_blocks.py",
+      "test": "test_complete_core_guide_blocks"
     }
   ]
 }
