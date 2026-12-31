@@ -425,7 +425,7 @@ def _portable_name(name: str) -> None:
 
 
 class Coordinate(_Record):
-    """Immutable ordered coordinate labels , not a physical-unit claim.
+    """Immutable ordered coordinate labels, not a physical-unit claim.
 
     Attributes:
         name: Portable dimension name.
@@ -611,7 +611,7 @@ def _group_dimensions[ArrayT](
 
 @dataclass(frozen=True, slots=True, eq=False)
 class Posterior[ArrayT]:
-    """Coordinate-aware native samples , with shared provenance.
+    """Coordinate-aware native samples, with shared provenance.
 
     This container neither fits nor certifies a posterior. Non-finite values remain
     present; downstream adequacy/comparison policies must count their outcomes.
