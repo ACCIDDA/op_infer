@@ -109,6 +109,11 @@ ci:
 	uv run mkdocs build --strict
 	uv run python -m scripts.check_api_reference
 
+# Deterministic synthetic controls only; the full ladder has a separate output directory.
+qualify-synthetic-ode:
+	uv run --no-sync python -c 'import jax, op_system; from op_engine.stage_diagnostics import FixedStageCheckConfig'
+	uv run --no-sync python -m scripts.require_no_skips tests/test_synthetic_ode_example.py
+
 # Source checks plus standalone wheels; no source path or core test fixtures leak in.
 qualify-process-provider:
 	#!/usr/bin/env bash
