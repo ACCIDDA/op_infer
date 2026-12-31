@@ -41,8 +41,12 @@ Run the synchronous entry point with the independently constructed plan:
 
 ```python
 result = fit_nuts_to_store(
-    model, settings=settings, plan=plan, root=output_root,
-    model_args=args, model_kwargs=kwargs,
+    model,
+    settings=settings,
+    plan=plan,
+    root=output_root,
+    model_args=args,
+    model_kwargs=kwargs,
 )
 ```
 
