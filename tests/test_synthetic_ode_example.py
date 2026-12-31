@@ -22,6 +22,7 @@ if TYPE_CHECKING:
     from numpy.typing import NDArray
 
 jax = pytest.importorskip("jax")
+pytest.importorskip("numpyro")
 pytest.importorskip("op_system")
 pytest.importorskip("op_engine.stage_diagnostics")
 
@@ -123,7 +124,7 @@ def test_compiled_likelihood_gradient_and_all_flags(
     """Compare production likelihoods and gradients with independent references."""
     helper = importlib.import_module("qualify_synthetic_ode")
     theta = np.asarray(example.PLAN["points"][0])
-    with jax.enable_x64():
+    with example.x64_context():
         for censored in (False, True):
             cohort = example.manufactured_cohort(kappa, censored=censored)
             problem = example.make_problem(cohort, kappa=kappa)
@@ -141,7 +142,7 @@ def test_compiled_likelihood_gradient_and_all_flags(
 
 def test_named_unit_permutation_and_ignored_padding(example: ModuleType) -> None:
     """Route complete rows by unit identity and ignore padded reports."""
-    with jax.enable_x64():
+    with example.x64_context():
         cohort = example.manufactured_cohort(0.75)
         permuted = example.manufactured_cohort(0.75, units=("u2", "u0", "u3", "u1"))
         changed_values = {
@@ -170,7 +171,7 @@ def test_invalid_domain_is_refused_before_execution(
 
 def test_numerical_invalidity_remains_explicit_flags(example: ModuleType) -> None:
     """A deliberately huge rate fails explicit checked-forward flags."""
-    with jax.enable_x64():
+    with example.x64_context():
         problem = example.make_problem(example.manufactured_cohort(0.75), kappa=0.75)
         theta = np.asarray(example.PLAN["points"][0])
         theta[0] = np.log(1000.0)
@@ -193,7 +194,7 @@ def test_simulated_reports_have_own_statuses_and_addressed_noise(
         return limit + np.where(np.arange(len(latent)) % 2 == 0, -0.01, 0.01)
 
     monkeypatch.setattr(CensoredNormalObservation, "sample", sample)
-    with jax.enable_x64():
+    with example.x64_context():
         observed = example.manufactured_cohort(0.75)
         problem = example.make_problem(observed, kappa=0.75)
         theta = np.asarray(example.PLAN["points"][0])

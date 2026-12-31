@@ -8,6 +8,7 @@ compressed NPZ; its small JSON receipts contain identities, metrics and verdicts
 from __future__ import annotations
 
 import argparse
+import importlib
 import json
 import math
 import time
@@ -18,7 +19,6 @@ from typing import TYPE_CHECKING, Any, cast
 import jax
 import jax.numpy as jnp
 import numpy as np
-from op_system import compile_spec
 from synthetic_ode import (
     OUTPUTS,
     PLAN,
@@ -28,6 +28,7 @@ from synthetic_ode import (
     SyntheticProblem,
     make_problem,
     manufactured_cohort,
+    x64_context,
 )
 from synthetic_ode_reference import evaluate_reference, reference_log_likelihood
 
@@ -37,6 +38,8 @@ if TYPE_CHECKING:
     from numpy.typing import NDArray
 
     from op_infer.cohort import UnitCohort
+
+compile_spec = importlib.import_module("op_system").compile_spec
 
 
 def _save(path: Path, value: object) -> None:
@@ -333,7 +336,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     args = parser.parse_args()
-    with jax.enable_x64():
+    with x64_context():
         qualify(args.directory)
 
 

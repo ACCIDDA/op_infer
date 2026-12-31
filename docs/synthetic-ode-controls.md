@@ -72,8 +72,8 @@ posterior agreement or calibration properties of a later fit.
 Run the selected CPU qualification on Python 3.12 with the explicit runtime:
 
 ```shell
-uv sync --dev --extra op --extra jax
-uv pip install 'op-engine==0.11.0' 'op-system==0.13.0' 'jax==0.12.2' 'jaxlib==0.12.2'
+uv sync --dev --extra op --extra numpyro
+uv pip install 'op-engine==0.11.0' 'op-system==0.13.0' 'jax==0.12.2' 'jaxlib==0.12.2' 'numpyro==0.23.0'
 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 JAX_PLATFORMS=cpu \
 just qualify-synthetic-ode
 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 JAX_PLATFORMS=cpu \
@@ -85,6 +85,8 @@ limit for the ladder. Its output directory must be new. The required test
 recipe refuses skipped selected controls; ordinary minimal installations may
 skip these optional tests. This recipe qualifies the stated runtime, without
 raising the package's ordinary dependency floors.
+The NumPyro dependency supplies the existing native JAX Normal density; this
+deterministic command invokes no NumPyro sampler.
 
 Each ladder level retains lossless compressed NPZ inputs/outputs, gradients,
 reference values and flags, plus small identity/metric receipts. The final

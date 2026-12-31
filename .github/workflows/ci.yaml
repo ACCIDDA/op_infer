@@ -37,8 +37,8 @@ jobs:
       - uses: 'taiki-e/install-action@v2'
         with:
           tool: 'just'
-      - run: 'uv sync --dev --extra op --extra jax'
-      - run: "uv pip install 'op-engine==0.11.0' 'op-system==0.13.0' 'jax==0.12.2' 'jaxlib==0.12.2'"
+      - run: 'uv sync --dev --extra op --extra numpyro'
+      - run: "uv pip install 'op-engine==0.11.0' 'op-system==0.13.0' 'jax==0.12.2' 'jaxlib==0.12.2' 'numpyro==0.23.0'"
       - run: 'uv pip freeze > "$RUNNER_TEMP/synthetic-ode-dependencies.txt"'
       - run: 'just qualify-synthetic-ode'
       - run: 'timeout 20m uv run --no-sync python examples/qualify_synthetic_ode.py "$RUNNER_TEMP/synthetic-ode-controls"'

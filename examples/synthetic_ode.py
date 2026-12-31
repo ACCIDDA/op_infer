@@ -7,6 +7,7 @@ used by this compiled discrete model. Qualification is deliberately external.
 
 from __future__ import annotations
 
+import importlib
 import json
 import math
 from dataclasses import dataclass
@@ -17,8 +18,6 @@ from typing import TYPE_CHECKING, Any, Literal, cast
 import jax
 import jax.numpy as jnp
 import numpy as np
-from op_engine.stage_diagnostics import FixedStageCheckConfig
-from op_system import compile_spec
 from synthetic_ode_reference import evaluate_reference
 
 from op_infer.adapters.op import (
@@ -50,6 +49,14 @@ from op_infer.simulation import ObservationChannel, StatisticalModel
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
+
+compiler = importlib.import_module("op_system")
+FixedStageCheckConfig = importlib.import_module(
+    "op_engine.stage_diagnostics"
+).FixedStageCheckConfig
+x64_context: Any = getattr(jax, "enable_x64", None)
+if x64_context is None:
+    x64_context = importlib.import_module("jax.experimental").enable_x64
 
 PLAN_PATH = Path(__file__).with_name("synthetic_ode_plan.json")
 PLAN = json.loads(PLAN_PATH.read_text())
@@ -241,7 +248,15 @@ def _provenance(
         ),
         backend_versions=tuple(
             BackendVersion(name=name, version=version(name))
-            for name in ("jax", "jaxlib", "numpy", "op-engine", "op-system", "scipy")
+            for name in (
+                "jax",
+                "jaxlib",
+                "numpy",
+                "numpyro",
+                "op-engine",
+                "op-system",
+                "scipy",
+            )
         ),
         commit=reference(
             {
@@ -344,7 +359,7 @@ def make_problem(
     if not math.isfinite(kappa) or kappa < 0 or set(cohort.layout.units) != set(UNITS):
         msg = "Require nonnegative finite kappa and four named units"
         raise ValueError(msg)
-    compiled = compile_spec(SPEC)
+    compiled = compiler.compile_spec(SPEC)
     settings = DynamicFixedForwardSettings(
         output_count=cohort.time_grid().times.shape[1],
         steps_per_interval=steps,
