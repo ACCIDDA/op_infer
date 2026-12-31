@@ -89,6 +89,9 @@ CHECKS = FixedStageCheckConfig(
 )
 
 
+_native_effect_api: Any = jax
+
+
 def reference(value: object, kind: str) -> ArtifactReference:
     """Identify portable settings without hashing runtime callable representations."""
     return ArtifactReference.from_bytes(
@@ -345,7 +348,8 @@ def _evaluate(
         )
         return values, flags
 
-    return jax.vmap(unit)(rates, jnp.asarray(cohort.time_grid().times))
+    values, flags = jax.vmap(unit)(rates, jnp.asarray(cohort.time_grid().times))
+    return values, flags
 
 
 def make_problem(
@@ -432,7 +436,7 @@ def simulate_reported_cohort(
         RuntimeError: The checked discrete forward is numerically unavailable.
     """
     values, flags = jax.device_get(problem.evaluate(theta))
-    jax.effects_barrier()  # type: ignore[no-untyped-call]  # native effect API
+    _native_effect_api.effects_barrier()
     if not np.asarray(flags).all():
         msg = "Numerical failure: retain this draw as failed; do not replace it"
         raise RuntimeError(msg)

@@ -42,6 +42,9 @@ if TYPE_CHECKING:
 compile_spec = importlib.import_module("op_system").compile_spec
 
 
+_native_effect_api: Any = jax
+
+
 def _save(path: Path, value: object) -> None:
     with path.open("x") as output:
         json.dump(value, output, indent=2, allow_nan=False)
@@ -130,7 +133,7 @@ def _run(directory: Path) -> None:  # noqa: C901, PLR0915 -- fixed prospective l
     Raises:
         RuntimeError: A frozen numerical control fails or execution is not float64 CPU.
     """
-    if not jax.config.x64_enabled or jax.default_backend() != "cpu":
+    if not bool(jax.config.jax_enable_x64) or jax.default_backend() != "cpu":
         msg = "Synthetic controls require explicitly enabled float64 CPU execution"
         raise RuntimeError(msg)
     (directory / "plan.json").write_bytes(PLAN_PATH.read_bytes())
@@ -224,7 +227,7 @@ def _run(directory: Path) -> None:  # noqa: C901, PLR0915 -- fixed prospective l
                 likelihood, gradient = jax.device_get(
                     score_and_gradient(jnp.asarray(points))
                 )
-                jax.effects_barrier()  # type: ignore[no-untyped-call]  # native API
+                _native_effect_api.effects_barrier()
                 elapsed = time.monotonic() - start
                 metrics = {
                     "conservation_absolute": float(
@@ -294,7 +297,7 @@ def _run(directory: Path) -> None:  # noqa: C901, PLR0915 -- fixed prospective l
                 # Compilations from previous ladder levels are rebuildable;
                 # raw outputs and source/identity receipts remain retained.
                 del evaluate, score_and_gradient, problems
-                jax.clear_caches()  # type: ignore[no-untyped-call]  # native API
+                _native_effect_api.clear_caches()
     _save(
         directory / "result.json",
         {
