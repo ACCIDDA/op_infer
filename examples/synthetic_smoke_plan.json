@@ -1,5 +1,5 @@
 {
-  "schema": "synthetic-ode-native-smoke-plan-v2",
+  "schema": "synthetic-ode-native-smoke-plan-v3",
   "scope": "Finite engineering wiring only; no application adequacy or calibration claim",
   "dependency": "Merged deterministic PR181; DOPRI5,64substeps,CPUfloat64,nonlinear kappa0.75 and unchanged seven-site Normal prior/reporting/ragged design",
   "observed": {
@@ -54,7 +54,7 @@
     },
     "policy": "ordered io_callback(None) outside pure inner-unit vmap, stopped Boolean/integer metadata, durable first failure then raise; no clipping/-inf/rejection/retry/truncation/replacement; require finite seven latent coordinates, existing native prior density and joint density",
     "scope": "checked primal stages/state/domain/time/origin/readout/likelihood; not all backward primitives; no outer vmap/remat/parallel chains/deterministic site replay",
-    "prefit_controls": "actual valid density and seven gradients bitwise unchanged eager/jit; finite/accurate reference gradients; one-unit/stage/nonpositive-x/nonfinite-readout/likelihood/time/origin faults; actual-model native velocity-Verlet invalid discarded proposal; init/warmup/sample guard composition using deterministic native loops; delayed ignored callback failure caught by synchronize+effects_barrier before success. No NUTS sampling in controls",
+    "prefit_controls": "All four frozen deterministic points: guarded/plain joint density and seven gradients finite, identical dtype/shape/raw bytes eager/jit, versus independent root likelihood plus analytic seven-site prior at frozen absolute density1e-4/scaled gradient2e-4. Seven exact postprocess latent keys/bytes with an injected failure sentinel prove no replay. Actual invalid initialize_model(init_to_value); actual NumPyro fori_collect deterministic valid-invalid-valid body with lower2/upper3/collection1 for unretained invalid prefix and lower0/upper3/collection3 for retained path, both with separately synchronized valid setup. Native velocity-Verlet starts valid, then invalid update. Other intended one-unit/stage/x/readout/likelihood/combined unordered-time-and-origin faults require case-specific54binaryflags; delayed ignored callback failure requires original guard identity and both drains. Outer vmap must refuse ordered callback with no numerical marker. Zero MCMC/adaptation; these controls do not qualify MCMC.warmup/run or actual sampler phases.",
     "publication": "fresh output directory, source/config/versions/commands before execution, synchronous leaf+effect barrier before posterior/success, preserve original and secondary draining failures"
   },
   "nuts": {
@@ -129,7 +129,7 @@
   "denominator": "one observed dataset, one restricted reference, one NUTS fit and one NPE fit/512bankrows; all failed/missing/unassessed outcomes retained; fail-stop numerical bank draw never replaced",
   "serialization": "numeric NPZ/netCDF only; posterior write_netcdf and load_netcdf verify exact values, native NPE model through existing reviewed save/load helpers; retain source/env/logs/warnings/adverse outcomes",
   "later": "eight fixed held-out SBC IDs and bounded projections in separate PR/plan; no SBC here",
-  "predecessor_sha256": "c5cfab503464bc744096fa01ce1e7faad250d2c0b2192c0aeae1159314c251ed",
+  "predecessor_sha256": "de0a44d196b8ad5c2e88213d8fcf41a63fb0a40ba3705358045c1f99442e3202",
   "prefit_resource": {
     "cpus": 4,
     "memory_gib": 6,
@@ -139,7 +139,22 @@
     "grid_cases": 8,
     "native_NUTS_fits": 0,
     "native_MCMC_adaptation": 0,
-    "controls": "fixed standalone guard/fault/effect/native-Verlet controls, at most12fresh subprocesses; all failures retained and no retries"
+    "controls": "Fixed registry of12fresh subprocesses below; sequential fourCPU/sixGiB/twentyminutes each, zero MCMC/adaptation; no retries and all failed/missing outcomes retained. Actual native initialization and fori_collect plumbing only, no MCMC phase-coverage claim.",
+    "control_registry": [
+      "valid-and-postprocess",
+      "stage-invalid",
+      "nonpositive-x",
+      "nonfinite-readout",
+      "nonfinite-likelihood",
+      "time-origin",
+      "one-unit",
+      "prior-overflow",
+      "native-verlet",
+      "retained-collection",
+      "outer-vmap-refused",
+      "delayed-effect"
+    ],
+    "grid_resource": "Restricted numerical reference is a separate no-fit stage under the same fourCPU/sixGiB/twentyminute cap, batch16 rows; it is not one of the twelve guard processes."
   },
   "execution_order": "no fits until exact source+prefit controls independently approved; if prefit fails retain failed attempt and do not launch fits. NUTS failure does not authorize retry; NPE may proceed on same valid observed dataset only if its own preflight succeeds, reporting comparison unavailable."
 }

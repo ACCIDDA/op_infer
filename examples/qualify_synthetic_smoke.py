@@ -22,6 +22,7 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 from synthetic_ode import PLAN, PRIOR, make_problem, manufactured_cohort, x64_context
+from synthetic_ode_reference import reference_log_likelihood
 from synthetic_ode_smoke import (
     ProposalGuard,
     checked_likelihood,
@@ -42,7 +43,7 @@ CASES = (
     "one-unit",
     "prior-overflow",
     "native-verlet",
-    "transient-scan",
+    "retained-collection",
     "outer-vmap-refused",
     "delayed-effect",
 )
@@ -80,7 +81,8 @@ def _fault_problem(problem: Any, case: str) -> Any:  # noqa: ANN401 -- test-only
     def time_grid() -> object:
         if case == "time-origin":
             return SimpleNamespace(
-                times=jnp.asarray(grid.times).at[0, 0].set(-1.0), select=grid.select
+                times=jnp.asarray(grid.times).at[0, 0].set(-1.0).at[0, 1].set(-1.5),
+                select=grid.select,
             )
         return grid
 
@@ -98,31 +100,106 @@ def _fault_problem(problem: Any, case: str) -> Any:  # noqa: ANN401 -- test-only
     return replace(problem, cohort=proxy)
 
 
+def _same_bits(actual: Any, expected: Any) -> None:  # noqa: ANN401 -- native comparison boundary
+    left, right = np.asarray(actual), np.asarray(expected)
+    if (
+        not np.isfinite(left).all()
+        or not np.isfinite(right).all()
+        or left.dtype != right.dtype
+        or left.shape != right.shape
+        or left.tobytes() != right.tobytes()
+    ):
+        msg = "Valid native values must be finite with identical dtype/shape/raw bytes"
+        raise RuntimeError(msg)
+
+
 def _valid(problem: Any, point: Any, guard: ProposalGuard, output: Path) -> None:  # noqa: ANN401 -- fixed native control
     util = importlib.import_module("numpyro.infer.util")
     initialization = importlib.import_module("numpyro.infer.initialization")
     parameters = dict(zip(PRIOR.parameter_names, point, strict=True))
-    plain = native_model(problem, None)
-    guarded = native_model(problem, guard)
+    plain, guarded = native_model(problem, None), native_model(problem, guard)
 
     def density(model: object, theta: Any) -> Any:  # noqa: ANN401 -- native density transform
         return util.log_density(
             model, (), {}, dict(zip(PRIOR.parameter_names, theta, strict=True))
         )[0]
 
-    reference = jax.jit(jax.value_and_grad(lambda theta: density(plain, theta)))(point)
-    actual = jax.jit(jax.value_and_grad(lambda theta: density(guarded, theta)))(point)
-    synchronize((reference, actual))
-    for value, expected in zip(actual, reference, strict=True):
-        np.testing.assert_array_equal(np.asarray(value), np.asarray(expected))
+    eager_plain = jax.value_and_grad(lambda theta: density(plain, theta))
+    eager_guarded = jax.value_and_grad(lambda theta: density(guarded, theta))
+    modes: tuple[tuple[Any, Any], ...] = (
+        (eager_plain, eager_guarded),
+        (jax.jit(eager_plain), jax.jit(eager_guarded)),
+    )
+    actual_values, actual_gradients, root_values, root_gradients, metrics = (
+        [],
+        [],
+        [],
+        [],
+        [],
+    )
+    cohort = problem.cohort
+    centers = np.asarray((-0.75, np.log(0.15), 0.0, 0.0, 0.0, 0.0, 0.0))
+    scales = np.asarray((0.2, 0.2, 1.0, 1.0, 1.0, 1.0, 1.0))
+    for index, coordinates in enumerate(PLAN["points"]):
+        host = np.asarray(coordinates, dtype=np.float64)
+        value, gradient = reference_log_likelihood(
+            host,
+            times=cohort.times,
+            observed=cohort.values,
+            masks=cohort.masks,
+            statuses={name: data["status"] for name, data in cohort.cell_data.items()},
+            kappa=0.75,
+        )
+        expected_value = (
+            value
+            - 0.5 * np.sum(((host - centers) / scales) ** 2)
+            - np.log(scales).sum()
+            - 3.5 * np.log(2 * np.pi)
+        )
+        expected_gradient = gradient - (host - centers) / scales**2
+        root_values.append(expected_value)
+        root_gradients.append(expected_gradient)
+        by_mode_values, by_mode_gradients = [], []
+        for mode, (reference_evaluate, actual_evaluate) in enumerate(modes):
+            native = jnp.asarray(host)
+            reference, actual = reference_evaluate(native), actual_evaluate(native)
+            synchronize((reference, actual))
+            if np.shape(actual[0]) != () or np.shape(actual[1]) != (7,):
+                msg = "Require a scalar density and all seven latent gradients"
+                raise RuntimeError(msg)
+            for observed, expected in zip(actual, reference, strict=True):
+                _same_bits(observed, expected)
+            value_error = float(np.abs(np.asarray(actual[0]) - expected_value))
+            gradient_error = float(
+                np.max(
+                    np.abs(np.asarray(actual[1]) - expected_gradient)
+                    / (1 + np.abs(expected_gradient))
+                )
+            )
+            if value_error > 1e-4 or gradient_error > 2e-4:
+                msg = (
+                    "Native joint density/gradient failed the frozen "
+                    "root-reference thresholds"
+                )
+                raise RuntimeError(msg)
+            by_mode_values.append(np.asarray(actual[0]))
+            by_mode_gradients.append(np.asarray(actual[1]))
+            metrics.append(
+                {
+                    "point": index,
+                    "mode": mode,
+                    "density_absolute_error": value_error,
+                    "gradient_scaled_error": gradient_error,
+                }
+            )
+        actual_values.append(by_mode_values)
+        actual_gradients.append(by_mode_gradients)
     initialized = util.initialize_model(
         jax_key(RandomKey(seed=867146, stream="synthetic-smoke.guard-control")),
         guarded,
         init_strategy=initialization.init_to_value(values=parameters),
     )
     synchronize(initialized.param_info)
-    # Gaussian latent transforms are identity and there are no deterministic sites.
-    # An existing failed guard marker detects accidental model replay during vmap.
     _write(
         output / "numerical-failure.json", {"status": "injected-postprocess-sentinel"}
     )
@@ -132,13 +209,52 @@ def _valid(problem: Any, point: Any, guard: ProposalGuard, output: Path) -> None
     }
     reported = jax.jit(jax.vmap(initialized.postprocess_fn))(batch)
     synchronize(reported)
+    if set(reported) != set(PRIOR.parameter_names):
+        msg = "Native postprocess must return exactly the seven original latent sites"
+        raise RuntimeError(msg)
     for name, values in reported.items():
-        np.testing.assert_array_equal(np.asarray(values), np.asarray(batch[name]))
+        _same_bits(values, batch[name])
     np.savez_compressed(
         output / "valid-native-density.npz",
-        density=np.asarray(actual[0]),
-        gradient=np.asarray(actual[1]),
+        points=np.asarray(PLAN["points"]),
+        density=np.asarray(actual_values),
+        gradient=np.asarray(actual_gradients),
+        independent_density=np.asarray(root_values),
+        independent_gradient=np.asarray(root_gradients),
     )
+    _write(output / "valid-reference-metrics.json", metrics)
+
+
+def _fault_codes_match(case: str, output: Path) -> bool:  # noqa: C901, PLR0911 -- fixed case-specific flag registry
+    codes = np.asarray(
+        json.loads((output / "numerical-failure.json").read_text())["flags"]
+    )
+    if case == "delayed-effect":
+        return bool(codes.shape == (1,) and codes[0] == 0)
+    if codes.shape != (54,) or not np.isin(codes, (0, 1)).all():
+        return False
+    units, theta, global_flags = codes[:44].reshape(4, 11), codes[44:51], codes[51:]
+    if not theta.all():
+        return False
+    if case in {"stage-invalid", "retained-collection"}:
+        return bool(not units[:, :6].all())
+    if case == "nonpositive-x":
+        return bool(
+            units[:, :6].all() and not units[:, 8].all() and not units[:, 9].all()
+        )
+    if case == "nonfinite-readout":
+        return bool(units[:, :6].all() and units[:, 8].all() and not units[:, 9].all())
+    if case == "nonfinite-likelihood":
+        return bool(units.all() and tuple(global_flags) == (0, 1, 0))
+    if case == "time-origin":
+        return bool(units[[1, 2, 3]].all() and not units[0, 6] and not units[0, 7])
+    if case == "one-unit":
+        return bool(units[[0, 2, 3]].all() and not units[1].all() and not units[1, 10])
+    if case == "prior-overflow":
+        return bool(units.all() and tuple(global_flags) == (1, 0, 0))
+    if case == "native-verlet":
+        return bool(not units.all())
+    return False
 
 
 def _run(case: str, output: Path) -> dict[str, object]:  # noqa: C901, PLR0912, PLR0915 -- fixed finite control registry
@@ -160,7 +276,12 @@ def _run(case: str, output: Path) -> dict[str, object]:  # noqa: C901, PLR0912, 
         _valid(problem, point, guard, output)
         return {
             "passed": True,
-            "claim": "valid density/gradient and pure postprocess only",
+            "claim": (
+                "four-point finite independent joint density/gradient "
+                "and pure postprocess only"
+            ),
+            "native_MCMC_routes": 0,
+            "adaptation_transitions": 0,
         }
     if case in {
         "nonpositive-x",
@@ -176,37 +297,66 @@ def _run(case: str, output: Path) -> dict[str, object]:  # noqa: C901, PLR0912, 
         invalid = point.at[3].set(1e6)
     elif case == "prior-overflow":
         invalid = point.at[6].set(1e200)
+    update: Any = None
+    state: Any = None
+    if case == "native-verlet":
+        native = importlib.import_module("numpyro.infer.hmc_util")
+
+        def potential(theta: Any) -> Any:  # noqa: ANN401 -- native deterministic potential
+            return -(
+                checked_likelihood(problem, theta, guard)
+                + PRIOR.log_prob(dict(zip(PRIOR.parameter_names, theta, strict=True)))
+            )
+
+        initialize, update = native.velocity_verlet(
+            potential, native.euclidean_kinetic_energy
+        )
+        state = initialize(point, jnp.zeros(7).at[0].set(1e4))
+        synchronize(state)
+        if (output / "numerical-failure.json").exists():
+            msg = "Verlet must start from a successfully synchronized valid state"
+            raise RuntimeError(msg)
+    if case in {"stage-invalid", "retained-collection"}:
+        initial_value = checked_likelihood(problem, point, guard)
+        synchronize(initial_value)
+        if (
+            not np.isfinite(np.asarray(initial_value))
+            or (output / "numerical-failure.json").exists()
+        ):
+            msg = "Native collection must start from a synchronized valid evaluation"
+            raise RuntimeError(msg)
     original_error = None
     original_trace = ""
     try:
         if case == "native-verlet":
-            native = importlib.import_module("numpyro.infer.hmc_util")
-
-            def potential(theta: Any) -> Any:  # noqa: ANN401 -- native deterministic potential
-                return -(
-                    checked_likelihood(problem, theta, guard)
-                    + PRIOR.log_prob(
-                        dict(zip(PRIOR.parameter_names, theta, strict=True))
-                    )
-                )
-
-            initialize, update = native.velocity_verlet(
-                potential, native.euclidean_kinetic_energy
-            )
-            momentum = jnp.zeros(7).at[0].set(1e4)
-            state = initialize(point, momentum)
-            synchronize(state)
-            result = jax.jit(lambda state: update(1.0, jnp.ones(7), state))(state)
-        elif case == "transient-scan":
+            result = jax.jit(lambda current: update(1.0, jnp.ones(7), current))(state)
+        elif case in {"stage-invalid", "retained-collection"}:
+            native_collection = importlib.import_module("numpyro.util")
             points = jnp.stack((point, point.at[0].set(20.0), point))
 
-            def step(_carry: Any, theta: Any) -> tuple[Any, Any]:  # noqa: ANN401 -- native control loop
-                value = checked_likelihood(problem, theta, guard)
-                return value, value
+            def step(current: Any) -> Any:  # noqa: ANN401 -- native collection body, not a sampler
+                index, _value = current
+                return index + 1, checked_likelihood(problem, points[index], guard)
 
-            result = jax.jit(
-                lambda values: jax.lax.scan(step, jnp.asarray(0.0), values)
-            )(points)
+            result = native_collection.fori_collect(
+                2 if case == "stage-invalid" else 0,
+                3,
+                step,
+                (jnp.asarray(0), jnp.asarray(0.0)),
+                transform=lambda current: current[1],
+                collection_size=1 if case == "stage-invalid" else 3,
+                progbar=False,
+            )
+        elif case == "prior-overflow":
+            native_util = importlib.import_module("numpyro.infer.util")
+            strategy = importlib.import_module("numpyro.infer.initialization")
+            result = native_util.initialize_model(
+                jax_key(RandomKey(seed=867146, stream="synthetic-smoke.guard-control")),
+                native_model(problem, guard),
+                init_strategy=strategy.init_to_value(
+                    values=dict(zip(PRIOR.parameter_names, invalid, strict=True))
+                ),
+            ).param_info
         elif case == "outer-vmap-refused":
             result = jax.jit(
                 jax.vmap(lambda theta: checked_likelihood(problem, theta, guard))
@@ -254,6 +404,7 @@ def _run(case: str, output: Path) -> dict[str, object]:  # noqa: C901, PLR0912, 
     event = (output / "numerical-failure.json").exists()
     vmap_refusal = (
         case == "outer-vmap-refused"
+        and not event
         and original_error is not None
         and all(
             term in str(original_error).lower()
@@ -268,12 +419,8 @@ def _run(case: str, output: Path) -> dict[str, object]:  # noqa: C901, PLR0912, 
         )
         in original_trace
     )
-    if case == "one-unit" and identified_guard:
-        codes = np.asarray(
-            json.loads((output / "numerical-failure.json").read_text())["flags"]
-        )
-        unit_flags = codes[:-10].reshape(4, -1)
-        identified_guard = bool(unit_flags[[0, 2, 3]].all() and not unit_flags[1].all())
+    if identified_guard:
+        identified_guard = _fault_codes_match(case, output)
     passed = original_error is not None and (identified_guard or vmap_refusal)
     if not passed:
         msg = "Numerical fault did not propagate with its original expected evidence"
