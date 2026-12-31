@@ -3120,7 +3120,7 @@ Jacobian is not a measured-mean parameter sensitivity or a Fisher matrix.</p>
 <h2 id="qualification">Qualification</h2>
 <p><code>just qualify-identify</code> requires actual compiler derivatives, engine forward
 sensitivities, JAX and Torch. The lowest-dependency CI lane installs the exact
-released interface floors, <code>op-system==0.10.0</code> and <code>op-engine==0.9.0</code>.
+released interface floors, <code>op-system==0.11.0</code> and <code>op-engine==0.9.0</code>.
 The independent references cover unequal noise, masked NaNs, native dtype and
 gradients, matrix/rank guards, source/layout mismatches and a measured ODE
 response with both initial-only and measurement-only parameters. A nonlinear
