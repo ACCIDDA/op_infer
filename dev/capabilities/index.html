@@ -580,6 +580,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../synthetic-native-smoke/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Restricted reference and native smoke
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../sensor-calibration-study/" class="md-nav__link">
         
   
@@ -3229,6 +3257,11 @@ trade-study. No sampler, scoring-rule library or executor is reimplemented here.
 <td>Native NUTS</td>
 <td><code>adapters.numpyro.fit_nuts</code>, <code>NutsSettings</code></td>
 <td><code>numpyro</code> extra; bounded CPU scope and raw diagnostics, not automatic adequacy certification.</td>
+</tr>
+<tr>
+<td>Restricted synthetic native inference</td>
+<td><code>examples/run_synthetic_smoke.py</code>, <code>qualify_synthetic_smoke.py</code></td>
+<td><a href="../synthetic-native-smoke/">Two-site reference and fixed native attempts</a>: explicit fresh reporting, fail-stop checked proposals, one seven-site NUTS attempt and one population NPE bank. The recorded NUTS attempt failed numerically; NPE adequacy and calibration remain unassessed.</td>
 </tr>
 <tr>
 <td>Nonlinear synthetic ODE composition</td>
