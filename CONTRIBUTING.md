@@ -26,3 +26,8 @@ Core and provider are separate release units. Follow [the release guide](docs/re
 for non-publishing validation, exact trusted-publisher configuration, versioned
 documentation and Zenodo activation. Preparing a branch does not publish or
 archive it; optional interfaces retain their own qualification requirements.
+
+Run `just qualify-strict` for changes to generic array operations in statistical
+expressions or posterior containers. This required CPU conformance slice has a
+pinned test-only dependency and explicitly retains the native distribution
+lowering boundaries described in the capability guide.

@@ -68,6 +68,7 @@ packages = ["src/op_infer"]
 exclude = ["flepimop2-op_infer/"]
 
 [dependency-groups]
+strict = ["array-api-strict==2.6.1"]
 dev = [
     "mike>=2.1",
     "PyYAML>=6",
