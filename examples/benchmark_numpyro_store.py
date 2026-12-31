@@ -22,11 +22,12 @@ from pathlib import Path
 from typing import Any
 from unittest.mock import patch
 
-from examples import qualify_numpyro_store as controls
 from op_infer.adapters.posterior_store import PosteriorStore
 
 # Pinned native instrumentation has backend-defined state types.
 # ruff: noqa: ANN401, SLF001
+
+controls = importlib.import_module("examples.qualify_numpyro_store")
 
 
 def _cases() -> list[dict[str, Any]]:
