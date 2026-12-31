@@ -155,6 +155,15 @@
       "scope": "Contextual fragment requiring posterior and reported-quantity definition; the linked complete consumer tests the operation."
     },
     {
+      "page": "docs/numpyro-store.md",
+      "block": 0,
+      "sha256": "f5d37fc5eba51bce3d1e475d2e7d28e9dc1bd5ee81bbdb52195beffb3d634135",
+      "mode": "context",
+      "executed_by": "tests/test_numpyro_store.py",
+      "test": "test_bounded_publication_release_partial_and_adverse_values",
+      "scope": "Contextual fragment requiring trusted native model, exact qualified settings, independently expected store plan, explicit input arguments and new output directory; the linked fake-only consumer verifies call, publication and lifetime contracts while the separately budgeted native qualifier supplies sequence parity."
+    },
+    {
       "page": "docs/numpyro.md",
       "block": 0,
       "sha256": "9e6c347544050c6fb73225d034c4ccdb6f2b389a6d16a441ab6dba5fa7b3b209",

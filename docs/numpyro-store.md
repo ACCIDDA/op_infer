@@ -37,7 +37,9 @@ Linux ext4, exclusive ownership and the explicit required availability closure.
 A committed prefix is refused: durable native-state restart has a separate
 qualification and is unavailable here.
 
-Run the synchronous entry point with the independently constructed plan:
+Contextual fragment: the trusted model, settings, independently constructed plan,
+explicit inputs and output directory must be supplied before calling the
+synchronous entry point:
 
 ```python
 result = fit_nuts_to_store(
