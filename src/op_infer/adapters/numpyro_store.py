@@ -12,6 +12,7 @@ import hashlib
 import importlib
 import importlib.metadata
 import json
+import struct
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -128,7 +129,7 @@ def _owned(value: object, active: set[int], depth: int = 0) -> tuple[object, obj
         if type(value) is int and not -(2**63) <= value < 2**63:
             msg = "Integer model arguments must fit int64"
             raise ValueError(msg)
-        encoded = value.hex() if type(value) is float else value
+        encoded = struct.pack(">d", value).hex() if type(value) is float else value
         return value, [type(value).__name__, encoded]
     if type(value) in (tuple, list, dict):
         active.add(id(value))

@@ -41,13 +41,14 @@ jobs:
               /tmp/tool-env/bin/python -m pip install --no-cache-dir uv
               export PATH=/tmp/tool-env/bin:$PATH
               export UV_PROJECT_ENVIRONMENT=/tmp/native-env
-              uv sync --python /usr/local/bin/python --frozen --dev --extra numpyro --extra arviz
+              uv sync --python /usr/local/bin/python --dev --extra numpyro --extra arviz
               uv pip install --python /tmp/native-env/bin/python "jax==0.12.2" "jaxlib==0.12.2" "numpyro==0.23.0"
               mkdir -m700 /work/.native-store-ci
               mkdir -m700 /work/.native-store-ci/tmp
               export TMPDIR=/work/.native-store-ci/tmp
               uv --version > /work/.native-store-ci/tool-versions.txt
               python --version >> /work/.native-store-ci/tool-versions.txt
+              cp uv.lock /work/.native-store-ci/resolved-before-overrides.lock
               python -c "from pathlib import Path; root=Path(\"/sys/fs/cgroup\"); limits={name:(root/name).read_text().strip() for name in (\"memory.max\",\"memory.swap.max\",\"cpu.max\")}; assert limits=={\"memory.max\":\"6442450944\",\"memory.swap.max\":\"0\",\"cpu.max\":\"400000 100000\"},limits; print(limits)" > /work/.native-store-ci/resource-limits.txt
               uv pip freeze --python /tmp/native-env/bin/python > /work/.native-store-ci/dependencies.txt
               uv run --no-sync python -m scripts.require_no_skips tests/test_numpyro_store.py

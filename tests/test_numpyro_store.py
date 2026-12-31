@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import importlib
 import os
+import struct
 import subprocess
 import sys
 import weakref
@@ -296,7 +297,9 @@ def test_release_fails_closed_without_mutating_native_state() -> None:
 
 
 @pytest.mark.usefixtures("qualified")
-@pytest.mark.parametrize("mismatch", ["dtype", "identity", "counter", "arguments"])
+@pytest.mark.parametrize(
+    "mismatch", ["dtype", "identity", "counter", "arguments", "collection"]
+)
 def test_binding_refuses_before_native_constructor(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, mismatch: str
 ) -> None:
@@ -322,6 +325,19 @@ def test_binding_refuses_before_native_constructor(
             update={
                 "model_arguments": ArtifactReference.from_bytes(
                     b"different", kind="numpyro-model-arguments-v1"
+                )
+            }
+        )
+    if mismatch == "collection":
+        plan = plan.model_copy(
+            update={
+                "collection": plan.collection.model_copy(
+                    update={
+                        "implementation": ArtifactReference.from_bytes(
+                            b"prior collector source",
+                            kind="numpyro-bounded-collection-v1",
+                        )
+                    }
                 )
             }
         )
@@ -629,3 +645,46 @@ def test_benchmark_requires_an_identifiable_control_source(
     with pytest.raises(RuntimeError, match="source file is unavailable"):
         benchmark.main()
     assert (output / "failed.json").is_file()
+
+
+def test_python_float_input_identity_preserves_every_binary64_bit() -> None:
+    """Quiet-NaN payload/sign bits remain observable and independently bound."""
+    patterns = (
+        "0000000000000000",
+        "8000000000000000",
+        "3ff0000000000000",
+        "bff0000000000000",
+        "0000000000000001",
+        "8000000000000001",
+        "0010000000000000",
+        "7fefffffffffffff",
+        "ffefffffffffffff",
+        "7ff0000000000000",
+        "fff0000000000000",
+        "7ff8000000000001",
+        "7ff8000000000002",
+        "fff8000000000001",
+    )
+    references = []
+    for pattern in patterns:
+        value = struct.unpack(">d", bytes.fromhex(pattern))[0]
+        args, kwargs, reference = collector._arguments((value,), {"value": value})  # noqa: SLF001 -- immutable argument ownership
+        assert args[0] is value
+        assert kwargs["value"] is value
+        assert struct.pack(">d", cast("float", args[0])).hex() == pattern
+        assert reference == numpyro_model_arguments_reference(
+            (value,), {"value": value}
+        )
+        nested_args, nested_kwargs, _ = collector._arguments(  # noqa: SLF001 -- recursive immutable ownership
+            ([value],), {"nested": (value,)}
+        )
+        assert cast("list[object]", nested_args[0])[0] is value
+        assert cast("tuple[object, ...]", nested_kwargs["nested"])[0] is value
+        references.append(reference.model_dump_json())
+    assert len(set(references)) == len(patterns)
+    assert numpyro_model_arguments_reference(
+        (1.0,)
+    ) != numpyro_model_arguments_reference((1,))
+    assert numpyro_model_arguments_reference(
+        (1.0,)
+    ) != numpyro_model_arguments_reference((True,))

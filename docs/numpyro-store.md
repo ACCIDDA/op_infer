@@ -55,6 +55,8 @@ for a complete example of plan construction. Input arguments accept exact NumPy
 arrays or CPU JAX arrays, immutable Python scalars/strings/None, and ordered
 recursive tuples/lists/string-key dictionaries. Array kind, dtype, shape and
 lossless contents enter the argument reference; dictionary order is retained.
+Python floats are bound by their IEEE binary64 bytes, including NaN payload
+and sign bits.
 The adapter owns detached, read-only host copies for the run. NumPy scalar
 objects, ndarray subclasses (including masked arrays), object/complex arrays,
 cyclic containers and implicit device transfers are refused. These checks do not
