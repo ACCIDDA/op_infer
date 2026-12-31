@@ -140,7 +140,9 @@ def test_native_fit_uses_original_sampling_density(
         assert call["objective"] == pytest.approx(expected, abs=1e-12)
     fitted = result.mixture.components[0]
     mass, error = quad(
-        lambda x: float(np.exp(fitted.logpdf(np.array([[x]])))[0]), -np.inf, np.inf
+        lambda x: float(np.exp(fitted.logpdf(np.array([[x]], dtype=np.float64)))[0]),
+        -np.inf,
+        np.inf,
     )
     assert mass == pytest.approx(1, abs=1e-8)
     assert error < 1e-8

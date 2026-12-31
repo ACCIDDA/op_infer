@@ -40,7 +40,9 @@ def units() -> tuple[LOOUnit, ...]:
 def fit(training: tuple[LOOUnit, ...], key: RandomKey) -> LOOFit:
     """Use exact Normal-Normal conditioning, not a sampler implementation."""
     del key
-    values = np.array([float(u.data) for u in training])  # type: ignore[arg-type]
+    values = np.array(
+        [float(cast("float", u.data)) for u in training], dtype=np.float64
+    )
     variance = 1 / (1 + len(values))
     mean = float(values.sum() * variance)
     return LOOFit((mean, variance), adequate=True, artifact=ref(repr((mean, variance))))

@@ -59,7 +59,9 @@ def stratify(diagnostic: ArrayLike, edges: Sequence[float]) -> NDArray[np.intp]:
         msg = "edges must be strictly increasing"
         raise ValueError(msg)
     values = np.asarray(diagnostic, dtype=float)
-    labels = np.searchsorted(cuts, values, side="right").astype(np.intp)
+    labels: NDArray[np.intp] = np.searchsorted(cuts, values, side="right").astype(
+        np.intp
+    )
     labels[~np.isfinite(values)] = cuts.size
     return labels
 

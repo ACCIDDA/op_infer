@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.0.4] - 2026-12-31
+
 - Add `DynamicFixedForwardSettings` for the compiled fixed forward: output times become a native `(K,)` input from an `output_times` factory, with `steps_per_interval` equal substeps per interval and a static loop length, so one forward serves units with different times under `jit`/`vmap`. Outputs stay on stored solver nodes, with no interpolation. Solver and mesh references record the rule, not the times, and state that time derivatives include mesh motion. The checked route returns `DynamicForwardDiagnostics` with a per-member flag for finite, nondecreasing times. A fitted origin shift is deferred until its pre-origin convention is decided (#159).
 
 - Add optional NUTS settings that reduce retained draw memory: native `thinning` (refused with `collect_warmup`, since NumPyro would also thin the warmup statistics and under-count adaptation divergences) and `retain_sites` (other declared sites are removed natively from each collected transition and recorded as `excluded_sites` in the manifest). Neither bounds peak memory by a batch of draws; streaming collection is not implemented. Defaults keep existing settings digests (#140).

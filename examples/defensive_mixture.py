@@ -140,7 +140,10 @@ def main(directory: Path) -> None:
                 np.log(0.65) + norm.logpdf(x[:, 0], 3, 0.6),
             ]
         )
-        return np.where(abs(x[:, 0]) <= 6, logsumexp(terms, axis=0), -np.inf)
+        density: NDArray[np.float64] = np.where(
+            abs(x[:, 0]) <= 6, logsumexp(terms, axis=0), -np.inf
+        )
+        return density
 
     def evaluate(
         mixture: FrozenImportanceMixture, seed: int, name: str

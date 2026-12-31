@@ -50,7 +50,9 @@ def test_repeated_gaussian_modes_are_excluded_not_lost(tmp_path: Path) -> None:
     assert all(t >= 0 for t in result.elapsed_seconds)
     law = result.components[0]
     mass, error = quad(
-        lambda x: float(np.exp(law.logpdf(np.array([[x]])))[0]), -np.inf, np.inf
+        lambda x: float(np.exp(law.logpdf(np.array([[x]], dtype=np.float64)))[0]),
+        -np.inf,
+        np.inf,
     )
     assert mass == pytest.approx(1, abs=1e-9)
     assert error < 1e-7

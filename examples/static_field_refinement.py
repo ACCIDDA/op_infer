@@ -332,7 +332,7 @@ def main() -> None:
             gradient_error = float(jnp.max(jnp.abs(grad - exact_grad)))
             finite = bool(
                 all(
-                    np.all(np.isfinite(value))
+                    np.all(np.isfinite(np.asarray(value)))
                     for value in (
                         outputs,
                         parameters,

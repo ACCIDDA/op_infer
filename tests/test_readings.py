@@ -103,7 +103,7 @@ def test_exact_binomial_operating_characteristics(tmp_path: Path) -> None:
         point, interval = record.readings()
         expected = (not 0.4 <= p <= 0.6, center + half < 0.4 or center - half > 0.6)
         failures[k] = point.state == "fail", interval.state == "fail"
-        assert tuple(failures[k]) == expected
+        assert failures[k].tolist() == list(expected)
         metric = record.evidence.metrics[0]
         assert metric.lower is not None
         assert metric.upper is not None

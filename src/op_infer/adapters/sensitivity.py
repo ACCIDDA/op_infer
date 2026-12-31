@@ -13,7 +13,7 @@ import importlib.metadata
 import json
 import platform
 from pathlib import Path
-from typing import TYPE_CHECKING, Annotated, Literal, NamedTuple, Self
+from typing import TYPE_CHECKING, Annotated, Any, Literal, NamedTuple, Self, cast
 
 import numpy as np
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -116,8 +116,8 @@ def _validate_inputs(
         or quantity.shape[0] < 1
         or quantity.shape[1] < 4
         or quantity.size < 25
-        or not np.all(np.isfinite(quantity))
-        or not np.all(np.isfinite(log_component))
+        or not np.all(np.isfinite(cast("NDArray[np.floating[Any]]", quantity)))
+        or not np.all(np.isfinite(cast("NDArray[np.floating[Any]]", log_component)))
         or not isinstance(alphas, tuple)
         or len(alphas) != 2
         or not np.all(np.isfinite(alphas))

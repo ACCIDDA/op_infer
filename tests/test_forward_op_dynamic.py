@@ -26,6 +26,8 @@ from tests.test_provenance import provenance
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
+    from numpy.typing import NDArray
+
     from op_infer.forward import CallableForward
 
 compiler = pytest.importorskip("op_system")
@@ -106,7 +108,7 @@ def dynamic_adapter(
     )
 
 
-def _closed_form(rate: float, initial: float, times: np.ndarray) -> np.ndarray:
+def _closed_form(rate: float, initial: float, times: NDArray[Any]) -> NDArray[Any]:
     return np.asarray(3.0 * initial * np.exp(-rate * (times - times[0])))
 
 
@@ -448,8 +450,8 @@ def test_jax_scan_short_grids_match_eager_steps(
     np.testing.assert_allclose(result, reference, rtol=1e-14)
 
 
-def test_dynamic_binding_refuses_maps_and_noncallable_times() -> None:
-    """State maps are refused with dynamic times; the time factory must be callable."""
+def test_dynamic_binding_refuses_noncallable_times() -> None:
+    """The dynamic output-time factory must be callable."""
     compiled, settings, expected = dynamic_fixture()
     with pytest.raises(TypeError, match="output_times must be callable"):
         compiled_forward(
@@ -461,6 +463,12 @@ def test_dynamic_binding_refuses_maps_and_noncallable_times() -> None:
             provenance=expected,
             output_times=cast("Any", TIMES),
         )
+
+
+def test_dynamic_binding_refuses_state_maps() -> None:
+    """State maps, which need op_system 0.11, are refused with dynamic times."""
+    pytest.importorskip("op_system.impulses")
+    _compiled, settings, _expected = dynamic_fixture()
     mapped = compiler.compile_spec(
         {
             **SPEC,
