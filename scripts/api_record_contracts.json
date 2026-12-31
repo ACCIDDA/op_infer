@@ -172,7 +172,7 @@
         "size": "Positive number of individual effects on the final decoded axis.",
         "location": "Normal hyperprior on population location; logarithmic location for lognormal effects.",
         "log_scale": "Normal hyperprior on the logarithm of population standard deviation.",
-        "family": "normal for an affine non-centred map or lognormal for its exponential; not a correlated hierarchy."
+        "family": "normal for an affine non-centred map or lognormal for its exponential; see CorrelatedNormalHierarchy for correlated effects."
       },
       "reference": "api-records/hierarchy/index.html#normalhierarchy"
     },
@@ -222,7 +222,7 @@
     "op_infer.observe.AR1NormalObservation": {
       "fields": {
         "rho": "Fixed stationary lag-one residual correlation strictly between -1 and 1 on the equally spaced final-axis grid.",
-        "scale": "Positive marginal residual SD; innovation SD is scale*sqrt(1-rho\u00b2).",
+        "scale": "Positive marginal residual SD; innovation SD is scale*sqrt(1-rho²).",
         "offset": "Finite intercept of the marginal/latent mean offset+slope*latent; conditional factors additionally include the previous observed residual over its original time gap.",
         "slope": "Finite latent coefficient in mean=offset+slope*latent. Missing cells are marginalized over original time gaps."
       },
@@ -897,6 +897,24 @@
         "max_failed_fraction": "Allowed failed-attempt fraction in [0,1] for the complete planned bank."
       },
       "reference": "provider/index.html#inferprocess"
+    },
+    "op_infer.hierarchy.CorrelatedEffect": {
+      "fields": {
+        "family": "normal, or lognormal to exponentiate the effect.",
+        "location": "Normal hyperprior on the population location; logarithmic for lognormal effects.",
+        "log_scale": "Normal hyperprior on the logarithm of the population standard deviation.",
+        "name": "Identifier used in latent site names; unique within the hierarchy."
+      },
+      "reference": "api-records/hierarchy/index.html#correlatedeffect"
+    },
+    "op_infer.hierarchy.CorrelatedNormalHierarchy": {
+      "fields": {
+        "concentration": "Positive LKJ concentration; 1 is uniform over correlation matrices.",
+        "effects": "At least two CorrelatedEffect declarations; their order is the last decoded axis.",
+        "name": "Identifier prefix for every latent site.",
+        "size": "Positive number of individuals on the second-to-last decoded axis."
+      },
+      "reference": "api-records/hierarchy/index.html#correlatednormalhierarchy"
     }
   },
   "operations": {
@@ -941,9 +959,9 @@
         "parameters": "Native parameter mapping consumed by the forward.",
         "design": "Identified forward execution inputs for the observation target.",
         "key": "Explicit RandomKey passed to the forward evaluation, not an instruction to draw observation noise.",
-        "observed": "Mapping whose keys exactly match all declared observation channel names; values use each law\u2019s native broadcast layout.",
+        "observed": "Mapping whose keys exactly match all declared observation channel names; values use each law’s native broadcast layout.",
         "cell_data": "Optional mapping from each channel whose law declares per-cell data to named native arrays; required names are mandatory, each array has the declared dtype kind and exactly the channel's selected-cell shape. Declarations, not array bytes, enter pipeline identity.",
-        "masks": "Optional mapping with exactly the same channel keys, each true-is-observed mask following its observation law; absent delegates the law\u2019s unmasked scoring.",
+        "masks": "Optional mapping with exactly the same channel keys, each true-is-observed mask following its observation law; absent delegates the law’s unmasked scoring.",
         "Return value": "Dictionary of per-channel native per-cell log probability terms. Caller chooses unit/event reductions; AR1 factors require the time-axis sum for a joint marginal.",
         "Failures": "Observed/mask key mismatch, or cell-data channels missing or unexpected (named in the message), raises ValueError before evaluation; a non-mapping cell_data raises TypeError. Missing or unexpected cell-data names and shapes differing from the channel's selected cells raise ValueError; non-native arrays or wrong dtype kinds raise TypeError. Native law/layout failures propagate; impossible observations may contribute negative infinity under that law."
       },

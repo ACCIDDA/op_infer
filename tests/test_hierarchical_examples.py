@@ -163,3 +163,70 @@ def test_survey_native_joint_density_matches_independent_scipy(
                 (float(function(plus)) - float(function(minus))) / (2 * step)
             )
         np.testing.assert_allclose(gradient, differences, rtol=1e-6, atol=1e-5)
+
+
+def test_correlated_example_matches_the_integrated_posterior(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """NUTS agrees with a grid posterior after integrating out every individual.
+
+    Averages of the repeats are bivariate Normal given locations, scales and the
+    correlation; the Normal locations also integrate analytically.
+    """
+    module = example("correlated_effects.py", monkeypatch)
+    size, rho = 8, -0.6
+    declaration = module["hierarchy"](size)
+    individual = np.random.default_rng(20261231).standard_normal((size, 2))
+    truth = {
+        "host_growth_location": 0.4,
+        "host_clearance_location": -0.8,
+        "host_growth_log_scale": -0.5,
+        "host_clearance_log_scale": -0.2,
+        "host_partial_growth_clearance": (rho + 1) / 2,
+    }
+    for row in range(size):
+        truth[f"host_growth_z_{row}"] = individual[row, 0]
+        truth[f"host_clearance_z_{row}"] = individual[row, 1]
+    truth = {name: np.float64(value) for name, value in truth.items()}
+    observed = module["simulate"](declaration, truth, RandomKey(seed=3, stream="data"))
+    precision = getattr(jax, "enable_x64", None)
+    if precision is None:
+        precision = jax.experimental.enable_x64
+    with precision():
+        fit = module["Estimator"](declaration)(
+            observed, RandomKey(seed=4, stream="fit")
+        )
+    assert fit.adequate, fit.diagnostics
+
+    means = observed.mean(axis=-1)
+    center = means.mean(axis=0)
+    scatter = (means - center).T @ (means - center)
+    noise = module["NOISE"] ** 2 / module["REPEATS"]
+    scales = np.linspace(-2.0, 1.0, 71)
+    correlations = np.linspace(-1.0, 1.0, 143)[1:-1]
+    first, second, r = np.meshgrid(scales, scales, correlations, indexing="ij")
+    a = np.exp(2 * first) + noise
+    b = np.exp(2 * second) + noise
+    c = r * np.exp(first + second)
+    p, q, o = 1 + a / size, 1 + b / size, c / size
+    logs = (
+        -(size - 1) / 2 * np.log(a * b - c**2)
+        - (b * scatter[0, 0] + a * scatter[1, 1] - 2 * c * scatter[0, 1])
+        / (2 * (a * b - c**2))
+        - np.log(p * q - o**2) / 2
+        - (q * center[0] ** 2 + p * center[1] ** 2 - 2 * o * center.prod())
+        / (2 * (p * q - o**2))
+        - ((first + 0.5) ** 2 + (second + 0.5) ** 2) / (2 * 0.3**2)
+        + np.log1p(-(r**2))
+    )
+    weights = np.exp(logs - logs.max())
+    weights /= weights.sum()
+    for name, grid, mass in (
+        ("growth_log_scale", scales, weights.sum(axis=(1, 2))),
+        ("correlation", correlations, weights.sum(axis=(0, 1))),
+    ):
+        mean = grid @ mass
+        sd = np.sqrt((grid - mean) ** 2 @ mass)
+        draws = fit.draws[name]
+        assert abs(draws.mean() - mean) < 4 * sd / np.sqrt(fit.effective_sample_size)
+        assert draws.std() == pytest.approx(sd, rel=0.15)

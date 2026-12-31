@@ -48,6 +48,47 @@ can check execution but is explicitly underpowered and cannot establish
 calibration. A powered pass is a check of this finite bank, not a general proof.
 Use an external runtime limit and preserve incomplete banks if interrupted.
 
+## Correlated effects
+
+`examples/correlated_effects.py` checks `CorrelatedNormalHierarchy` by
+simulation-based calibration. Each individual has two correlated Normal effects and
+three noisy measurements of each. Every replicate draws the population values,
+correlation, individuals and data from the declared model, then fits them with NUTS
+(two chains, 500 warmup and 500 retained draws). A fit with more than five
+divergences, split R-hat above 1.05 or effective sample size below 100 counts as
+failed.
+
+```shell
+python examples/correlated_effects.py NEW_DIRECTORY --replicates 1100
+```
+
+The bank run for this release used 8 individuals and 1,100 replicates. No fit failed
+its diagnostics and the calibration gate passed:
+
+| Quantity | Uniformity p | 50% interval coverage | 90% interval coverage | Posterior SD / prior SD |
+| --- | --- | --- | --- | --- |
+| Correlation | 0.68 | 0.490 | 0.902 | 0.65 |
+| Growth log-scale | 0.08 | 0.464 | 0.873 | 0.71 |
+| First individual's clearance | 0.45 | 0.500 | 0.905 | 0.14 |
+
+Coverage of the growth log-scale is about 3 standard errors low at 90%. To check
+whether the sampler was responsible, 200 further data sets were compared with a grid
+posterior that integrates out the locations and individuals. Standardized errors of
+the NUTS means had mean 0.01 and SD 0.96 for the log-scale (0.07 and 1.05 for the
+correlation), and NUTS and grid SDs agreed within 0.4% on average. This gives no sign
+of a sampler error, and the low figure is consistent with chance among six coverage
+checks. A test repeats the comparison for one data set.
+
+A smaller bank of 100 replicates with 40 individuals **failed** its gate: 7 fits did
+not meet the diagnostic rule, above the 5% limit. The median effective sample size of
+the retained fits was 165, compared with 332 for 8 individuals. Mixing slows because
+the non-centred form suits weakly informed individuals, and here each one is measured
+precisely. With many well-measured individuals, plan for more draws than this example
+uses and check effective sample size. That configuration has not been calibrated.
+
+Separate tests compare the latent density with a multivariate Normal and a published
+LKJ density for two, three and four effects, using a numerical Jacobian.
+
 ## Population observables and survey timing
 
 `examples/survey_identification.py` models positive counts in independent

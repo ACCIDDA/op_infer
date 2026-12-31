@@ -2358,6 +2358,51 @@
       "scope": "core; jax/torch optional"
     },
     {
+      "import": "op_infer.hierarchy.CorrelatedEffect",
+      "definition": "op_infer.hierarchy.CorrelatedEffect",
+      "fields": [
+        "family",
+        "location",
+        "log_scale",
+        "name"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.hierarchy.CorrelatedEffect",
+      "workflows": [
+        "docs/hierarchical-priors.md"
+      ],
+      "executed_by": [
+        "tests/test_correlated_hierarchy.py"
+      ],
+      "scope": "core; numpyro/torch optional",
+      "field_contract": "api-records/hierarchy/index.html#correlatedeffect"
+    },
+    {
+      "import": "op_infer.hierarchy.CorrelatedNormalHierarchy",
+      "definition": "op_infer.hierarchy.CorrelatedNormalHierarchy",
+      "fields": [
+        "concentration",
+        "effects",
+        "name",
+        "size"
+      ],
+      "owned_methods": [
+        "correlation_cholesky",
+        "decode",
+        "latent_prior",
+        "reference"
+      ],
+      "reference": "api/index.html#op_infer.hierarchy.CorrelatedNormalHierarchy",
+      "workflows": [
+        "docs/hierarchical-priors.md"
+      ],
+      "executed_by": [
+        "tests/test_correlated_hierarchy.py"
+      ],
+      "scope": "core; numpyro/torch optional",
+      "field_contract": "api-records/hierarchy/index.html#correlatednormalhierarchy"
+    },
+    {
       "import": "op_infer.hierarchy.NormalHierarchy",
       "definition": "op_infer.hierarchy.NormalHierarchy",
       "fields": [

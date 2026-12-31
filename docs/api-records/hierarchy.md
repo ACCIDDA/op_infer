@@ -10,11 +10,33 @@ Decoded arrays preserve native graphs and batch axes, with individuals on the la
 
 | Field | Contract |
 | --- | --- |
-| `family` | normal for an affine non-centred map or lognormal for its exponential; not a correlated hierarchy. |
+| `family` | normal for an affine non-centred map or lognormal for its exponential; see CorrelatedNormalHierarchy for correlated effects. |
 | `location` | Normal hyperprior on population location; logarithmic location for lognormal effects. |
 | `log_scale` | Normal hyperprior on the logarithm of population standard deviation. |
 | `name` | Identifier prefix for location, log-scale and standard-Normal individual sites. |
 | `size` | Positive number of individual effects on the final decoded axis. |
+
+## CorrelatedEffect
+
+`op_infer.hierarchy.CorrelatedEffect`
+
+| Field | Contract |
+| --- | --- |
+| `family` | normal, or lognormal to exponentiate the effect. |
+| `location` | Normal hyperprior on the population location; logarithmic for lognormal effects. |
+| `log_scale` | Normal hyperprior on the logarithm of the population standard deviation. |
+| `name` | Identifier used in latent site names; unique within the hierarchy. |
+
+## CorrelatedNormalHierarchy
+
+`op_infer.hierarchy.CorrelatedNormalHierarchy`
+
+| Field | Contract |
+| --- | --- |
+| `concentration` | Positive LKJ concentration; 1 is uniform over correlation matrices. |
+| `effects` | At least two CorrelatedEffect declarations; their order is the last decoded axis. |
+| `name` | Identifier prefix for every latent site. |
+| `size` | Positive number of individuals on the second-to-last decoded axis. |
 
 ## PopulationEstimate
 

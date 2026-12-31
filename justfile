@@ -60,7 +60,7 @@ qualify-native-posterior:
 # Required statistical families: native imports fail rather than hiding skips.
 qualify-statistics:
 	uv run --no-sync python -c 'import jax, numpyro, torch'
-	uv run --no-sync pytest tests/test_priors.py tests/test_hierarchy.py tests/test_observe.py tests/test_statistical_backends.py tests/test_ar1_observe.py tests/test_simulation.py tests/test_identify.py src/op_infer/priors.py src/op_infer/observe.py
+	uv run --no-sync pytest tests/test_priors.py tests/test_hierarchy.py tests/test_correlated_hierarchy.py tests/test_observe.py tests/test_statistical_backends.py tests/test_ar1_observe.py tests/test_simulation.py tests/test_identify.py src/op_infer/priors.py src/op_infer/observe.py
 
 # Task keys must replay on both real backends; missing extras fail this recipe.
 qualify-rng:
@@ -199,7 +199,7 @@ qualify-sbi:
 # Qualify hierarchical declaration/native-fit/reference examples explicitly.
 qualify-hierarchy:
 	uv run --no-sync python -c 'import jax, numpyro, arviz_stats, trade_study'
-	uv run --no-sync pytest tests/test_hierarchy.py tests/test_hierarchical_examples.py
+	uv run --no-sync pytest tests/test_hierarchy.py tests/test_correlated_hierarchy.py tests/test_hierarchical_examples.py
 # Native power-scaling kernels and independent analytic Gaussian references.
 qualify-sensitivity:
 	uv run --no-sync python -c 'import arviz_stats, trade_study'
