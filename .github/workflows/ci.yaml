@@ -18,6 +18,37 @@ permissions:
   contents: 'read'
 
 jobs:
+  synthetic-ode-controls:
+    name: 'Nonlinear synthetic ODE controls (CPU, 3.12)'
+    runs-on: 'ubuntu-latest'
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      JAX_PLATFORMS: 'cpu'
+    steps:
+      - uses: 'actions/checkout@v6'
+        with:
+          persist-credentials: false
+      - uses: 'astral-sh/setup-uv@v7.2.0'
+        with:
+          python-version: '3.12'
+      - uses: 'taiki-e/install-action@v2'
+        with:
+          tool: 'just'
+      - run: 'uv sync --dev --extra op --extra numpyro'
+      - run: "uv pip install 'op-engine==0.11.0' 'op-system==0.13.0' 'jax==0.12.2' 'jaxlib==0.12.2' 'numpyro==0.23.0'"
+      - run: 'uv pip freeze > "$RUNNER_TEMP/synthetic-ode-dependencies.txt"'
+      - run: 'just qualify-synthetic-ode'
+      - run: 'timeout 20m uv run --no-sync python examples/qualify_synthetic_ode.py "$RUNNER_TEMP/synthetic-ode-controls"'
+      - uses: 'actions/upload-artifact@v4'
+        if: 'always()'
+        with:
+          name: 'synthetic-ode-controls'
+          path: |
+            ${{ runner.temp }}/synthetic-ode-controls
+            ${{ runner.temp }}/synthetic-ode-dependencies.txt
   array-api-strict:
     name: 'Strict Array API statistical expressions (CPU, 3.12)'
     runs-on: 'ubuntu-latest'

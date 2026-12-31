@@ -37,6 +37,7 @@ nav:
       - OP stack workflow: op-stack-workflow.md
       - Exact Normal SBC vignette: normal-sbc-vignette.md
       - Compiled inference control: compiled-inference.md
+      - Nonlinear ODE and censored cohort controls: synthetic-ode-controls.md
       - Sensor calibration study: sensor-calibration-study.md
   - Models and statistical specification:
       - Forward models: forward-models.md
