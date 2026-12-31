@@ -34524,7 +34524,7 @@ responsibility, including dtype, shape and ordering for arrays.</p>
 
 
 
-        <p>Immutable ordered coordinate labels , not a physical-unit claim.</p>
+        <p>Immutable ordered coordinate labels, not a physical-unit claim.</p>
 
 
 <p><span class="doc-section-title">Attributes:</span></p>
@@ -34613,7 +34613,7 @@ finite floats. Order is preserved; no automatic sorting/alignment.</p>
 <span class="normal">459</span>
 <span class="normal">460</span>
 <span class="normal">461</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">Coordinate</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Immutable ordered coordinate labels , not a physical-unit claim.</span>
+<span class="w">    </span><span class="sd">"""Immutable ordered coordinate labels, not a physical-unit claim.</span>
 
 <span class="sd">    Attributes:</span>
 <span class="sd">        name: Portable dimension name.</span>
@@ -35493,7 +35493,7 @@ evaluated target.</p>
 
 
 
-        <p>Coordinate-aware native samples , with shared provenance.</p>
+        <p>Coordinate-aware native samples, with shared provenance.</p>
 <p>This container neither fits nor certifies a posterior. Non-finite values remain
 present; downstream adequacy/comparison policies must count their outcomes.</p>
 
@@ -35711,7 +35711,7 @@ cannot be snapshotted again.</p>
 <span class="normal">704</span>
 <span class="normal">705</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">slots</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">eq</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">Posterior</span><span class="p">[</span><span class="n">ArrayT</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""Coordinate-aware native samples , with shared provenance.</span>
+<span class="w">    </span><span class="sd">"""Coordinate-aware native samples, with shared provenance.</span>
 
 <span class="sd">    This container neither fits nor certifies a posterior. Non-finite values remain</span>
 <span class="sd">    present; downstream adequacy/comparison policies must count their outcomes.</span>
@@ -38860,7 +38860,7 @@ not treat it as adequate. No threshold or automatic recovery is applied.</p>
         <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">relative_efficiency</span><span class="p">)</span>
         <span class="ow">or</span> <span class="n">relative_efficiency</span> <span class="o">&lt;=</span> <span class="mi">0</span>
     <span class="p">):</span>
-        <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Provide at least25 valid log weights and positive relative efficiency"</span>
+        <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Provide at least 25 valid log weights and positive relative efficiency"</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
     <span class="n">stats</span> <span class="o">=</span> <span class="n">importlib</span><span class="o">.</span><span class="n">import_module</span><span class="p">(</span><span class="s2">"arviz_stats.base"</span><span class="p">)</span><span class="o">.</span><span class="n">array_stats</span>
     <span class="n">_</span><span class="p">,</span> <span class="n">k</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">psislw</span><span class="p">(</span><span class="o">-</span><span class="n">values</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">),</span> <span class="n">r_eff</span><span class="o">=</span><span class="n">relative_efficiency</span><span class="p">,</span> <span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
