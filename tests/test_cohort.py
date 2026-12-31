@@ -131,6 +131,18 @@ def test_random_ragged_cohorts_round_trip() -> None:
         assert (np.diff(grid.times, axis=1) >= 0).all()
 
 
+def test_cell_data_round_trip_preserves_integer_range() -> None:
+    """Unsigned cell metadata is not narrowed to signed integers during padding."""
+    layout = CohortLayout(units=("a",), channels=(ChannelLayout(name="x", size=2),))
+    identifiers = np.array([2**63 + 1], dtype=np.uint64)
+    records = ChannelRecords(("a",), [0.0], [1.0], {"identifier": identifiers})
+    aligned = layout.align({"x": records})
+    assert aligned.cell_data["x"]["identifier"].dtype == np.uint64
+    np.testing.assert_array_equal(
+        aligned.records()["x"].cell_data["identifier"], identifiers
+    )
+
+
 @pytest.mark.parametrize("backend", ["numpy", "jax.numpy", "torch"])
 def test_time_grid_selects_each_channel(cohort: UnitCohort, backend: str) -> None:
     """A solve on merged times gives each channel its own cells, with batches."""

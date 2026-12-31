@@ -215,9 +215,11 @@ class CohortLayout(_Record):
             ) -> NDArray[Any]:
                 source = np.asarray(column)
                 if floating or source.dtype.kind == "f":
-                    padded = np.full(shape, np.nan)
+                    padded = np.full(
+                        shape, np.nan, dtype=np.float64 if floating else source.dtype
+                    )
                 else:
-                    padded = np.zeros(shape, dtype=np.int64)
+                    padded = np.zeros(shape, dtype=source.dtype)
                 padded[cells] = source[order]
                 return padded
 

@@ -74,7 +74,9 @@ calculation over the original measurement rows. The grid is a finite numerical
 approximation; its moments are checked under refinement. The NPE example uses
 fixed missingness and finite training; reaching its epoch limit can produce a
 native convergence warning. Moment agreement on this one dataset is an execution
-check, not posterior calibration or an adequacy decision for new data.
+check, not posterior calibration or an adequacy decision for new data. The NPE
+example explicitly uses float32 training inputs and prior coordinates, following
+the native adapter contract; this precision choice is part of its source reference.
 
 `just qualify-cohort` requires NumPy, JAX, Torch, NumPyro and sbi, and refuses
 skipped cases. It checks ragged round trips, row likelihoods, native channel
