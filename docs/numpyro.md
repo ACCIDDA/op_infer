@@ -219,6 +219,7 @@ assert lean.manifest_json().count('"excluded_sites":["trajectory"]') == 1
   a large deterministic trajectory is computed during sampling but its draws are
   never materialized. The manifest records `excluded_sites`. Coordinates used only
   by excluded sites are omitted from the posterior. Retained values are unchanged.
+  Excluding sites requires NumPyro 0.16 or newer; older releases are refused.
 
 **Replay of reduced settings.** On the analytic Normal fixture (20 warmup
 iterations, 16 or 8 transitions), with NumPyro 0.23.0/JAX 0.12.2 on CPU:

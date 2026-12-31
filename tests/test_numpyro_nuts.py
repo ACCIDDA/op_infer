@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib
+import importlib.metadata
 import json
 import os
 import subprocess
@@ -13,6 +14,7 @@ from typing import TYPE_CHECKING, cast
 import numpy as np
 import pytest
 
+import op_infer.adapters.numpyro as numpyro_adapter
 from op_infer.adapters.numpyro import (
     InitialValue,
     MedianInitialization,
@@ -533,6 +535,30 @@ def test_thinning_refuses_collected_warmup_before_sampling() -> None:
         run(thinned)
 
 
+_NUMPYRO = tuple(
+    int(part) for part in importlib.metadata.version("numpyro").split(".")[:2]
+)
+_REMOVES_SITES = pytest.mark.skipif(
+    _NUMPYRO < (0, 16), reason="NumPyro 0.15 removes sites before deriving them"
+)
+
+
+@pytest.mark.parametrize("found", ["0.15.3", "0.16.0"])
+def test_site_exclusion_requires_numpyro_016(
+    found: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Older NumPyro is refused before sampling; keeping every site is allowed."""
+    everything = settings(sites=(SiteLayout(name="theta"), SiteLayout(name="other")))
+    excluding = everything.model_copy(update={"retain_sites": ("theta",)})
+    monkeypatch.setattr(importlib.metadata, "version", lambda _name: found)
+    numpyro_adapter._check_site_removal(everything)  # noqa: SLF001
+    if found == "0.16.0":
+        numpyro_adapter._check_site_removal(excluding)  # noqa: SLF001
+    else:
+        with pytest.raises(NotImplementedError, match=r"0\.16 or newer; found 0\.15"):
+            numpyro_adapter._check_site_removal(excluding)  # noqa: SLF001
+
+
 def _derived_fit(config: NutsSettings) -> NutsResult:
     identity = fit_provenance(config, versions=numpyro_backend_versions()).model_copy(
         update={
@@ -548,6 +574,7 @@ def _derived_fit(config: NutsSettings) -> NutsResult:
     )
 
 
+@_REMOVES_SITES
 def test_retained_sites_drop_excluded_draws_and_their_coordinates() -> None:
     """Excluded sites are never collected; retained draws are unchanged."""
     config = settings(
@@ -576,6 +603,7 @@ def test_retained_sites_drop_excluded_draws_and_their_coordinates() -> None:
         np.testing.assert_array_equal(old.values, new.values)
 
 
+@_REMOVES_SITES
 def test_excluded_site_must_be_a_native_site() -> None:
     """Excluding a declared site the model never returns is an explicit failure."""
     config = settings(

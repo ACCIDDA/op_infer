@@ -579,6 +579,21 @@ def _extra_fields(settings: NutsSettings) -> tuple[str, ...]:
     )
 
 
+def _check_site_removal(settings: NutsSettings) -> None:
+    """Refuse site exclusion on NumPyro releases that remove sites too early.
+
+    Raises:
+        NotImplementedError: NumPyro is older than 0.16, which removes sites
+            before it computes the derived ones.
+    """
+    if len(_retained(settings)) == len(settings.sites):
+        return
+    version = importlib.metadata.version("numpyro")
+    if tuple(int(part) for part in version.split(".")[:2]) < (0, 16):
+        msg = f"retain_sites requires NumPyro 0.16 or newer; found {version}"
+        raise NotImplementedError(msg)
+
+
 type _Draws = tuple[dict[str, Array], dict[str, Array]]
 
 
@@ -717,6 +732,7 @@ def fit_nuts(  # noqa: PLR0913 -- explicit model, metadata, inputs and persisten
             parallel chains exceed the configured local devices, declared initial
             values do not match the latent sites, an excluded site is not a
             native site, an augmented target is requested, or native fitting fails.
+        NotImplementedError: Sites are excluded on NumPyro older than 0.16.
         RuntimeError: Native initialization or execution fails.
     """
     settings = NutsSettings.model_validate(settings)
@@ -750,6 +766,7 @@ def fit_nuts(  # noqa: PLR0913 -- explicit model, metadata, inputs and persisten
         msg = "Install op_infer[numpyro] to use the NumPyro NUTS adapter"
         raise ImportError(msg) from exc
     _check_runtime(jax, settings)
+    _check_site_removal(settings)
     if isinstance(settings.initialization, ValueInitialization):
         _check_latent_values(model, settings, model_args, kwargs)
     kernel = infer.NUTS(
