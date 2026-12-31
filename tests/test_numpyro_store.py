@@ -584,7 +584,10 @@ def test_benchmark_observes_actual_numeric_buffers_without_transitions(
         _args: object,
         _kwargs: object,
         plan: PosteriorStorePlan,
+        *,
+        dispatch: str = "compiled",
     ) -> tuple[SimpleNamespace, None, None, list[dict[str, int]]]:
+        assert dispatch == "compiled"
         count = plan.collection.chunk_size
         actual = count + int(oversized)
         shape = (2, actual)
@@ -806,3 +809,70 @@ def test_qualification_rejects_equal_numeric_values_with_different_bits() -> Non
     assert controls._equal({"x": first}, {"x": first.copy()})  # noqa: SLF001 -- exact NaN bytes remain admissible
     assert not controls._equal({"x": positive}, {"x": positive.reshape(1, 1)})  # noqa: SLF001 -- native shape
     assert not controls._equal({"x": positive}, {"x": positive.astype(np.float32)})  # noqa: SLF001 -- native dtype
+
+
+@pytest.mark.usefixtures("qualified")
+@pytest.mark.parametrize("failure", ["setup", "ordinary", "bounded"])
+def test_host_qualification_retains_all_routes_after_fatal_failure(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, failure: str
+) -> None:
+    """Manufactured failures cannot silently shrink the sixteen-route denominator."""
+    controls = importlib.import_module("examples.qualify_numpyro_store")
+
+    def fail(*_args: object, **_kwargs: object) -> None:
+        msg = "manufactured qualification failure, zero native transitions"
+        raise RuntimeError(msg)
+
+    if failure == "setup":
+        monkeypatch.setattr(controls, "_case", fail)
+    else:
+        monkeypatch.setattr(
+            controls.fitting,
+            "fit_nuts",
+            fail
+            if failure == "ordinary"
+            else lambda *_args, **_kwargs: SimpleNamespace(
+                posterior=None, native=SimpleNamespace(last_state=None)
+            ),
+        )
+        monkeypatch.setattr(controls, "_posterior_arrays", lambda _value: {})
+        monkeypatch.setattr(controls, "_state", lambda _value: ({}, {}))
+        monkeypatch.setattr(controls, "_save_state", lambda *_args: None)
+        monkeypatch.setattr(controls, "_bounded", fail)
+    result = controls._correctness(tmp_path, "native_host")  # noqa: SLF001 -- fatal qualification boundary
+    assert not result["passed"]
+    assert len(result["route_ledger"]) == 16
+    assert len({r["route_id"] for r in result["route_ledger"]}) == 16
+    expected_attempts = {"setup": 0, "ordinary": 1, "bounded": 2}[failure]
+    assert result["attempted_execution_routes"] == expected_attempts
+    statuses = [r["status"] for r in result["route_ledger"]]
+    assert statuses.count("completed") == int(failure == "bounded")
+    assert statuses.count("failed") == int(failure != "setup")
+    assert statuses.count("not_run_after_fatal_error") == 16 - expected_attempts
+    assert len(result["cases"]) == 6
+
+
+@pytest.mark.usefixtures("qualified")
+def test_host_qualification_preflight_retains_all_unattempted_routes(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """A fatal source preflight records all sixteen routes before model work."""
+    import json  # noqa: PLC0415 -- evidence readback
+
+    controls = importlib.import_module("examples.qualify_numpyro_store")
+    output = tmp_path / "preflight-failure"
+    monkeypatch.setattr(
+        sys, "argv", ["qualify", str(output), "--dispatch", "native_host"]
+    )
+
+    def fail() -> None:
+        msg = "manufactured source preflight failure"
+        raise RuntimeError(msg)
+
+    monkeypatch.setattr(controls.collector, "numpyro_host_collection_reference", fail)
+    with pytest.raises(RuntimeError, match="manufactured source"):
+        controls.main()
+    ledger = json.loads((output / "route-ledger.json").read_text())
+    assert len(ledger) == 16
+    assert all(row["status"] == "not_run_after_fatal_preflight" for row in ledger)
+    assert (output / "failed.json").is_file()

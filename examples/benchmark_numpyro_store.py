@@ -196,7 +196,12 @@ def main() -> None:
                         "numpy",
                         "arviz-base",
                         "netCDF4",
+                        "tqdm",
                     )
+                },
+                "progress_environment": {
+                    key: {"present": key in os.environ, "value": os.environ.get(key)}
+                    for key in ("TQDM_DISABLE", "CI", "PYTEST_XDIST_WORKER")
                 },
                 "affinity": sorted(os.sched_getaffinity(0)),
                 "initial_status": _status(),

@@ -423,7 +423,25 @@ def _bounded(  # noqa: PLR0913 -- explicit native lifecycle boundaries
     return result, common[0], final["state"], observations
 
 
-def _correctness(  # noqa: PLR0915 -- fixed six-case route and failure ledger
+def _planned_routes() -> list[dict[str, Any]]:
+    """Retain all sixteen route IDs even when setup or a prior route fails."""
+    return [
+        {
+            "route_id": f"case-{case}/{role}",
+            "case": case,
+            "role": role,
+            "status": "not_run",
+        }
+        for case in range(6)
+        for role in (
+            ("ordinary", "bounded", "common-state")
+            if case < 4
+            else ("ordinary", "bounded")
+        )
+    ]
+
+
+def _correctness(  # noqa: C901, PLR0912, PLR0915 -- fixed six-case route and failure ledger
     output: Path, dispatch: Literal["compiled", "native_host"] = "compiled"
 ) -> dict[str, Any]:
     jax = importlib.import_module("jax")
@@ -435,21 +453,31 @@ def _correctness(  # noqa: PLR0915 -- fixed six-case route and failure ledger
     ] + [("scalar", 1, name) for name in ("median", "value")]
     records = []
     routes = 0
+    ledger = _planned_routes()
+
+    def route_status(case_id: int, role: str, status: str) -> None:
+        entry = next(
+            item for item in ledger if item["case"] == case_id and item["role"] == role
+        )
+        entry["status"] = status
+        _json(output / "route-ledger.json", ledger)
+
     for index, (kind, chains, initialization) in enumerate(cases):
         case = output / f"case-{index}"
-        case.mkdir()
-        settings, args, kwargs, provenance = _case(
-            kind,
-            chains,
-            initialization=initialization,
-            total=13 if index < 4 else 8,
-            warmup=32 if index < 4 else 16,
-            seed=14 if index < 4 else 71,
-        )
-        plan = _plan(settings, args, kwargs, provenance, 4, dispatch=dispatch)
-        _json(case / "plan.json", json.loads(plan.model_dump_json()))
         try:
+            case.mkdir()
+            settings, args, kwargs, provenance = _case(
+                kind,
+                chains,
+                initialization=initialization,
+                total=13 if index < 4 else 8,
+                warmup=32 if index < 4 else 16,
+                seed=14 if index < 4 else 71,
+            )
+            plan = _plan(settings, args, kwargs, provenance, 4, dispatch=dispatch)
+            _json(case / "plan.json", json.loads(plan.model_dump_json()))
             # Always execute the ordinary seeded route.
+            route_status(index, "ordinary", "attempted")
             routes += 1
             print(
                 f"NATIVE_PHASE_START compiled ordinary {case.name}",
@@ -468,15 +496,18 @@ def _correctness(  # noqa: PLR0915 -- fixed six-case route and failure ledger
                 file=sys.stderr,
                 flush=True,
             )
+            route_status(index, "ordinary", "completed")
             ordinary_arrays = _posterior_arrays(ordinary.posterior)
             ordinary_state = _state(ordinary.native.last_state)
             _save_state(case / "ordinary-final-state", ordinary.native.last_state)
             np.savez_compressed(case / "ordinary.npz", **ordinary_arrays)
             del ordinary
+            route_status(index, "bounded", "attempted")
             routes += 1
             result, common, bounded_state, observations = _bounded(
                 case, settings, args, kwargs, plan, dispatch=dispatch
             )
+            route_status(index, "bounded", "completed")
             # Explicit materialization budget: thirteen/eight engineering draws.
             pieces: dict[str, list[Any]] = {}
             for shard in iter_posterior_shards(
@@ -496,6 +527,7 @@ def _correctness(  # noqa: PLR0915 -- fixed six-case route and failure ledger
             }
             if index < 4:
                 # Always execute common-state control, even when seeded parity is false.
+                route_status(index, "common-state", "attempted")
                 routes += 1
                 native = infer.MCMC(
                     infer.NUTS(
@@ -555,6 +587,7 @@ def _correctness(  # noqa: PLR0915 -- fixed six-case route and failure ledger
                     ),
                 )
                 del native
+                route_status(index, "common-state", "completed")
             record = {
                 "case": index,
                 "kind": kind,
@@ -565,6 +598,13 @@ def _correctness(  # noqa: PLR0915 -- fixed six-case route and failure ledger
             }
             del common, pieces, bounded_arrays, ordinary_arrays
         except Exception as error:  # noqa: BLE001 -- retain every failed planned route
+            for entry in ledger:
+                if entry["case"] == index:
+                    if entry["status"] == "attempted":
+                        entry["status"] = "failed"
+                    elif entry["status"] == "not_run":
+                        entry["status"] = "not_run_after_fatal_error"
+            _json(output / "route-ledger.json", ledger)
             record = {
                 "case": index,
                 "kind": kind,
@@ -577,6 +617,10 @@ def _correctness(  # noqa: PLR0915 -- fixed six-case route and failure ledger
         _json(case / "receipt.json", record)
         records.append(record)
         if dispatch == "native_host" and "error" in record:
+            for entry in ledger:
+                if entry["status"] == "not_run":
+                    entry["status"] = "not_run_after_fatal_error"
+            _json(output / "route-ledger.json", ledger)
             for remaining, (rest_kind, rest_chains, rest_initialization) in enumerate(
                 cases[index + 1 :], start=index + 1
             ):
@@ -597,6 +641,7 @@ def _correctness(  # noqa: PLR0915 -- fixed six-case route and failure ledger
         "planned_cases": 6,
         "planned_execution_routes": 16,
         "attempted_execution_routes": routes,
+        "route_ledger": ledger,
         "cases": records,
         "passed": routes == 16 and all(item["passed"] for item in records),
     }
@@ -614,6 +659,7 @@ def main() -> None:
     output = options.output
     started = time.perf_counter()
     try:
+        _json(output / "route-ledger.json", _planned_routes())
         metadata = {
             "command": sys.argv,
             "dispatch": options.dispatch,
@@ -627,13 +673,16 @@ def main() -> None:
                     "numpy",
                     "arviz-base",
                     "netCDF4",
+                    "tqdm",
                 )
             },
             "source_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
             "environment": {
                 key: value
                 for key, value in os.environ.items()
-                if key.startswith(("JAX_", "XLA_", "OMP_", "OPENBLAS_", "MKL_"))
+                if key.startswith(
+                    ("JAX_", "XLA_", "OMP_", "OPENBLAS_", "MKL_", "TQDM_")
+                )
             },
             "scope": "finite engineering controls; no adequacy or restart/RSS claim",
         }
@@ -659,6 +708,12 @@ def main() -> None:
         )
         _json(output / "qualification.json", result)
     except Exception as error:
+        ledger_path = output / "route-ledger.json"
+        ledger = json.loads(ledger_path.read_text())
+        for entry in ledger:
+            if entry["status"] == "not_run":
+                entry["status"] = "not_run_after_fatal_preflight"
+        _json(ledger_path, ledger)
         _json(
             output / "failed.json",
             {
