@@ -49,6 +49,7 @@ nav:
       - Random streams: random-streams.md
   - Fitting and posterior records:
       - Posteriors: posteriors.md
+      - Verified posterior shards: posterior-shards.md
       - Native NumPyro NUTS: numpyro.md
       - Named MCMC diagnostics: mcmc-diagnostics.md
       - Native masked NPE: sbi-npe.md

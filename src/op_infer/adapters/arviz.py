@@ -3,7 +3,8 @@
 No consumer model/data or inference library is imported here.
 Only op_infer-authored snapshots are accepted; arbitrary sampler trees need an
 explicit adapter with independently supplied provenance. Full authenticated
-artifact loading, publication and shard merging remain planned.
+artifact authentication remains separate. Guarded incremental local publication
+and shard reading live in ``op_infer.adapters.posterior_store``.
 """
 
 from __future__ import annotations
