@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Correct spacing in the `importance_pareto_k` refusal message and in the `Coordinate` and `Posterior` docstrings (#172).
+
 ## [0.0.4] - 2026-12-31
 
 - Refuse integer time grids whose descending order would be hidden by subtraction

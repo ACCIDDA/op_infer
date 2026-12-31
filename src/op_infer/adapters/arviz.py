@@ -1065,7 +1065,7 @@ def importance_pareto_k(
         or not np.isfinite(relative_efficiency)
         or relative_efficiency <= 0
     ):
-        msg = "Provide at least25 valid log weights and positive relative efficiency"
+        msg = "Provide at least 25 valid log weights and positive relative efficiency"
         raise ValueError(msg)
     stats = importlib.import_module("arviz_stats.base").array_stats
     _, k = stats.psislw(-values.astype(np.float64), r_eff=relative_efficiency, axis=-1)
