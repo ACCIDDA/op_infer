@@ -75,6 +75,7 @@ jobs:
             --user "$(id -u):$(id -g)" \
             --mount "type=bind,src=$PWD,dst=/work" --workdir /work \
             --env UV_CACHE_DIR=/tmp/uv-cache \
+            --env SYNTHETIC_SOURCE_COMMIT=${{ github.sha }} \
             --env OMP_NUM_THREADS=1 --env OPENBLAS_NUM_THREADS=1 \
             --env MKL_NUM_THREADS=1 --env NUMEXPR_NUM_THREADS=1 \
             --env BLIS_NUM_THREADS=1 --env JAX_PLATFORMS=cpu --env JAX_ENABLE_X64=1 \
@@ -93,7 +94,7 @@ jobs:
               python --version >> /work/.synthetic-smoke-ci/tool-versions.txt
               cp uv.lock /work/.synthetic-smoke-ci/resolved-before-overrides.lock
               cp examples/synthetic_smoke_plan.json /work/.synthetic-smoke-ci/plan.json
-              git rev-parse HEAD > /work/.synthetic-smoke-ci/source-commit.txt
+              printf "%s\n" "$SYNTHETIC_SOURCE_COMMIT" > /work/.synthetic-smoke-ci/source-commit.txt
               python -c "from pathlib import Path; root=Path(\"/sys/fs/cgroup\"); limits={name:(root/name).read_text().strip() for name in (\"memory.max\",\"memory.swap.max\",\"cpu.max\")}; assert limits=={\"memory.max\":\"6442450944\",\"memory.swap.max\":\"0\",\"cpu.max\":\"400000 100000\"},limits; print(limits)" > /work/.synthetic-smoke-ci/resource-limits.txt
               uv pip freeze --python /tmp/synthetic-env/bin/python > /work/.synthetic-smoke-ci/dependencies.txt
               uv run --no-sync python -m scripts.require_no_skips tests/test_synthetic_smoke_guard.py tests/test_synthetic_smoke_reference.py

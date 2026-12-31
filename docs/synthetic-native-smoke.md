@@ -119,8 +119,9 @@ transition index were unavailable. No posterior or adequacy result was
 published, and the attempt was not retried.
 
 The separate NPE attempt completed its 512-row bank, 20 epochs and 256 conditioned
-draws. Native warnings about constant design/context feature dimensions are
-retained. Its adequacy remains unassessed: this small bank and finite output
+draws. Native warnings about constant design/context feature dimensions and
+reaching the epoch cap before the network fully converged are retained. Its
+adequacy remains unassessed: this small bank and finite output
 cannot establish accuracy or calibration. The NUTS–NPE posterior comparison is
-unavailable. The prescribed eight held-out SBC IDs and bounded projections have
+unavailable. The prescribed eight held-out SBC IDs and bounded projections require
 a separate plan and command; neither is implied by this smoke result.

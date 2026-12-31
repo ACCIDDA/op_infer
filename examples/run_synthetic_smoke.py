@@ -16,7 +16,7 @@ import time
 import traceback
 from importlib.metadata import version
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 import jax
 import jax.numpy as jnp
@@ -369,7 +369,10 @@ def _provenance(problem: Any, settings: Any, versions: Any, stage: str) -> Prove
 def _population_summary(
     posterior: Posterior[NDArray[np.generic]], directory: Path
 ) -> dict[str, Any]:
-    values = {v.name: np.asarray(v.values) for v in posterior.draws}
+    values = {
+        v.name: cast("NDArray[np.floating[Any]]", np.asarray(v.values))
+        for v in posterior.draws
+    }
     transformed: dict[str, NDArray[np.float64]] = {
         "sigma": np.exp(values["rate_log_scale"].astype(np.float64)),
         "tau": -0.4 + 0.3 * expit(values["origin_latent"].astype(np.float64)),
