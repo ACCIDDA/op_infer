@@ -134,9 +134,34 @@ substep size and start on the times, not only the exact trajectory's time
 derivative. Tests compare values and gradients with respect to the rate, initial
 state and times against closed forms and centred differences at two step counts.
 
-A fitted origin shift (initial state at a traced `tau` before the first output)
-is not yet supported. Its pre-origin output convention is open in
-[OP Engine #347](https://github.com/ACCIDDA/op_engine/issues/347).
+### An unknown start time
+
+Set `fitted_origin=True` when the initial state applies at an unknown time `tau`,
+such as an infection time before the first measurement. Also pass an `origin`
+factory, which receives `(theta, design.inputs)` and returns a native scalar in the
+state dtype. The grid gains one interval, from `tau` to the first output, with the
+same n substeps, so the loop has `K * n` steps. The right-hand side still receives
+the time on the same axis as `output_times`.
+
+| Output time | Returned value | Derivative with respect to `tau` |
+| --- | --- | --- |
+| After `tau` | Observable of the solution started at `tau` | Includes the mesh motion |
+| Equal to `tau` | Observable of the initial state | Zero by choice; the one-sided derivatives differ |
+| Before `tau` | Observable of the initial state, as a placeholder | Zero |
+
+Observables are always evaluated at the requested output time. One that depends on
+time explicitly, `g(t, y)`, therefore returns `g(t, y0)` before `tau`.
+
+A value before `tau` is not a model prediction. The checked route returns the
+per-output flag `after_origin` for choosing the observation model there; it does
+not affect `valid`. On the unchecked route, compute the same flag as
+`times >= tau`. A likelihood has a kink where `tau` crosses an observation time, and
+a jump if the observation model used before `tau` does not match the initial state.
+Choose n for the earliest plausible origin, where the first interval is longest.
+
+This is the convention of OP Engine's guide to fitting an unknown start time
+([OP Engine #347](https://github.com/ACCIDDA/op_engine/issues/347)). References
+record the rule, not the value of `tau`, and are unchanged when the option is off.
 
 ## Static state maps
 

@@ -467,6 +467,7 @@
       "fields": [
         "checkpoint",
         "dtype",
+        "fitted_origin",
         "fixed_loop",
         "max_internal_steps",
         "method",
@@ -479,7 +480,8 @@
         "docs/forward-models.md"
       ],
       "executed_by": [
-        "tests/test_forward_op_dynamic.py"
+        "tests/test_forward_op_dynamic.py",
+        "tests/test_forward_op_origin.py"
       ],
       "scope": "op; numpy/jax/torch"
     },
@@ -487,6 +489,7 @@
       "import": "op_infer.adapters.op.DynamicForwardDiagnostics",
       "definition": "op_infer.adapters.op.DynamicForwardDiagnostics",
       "fields": [
+        "after_origin",
         "stages",
         "times_ordered"
       ],

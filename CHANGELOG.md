@@ -4,6 +4,7 @@
 
 - Add unit-aligned multi-channel cohorts, per-channel masks and cell data, merged per-unit time grids and masked NPE features, with a shared native NUTS/NPE example and independent row-likelihood references (#145).
 
+- Add `DynamicFixedForwardSettings(fitted_origin=True)` with an `origin` factory: the initial state applies at a traced origin before, between or after the output times. Outputs before the origin are observables of the initial state, evaluated at the requested time, with a zero origin derivative. The new third field `DynamicForwardDiagnostics.after_origin` flags them, so code that unpacks this tuple needs one more name. References are unchanged when the option is off (#159).
 - Add `hierarchy.CorrelatedNormalHierarchy`: non-centred multivariate Normal effects per individual, each optionally log-normal, with an LKJ correlation prior declared through independent scalar sites. It works with the NumPyro NUTS adapter and SBC; the sbi vector prior refuses it. The guide explains how little few individuals say about a correlation (#146).
 
 ## [0.0.4] - 2026-12-31
