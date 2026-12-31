@@ -34,12 +34,13 @@ pytest.importorskip("op_engine")
 KEY = RandomKey(seed=1, stream="simulation")
 TIMES = (0.2, 0.5, 1.3, 2.0)
 RATE, INITIAL = 0.7, 2.0
-# Explicit time dependence detects a right-hand side evaluated on the wrong axis.
+# Explicit time dependence detects a right-hand side or observable evaluated at the
+# wrong time.
 SPEC = {
     "kind": "expr",
     "state": ["x"],
     "equations": {"x": "-rate*t*x"},
-    "observables": {"value": {"expr": "3.0*x"}},
+    "observables": {"value": {"expr": "3.0*x*(1 + t)"}},
 }
 
 
@@ -52,9 +53,10 @@ def _bind(
     settings: DynamicFixedForwardSettings,
     *,
     checks: object = None,
+    spec: Mapping[str, object] = SPEC,
     **changes: Any,  # noqa: ANN401
 ) -> tuple[Any, ForwardDesign]:
-    compiled = compiler.compile_spec(SPEC)
+    compiled = compiler.compile_spec(spec)
     base = provenance().with_structural_model(structural_model_reference(compiled))
     assert base.numerical is not None
     numerical = base.numerical.model_copy(
@@ -92,7 +94,7 @@ def _exact(origin: float) -> tuple[NDArray[Any], NDArray[Any]]:
     times = np.asarray(TIMES)
     later = times > origin
     values = 3.0 * INITIAL * np.exp(-0.5 * RATE * (times**2 - origin**2))
-    values = np.where(later, values, 3.0 * INITIAL)
+    values = np.where(later, values, 3.0 * INITIAL) * (1.0 + times)
     return values, np.where(later, RATE * origin * values, 0.0)
 
 
@@ -145,20 +147,25 @@ def test_tied_output_has_zero_origin_derivative() -> None:
 
         values = np.asarray(run(theta["origin"]))
         slope = np.asarray(jax.jacrev(run)(theta["origin"]))
-    np.testing.assert_array_equal(values[:2], 3.0 * INITIAL)
+    np.testing.assert_array_equal(
+        values[:2], 3.0 * INITIAL * (1.0 + np.asarray(TIMES[:2]))
+    )
     np.testing.assert_array_equal(slope[:2], 0.0)
     assert np.all(slope[2:] > 0.0)
 
 
+@pytest.mark.parametrize("checked", [False, True])
 @pytest.mark.parametrize("method", ["rk4", "dopri5"])
 @pytest.mark.parametrize("loop", ["scan", "unroll"])
 def test_vmap_over_origins_equals_separate_runs(
-    method: Literal["rk4", "dopri5"], loop: Literal["scan", "unroll"]
+    method: Literal["rk4", "dopri5"], loop: Literal["scan", "unroll"], *, checked: bool
 ) -> None:
     """One trace serves origins on either side of the outputs, with their flags."""
-    diagnostics = pytest.importorskip("op_engine.stage_diagnostics")
+    checks = None
+    if checked:
+        diagnostics = pytest.importorskip("op_engine.stage_diagnostics")
+        checks = diagnostics.FixedStageCheckConfig(lower_bounds=((0, 0.0),))
     settings = _settings(method=method, fixed_loop=loop, checkpoint=loop == "scan")
-    checks = diagnostics.FixedStageCheckConfig(lower_bounds=((0, 0.0),))
     origins = np.asarray([-0.4, 0.2, 0.9, 2.5])
     eager, eager_design = _bind(_settings(method=method, fixed_loop="unroll"))
     separate = np.stack(
@@ -172,25 +179,56 @@ def test_vmap_over_origins_equals_separate_runs(
         def run(value: Any) -> Any:  # noqa: ANN401
             traces.append(None)
             result = forward({**theta, "origin": value}, design, KEY)
+            if not checked:
+                return (result["value"],)
             flags = result.diagnostics
-            return result.outputs["value"], flags.after_origin, flags.valid
+            return (
+                result.outputs["value"],
+                flags.after_origin,
+                flags.valid,
+                flags.times_ordered,
+            )
 
         batched = jax.jit(jax.vmap(run))
-        values, after, valid = map(np.asarray, batched(xp.asarray(origins)))
+        results = [np.asarray(item) for item in batched(xp.asarray(origins))]
         count = len(traces)
-        _, _, invalid = batched(xp.asarray([np.nan, np.inf, 0.0, 0.3]))
+        broken = batched(xp.asarray([np.nan, np.inf, 0.0, 0.3]))
         assert len(traces) == count
-    np.testing.assert_allclose(values, separate, rtol=1e-13)
-    np.testing.assert_array_equal(after, np.asarray(TIMES) >= origins[:, None])
-    assert valid.all()
-    np.testing.assert_array_equal(np.asarray(invalid)[:, 0], [0, 0, 1, 1])
+    np.testing.assert_allclose(results[0], separate, rtol=1e-13)
+    if checked:
+        np.testing.assert_array_equal(results[1], np.asarray(TIMES) >= origins[:, None])
+        assert results[2].all()
+        for flag in broken[2:]:
+            np.testing.assert_array_equal(np.asarray(flag)[:, 0], [0, 0, 1, 1])
+
+
+@pytest.mark.parametrize("name", ["numpy", "jax", "torch"])
+@pytest.mark.parametrize("checked", [False, True])
+def test_nan_output_time_is_not_replaced_by_the_origin(
+    name: str, *, checked: bool
+) -> None:
+    """A missing time gives a NaN output and an invalid flag, not a placeholder."""
+    checks = None
+    if checked:
+        diagnostics = pytest.importorskip("op_engine.stage_diagnostics")
+        checks = diagnostics.FixedStageCheckConfig()
+    # A time-independent observable cannot turn the output into NaN by itself.
+    spec = {**SPEC, "observables": {"value": {"expr": "3.0*x"}}}
+    with backend(name) as (xp, _):
+        forward, design = _bind(_settings(), checks=checks, spec=spec)
+        result = forward(_theta(xp, 0.1, (*TIMES[:3], np.nan)), design, KEY)
+        values = host((result.outputs if checked else result)["value"])
+        if checked:
+            assert not np.any(host(result.diagnostics.valid))
+            assert not np.any(host(result.diagnostics.times_ordered))
+    np.testing.assert_array_equal(np.isnan(values), [False, False, False, True])
 
 
 def test_single_output_and_work_limit_count_the_origin_interval() -> None:
     """One output still has an interval to integrate, which counts as work."""
     forward, design = _bind(_settings(output_count=1))
     value = host(forward(_theta(np, 0.0, (1.0,)), design, KEY)["value"])
-    np.testing.assert_allclose(value, [6.0 * np.exp(-0.35)], rtol=1e-6)
+    np.testing.assert_allclose(value, [12.0 * np.exp(-0.35)], rtol=1e-6)
     _settings(output_count=1, steps_per_interval=5, max_internal_steps=5)
     with pytest.raises(ValueError, match="max_internal_steps"):
         _settings(output_count=1, steps_per_interval=6, max_internal_steps=5)

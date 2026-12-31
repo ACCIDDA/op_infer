@@ -145,9 +145,12 @@ the time on the same axis as `output_times`.
 
 | Output time | Returned value | Derivative with respect to `tau` |
 | --- | --- | --- |
-| After `tau` | Solution started at `tau` | Includes the mesh motion |
+| After `tau` | Observable of the solution started at `tau` | Includes the mesh motion |
 | Equal to `tau` | Observable of the initial state | Zero by choice; the one-sided derivatives differ |
 | Before `tau` | Observable of the initial state, as a placeholder | Zero |
+
+Observables are always evaluated at the requested output time. One that depends on
+time explicitly, `g(t, y)`, therefore returns `g(t, y0)` before `tau`.
 
 A value before `tau` is not a model prediction. The checked route returns the
 per-output flag `after_origin` for choosing the observation model there; it does

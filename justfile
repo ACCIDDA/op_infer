@@ -38,7 +38,7 @@ qualify-forward:
 qualify-forward-checked:
 	uv run --no-sync python -c 'from op_system import StructuralModelIdentity; import jax, torch, trade_study; from op_engine.stage_diagnostics import FixedStageCheckConfig; from op_engine.core_solver import CoreSolver; assert callable(CoreSolver.fixed_explicit_step_checked)'
 	uv run --no-sync mypy
-	uv run --no-sync python -m scripts.require_no_skips tests/test_forward_op_checked.py tests/test_forward_op.py
+	uv run --no-sync python -m scripts.require_no_skips tests/test_forward_op_checked.py tests/test_forward_op.py tests/test_forward_op_origin.py
 
 # Optional numerical packages are required here, rather than successful skips.
 qualify-identify:

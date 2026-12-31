@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-- Add `DynamicFixedForwardSettings(fitted_origin=True)` with an `origin` factory: the initial state applies at a traced origin before, between or after the output times. Outputs before the origin repeat the initial state with a zero origin derivative, and `DynamicForwardDiagnostics.after_origin` flags them. References are unchanged when the option is off (#159).
+- Add `DynamicFixedForwardSettings(fitted_origin=True)` with an `origin` factory: the initial state applies at a traced origin before, between or after the output times. Outputs before the origin are observables of the initial state, evaluated at the requested time, with a zero origin derivative. The new third field `DynamicForwardDiagnostics.after_origin` flags them, so code that unpacks this tuple needs one more name. References are unchanged when the option is off (#159).
 
 ## [0.0.4] - 2026-12-31
 

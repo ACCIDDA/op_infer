@@ -423,6 +423,7 @@ def fixed_forward_mesh_reference(
         if settings.fitted_origin:
             rule["initial_time"] = "dynamic-native-origin"
             rule["before_origin"] = "initial-state-with-zero-origin-derivative"
+            rule["observation_time"] = "requested-output-time"
         return _reference(rule, kind="op-dynamic-fixed-forward-mesh-v1")
     values: dict[str, object] = {"times": settings.times, "steps": _partition(settings)}
     if settings.impulse_times:
@@ -787,7 +788,7 @@ def _compiled_forward_impl(  # noqa: C901, PLR0912, PLR0913, PLR0915 - static bi
                     "(output_count,) array in the state namespace and dtype"
                 )
                 raise ValueError(msg)
-            grid = times
+            grid = observed = times
             if origin is not None:
                 start: Any = origin(theta, design)
                 if (
@@ -801,15 +802,14 @@ def _compiled_forward_impl(  # noqa: C901, PLR0912, PLR0913, PLR0915 - static bi
                     )
                     raise ValueError(msg)
                 after_origin = times >= start
-                # Strict comparison gives an output exactly at the origin a zero
+                # Clamping a tie gives an output exactly at the origin a zero
                 # derivative, like the outputs before it.
+                # Comparing this way round also keeps a NaN time visible.
+                first = xp.expand_dims(start, axis=0)
                 grid = xp.concat(
-                    (
-                        xp.expand_dims(start, axis=0),
-                        xp.where(times > start, times, start),
-                    ),
-                    axis=0,
+                    (first, xp.where(times <= start, start, times)), axis=0
                 )
+                observed = xp.concat((first, times), axis=0)
             body = (
                 advance
                 if adapter is None or not settings.checkpoint
@@ -821,6 +821,7 @@ def _compiled_forward_impl(  # noqa: C901, PLR0912, PLR0913, PLR0915 - static bi
                 body,
                 (state, None) if stage_checks is None else (state, None, diagnostics),
                 times=grid,
+                observed=observed,
                 steps=substeps,
                 observe=observe,
             )
@@ -1077,6 +1078,7 @@ def _dynamic_outputs(  # noqa: PLR0913 -- native driver and static step rule
     carry: Any,  # noqa: ANN401
     *,
     times: Any,  # noqa: ANN401
+    observed: Any,  # noqa: ANN401
     steps: int,
     observe: Callable[[object, object], tuple[object, ...]],
 ) -> tuple[tuple[object, ...], Any]:
@@ -1084,21 +1086,25 @@ def _dynamic_outputs(  # noqa: PLR0913 -- native driver and static step rule
 
     Interval ``k`` takes ``steps`` substeps of ``(times[k + 1] - times[k]) / steps``
     starting at ``times[k] + j * dt``. The loop length is static, so the same
-    trace serves any time values. Eager and scanned drivers use identical step
-    arithmetic; a bootstrap step fixes DOPRI5's FSAL carry type before scanning.
+    trace serves any time values. ``observed`` holds the times passed to
+    ``observe``, which differ from ``times`` before a fitted origin. Eager and
+    scanned drivers use identical step arithmetic; a bootstrap step fixes DOPRI5's
+    FSAL carry type before scanning.
 
     Returns:
         Stacked observations at every output time and the final carry.
     """
     count = times.shape[0]
-    rows = [[value] for value in observe(times[0], carry[0])]
+    rows = [[value] for value in observe(observed[0], carry[0])]
     if adapter is None:
         for index in range(1, count):
             left, right = times[index - 1], times[index]
             size = (right - left) / steps
             for offset in range(steps):
                 carry, _ = body(carry, (left + offset * size, size))
-            for row, value in zip(rows, observe(right, carry[0]), strict=True):
+            for row, value in zip(
+                rows, observe(observed[index], carry[0]), strict=True
+            ):
                 row.append(value)
         return tuple(xp.stack(row, axis=0) for row in rows), carry
     chunks = [tuple(xp.expand_dims(row[0], axis=0) for row in rows)]
@@ -1114,19 +1120,19 @@ def _dynamic_outputs(  # noqa: PLR0913 -- native driver and static step rule
             (times[0] + offsets[1:] * sizes[0], xp.zeros_like(offsets[1:]) + sizes[0]),
         )
     chunks.append(
-        tuple(xp.expand_dims(value, axis=0) for value in observe(times[1], carry[0]))
+        tuple(xp.expand_dims(value, axis=0) for value in observe(observed[1], carry[0]))
     )
     if count > 2:
 
         def interval(current: Any, inputs: Any) -> tuple[Any, tuple[object, ...]]:  # noqa: ANN401
-            left, size, right = inputs
+            left, size, label = inputs
             current, _ = adapter.scan(
                 body, current, (left + offsets * size, xp.zeros_like(offsets) + size)
             )
-            return current, observe(right, current[0])
+            return current, observe(label, current[0])
 
         carry, output = adapter.scan(
-            interval, carry, (times[1:-1], sizes[1:], times[2:])
+            interval, carry, (times[1:-1], sizes[1:], observed[2:])
         )
         chunks.append(output)
     outputs = tuple(
