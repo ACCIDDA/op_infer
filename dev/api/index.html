@@ -4884,6 +4884,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#op_infer.posterior.Posterior.log_weights" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        log_weights
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#op_infer.posterior.Posterior.validate" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -10261,6 +10272,17 @@
     <span class="md-ellipsis">
       
         estimator_stage
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#op_infer.posterior.Posterior.log_weights" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        log_weights
       
     </span>
   </a>
@@ -34214,10 +34236,7 @@ and authenticity require separate verification by the consumer.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/op_infer/posterior.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 85</span>
-<span class="normal"> 86</span>
-<span class="normal"> 87</span>
-<span class="normal"> 88</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 88</span>
 <span class="normal"> 89</span>
 <span class="normal"> 90</span>
 <span class="normal"> 91</span>
@@ -34245,7 +34264,10 @@ and authenticity require separate verification by the consumer.</p>
 <span class="normal">113</span>
 <span class="normal">114</span>
 <span class="normal">115</span>
-<span class="normal">116</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">ArtifactReference</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
+<span class="normal">116</span>
+<span class="normal">117</span>
+<span class="normal">118</span>
+<span class="normal">119</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">ArtifactReference</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Identify immutable artifact bytes.</span>
 
 <span class="sd">    Attributes:</span>
@@ -34393,10 +34415,7 @@ responsibility, including dtype, shape and ordering for arrays.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/posterior.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 97</span>
-<span class="normal"> 98</span>
-<span class="normal"> 99</span>
-<span class="normal">100</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">100</span>
 <span class="normal">101</span>
 <span class="normal">102</span>
 <span class="normal">103</span>
@@ -34412,7 +34431,10 @@ responsibility, including dtype, shape and ordering for arrays.</p>
 <span class="normal">113</span>
 <span class="normal">114</span>
 <span class="normal">115</span>
-<span class="normal">116</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@classmethod</span>
+<span class="normal">116</span>
+<span class="normal">117</span>
+<span class="normal">118</span>
+<span class="normal">119</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@classmethod</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">from_bytes</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">payload</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Hash exact artifact bytes without reading external data.</span>
 
@@ -34474,11 +34496,11 @@ responsibility, including dtype, shape and ordering for arrays.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/op_infer/posterior.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">278</span>
-<span class="normal">279</span>
-<span class="normal">280</span>
-<span class="normal">281</span>
-<span class="normal">282</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">BackendVersion</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">281</span>
+<span class="normal">282</span>
+<span class="normal">283</span>
+<span class="normal">284</span>
+<span class="normal">285</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">BackendVersion</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Record one numerical/backend dependency."""</span>
 
     <span class="n">name</span><span class="p">:</span> <span class="n">_Text</span>
@@ -34578,10 +34600,7 @@ finite floats. Order is preserved; no automatic sorting/alignment.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/op_infer/posterior.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">427</span>
-<span class="normal">428</span>
-<span class="normal">429</span>
-<span class="normal">430</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">430</span>
 <span class="normal">431</span>
 <span class="normal">432</span>
 <span class="normal">433</span>
@@ -34612,7 +34631,10 @@ finite floats. Order is preserved; no automatic sorting/alignment.</p>
 <span class="normal">458</span>
 <span class="normal">459</span>
 <span class="normal">460</span>
-<span class="normal">461</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">Coordinate</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
+<span class="normal">461</span>
+<span class="normal">462</span>
+<span class="normal">463</span>
+<span class="normal">464</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">Coordinate</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Immutable ordered coordinate labels, not a physical-unit claim.</span>
 
 <span class="sd">    Attributes:</span>
@@ -34768,10 +34790,7 @@ finite floats. Order is preserved; no automatic sorting/alignment.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/op_infer/posterior.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">170</span>
-<span class="normal">171</span>
-<span class="normal">172</span>
-<span class="normal">173</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">173</span>
 <span class="normal">174</span>
 <span class="normal">175</span>
 <span class="normal">176</span>
@@ -34802,7 +34821,10 @@ finite floats. Order is preserved; no automatic sorting/alignment.</p>
 <span class="normal">201</span>
 <span class="normal">202</span>
 <span class="normal">203</span>
-<span class="normal">204</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">DerivativeContract</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
+<span class="normal">204</span>
+<span class="normal">205</span>
+<span class="normal">206</span>
+<span class="normal">207</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">DerivativeContract</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Identify the differentiated map with explicit graph-portability limits.</span>
 
 <span class="sd">    Attributes:</span>
@@ -34958,10 +34980,7 @@ finite floats. Order is preserved; no automatic sorting/alignment.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/op_infer/posterior.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">142</span>
-<span class="normal">143</span>
-<span class="normal">144</span>
-<span class="normal">145</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">145</span>
 <span class="normal">146</span>
 <span class="normal">147</span>
 <span class="normal">148</span>
@@ -34983,7 +35002,10 @@ finite floats. Order is preserved; no automatic sorting/alignment.</p>
 <span class="normal">164</span>
 <span class="normal">165</span>
 <span class="normal">166</span>
-<span class="normal">167</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">ErrorComponent</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
+<span class="normal">167</span>
+<span class="normal">168</span>
+<span class="normal">169</span>
+<span class="normal">170</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">ErrorComponent</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Keep error controls distinct with settings distinct from achieved error bounds.</span>
 
 <span class="sd">    Attributes:</span>
@@ -35120,10 +35142,7 @@ evaluated target.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/op_infer/posterior.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">256</span>
-<span class="normal">257</span>
-<span class="normal">258</span>
-<span class="normal">259</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">259</span>
 <span class="normal">260</span>
 <span class="normal">261</span>
 <span class="normal">262</span>
@@ -35139,7 +35158,10 @@ evaluated target.</p>
 <span class="normal">272</span>
 <span class="normal">273</span>
 <span class="normal">274</span>
-<span class="normal">275</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">LikelihoodTargetReference</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
+<span class="normal">275</span>
+<span class="normal">276</span>
+<span class="normal">277</span>
+<span class="normal">278</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">LikelihoodTargetReference</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Preserve the intended and evaluated likelihood-target contract.</span>
 
 <span class="sd">    Attributes:</span>
@@ -35357,10 +35379,7 @@ evaluated target.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/op_infer/posterior.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">207</span>
-<span class="normal">208</span>
-<span class="normal">209</span>
-<span class="normal">210</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">210</span>
 <span class="normal">211</span>
 <span class="normal">212</span>
 <span class="normal">213</span>
@@ -35403,7 +35422,10 @@ evaluated target.</p>
 <span class="normal">250</span>
 <span class="normal">251</span>
 <span class="normal">252</span>
-<span class="normal">253</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">NumericalExecution</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
+<span class="normal">253</span>
+<span class="normal">254</span>
+<span class="normal">255</span>
+<span class="normal">256</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">NumericalExecution</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Reference the evaluated numerical behavior.</span>
 
 <span class="sd">    Attributes:</span>
@@ -35569,7 +35591,9 @@ present; downstream adequacy/comparison policies must count their outcomes.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Optional sampled diagnostics, with the same member/draw ordering.</p>
+                <p>Optional sampled diagnostics, with the same member/draw ordering.
+The name <code>log_weight</code> is reserved for unnormalised log importance
+weights; see :attr:<code>log_weights</code>.</p>
               </div>
             </td>
           </tr>
@@ -35616,28 +35640,7 @@ cannot be snapshotted again.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/op_infer/posterior.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">612</span>
-<span class="normal">613</span>
-<span class="normal">614</span>
-<span class="normal">615</span>
-<span class="normal">616</span>
-<span class="normal">617</span>
-<span class="normal">618</span>
-<span class="normal">619</span>
-<span class="normal">620</span>
-<span class="normal">621</span>
-<span class="normal">622</span>
-<span class="normal">623</span>
-<span class="normal">624</span>
-<span class="normal">625</span>
-<span class="normal">626</span>
-<span class="normal">627</span>
-<span class="normal">628</span>
-<span class="normal">629</span>
-<span class="normal">630</span>
-<span class="normal">631</span>
-<span class="normal">632</span>
-<span class="normal">633</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">633</span>
 <span class="normal">634</span>
 <span class="normal">635</span>
 <span class="normal">636</span>
@@ -35709,7 +35712,55 @@ cannot be snapshotted again.</p>
 <span class="normal">702</span>
 <span class="normal">703</span>
 <span class="normal">704</span>
-<span class="normal">705</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">slots</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">eq</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="normal">705</span>
+<span class="normal">706</span>
+<span class="normal">707</span>
+<span class="normal">708</span>
+<span class="normal">709</span>
+<span class="normal">710</span>
+<span class="normal">711</span>
+<span class="normal">712</span>
+<span class="normal">713</span>
+<span class="normal">714</span>
+<span class="normal">715</span>
+<span class="normal">716</span>
+<span class="normal">717</span>
+<span class="normal">718</span>
+<span class="normal">719</span>
+<span class="normal">720</span>
+<span class="normal">721</span>
+<span class="normal">722</span>
+<span class="normal">723</span>
+<span class="normal">724</span>
+<span class="normal">725</span>
+<span class="normal">726</span>
+<span class="normal">727</span>
+<span class="normal">728</span>
+<span class="normal">729</span>
+<span class="normal">730</span>
+<span class="normal">731</span>
+<span class="normal">732</span>
+<span class="normal">733</span>
+<span class="normal">734</span>
+<span class="normal">735</span>
+<span class="normal">736</span>
+<span class="normal">737</span>
+<span class="normal">738</span>
+<span class="normal">739</span>
+<span class="normal">740</span>
+<span class="normal">741</span>
+<span class="normal">742</span>
+<span class="normal">743</span>
+<span class="normal">744</span>
+<span class="normal">745</span>
+<span class="normal">746</span>
+<span class="normal">747</span>
+<span class="normal">748</span>
+<span class="normal">749</span>
+<span class="normal">750</span>
+<span class="normal">751</span>
+<span class="normal">752</span>
+<span class="normal">753</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">slots</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">eq</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">Posterior</span><span class="p">[</span><span class="n">ArrayT</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Coordinate-aware native samples, with shared provenance.</span>
 
@@ -35722,6 +35773,8 @@ cannot be snapshotted again.</p>
 <span class="sd">        provenance: Existing complete target, numerical and estimator-stage identity.</span>
 <span class="sd">        sample_axis: Independent chains or training seeds; seeds are not MCMC chains.</span>
 <span class="sd">        sample_stats: Optional sampled diagnostics, with the same member/draw ordering.</span>
+<span class="sd">            The name ``log_weight`` is reserved for unnormalised log importance</span>
+<span class="sd">            weights; see :attr:`log_weights`.</span>
 <span class="sd">        log_likelihood: Optional real floating per-unit log likelihoods, with exactly</span>
 <span class="sd">            one event dimension named ``unit``. Integration semantics are declared in</span>
 <span class="sd">            target provenance, not inferred or certified from the shape.</span>
@@ -35746,6 +35799,30 @@ cannot be snapshotted again.</p>
     <span class="k">def</span><span class="w"> </span><span class="nf">estimator_stage</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Return the shared provenance stage without duplicating its identity."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">provenance</span><span class="o">.</span><span class="n">estimator_stage</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">log_weights</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArrayT</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return the draws' unnormalised log importance weights, if any.</span>
+
+<span class="sd">        Weights are stored as the sample statistic ``log_weight``, with one real</span>
+<span class="sd">        floating value per member and draw. Every value is relative to one common</span>
+<span class="sd">        constant, so normalise over all members and draws together. ``-inf`` is a</span>
+<span class="sd">        zero weight. NaN and ``+inf`` are kept as supplied and are not valid weights.</span>
+
+<span class="sd">        ``None`` means that no weights are recorded: treat the draws as equally</span>
+<span class="sd">        weighted unless their producer says otherwise.</span>
+
+<span class="sd">        Raises:</span>
+<span class="sd">            ValueError: A partial load left recorded weights unread.</span>
+<span class="sd">        """</span>
+        <span class="k">for</span> <span class="n">variable</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">sample_stats</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">variable</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="n">_LOG_WEIGHT</span><span class="p">:</span>
+                <span class="k">return</span> <span class="n">variable</span><span class="o">.</span><span class="n">values</span>
+        <span class="n">unread</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">selection</span><span class="o">.</span><span class="n">unread</span><span class="p">)</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">selection</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="p">{}</span>
+        <span class="k">if</span> <span class="n">_LOG_WEIGHT</span> <span class="ow">in</span> <span class="n">unread</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"sample_stats"</span><span class="p">,</span> <span class="p">()):</span>
+            <span class="n">msg</span> <span class="o">=</span> <span class="s2">"These draws are weighted; load the 'sample_stats' group as well"</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+        <span class="k">return</span> <span class="kc">None</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">validate</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Check current array shapes/backend and immutable coordinate metadata.</span>
@@ -35787,6 +35864,7 @@ cannot be snapshotted again.</p>
             <span class="p">):</span>
                 <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Log likelihoods need floating values and one 'unit' dimension"</span>
                 <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+        <span class="n">_check_log_weights</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">sample_stats</span><span class="p">)</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">selection</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_check_selection</span><span class="p">(</span><span class="n">SnapshotSelection</span><span class="o">.</span><span class="n">model_validate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">selection</span><span class="p">))</span>
 
@@ -35833,6 +35911,57 @@ cannot be snapshotted again.</p>
     <div class="doc doc-contents ">
 
         <p>Return the shared provenance stage without duplicating its identity.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="op_infer.posterior.Posterior.log_weights" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">log_weights</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return the draws' unnormalised log importance weights, if any.</p>
+<p>Weights are stored as the sample statistic <code>log_weight</code>, with one real
+floating value per member and draw. Every value is relative to one common
+constant, so normalise over all members and draws together. <code>-inf</code> is a
+zero weight. NaN and <code>+inf</code> are kept as supplied and are not valid weights.</p>
+<p><code>None</code> means that no weights are recorded: treat the draws as equally
+weighted unless their producer says otherwise.</p>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>A partial load left recorded weights unread.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
 
     </div>
 
@@ -35894,48 +36023,49 @@ differ, or a selection does not name exactly the held variables.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/posterior.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">650</span>
-<span class="normal">651</span>
-<span class="normal">652</span>
-<span class="normal">653</span>
-<span class="normal">654</span>
-<span class="normal">655</span>
-<span class="normal">656</span>
-<span class="normal">657</span>
-<span class="normal">658</span>
-<span class="normal">659</span>
-<span class="normal">660</span>
-<span class="normal">661</span>
-<span class="normal">662</span>
-<span class="normal">663</span>
-<span class="normal">664</span>
-<span class="normal">665</span>
-<span class="normal">666</span>
-<span class="normal">667</span>
-<span class="normal">668</span>
-<span class="normal">669</span>
-<span class="normal">670</span>
-<span class="normal">671</span>
-<span class="normal">672</span>
-<span class="normal">673</span>
-<span class="normal">674</span>
-<span class="normal">675</span>
-<span class="normal">676</span>
-<span class="normal">677</span>
-<span class="normal">678</span>
-<span class="normal">679</span>
-<span class="normal">680</span>
-<span class="normal">681</span>
-<span class="normal">682</span>
-<span class="normal">683</span>
-<span class="normal">684</span>
-<span class="normal">685</span>
-<span class="normal">686</span>
-<span class="normal">687</span>
-<span class="normal">688</span>
-<span class="normal">689</span>
-<span class="normal">690</span>
-<span class="normal">691</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">validate</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">697</span>
+<span class="normal">698</span>
+<span class="normal">699</span>
+<span class="normal">700</span>
+<span class="normal">701</span>
+<span class="normal">702</span>
+<span class="normal">703</span>
+<span class="normal">704</span>
+<span class="normal">705</span>
+<span class="normal">706</span>
+<span class="normal">707</span>
+<span class="normal">708</span>
+<span class="normal">709</span>
+<span class="normal">710</span>
+<span class="normal">711</span>
+<span class="normal">712</span>
+<span class="normal">713</span>
+<span class="normal">714</span>
+<span class="normal">715</span>
+<span class="normal">716</span>
+<span class="normal">717</span>
+<span class="normal">718</span>
+<span class="normal">719</span>
+<span class="normal">720</span>
+<span class="normal">721</span>
+<span class="normal">722</span>
+<span class="normal">723</span>
+<span class="normal">724</span>
+<span class="normal">725</span>
+<span class="normal">726</span>
+<span class="normal">727</span>
+<span class="normal">728</span>
+<span class="normal">729</span>
+<span class="normal">730</span>
+<span class="normal">731</span>
+<span class="normal">732</span>
+<span class="normal">733</span>
+<span class="normal">734</span>
+<span class="normal">735</span>
+<span class="normal">736</span>
+<span class="normal">737</span>
+<span class="normal">738</span>
+<span class="normal">739</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">validate</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Check current array shapes/backend and immutable coordinate metadata.</span>
 
 <span class="sd">    Call this before reuse or snapshotting, because native</span>
@@ -35975,6 +36105,7 @@ differ, or a selection does not name exactly the held variables.</p>
         <span class="p">):</span>
             <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Log likelihoods need floating values and one 'unit' dimension"</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+    <span class="n">_check_log_weights</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">sample_stats</span><span class="p">)</span>
     <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">selection</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_check_selection</span><span class="p">(</span><span class="n">SnapshotSelection</span><span class="o">.</span><span class="n">model_validate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">selection</span><span class="p">))</span>
 </code></pre></div></td></tr></table></div>
@@ -36155,10 +36286,7 @@ reference, separate from runtime/prior/design/estimator identity.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/op_infer/posterior.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">285</span>
-<span class="normal">286</span>
-<span class="normal">287</span>
-<span class="normal">288</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">288</span>
 <span class="normal">289</span>
 <span class="normal">290</span>
 <span class="normal">291</span>
@@ -36283,7 +36411,10 @@ reference, separate from runtime/prior/design/estimator identity.</p>
 <span class="normal">410</span>
 <span class="normal">411</span>
 <span class="normal">412</span>
-<span class="normal">413</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">Provenance</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
+<span class="normal">413</span>
+<span class="normal">414</span>
+<span class="normal">415</span>
+<span class="normal">416</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">Provenance</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Versioned shared artifact identity.</span>
 
 <span class="sd">    Attributes:</span>
@@ -36563,10 +36694,7 @@ reference, separate from runtime/prior/design/estimator identity.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/posterior.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">397</span>
-<span class="normal">398</span>
-<span class="normal">399</span>
-<span class="normal">400</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">400</span>
 <span class="normal">401</span>
 <span class="normal">402</span>
 <span class="normal">403</span>
@@ -36579,7 +36707,10 @@ reference, separate from runtime/prior/design/estimator identity.</p>
 <span class="normal">410</span>
 <span class="normal">411</span>
 <span class="normal">412</span>
-<span class="normal">413</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@classmethod</span>
+<span class="normal">413</span>
+<span class="normal">414</span>
+<span class="normal">415</span>
+<span class="normal">416</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@classmethod</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">load_json</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">payload</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">expected</span><span class="p">:</span> <span class="n">Self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Validate and guard provenance JSON before artifact reuse.</span>
 
@@ -36673,10 +36804,7 @@ compatibility require separate verification; equality is conservative.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/posterior.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">381</span>
-<span class="normal">382</span>
-<span class="normal">383</span>
-<span class="normal">384</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">384</span>
 <span class="normal">385</span>
 <span class="normal">386</span>
 <span class="normal">387</span>
@@ -36687,7 +36815,10 @@ compatibility require separate verification; equality is conservative.</p>
 <span class="normal">392</span>
 <span class="normal">393</span>
 <span class="normal">394</span>
-<span class="normal">395</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">require_match</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">expected</span><span class="p">:</span> <span class="n">Self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="normal">395</span>
+<span class="normal">396</span>
+<span class="normal">397</span>
+<span class="normal">398</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">require_match</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">expected</span><span class="p">:</span> <span class="n">Self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Refuse behavior/provenance changes.</span>
 
 <span class="sd">    Args:</span>
@@ -36782,10 +36913,7 @@ provenance rather than another artifact identity hierarchy.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/posterior.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">351</span>
-<span class="normal">352</span>
-<span class="normal">353</span>
-<span class="normal">354</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">354</span>
 <span class="normal">355</span>
 <span class="normal">356</span>
 <span class="normal">357</span>
@@ -36798,7 +36926,10 @@ provenance rather than another artifact identity hierarchy.</p>
 <span class="normal">364</span>
 <span class="normal">365</span>
 <span class="normal">366</span>
-<span class="normal">367</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">with_structural_model</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">model</span><span class="p">:</span> <span class="n">ArtifactReference</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
+<span class="normal">367</span>
+<span class="normal">368</span>
+<span class="normal">369</span>
+<span class="normal">370</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">with_structural_model</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">model</span><span class="p">:</span> <span class="n">ArtifactReference</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Explicitly create schema-2 provenance from an independently supplied model.</span>
 
 <span class="sd">    This does not upgrade old artifacts or verify that their producing code</span>
@@ -36915,10 +37046,7 @@ provenance rather than another artifact identity hierarchy.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/op_infer/posterior.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">119</span>
-<span class="normal">120</span>
-<span class="normal">121</span>
-<span class="normal">122</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">122</span>
 <span class="normal">123</span>
 <span class="normal">124</span>
 <span class="normal">125</span>
@@ -36935,7 +37063,10 @@ provenance rather than another artifact identity hierarchy.</p>
 <span class="normal">136</span>
 <span class="normal">137</span>
 <span class="normal">138</span>
-<span class="normal">139</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">Qualification</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
+<span class="normal">139</span>
+<span class="normal">140</span>
+<span class="normal">141</span>
+<span class="normal">142</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">Qualification</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Record scoped evidence status without certifying a claim.</span>
 
 <span class="sd">    Attributes:</span>
@@ -37066,10 +37197,7 @@ Arrays retain backend mutability; frozen metadata is not a payload hash.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/op_infer/posterior.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">536</span>
-<span class="normal">537</span>
-<span class="normal">538</span>
-<span class="normal">539</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">539</span>
 <span class="normal">540</span>
 <span class="normal">541</span>
 <span class="normal">542</span>
@@ -37104,7 +37232,10 @@ Arrays retain backend mutability; frozen metadata is not a payload hash.</p>
 <span class="normal">571</span>
 <span class="normal">572</span>
 <span class="normal">573</span>
-<span class="normal">574</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">slots</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">eq</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="normal">574</span>
+<span class="normal">575</span>
+<span class="normal">576</span>
+<span class="normal">577</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">slots</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">eq</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">SampledVariable</span><span class="p">[</span><span class="n">ArrayT</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Named native values without host transfer or graph detachment.</span>
 
@@ -37245,10 +37376,7 @@ verified. Nonempty: a load that reads every variable has no selection.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>src/op_infer/posterior.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">468</span>
-<span class="normal">469</span>
-<span class="normal">470</span>
-<span class="normal">471</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">471</span>
 <span class="normal">472</span>
 <span class="normal">473</span>
 <span class="normal">474</span>
@@ -37287,7 +37415,10 @@ verified. Nonempty: a load that reads every variable has no selection.</p>
 <span class="normal">507</span>
 <span class="normal">508</span>
 <span class="normal">509</span>
-<span class="normal">510</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">SnapshotSelection</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
+<span class="normal">510</span>
+<span class="normal">511</span>
+<span class="normal">512</span>
+<span class="normal">513</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">SnapshotSelection</span><span class="p">(</span><span class="n">_Record</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Verification scope of a container restored from part of a snapshot.</span>
 
 <span class="sd">    The provenance of such a container belongs to the whole snapshot, of which</span>
@@ -38333,7 +38464,8 @@ must preserve shape/order; it does not authorize a new transformation.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Selection is empty, duplicated, unknown, or layout is invalid.</p>
+                <p>Selection is empty, duplicated, unknown, or layout is invalid,
+or the draws carry importance weights, which these statistics ignore.</p>
               </div>
             </td>
           </tr>
@@ -38461,7 +38593,11 @@ must preserve shape/order; it does not authorize a new transformation.</p>
 <span class="normal">1033</span>
 <span class="normal">1034</span>
 <span class="normal">1035</span>
-<span class="normal">1036</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">diagnose_mcmc</span><span class="p">[</span><span class="n">ArrayT</span><span class="p">](</span>
+<span class="normal">1036</span>
+<span class="normal">1037</span>
+<span class="normal">1038</span>
+<span class="normal">1039</span>
+<span class="normal">1040</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">diagnose_mcmc</span><span class="p">[</span><span class="n">ArrayT</span><span class="p">](</span>
     <span class="n">posterior</span><span class="p">:</span> <span class="n">Posterior</span><span class="p">[</span><span class="n">ArrayT</span><span class="p">],</span>
     <span class="o">*</span><span class="p">,</span>
     <span class="n">quantities</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
@@ -38493,10 +38629,14 @@ must preserve shape/order; it does not authorize a new transformation.</p>
 
 <span class="sd">    Raises:</span>
 <span class="sd">        ImportError: Install the diagnostics extra for ArviZ Stats.</span>
-<span class="sd">        ValueError: Selection is empty, duplicated, unknown, or layout is invalid.</span>
+<span class="sd">        ValueError: Selection is empty, duplicated, unknown, or layout is invalid,</span>
+<span class="sd">            or the draws carry importance weights, which these statistics ignore.</span>
 <span class="sd">        TypeError: The original layout/backend is invalid or selection is a string.</span>
 <span class="sd">    """</span>
     <span class="n">posterior</span><span class="o">.</span><span class="n">validate</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">posterior</span><span class="o">.</span><span class="n">log_weights</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">msg</span> <span class="o">=</span> <span class="s2">"R-hat and ESS assume equally weighted draws; these have log weights"</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">quantities</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
         <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Select distinct nonempty names as a sequence, not one string"</span>
         <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
@@ -38798,11 +38938,7 @@ not treat it as adequate. No threshold or automatic recovery is applied.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/op_infer/adapters/arviz.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1039</span>
-<span class="normal">1040</span>
-<span class="normal">1041</span>
-<span class="normal">1042</span>
-<span class="normal">1043</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1043</span>
 <span class="normal">1044</span>
 <span class="normal">1045</span>
 <span class="normal">1046</span>
@@ -38831,7 +38967,11 @@ not treat it as adequate. No threshold or automatic recovery is applied.</p>
 <span class="normal">1069</span>
 <span class="normal">1070</span>
 <span class="normal">1071</span>
-<span class="normal">1072</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">importance_pareto_k</span><span class="p">(</span>
+<span class="normal">1072</span>
+<span class="normal">1073</span>
+<span class="normal">1074</span>
+<span class="normal">1075</span>
+<span class="normal">1076</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">importance_pareto_k</span><span class="p">(</span>
     <span class="n">log_weights</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">relative_efficiency</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Diagnose the upper importance-weight tail with native arviz-stats 1.x.</span>

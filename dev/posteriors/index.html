@@ -877,6 +877,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#importance-weights" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Importance weights
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#optional-arviz-1x-and-netcdf" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2944,6 +2955,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#importance-weights" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Importance weights
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#optional-arviz-1x-and-netcdf" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3024,6 +3046,31 @@ the container cannot establish it from labels or array shape. MCMC R-hat/ESS
 values are available through the <a href="../mcmc-diagnostics/">optional named diagnostic adapter</a>;
 adequacy decisions and retained diagnostic history remain project/gate obligations.
 One stored likelihood variable is not automatically a qualified comparison score.</p>
+<h2 id="importance-weights">Importance weights</h2>
+<p>Record weighted draws, such as importance samples, with their unnormalised log
+weights in the sample statistic <code>log_weight</code>:</p>
+<ul>
+<li>It has no event dimensions and a real floating dtype: one value per member and
+  draw. Construction refuses other layouts under this name.</li>
+<li>Only the sample statistic has this meaning. A parameter that happens to be called
+  <code>log_weight</code> is an ordinary parameter and is never read as weights.</li>
+<li>All values share one unknown additive constant. Subtract the largest value and
+  normalise over all members and draws together. Weights that are known only up to
+  a different constant per member must be put on a common scale first.</li>
+<li><code>-inf</code> is a zero weight. If every weight is zero they cannot be normalised. NaN and
+  <code>+inf</code> are kept as supplied and are not valid weights; readers must refuse or
+  count them.</li>
+</ul>
+<p><code>result.log_weights</code> returns the array, or <code>None</code> when no weights are recorded.
+Without recorded weights, treat draws as equally weighted unless their producer
+says otherwise. Check this before computing any summary: treating weighted draws as
+equally weighted gives wrong answers without an error. <code>diagnose_mcmc</code> refuses
+weighted draws, because R-hat and ESS assume equal weights. Generic ArviZ summaries
+of <code>to_arviz</code> output do not use <code>log_weight</code>.</p>
+<p>Weights follow the draws through <code>write_netcdf</code> and <code>load_netcdf</code>. After a partial
+load that left the weights unread, <code>log_weights</code> raises instead of returning <code>None</code>.
+The container does not check that the weights are right for the stated target or
+that they are adequate; see <a href="../unit-integration/">importance diagnostics</a>.</p>
 <h2 id="optional-arviz-1x-and-netcdf">Optional ArviZ 1.x and netCDF</h2>
 <p>Install <code>op_infer[arviz]</code>. Core imports and native data-model use need none of
 ArviZ, xarray, netCDF4, JAX, Torch or flepimop2. Only the optional adapter imports
