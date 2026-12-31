@@ -1548,6 +1548,117 @@
       "scope": "core; study for resampling"
     },
     {
+      "import": "op_infer.cohort.ChannelLayout",
+      "definition": "op_infer.cohort.ChannelLayout",
+      "fields": [
+        "name",
+        "size"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.cohort.ChannelLayout",
+      "workflows": [
+        "docs/unit-channels.md",
+        "examples/unit_channels.py"
+      ],
+      "executed_by": [
+        "tests/test_cohort.py"
+      ],
+      "scope": "core; native example requires numpyro or sbi",
+      "field_contract": "api-records/cohort/index.html#channellayout"
+    },
+    {
+      "import": "op_infer.cohort.ChannelRecords",
+      "definition": "op_infer.cohort.ChannelRecords",
+      "fields": [
+        "cell_data",
+        "times",
+        "units",
+        "values"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.cohort.ChannelRecords",
+      "workflows": [
+        "docs/unit-channels.md",
+        "examples/unit_channels.py"
+      ],
+      "executed_by": [
+        "tests/test_cohort.py"
+      ],
+      "scope": "core; native example requires numpyro or sbi",
+      "field_contract": "api-records/cohort/index.html#channelrecords"
+    },
+    {
+      "import": "op_infer.cohort.CohortLayout",
+      "definition": "op_infer.cohort.CohortLayout",
+      "fields": [
+        "channels",
+        "units"
+      ],
+      "owned_methods": [
+        "align",
+        "reference"
+      ],
+      "reference": "api/index.html#op_infer.cohort.CohortLayout",
+      "workflows": [
+        "docs/unit-channels.md",
+        "examples/unit_channels.py"
+      ],
+      "executed_by": [
+        "tests/test_cohort.py"
+      ],
+      "scope": "core; native example requires numpyro or sbi",
+      "field_contract": "api-records/cohort/index.html#cohortlayout"
+    },
+    {
+      "import": "op_infer.cohort.UnitCohort",
+      "definition": "op_infer.cohort.UnitCohort",
+      "fields": [
+        "cell_data",
+        "layout",
+        "masks",
+        "times",
+        "values"
+      ],
+      "owned_methods": [
+        "features",
+        "records",
+        "reference",
+        "scoring_arguments",
+        "time_grid"
+      ],
+      "reference": "api/index.html#op_infer.cohort.UnitCohort",
+      "workflows": [
+        "docs/unit-channels.md",
+        "examples/unit_channels.py"
+      ],
+      "executed_by": [
+        "tests/test_cohort.py"
+      ],
+      "scope": "core; native example requires numpyro or sbi",
+      "field_contract": "api-records/cohort/index.html#unitcohort"
+    },
+    {
+      "import": "op_infer.cohort.UnitTimes",
+      "definition": "op_infer.cohort.UnitTimes",
+      "fields": [
+        "positions",
+        "times"
+      ],
+      "owned_methods": [
+        "select"
+      ],
+      "reference": "api/index.html#op_infer.cohort.UnitTimes",
+      "workflows": [
+        "docs/unit-channels.md",
+        "examples/unit_channels.py"
+      ],
+      "executed_by": [
+        "tests/test_cohort.py"
+      ],
+      "scope": "core; native example requires numpyro or sbi",
+      "field_contract": "api-records/cohort/index.html#unittimes"
+    },
+    {
       "import": "op_infer.compare.PredictiveContrast",
       "definition": "op_infer.compare.PredictiveContrast",
       "fields": [

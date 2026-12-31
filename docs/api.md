@@ -111,6 +111,8 @@ package doctest and installed-wheel checks execute this import.
 
 ::: op_infer.simulation
 
+::: op_infer.cohort
+
 ## Unit refits
 
 ::: op_infer.loo
