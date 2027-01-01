@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import functools
 import importlib
 from contextlib import ExitStack
 from dataclasses import replace
@@ -344,7 +345,7 @@ def test_limits_that_overflow_when_standardized(native: Native, dtype: str) -> N
         assert actual[3] < -4 * 80
         assert np.isneginf(actual[4])
         if name != "numpy":
-            by_latent = _gradient(name, lambda x, s=scale: score(x, s), zero)
+            by_latent = _gradient(name, functools.partial(score, scale=scale), zero)
             by_scale = _gradient(
                 name, lambda s: score(convert(zero), s), np.full(5, spread, dtype)
             )
@@ -417,15 +418,19 @@ def test_channel_scores_equal_direct_scores() -> None:
     base, design = make_model()
     law = CensoredStudentTObservation(df=3.0, offset=-1.0)
     model = replace(base, channels=(ObservationChannel("assay", "signal", law),))
-    data = {"status": STATUS, "lower_limit": LOWER, "upper_limit": UPPER}
-    data = {name: array[:3] for name, array in data.items()}
+    reports: dict[str, Any] = {
+        "status": STATUS,
+        "lower_limit": LOWER,
+        "upper_limit": UPPER,
+    }
+    data = {name: array[:3] for name, array in reports.items()}
     data["scale"] = np.array([0.3, 0.6, 0.9])
     key = RandomKey(seed=1, stream="forward")
     arguments = ({"rate": np.array(0.2)}, design, key, {"assay": OBSERVED[:3]})
     terms = model.log_prob(*arguments, cell_data={"assay": data})
     latent = np.exp(-0.2 * np.array([0.0, 0.5, 1.0]))
     np.testing.assert_array_equal(
-        terms["assay"], law.log_prob(latent, OBSERVED[:3], **data)
+        _host(terms["assay"]), law.log_prob(latent, OBSERVED[:3], **data)
     )
     with pytest.raises(ValueError, match="assay"):
         model.log_prob(*arguments)
