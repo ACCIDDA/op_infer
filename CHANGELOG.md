@@ -3,10 +3,14 @@
 ## [Unreleased]
 
 - Fix NPE fits in which one parameter did not depend on the data. Its posterior was a
-  Gaussian with the mean and standard deviation of its prior. For some training keys, the native network placed the same parameter
-  first in every transform. `fit_npe` now builds such a network again; results for other
-  keys are unchanged. It refuses `num_transforms=1` for two or more parameters and
-  resuming an affected checkpoint, and `load_npe` warns about affected fits (#189).
+  Gaussian with the mean and standard deviation of its prior. For some training keys,
+  the native network placed the same parameter first in every transform. `fit_npe` now
+  builds such a network again; results for other keys are unchanged. It refuses
+  `num_transforms=1` for two or more parameters and resuming an affected checkpoint, and
+  `load_npe` warns about affected fits (#189).
+- Add a worked within-host example that compiles equations with op_system, solves
+  batches of parameter sets with op_engine, scores a censored log-scale readout with
+  a host hierarchy, and fits it with NUTS and masked-cohort NPE, each with SBC (#147).
 
 - Bound DesignStudy parent cohort-bank retention with an explicit positive
   `cohort_batch_size` (default one), dispatching all designs per batch through

@@ -333,6 +333,15 @@
       "scope": "complete ragged-cohort alignment, grid selection and feature encoding",
       "executed_by": "tests/test_documented_blocks.py",
       "test": "test_complete_core_guide_blocks"
+    },
+    {
+      "page": "docs/within-host-workflow.md",
+      "block": 0,
+      "sha256": "baca3512f66a196ddc045099344e0077e5890b39cde23888e91aaf301ec08e93",
+      "mode": "op-stack",
+      "scope": "Complete block; needs the op, numpyro, sbi and study extras and runs in a fresh process.",
+      "executed_by": "tests/test_within_host_example.py",
+      "test": "test_guide_block_runs"
     }
   ]
 }

@@ -35,6 +35,7 @@ nav:
   - Capabilities and example checks: capabilities.md
   - Workflows:
       - OP stack workflow: op-stack-workflow.md
+      - Within-host model from equations to posteriors: within-host-workflow.md
       - Exact Normal SBC vignette: normal-sbc-vignette.md
       - Compiled inference control: compiled-inference.md
       - Nonlinear ODE and censored cohort controls: synthetic-ode-controls.md
