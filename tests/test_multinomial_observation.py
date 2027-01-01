@@ -141,7 +141,7 @@ def test_float32_gradients_of_large_totals(
     if name == "numpy":
         return
     law = MultinomialObservation(concentration=1.0)
-    counts = convert(np.array([0.34, 0.13, 0.53]) * total)
+    counts = convert(np.array([34, 13, 53]) * (total // 100))
 
     def score(log_spread: Any, latent: Any) -> Any:  # noqa: ANN401
         exp = importlib.import_module("jax.numpy" if name == "jax" else "torch").exp
@@ -160,7 +160,9 @@ def test_float32_gradients_of_large_totals(
                 for z, x in ((logits.astype(d), point.astype(d)) for d in DTYPES)
             ],
         )
+        assert np.isfinite(_host(score(convert(point), convert(logits))))
         for narrow, wide in (by_spread, by_latent):
+            assert np.abs(wide).max() > 0
             assert narrow.dtype == np.float32
             np.testing.assert_allclose(narrow, wide, atol=error, rtol=0)
 
