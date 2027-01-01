@@ -20,7 +20,7 @@ These contracts supplement generated signatures. Native operations require the d
 | `max_epochs` | Positive fixed maximum training epoch count. |
 | `model` | Supported native density architecture discriminator, currently maf. |
 | `n_max` | Positive maximum number of whole design units in the padded cohort. |
-| `num_transforms` | Positive number of native masked autoregressive transforms. |
+| `num_transforms` | Number of native masked autoregressive transforms; at least two for two or more parameters. |
 | `parameter_names` | Distinct nonempty names in the scalar parameter-vector order; no implicit bounded-coordinate transform. |
 | `stop_after_epochs` | Positive native validation early-stopping patience in epochs. |
 | `validation_fraction` | Fraction strictly between zero and one reserved for native validation. |

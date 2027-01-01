@@ -59,6 +59,14 @@ support. Transform bounded parameters first, for example with declared logit
 coordinates, and record the transformation in prior/parameter provenance. No
 bounded-support correction is silently approximated.
 
+In each transform of the native network, the first parameter in the order receives no data,
+and the order is shuffled between transforms. If one parameter came first every time, its
+posterior would be its prior. `fit_npe` therefore builds the network again until every
+parameter depends on the data, and refuses `num_transforms=1` for two or more parameters.
+Versions up to 0.0.4 did not check this, so `load_npe` warns about affected fits. SBC
+cannot show this defect, because draws from the prior have uniform ranks. Look at the
+contraction as well.
+
 Native Torch training/sampling use scoped addressed CPU and, when selected, CUDA
 RNG states plus a float32 default dtype, restoring the caller's states and dtype
 afterwards. CPU and CUDA replay are each qualified within a fixed runtime; draws

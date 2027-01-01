@@ -15,6 +15,7 @@ import json
 import os
 import platform
 import tempfile
+import warnings
 from contextlib import closing, contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -41,7 +42,7 @@ from op_infer.posterior import (
 from op_infer.rng import RandomKey  # noqa: TC001 - Pydantic field resolution
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Callable, Iterator
     from types import ModuleType
 
     from torch import Tensor
@@ -302,6 +303,75 @@ def build_masked_set_embedding(settings: NpeSettings) -> Module:
     return cast("Module", MaskedSetEmbedding())
 
 
+def _native_builder(nets: ModuleType, settings: NpeSettings) -> Any:  # noqa: ANN401
+    """Return the native function that builds the density estimator from a bank."""
+    return nets.posterior_nn(
+        model=settings.model,
+        embedding_net=build_masked_set_embedding(settings),
+        hidden_features=settings.hidden_features,
+        num_transforms=settings.num_transforms,
+        z_score_theta="independent",
+        z_score_x="none",
+    )
+
+
+def _unconditioned(estimator: object, settings: NpeSettings) -> str | None:
+    """Find a parameter that does not depend on the data.
+
+    The first parameter of a masked autoregressive transform receives no data, and the
+    native network shuffles the order between transforms. A parameter that comes first
+    in all of them never depends on the data. One parameter alone is not affected.
+
+    Returns:
+        Its name, or None if every parameter depends on the data.
+
+    Raises:
+        RuntimeError: The native network has another structure than expected.
+    """
+    names = settings.parameter_names
+    if len(names) == 1:
+        return None
+    orders = [
+        module._permutation.tolist()  # noqa: SLF001
+        for module in cast("Any", estimator).modules()
+        if type(module).__name__ == "RandomPermutation"
+    ]
+    if len(orders) != settings.num_transforms or any(
+        sorted(order) != list(range(len(names))) for order in orders
+    ):
+        msg = "The native density estimator has an unexpected parameter order"
+        raise RuntimeError(msg)
+    current = list(range(len(names)))
+    first = {0}
+    # The order after the last transform has no transform to affect.
+    for order in orders[:-1]:
+        current = [current[index] for index in order]
+        first.add(current[0])
+    return names[first.pop()] if len(first) == 1 else None
+
+
+def _conditioned_builder(
+    nets: ModuleType, settings: NpeSettings
+) -> Callable[[Tensor, Tensor], object]:
+    """Build native networks until every parameter depends on the data.
+
+    Each attempt takes the next random numbers of the fitting key. A network that is
+    accepted at once is therefore the same as the native one.
+
+    Returns:
+        A builder for the native trainer.
+    """
+    native = _native_builder(nets, settings)
+
+    def build(theta: Tensor, observations: Tensor) -> object:
+        estimator = native(theta, observations)
+        while _unconditioned(estimator, settings) is not None:
+            estimator = native(theta, observations)
+        return estimator
+
+    return build
+
+
 @dataclass(frozen=True)
 class NpeFit:
     """Native density estimator with its exact fit identity; no gate verdict."""
@@ -437,6 +507,9 @@ def fit_npe(  # noqa: PLR0913
     effective training bank, complete provenance, settings and runtime. The
     optional ``until_epoch`` is a cumulative completed-epoch limit for this call;
     the original native budget permits ``settings.max_epochs + 1`` epochs.
+    With two or more parameters, the native network can leave one of them independent
+    of the data. Such a network is built again with the next random numbers of the
+    training key; a network with one transform is refused.
     Chunk boundaries do not change the declared full budget or early-stop rule.
     Checkpoints require qualified sbi 0.27.0/0.28.0 and serialized CPU calls,
     like native fitting.
@@ -469,6 +542,12 @@ def fit_npe(  # noqa: PLR0913
     """
     _torch, inference, nets = _native()
     _require_provenance(settings, provenance)
+    if len(settings.parameter_names) > 1 and settings.num_transforms < 2:
+        msg = (
+            "Two or more parameters need num_transforms >= 2. With one transform, the "
+            "first parameter does not depend on the data"
+        )
+        raise ValueError(msg)
     target = _npe_device(settings.device)
     limit = settings.max_epochs + 1 if until_epoch is None else until_epoch
     if (
@@ -500,15 +579,7 @@ def fit_npe(  # noqa: PLR0913
             importlib.import_module("torch.utils.tensorboard").SummaryWriter(logs)
         ) as writer,
     ):
-        embedding = build_masked_set_embedding(settings)
-        builder = nets.posterior_nn(
-            model=settings.model,
-            embedding_net=embedding,
-            hidden_features=settings.hidden_features,
-            num_transforms=settings.num_transforms,
-            z_score_theta="independent",
-            z_score_x="none",
-        )
+        builder = _conditioned_builder(nets, settings)
         tracker = importlib.import_module("sbi.utils.tracking").TensorBoardTracker(
             writer
         )
@@ -541,6 +612,10 @@ def fit_npe(  # noqa: PLR0913
                 n_simulations=len(theta),
                 until_epoch=limit,
             )
+            name = _unconditioned(cast("Any", native)._neural_net, settings)  # noqa: SLF001
+            if name is not None:
+                msg = f"In this checkpoint {name!r} does not depend on the data; refit"
+                raise ValueError(msg)
         with training_checkpoints(
             native,
             path=checkpoint_path,
@@ -741,15 +816,7 @@ def load_npe(path: str | Path, *, expected: Provenance) -> NpeFit:
     _require_provenance(settings, provenance)
     target = _npe_device(settings.device)
     with _torch_scope(settings.key, device=settings.device):
-        embedding = build_masked_set_embedding(settings)
-        builder = nets.posterior_nn(
-            model=settings.model,
-            embedding_net=embedding,
-            hidden_features=settings.hidden_features,
-            num_transforms=settings.num_transforms,
-            z_score_theta="independent",
-            z_score_x="none",
-        )
+        builder = _native_builder(nets, settings)
         dummy_theta = torch.stack(
             (
                 -torch.ones(len(settings.parameter_names)),
@@ -766,6 +833,13 @@ def load_npe(path: str | Path, *, expected: Provenance) -> NpeFit:
     if _state_digest(estimator) != payload["state_digest"]:
         msg = "NPE state integrity mismatch"
         raise ValueError(msg)
+    name = _unconditioned(estimator, settings)
+    if name is not None:
+        warnings.warn(
+            f"In this fit {name!r} does not depend on the data: its posterior is its "
+            "prior. Fit again with this version",
+            stacklevel=2,
+        )
     return NpeFit(
         estimator,
         settings,

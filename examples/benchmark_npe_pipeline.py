@@ -825,7 +825,7 @@ def _worker(args: argparse.Namespace) -> dict[str, Any]:  # noqa: C901, PLR0915
         hidden_features=8,
         latent_dim=4,
         embedding_dim=4,
-        num_transforms=1,
+        num_transforms=2,
         max_epochs=args.max_epochs,
         batch_size=args.batch_size,
         mask_probability=0.5,
