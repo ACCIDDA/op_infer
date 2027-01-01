@@ -457,6 +457,39 @@ jobs:
           name: 'compiled-inference-${{ matrix.pair }}'
           path: '${{ runner.temp }}/compiled-inference'
 
+  within-host-workflow:
+    name: 'Within-host workflow (${{ matrix.pair }}, CPU, 3.12)'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - pair: 'floor'
+            engine: '0.9.0'
+            system: '0.11.0'
+          - pair: 'current'
+            engine: '0.11.0'
+            system: '0.14.0'
+    runs-on: 'ubuntu-latest'
+    timeout-minutes: 20
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      JAX_PLATFORMS: 'cpu'
+    steps:
+      - uses: 'actions/checkout@v6'
+        with:
+          persist-credentials: false
+      - uses: 'astral-sh/setup-uv@v7.2.0'
+        with:
+          python-version: '3.12'
+      - run: 'uv sync --dev --extra numpyro --extra op --extra study'
+      - run: |
+          uv pip install --index-url https://download.pytorch.org/whl/cpu 'torch==2.6.0'
+          uv pip install '.[sbi]' 'sbi==0.28.0' 'op-engine==${{ matrix.engine }}' 'op-system==${{ matrix.system }}' 'jax==0.12.2' 'jaxlib==0.12.2' 'numpyro==0.23.0' 'trade-study==0.10.0'
+      - name: 'Check the example, its guide block and both estimators'
+        run: 'uv run --no-sync python -m scripts.require_no_skips tests/test_within_host_example.py'
+
   process-provider:
     name: 'Process provider (${{ matrix.source }})'
     runs-on: 'ubuntu-latest'

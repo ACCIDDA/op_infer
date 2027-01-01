@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING, Literal
 import numpy as np
 
 from op_infer.adapters.op import (
+    DynamicFixedForwardSettings,
     FixedForwardSettings,
     compiled_forward,
     compiled_observation_reference,
@@ -44,7 +45,9 @@ def _ref(text: str) -> ArtifactReference:
     return ArtifactReference.from_bytes(text.encode(), kind="forward-example-v1")
 
 
-def forward_provenance(compiled: object, settings: FixedForwardSettings) -> Provenance:
+def forward_provenance(
+    compiled: object, settings: FixedForwardSettings | DynamicFixedForwardSettings
+) -> Provenance:
     """Identify one unqualified fixed forward; consumers add statistical contracts."""
     solver = fixed_forward_settings_reference(settings)
     evidence = Qualification(
