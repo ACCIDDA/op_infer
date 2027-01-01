@@ -3397,7 +3397,7 @@
 </tr>
 <tr>
 <td><code>Return value</code></td>
-<td>Dictionary of per-channel native per-cell log probability terms. Caller chooses unit/event reductions; AR1 factors require the time-axis sum for a joint marginal.</td>
+<td>Dictionary of per-channel native per-cell log probability terms, or one term per vector for MultinomialObservation, whose mask has that shape. Caller chooses unit/event reductions; AR1 factors require the time-axis sum for a joint marginal.</td>
 </tr>
 <tr>
 <td><code>cell_data</code></td>

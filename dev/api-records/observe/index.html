@@ -2496,6 +2496,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#multinomialobservation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MultinomialObservation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#ar1normalobservation" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3206,6 +3217,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#multinomialobservation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MultinomialObservation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#ar1normalobservation" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3234,7 +3256,7 @@
 
 
 <h1 id="observe-record-fields">Observe record fields</h1>
-<p>Masks use true for observed cells. IID, binned and per-cell censored laws return per-cell terms; AR1 factors require the final time-axis sum to obtain a joint marginal density and are not independent LOO units. See <a href="../../statistical-models/">statistical models</a>, <a href="../../ar1-observations/">AR1</a> and <a href="../../censoring-curvature/">curvature qualification</a>. Native observation tests compare the actual laws across NumPy, JAX and Torch.</p>
+<p>Masks use true for observed cells. IID, binned and per-cell censored laws return per-cell terms; the multinomial law returns one term per vector of counts; AR1 factors require the final time-axis sum to obtain a joint marginal density and are not independent LOO units. See <a href="../../statistical-models/">statistical models</a>, <a href="../../ar1-observations/">AR1</a> and <a href="../../censoring-curvature/">curvature qualification</a>. Native observation tests compare the actual laws across NumPy, JAX and Torch.</p>
 <h2 id="iidobservation">IIDObservation</h2>
 <p><code>op_infer.observe.IIDObservation</code></p>
 <table>
@@ -3364,6 +3386,26 @@
 <tr>
 <td><code>slope</code></td>
 <td>Finite latent coefficient in the location. Status codes and per-cell limits are scoring-time data, as for CensoredNormalObservation.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="multinomialobservation">MultinomialObservation</h2>
+<p><code>op_infer.observe.MultinomialObservation</code></p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>concentration</code></td>
+<td>Optional Dirichlet-multinomial concentration k between 1e-6 and 1e12: each variance is the multinomial one times (total+k)/(1+k). Absent means no overdispersion. log_prob may override a supplied value with a native traced array.</td>
+</tr>
+<tr>
+<td><code>trials</code></td>
+<td>Optional nonnegative total. With it, vectors of counts with another total are impossible and sampling draws this total. Without it, the law is conditional on the total of each observed vector, and sampling needs totals.</td>
 </tr>
 </tbody>
 </table>
