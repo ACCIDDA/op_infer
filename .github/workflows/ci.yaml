@@ -157,6 +157,44 @@ jobs:
           include-hidden-files: true
           path: '${{ github.workspace }}/.synthetic-heldout-ci'
 
+  resumable-native-contracts:
+    name: 'Durable native restart contracts (pinned CPU, 3.12)'
+    runs-on: 'ubuntu-latest'
+    timeout-minutes: 20
+    steps:
+      - uses: 'actions/checkout@v6'
+        with:
+          persist-credentials: false
+      - name: 'No-transition codec, store and finite barrier controls'
+        run: |
+          docker run --rm --cpus=4 --memory=6g --memory-swap=6g \
+            --user "$(id -u):$(id -g)" \
+            --mount "type=bind,src=$PWD,dst=/work" --workdir /work \
+            --env UV_CACHE_DIR=/tmp/uv-cache \
+            --env OMP_NUM_THREADS=1 --env OPENBLAS_NUM_THREADS=1 \
+            --env MKL_NUM_THREADS=1 --env JAX_PLATFORMS=cpu \
+            --env MPLCONFIGDIR=/tmp/mpl-config \
+            python:3.12-slim bash -euc '
+              python -m venv /tmp/tool-env
+              /tmp/tool-env/bin/python -m pip install --no-cache-dir uv
+              export PATH=/tmp/tool-env/bin:$PATH
+              export UV_PROJECT_ENVIRONMENT=/tmp/restart-env
+              uv sync --python /usr/local/bin/python --dev --extra numpyro --extra arviz
+              uv pip install --python /tmp/restart-env/bin/python "jax==0.12.2" "jaxlib==0.12.2" "numpyro==0.23.0"
+              mkdir -m700 /work/.native-restart-ci
+              mkdir -m700 /work/.native-restart-ci/tmp
+              export TMPDIR=/work/.native-restart-ci/tmp
+              uv pip freeze --python /tmp/restart-env/bin/python > /work/.native-restart-ci/dependencies.txt
+              cp uv.lock /work/.native-restart-ci/resolved-before-overrides.lock
+              uv run --no-sync python -m scripts.require_no_skips tests/test_numpyro_restart.py tests/test_resumable_store_records.py tests/test_restart_qualification.py > /work/.native-restart-ci/contracts.log 2>&1
+            '
+      - uses: 'actions/upload-artifact@v4'
+        if: 'always()'
+        with:
+          name: 'durable-native-restart-contracts'
+          include-hidden-files: true
+          path: '${{ github.workspace }}/.native-restart-ci'
+
   synthetic-ode-controls:
     name: 'Nonlinear synthetic ODE controls (CPU, 3.12)'
     runs-on: 'ubuntu-latest'

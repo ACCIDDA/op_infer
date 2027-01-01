@@ -155,6 +155,15 @@
       "scope": "Contextual fragment requiring posterior and reported-quantity definition; the linked complete consumer tests the operation."
     },
     {
+      "page": "docs/numpyro-restart.md",
+      "block": 0,
+      "sha256": "b6a984b1cabd955dfdce0804a5320e369be9a2b419bfd2d55cb7f64f4876cfb8",
+      "mode": "context",
+      "executed_by": "tests/test_numpyro_restart.py",
+      "test": "test_manufactured_full_collector_and_completed_fast_path",
+      "scope": "Contextual fragment requires caller-owned model, full plan, settings, arguments and ext4 directory. Manufactured collector covers publication/full-state continuation; the separately budgeted36-process crash qualifier supplies native parity, never this contextual block."
+    },
+    {
       "page": "docs/numpyro-store.md",
       "block": 0,
       "sha256": "f5d37fc5eba51bce3d1e475d2e7d28e9dc1bd5ee81bbdb52195beffb3d634135",

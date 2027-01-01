@@ -70,6 +70,10 @@ package doctest and installed-wheel checks execute this import.
 
 ::: op_infer.adapters.numpyro_store
 
+::: op_infer.adapters.resumable_store
+
+::: op_infer.adapters.numpyro_resumable
+
 ::: op_infer.calibrate
 
 ::: op_infer.coverage
