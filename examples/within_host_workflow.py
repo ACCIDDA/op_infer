@@ -342,7 +342,7 @@ def nuts(
         kept,
         {"ess": ess, "split_r_hat": r_hat, "divergences": divergences},
         kind="mcmc",
-        # More than the draws themselves would not be independent replicates.
+        # Conservative: never more than the draws of one chain.
         effective_sample_size=min(ess, float(draws)),
         adequate=adequate,
     )

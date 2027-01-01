@@ -180,3 +180,38 @@ def test_small_workflow_keeps_every_record(tmp_path: Path) -> None:
     with np.load(directory / "fits.npz") as fits:
         assert fits["npe_exposure"].shape == (1000,)
         assert fits["nuts_exposure"].shape == (1000,)
+        # The prior SDs are 1 and 0.2, so an ignored likelihood would fail here.
+        assert fits["nuts_exposure"].std() < 0.7
+        assert fits["nuts_growth_location"].std() < 0.15
+    assert report["nuts_diagnostics"]["adequate"]
+    assert report["nuts_sbc"]["failed"] == 0
+
+
+def test_npe_learns_the_parameters_of_its_own_names(
+    example: Any,  # noqa: ANN401
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Each training column holds the parameter that produced the same row of data."""
+    seen: dict[str, Any] = {}
+
+    def record(theta: Any, observations: Any, **options: Any) -> object:  # noqa: ANN401
+        seen.update(options, theta=theta.numpy(), observations=observations.numpy())
+        return object()
+
+    monkeypatch.setattr(example, "fit_npe", record)
+    monkeypatch.setattr(example, "NpeEnsemble", lambda members: members)
+    problem = example.build()
+    key = RandomKey(seed=14, stream="test/npe")
+    example.train_npe(problem, key, simulations=2000, epochs=1)
+    names = seen["settings"].parameter_names
+    assert names == example.POPULATION.parameter_names
+    prior = {p.name: p.distribution for p in example.PRIOR.parameters}
+    for column, name in enumerate(names):
+        law = prior[name]
+        values = (seen["theta"][:, column] - law.loc) / law.scale
+        assert stats.kstest(values, "norm").pvalue > 1e-3
+    # A later exposure delays the first rise, and faster growth raises the load.
+    load = seen["observations"].reshape(2000, 4, 6, 4)[:, :, 0, 2].mean(axis=1)
+    for name in ("growth_location", "exposure"):
+        column = names.index(name)
+        assert np.corrcoef(seen["theta"][:, column], load)[0, 1] > 0.3

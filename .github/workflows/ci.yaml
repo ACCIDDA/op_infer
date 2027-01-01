@@ -486,7 +486,7 @@ jobs:
       - run: 'uv sync --dev --extra numpyro --extra op --extra study'
       - run: |
           uv pip install --index-url https://download.pytorch.org/whl/cpu 'torch==2.6.0'
-          uv pip install '.[sbi]' 'sbi==0.28.0' 'op-engine==${{ matrix.engine }}' 'op-system==${{ matrix.system }}'
+          uv pip install '.[sbi]' 'sbi==0.28.0' 'op-engine==${{ matrix.engine }}' 'op-system==${{ matrix.system }}' 'jax==0.12.2' 'jaxlib==0.12.2' 'numpyro==0.23.0' 'trade-study==0.10.0'
       - name: 'Check the example, its guide block and both estimators'
         run: 'uv run --no-sync python -m scripts.require_no_skips tests/test_within_host_example.py'
 

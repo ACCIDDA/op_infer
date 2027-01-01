@@ -19,13 +19,21 @@ $$
 $$
 
 The growth rate $g_h$ is lognormal across hosts, with unknown location and log scale.
-The clearance rate $c$ is known. All hosts share an exposure time between day −2 and
-day 0, when $v$ equals the log of the inoculum.
+The clearance rate $c$ is known, 3 per day. All hosts share an exposure time between day
+−2 and day 0, when $v$ equals the log of the inoculum. One unit of load is $10^7$ copies
+per mL, and the inoculum is $10^{-6}$ units.
+
+| Parameter | Meaning | Prior |
+| --- | --- | --- |
+| `growth_location` | mean of $\log g_h$ across hosts | Normal(log 8, 0.2) |
+| `growth_log_scale` | log of the SD of $\log g_h$ | Normal(log 0.15, 0.3) |
+| `exposure` | exposure time is −2 days × logistic(`exposure`) | Normal(0, 1) |
 
 The equations are written for log states on purpose. An explicit solver can push a
 natural-scale viral load below zero at an extreme proposal, and its logarithm then ends
 the fit. The [earlier smoke run](synthetic-native-smoke.md#recorded-finite-outcome) of
-another example failed that way.
+another example failed that way. Log states remove this cause, but proposals far outside
+the prior can still fail.
 
 Each measurement is the log10 load plus Normal noise with standard deviation 0.3.
 Readings below 3 are reported as censored at 3. Hosts are sampled on different days, so
@@ -66,10 +74,9 @@ statuses. Cells without a planned sample are NaN and never reach the likelihood.
 ## Fits
 
 `nuts` samples every latent site: the two hierarchy parameters, one effect per host and
-the exposure time. Chains start at prior medians. With NumPyro's default uniform starts
-the chains stayed in separate regions, with a split R-hat of 5.3 and an effective sample size
-of 1, on the cohort we tried. Starts that are close together make R-hat less able to
-detect several modes.
+the exposure time. Chains start at prior medians. With NumPyro's default uniform starts,
+the chains stayed in separate regions for some random keys, with an effective sample size
+of 1 or 2. Starts that are close together make R-hat less able to detect several modes.
 
 `npe` learns the three population parameters. Its training bank draws new host effects
 for every row, which integrates them out. The masked set embedding receives the presence
@@ -84,8 +91,11 @@ exposure is on the logit scale of its two-day window:
 | `growth_log_scale` | −2.28 | −1.96 ± 0.26 | −1.94 ± 0.27 |
 | `exposure` | 1.32 | 0.65 ± 0.46 | 0.52 ± 0.50 |
 
-NUTS had a split R-hat of 1.007, an effective sample size of 185 from 500 draws and no
-divergences.
+NUTS kept 1,000 draws from two chains. The worst of the three parameters had a split R-hat
+of 1.007 and an effective sample size of 185, and there were no divergences. The example
+calls a fit adequate if these three parameters have an R-hat of at most 1.05 and an
+effective sample size of at least 100, and the chains have no divergences and no
+nonfinite values.
 
 ## Calibration
 
@@ -120,10 +130,12 @@ and the draws (`fits.npz`), one record per SBC replicate, and `report.json`.
 
 Versions: the accepted ranges are the `op`, `numpyro`, `sbi` and `study` extras in
 [`pyproject.toml`](https://github.com/ACCIDDA/op_infer/blob/main/pyproject.toml), and the
-exact versions tested are in the `within-host-workflow` job of the
+versions tested, apart from indirect dependencies, are in the `within-host-workflow` job
+of the
 [CI workflow](https://github.com/ACCIDDA/op_infer/blob/main/.github/workflows/ci.yaml).
 The numbers above used op-system 0.14.0, op-engine 0.11.0, NumPyro 0.23.0, JAX 0.12.2, sbi 0.28.0 and
-Torch 2.16.0 on a CPU, with the default sizes. The run took 21 minutes on a busy computer.
+Torch 2.16.0 on a CPU, with the default sizes. The NPE results change slightly with the
+number of Torch threads, here four. The run took 21 minutes on a busy computer.
 
 ## What this does not show
 
@@ -131,6 +143,10 @@ Torch 2.16.0 on a CPU, with the default sizes. The run took 21 minutes on a busy
 - 200 replicates do not detect small errors. In separate checks with 1,000 cohorts and the
   same bank size, 90% intervals of the NPE held the true `growth_log_scale` in 87%. A bank
   of 50,000 rows with a larger network gave 88% and 90% for two training keys.
+- SBC checks the average over cohorts. For a single cohort the NPE can still be clearly
+  off. In a check on another simulated cohort, its means for two parameters were 1.2 to
+  1.3 posterior SDs from those of NUTS and of importance sampling, which agreed with each
+  other. Compare the NPE with NUTS for the cohort that matters.
 - NUTS has too few replicates for a statement about its calibration.
 - The NPE is tied to these sampling days. Another plan needs another training bank.
 - Solver error was compared between 32 and 128 steps per interval on 2,000 prior draws:
