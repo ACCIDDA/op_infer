@@ -32,7 +32,7 @@ These supplement concise source docstrings without changing hash-bound runtime s
 | Input or result | Contract |
 | --- | --- |
 | `Failures` | Observed/mask key mismatch, or cell-data channels missing or unexpected (named in the message), raises ValueError before evaluation; a non-mapping cell_data raises TypeError. Missing or unexpected cell-data names and shapes differing from the channel's selected cells raise ValueError; non-native arrays or wrong dtype kinds raise TypeError. Native law/layout failures propagate; impossible observations may contribute negative infinity under that law. |
-| `Return value` | Dictionary of per-channel native per-cell log probability terms. Caller chooses unit/event reductions; AR1 factors require the time-axis sum for a joint marginal. |
+| `Return value` | Dictionary of per-channel native per-cell log probability terms, or one term per vector for MultinomialObservation, whose mask has that shape. Caller chooses unit/event reductions; AR1 factors require the time-axis sum for a joint marginal. |
 | `cell_data` | Optional mapping from each channel whose law declares per-cell data to named native arrays; required names are mandatory, each array has the declared dtype kind and exactly the channel's selected-cell shape. Declarations, not array bytes, enter pipeline identity. |
 | `design` | Identified forward execution inputs for the observation target. |
 | `key` | Explicit RandomKey passed to the forward evaluation, not an instruction to draw observation noise. |

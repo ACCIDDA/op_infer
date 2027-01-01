@@ -282,9 +282,13 @@ assert log_terms.shape == (2,)
   `totals`. `StatisticalModel.simulate` has no such argument and needs `trials`.
 - A count in a category with probability zero (a logit of minus infinity) is impossible. A
   vector without any counts scores 0.
-- For large concentrations the law approaches the multinomial law without loss of accuracy.
-  The relative error is at most about 1e-12 in float64 and 1e-4 in float32. Counts above
-  16.7 million need float64.
+- For large concentrations the law approaches the multinomial law, without additional
+  error.
+- The absolute error of a score grows with the total: to about 1e-5 times the total in
+  float32 and 1e-14 times in float64. With float32, which is the default in JAX, a total
+  of 3,000 gives an error of up to 0.02, and a total of a million gives steps of about 1
+  that disturb MCMC. Use float64 for totals of more than a few thousand. Gradients do not
+  have this error.
 - CUDA has not been qualified for this law.
 
 ## Compose with an identified forward
@@ -298,7 +302,7 @@ stream. Each channel receives independent, name-addressed observation noise.
 addresses and the complete pipeline reference separate.
 
 `log_prob` evaluates those same observation objects and returns named per-cell
-terms, with explicit optional masks and per-cell channel data. The pipeline identity includes observation
+terms (one per vector for count vectors), with explicit optional masks and per-cell channel data. The pipeline identity includes observation
 laws, channel bindings, prior and complete forward provenance. It does not
 silently replace a saved bank's prior/target or upgrade old artifacts. Keep the
 pipeline reference in the caller's immutable artifact manifest and supply its

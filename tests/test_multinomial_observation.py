@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import functools
 import importlib
 import itertools
 import math
@@ -160,18 +161,24 @@ def test_gradients_match_finite_differences(native: Native) -> None:
     spread = np.array([0.4, 7.0, 90.0])
     plain = MultinomialObservation()
     over = MultinomialObservation(concentration=1.0)
-    for score in (
-        lambda x, xp: plain.log_prob(x, xp(COUNTS)),
-        lambda x, xp: over.log_prob(x, xp(COUNTS), concentration=xp(spread)),
-    ):
-        actual = _gradient(name, lambda x, f=score: f(x, convert), LOGITS)
+
+    def score(latent: Any, *, sampled: bool, xp: Callable[[Any], Any]) -> Any:  # noqa: ANN401
+        if sampled:
+            return over.log_prob(latent, xp(COUNTS), concentration=xp(spread))
+        return plain.log_prob(latent, xp(COUNTS))
+
+    for sampled in (False, True):
+        actual = _gradient(
+            name, functools.partial(score, sampled=sampled, xp=convert), LOGITS
+        )
         for column in range(3):
             shift = step * np.eye(3)[column]
-            expected = score(LOGITS + shift, np.asarray) - score(
-                LOGITS - shift, np.asarray
+            above, below = (
+                score(LOGITS + sign * shift, sampled=sampled, xp=np.asarray)
+                for sign in (1, -1)
             )
             np.testing.assert_allclose(
-                actual[:, column], expected / (2 * step), rtol=1e-6, atol=1e-7
+                actual[:, column], (above - below) / (2 * step), rtol=1e-6, atol=1e-7
             )
     actual = _gradient(
         name,
@@ -181,6 +188,44 @@ def test_gradients_match_finite_differences(native: Native) -> None:
     expected = over.log_prob(LOGITS, COUNTS, concentration=spread + step)
     expected = expected - over.log_prob(LOGITS, COUNTS, concentration=spread - step)
     np.testing.assert_allclose(actual, expected / (2 * step), rtol=1e-6, atol=1e-7)
+
+
+@pytest.mark.parametrize(("dtype", "unit"), [("float32", 1e-5), ("float64", 1e-14)])
+def test_error_grows_with_the_total_as_documented(
+    native: Native, dtype: str, unit: float
+) -> None:
+    """Scores lose absolute accuracy for large totals, but gradients do not."""
+    name, convert = native
+    latent = np.array([0.3, -1.0, 0.5])
+    for total in (3_000, 1_000_000):
+        counts = np.array([5, 2, 3]) * (total // 10)
+        for concentration in (None, 0.5, 200.0):
+            law = MultinomialObservation(concentration=concentration)
+            actual = _host(law.log_prob(convert(latent.astype(dtype)), convert(counts)))
+            share = np.exp(latent) / np.exp(latent).sum()
+            if concentration is None:
+                terms = counts * np.log(share)
+            else:
+                terms = np.array(
+                    [
+                        math.fsum(np.log(concentration * p + np.arange(c)))
+                        for p, c in zip(share, counts, strict=True)
+                    ]
+                )
+            parts = [math.fsum(np.log(np.arange(1, c + 1))) for c in (total, *counts)]
+            expected = math.fsum([parts[0], *(-p for p in parts[1:]), *terms])
+            if concentration is not None:
+                expected -= math.fsum(np.log(concentration + np.arange(total)))
+            assert abs(float(actual) - expected) < unit * total
+            if name != "numpy" and concentration is None:
+                gradient = _gradient(
+                    name,
+                    functools.partial(law.log_prob, observed=convert(counts)),
+                    latent.astype(dtype),
+                )
+                np.testing.assert_allclose(
+                    gradient / total, counts / total - share, atol=1e-6
+                )
 
 
 @pytest.mark.parametrize("concentration", [None, 2.0])
@@ -248,6 +293,11 @@ def test_total_and_concentration_of_the_law() -> None:
     assert np.isneginf(actual[1:]).all()
     many = over.log_prob(LOGITS[0], COUNTS[0], concentration=np.array([[5.0], [6.0]]))
     assert many.shape == (2, 1)
+    wide = np.array([[5.0], [6.0]]) * np.ones(3)
+    mask = np.array([[True, False, True], [False, True, True]])
+    part = over.log_prob(LOGITS, COUNTS, concentration=wide, mask=mask)
+    full = over.log_prob(LOGITS, COUNTS, concentration=wide)
+    np.testing.assert_array_equal(part, np.where(mask, full, 0.0))
     with pytest.raises(ValueError, match="needs a law"):
         fixed.log_prob(LOGITS, COUNTS, concentration=given)
     with pytest.raises(TypeError, match="concentration"):
@@ -283,7 +333,12 @@ def test_inputs_and_identity() -> None:
     for item in laws:
         again = MultinomialObservation.model_validate_json(item.model_dump_json())
         assert again.reference == item.reference
-    for bad in ({"trials": -1}, {"concentration": 0.0}, {"concentration": 1e13}):
+    for bad in (
+        {"trials": -1},
+        {"trials": 2**53 + 1},
+        {"concentration": 0.0},
+        {"concentration": 1e13},
+    ):
         with pytest.raises(ValidationError):
             MultinomialObservation(**bad)
 
@@ -327,7 +382,7 @@ def test_samples_with_given_totals(native: Native) -> None:
     )
     np.testing.assert_array_equal(draws.sum(axis=-1), np.broadcast_to(totals, (50, 3)))
     assert (draws >= 0).all()
-    bad = np.array([-1.0, 1.5, np.nan])
+    bad = np.array([-1.0, 1.5, 1e30])
     assert np.isnan(_host(law.sample(convert(LOGITS), key, totals=convert(bad)))).all()
     with pytest.raises(ValueError, match="needs totals"):
         law.sample(convert(LOGITS), key)
@@ -349,6 +404,8 @@ def test_jax_transformations() -> None:
     draw = jax.jit(jax.vmap(lambda x, key, n: law.sample(x, key, totals=n)))
     counts = draw(latent, keys, totals)
     np.testing.assert_array_equal(counts.sum(axis=-1), totals)
+    fixed = MultinomialObservation(trials=2**53)
+    assert jax.numpy.isneginf(fixed.log_prob(latent, counts)).all()
     mapped = jax.jit(jax.vmap(law.log_prob))(latent, counts)
     np.testing.assert_allclose(mapped, law.log_prob(latent, counts), rtol=1e-5)
 
@@ -366,6 +423,6 @@ def test_channel_simulation_and_scores() -> None:
     arguments = (run.parameters, design, key, {"cells": counts})
     terms = model.log_prob(*arguments)
     expected = law.log_prob(np.asarray(run.latent["signal"]), counts)
-    np.testing.assert_array_equal(terms["cells"], expected)
+    np.testing.assert_array_equal(_host(terms["cells"]), expected)
     hidden = model.log_prob(*arguments, masks={"cells": np.zeros((), dtype=bool)})
     assert hidden["cells"] == 0.0

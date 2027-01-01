@@ -527,7 +527,12 @@ class _Draws:
             return self._native_array(draws)
         if self.backend == "jax":
             random, key = self._jax()
-            return random.binomial(key, total, probability, dtype=self.like.dtype)
+            # Older JAX releases refuse float32 here when float64 is enabled.
+            default = importlib.import_module("jax.dtypes").canonicalize_dtype(float)
+            draws = random.binomial(
+                key, total.astype(default), probability.astype(default), dtype=default
+            )
+            return draws.astype(self.like.dtype)
         torch = importlib.import_module("torch")
         return torch.binomial(total, probability, generator=self.source)
 
@@ -1320,6 +1325,8 @@ class CensoredStudentTObservation(_Record):
 # Coefficients of 1/x, 1/x**3, ... in Stirling's series for log-gamma.
 _STIRLING = (1 / 12, -1 / 360, 1 / 1260, -1 / 1680, 1 / 1188, -691 / 360360, 1 / 156)
 _STIRLING_SHIFT = 8
+# The largest range of whole numbers that float64 represents without gaps.
+_LARGEST_TOTAL = 2**53
 
 
 def _stirling_remainder(x: Any) -> Any:  # noqa: ANN401
@@ -1396,7 +1403,7 @@ class MultinomialObservation(_Record):
         np.float64(-1.673976)
     """
 
-    trials: Annotated[int, Field(ge=0)] | None = None
+    trials: Annotated[int, Field(ge=0, le=_LARGEST_TOTAL)] | None = None
     concentration: (
         Annotated[float, Field(ge=1e-6, le=1e12, allow_inf_nan=False)] | None
     ) = None
@@ -1452,6 +1459,10 @@ class MultinomialObservation(_Record):
         static field, for example a sampled overdispersion. It broadcasts with the
         result and needs a law with a static concentration. Nonpositive or nonfinite
         values score ``-inf``.
+
+        Large terms cancel, so the absolute error grows with the total: to about
+        1e-5 times the total in float32 and 1e-14 times in float64. Gradients do not
+        have this error. Use float64 for totals of more than a few thousand.
         """
         xp = array_namespace(latent, observed)
         self._check_latent(latent, xp)
@@ -1491,7 +1502,7 @@ class MultinomialObservation(_Record):
         valid = valid & xp.all(allowed & (positive | (value == 0)), axis=-1)
         total = xp.sum(value, axis=-1)
         if self.trials is not None:
-            valid = valid & (total == self.trials)
+            valid = valid & (total == float(self.trials))
         gammaln = _special(_backend(xp)).gammaln
         density = gammaln(total + 1) + xp.sum(
             value * shares - gammaln(value + 1), axis=-1
@@ -1538,9 +1549,9 @@ class MultinomialObservation(_Record):
         vector, for a law without ``trials``. It broadcasts to the leading axes of
         the latent value. Each vector is a sequence of conditional binomial draws;
         overdispersed shares come from Gamma draws on the log scale, which do not
-        underflow for a small concentration. Vectors without a valid distribution
-        or total are NaN. Replay, leading sample axes and local-generator semantics
-        are those of ``IIDObservation``.
+        underflow for a small concentration. Vectors without a valid distribution or
+        with a total that is not a whole number from 0 to 2**53 are NaN. Replay, leading
+        sample axes and local-generator semantics are those of ``IIDObservation``.
         """
         _validate_sample_shape(sample_shape)
         xp = array_namespace(latent)
@@ -1563,11 +1574,11 @@ class MultinomialObservation(_Record):
                 msg = "Multinomial totals must be a native integer or floating array"
                 raise TypeError(msg)
             total = xp.broadcast_to(totals, latent.shape[:-1])
-            whole = xp.isfinite(total) & (total >= 0) & (total == xp.floor(total))
+            total = xp.astype(total, latent.dtype)
+            whole = (total >= 0) & (total <= float(_LARGEST_TOTAL))
+            whole = whole & (total == xp.floor(total))
             valid = valid & whole
-            total = xp.astype(
-                xp.where(whole, total, xp.zeros_like(total)), latent.dtype
-            )
+            total = xp.where(whole, total, xp.zeros_like(total))
         draw = _Draws(backend, randomness, latent)
         if self.concentration is not None:
             shares = xp.broadcast_to(shares, shape)

@@ -136,7 +136,8 @@ class StatisticalModel:
     Calling ``simulate`` uses explicitly supplied native parameters. The separate
     ``sample_numpy`` convenience draws the declared prior on its parameter stream;
     it does not move NumPy draws into JAX/Torch implicitly. ``log_prob`` returns
-    per-channel per-cell terms; consumers choose their own unit/event reduction.
+    per-channel per-cell terms (one per vector for ``MultinomialObservation``);
+    consumers choose their own unit/event reduction.
     """
 
     forward: ForwardModel
