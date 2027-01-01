@@ -219,6 +219,15 @@
       },
       "reference": "api-records/observe/index.html#censorednormalobservation"
     },
+    "op_infer.observe.CensoredStudentTObservation": {
+      "fields": {
+        "df": "Fixed degrees of freedom between 0.1 and 1e6. Smaller values give heavier tails; there is no traced override.",
+        "offset": "Finite intercept of location=offset+slope*latent.",
+        "scale": "Positive static scale, which is not the standard deviation: that is scale*sqrt(df/(df-2)) for df above 2 and infinite otherwise. log_prob may override it with a native traced array.",
+        "slope": "Finite latent coefficient in the location. Status codes and per-cell limits are scoring-time data, as for CensoredNormalObservation."
+      },
+      "reference": "api-records/observe/index.html#censoredstudenttobservation"
+    },
     "op_infer.observe.AR1NormalObservation": {
       "fields": {
         "rho": "Fixed stationary lag-one residual correlation strictly between -1 and 1 on the equally spaced final-axis grid.",

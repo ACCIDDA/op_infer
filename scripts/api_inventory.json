@@ -3944,6 +3944,33 @@
       "field_contract": "api-records/observe/index.html#censorednormalobservation"
     },
     {
+      "import": "op_infer.observe.CensoredStudentTObservation",
+      "definition": "op_infer.observe.CensoredStudentTObservation",
+      "fields": [
+        "df",
+        "offset",
+        "scale",
+        "slope"
+      ],
+      "owned_methods": [
+        "censor",
+        "log_prob",
+        "optional_cell_data",
+        "reference",
+        "required_cell_data",
+        "sample"
+      ],
+      "reference": "api/index.html#op_infer.observe.CensoredStudentTObservation",
+      "workflows": [
+        "docs/statistical-models.md"
+      ],
+      "executed_by": [
+        "tests/test_student_t_observation.py"
+      ],
+      "scope": "core; jax/torch optional",
+      "field_contract": "api-records/observe/index.html#censoredstudenttobservation"
+    },
+    {
       "import": "op_infer.observe.IIDObservation",
       "definition": "op_infer.observe.IIDObservation",
       "fields": [

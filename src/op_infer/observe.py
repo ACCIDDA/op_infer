@@ -2,16 +2,18 @@
 
 Latent means/log-locations/probabilities remain separate from random measurements.
 Array operations preserve NumPy, JAX or Torch execution; native distributions own
-sampling and density kernels. Dependence and missingness follow each declared law.
+sampling and density kernels, except the Student-t density and tails.
+Dependence and missingness follow each declared law.
 """
 
 from __future__ import annotations
 
+import functools
 import importlib
 import itertools
 import json
 import math
-from typing import Annotated, Any, Literal, Protocol, Self
+from typing import TYPE_CHECKING, Annotated, Any, Literal, Protocol, Self
 
 from array_api_compat import array_namespace
 from pydantic import Field, model_validator
@@ -20,10 +22,14 @@ from op_infer.posterior import ArtifactReference
 from op_infer.priors import _backend, _Record, _validate_sample_shape
 from op_infer.rng import RandomKey
 
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
 __all__ = [
     "AR1NormalObservation",
     "BinnedNormalObservation",
     "CensoredNormalObservation",
+    "CensoredStudentTObservation",
     "IIDObservation",
     "ObservationModel",
 ]
@@ -89,25 +95,117 @@ def _special(backend: str) -> Any:  # noqa: ANN401
     )
 
 
-def _log_normal_mass(a: Any, b: Any, center: Any, spread: Any, backend: str) -> Any:  # noqa: ANN401
-    """Return log P(a < Y < b) for Y ~ Normal(center, spread), stably and natively.
+def _log_mass(  # noqa: PLR0913
+    a: Any,  # noqa: ANN401
+    b: Any,  # noqa: ANN401
+    center: Any,  # noqa: ANN401
+    spread: Any,  # noqa: ANN401
+    *,
+    log_cdf: Callable[[Any], Any],
+    log_interval: Callable[[Any, Any], Any],
+) -> Any:  # noqa: ANN401
+    """Return log P(a < Y < b) for Y symmetric about center, stably and natively.
 
-    Infinite ends select the native tail; empty or NaN intervals are ``-inf``.
-    Finite intervals use ``_log_normal_interval``, so no probability rounded
-    to one is subtracted and no inactive tail derivative reaches a saturated mass.
+    Infinite ends select one tail; empty or NaN intervals are ``-inf``.
     """
     xp = array_namespace(center)
-    special = _special(backend)
     finite_a, finite_b = xp.isfinite(a), xp.isfinite(b)
     za = (xp.where(finite_a, a, center) - center) / spread
     zb = (xp.where(finite_b, b, center) - center) / spread
-    between = _log_normal_interval(za, zb, special, xp)
+    between = log_interval(za, zb)
     mass = xp.where(
         finite_a,
-        xp.where(finite_b, between, special.log_ndtr(-za)),
-        xp.where(finite_b, special.log_ndtr(zb), xp.zeros_like(zb)),
+        xp.where(finite_b, between, log_cdf(-za)),
+        xp.where(finite_b, log_cdf(zb), xp.zeros_like(zb)),
     )
     return xp.where(a < b, mass, -xp.inf)
+
+
+_NODES = 48
+
+
+@functools.cache
+def _student_rule(df: float) -> tuple[tuple[float, ...], tuple[float, ...]]:
+    """Return Gauss-Legendre nodes on (0, 1) and weights scaled for the tail at zero.
+
+    The scale makes ``_student_tail_sum`` equal to 1/2 at zero, which is the exact
+    probability there, so no gamma function is needed.
+    """
+    import numpy as np  # noqa: PLC0415
+
+    nodes, weights = np.polynomial.legendre.leggauss(_NODES)
+    nodes, weights = (nodes + 1) / 2, weights / 2
+    total = float(_student_tail_sum(np.zeros(()), nodes, weights, df, np))
+    return tuple(nodes.tolist()), tuple((0.5 * weights / total).tolist())
+
+
+def _student_tail_sum(a: Any, nodes: Any, weights: Any, df: float, xp: Any) -> Any:  # noqa: ANN401
+    """Integrate exp(a**2 - v**2) 2v / sqrt(1 - exp(-2 v**2 / df)) for v > a."""
+    # Beyond this length the integrand is below exp(-37) of its first value.
+    length = 37.0 / (a + xp.sqrt(a * a + 37.0))
+    step = length[..., None] * nodes
+    v = a[..., None] + step
+    decay = xp.exp(-step * (a[..., None] + v))
+    values = decay * 2.0 * v / xp.sqrt(-xp.expm1(-2.0 * v * v / df))
+    return length * xp.sum(values * weights, axis=-1)
+
+
+def _student_root(size: Any, df: float, xp: Any) -> Any:  # noqa: ANN401
+    """Return sqrt(df/2 log(1 + size**2/df)) for size >= 0, with smooth derivatives."""
+    large = size > 1e8 * math.sqrt(df)
+    bounded = xp.where(large, xp.ones_like(size), size)
+    ratio = bounded * bounded / df
+    small = ratio < 1e-4
+    safe = xp.where(small, xp.ones_like(ratio), ratio)
+    series = 1.0 - ratio * (1 / 2 - ratio * (1 / 3 - ratio / 4))
+    shape = xp.where(small, series, xp.log1p(safe) / safe)
+    root = bounded * xp.sqrt(shape / 2)
+    # The square would overflow here, and 1 / ratio is below the precision.
+    far = xp.where(large, size, xp.full_like(size, 1e8 * math.sqrt(df)))
+    return xp.where(large, xp.sqrt(df * (xp.log(far) - math.log(df) / 2)), root)
+
+
+def _log_student_cdf(z: Any, df: float) -> Any:  # noqa: ANN401
+    """Return log P(T < z) for finite z and Student-t T, without underflow.
+
+    With ``v = sign(z) sqrt(df/2 log(1 + z**2/df))`` the density is
+    ``exp(-v**2)`` times a smooth function of ``v``. A fixed Gauss-Legendre rule
+    integrates it, so the same differentiable formula serves every namespace.
+    """
+    xp = array_namespace(z)
+    options = {"dtype": z.dtype}
+    if _backend(xp) == "torch":
+        options["device"] = z.device
+    nodes, weights = (xp.asarray(x, **options) for x in _student_rule(df))
+    above = z > 0
+    root = _student_root(xp.where(above, z, -z), df, xp)
+    tail = xp.log(_student_tail_sum(root, nodes, weights, df, xp)) - root * root
+    safe = xp.where(above, tail, -xp.ones_like(tail))
+    return xp.where(above, xp.log1p(-xp.exp(safe)), tail)
+
+
+def _log_student_interval(lower: Any, upper: Any, df: float) -> Any:  # noqa: ANN401
+    """Return log P(lower < T < upper) for finite ends, as the Normal version does."""
+    xp = array_namespace(lower)
+    reflected = lower > 0
+    log_low = _log_student_cdf(xp.where(reflected, -upper, lower), df)
+    log_high = _log_student_cdf(xp.where(reflected, -lower, upper), df)
+    difference = log_low - log_high
+    resolved = difference < 0
+    safe = xp.where(resolved, difference, -xp.ones_like(difference))
+    return xp.where(resolved, log_high + xp.log(-xp.expm1(safe)), -xp.inf)
+
+
+def _log_student_density(value: Any, center: Any, spread: Any, df: float) -> Any:  # noqa: ANN401
+    """Return the log-density with the constant and transformation of the tails."""
+    xp = array_namespace(center)
+    z = (value - center) / spread
+    _nodes, weights = _student_rule(df)
+    # The weights sum to the density at zero divided by sqrt(df).
+    constant = math.log(math.fsum(weights)) + math.log(df) / 2
+    root = _student_root(xp.where(z > 0, z, -z), df, xp)
+    log_spread = math.log(spread) if isinstance(spread, float) else xp.log(spread)
+    return constant - root * root * ((df + 1) / df) - log_spread
 
 
 class ObservationModel(Protocol):
@@ -286,6 +384,60 @@ class BinnedNormalObservation(_Record):
         for cutpoint in self.cutpoints:
             codes = codes + xp.astype(draws >= cutpoint, draws.dtype)
         return xp.where(xp.isfinite(draws), codes, xp.full_like(draws, xp.nan))
+
+
+def _sample_native(
+    law: IIDObservation | CensoredStudentTObservation,
+    latent: Any,  # noqa: ANN401
+    key: Any,  # noqa: ANN401
+    sample_shape: tuple[int, ...],
+) -> Any:  # noqa: ANN401
+    """Draw from one law with an addressed key or a native key or generator."""
+    _validate_sample_shape(sample_shape)
+    xp = array_namespace(latent)
+    backend = _backend(xp)
+    if not xp.isdtype(latent.dtype, "real floating"):
+        msg = "Observation latent values must have real floating dtype"
+        raise TypeError(msg)
+    mean = law.offset + law.slope * latent
+    shape = sample_shape + tuple(mean.shape)
+    if backend == "numpy":
+        numpy_generator = RandomKey.model_validate(key).numpy_generator()
+        result = xp.asarray(
+            law._native(mean, backend).rvs(size=shape, random_state=numpy_generator),  # noqa: SLF001
+            dtype=latent.dtype,
+        )
+    elif backend == "jax":
+        from op_infer.adapters.rng import jax_key  # noqa: PLC0415
+
+        native_key = jax_key(key) if isinstance(key, RandomKey) else key
+        result = (
+            law._native(mean, backend)  # noqa: SLF001
+            .sample(native_key, sample_shape=sample_shape)
+            .astype(latent.dtype)
+        )
+    else:
+        from op_infer.adapters.rng import torch_generators  # noqa: PLC0415
+
+        if latent.device.type not in {"cpu", "cuda"}:
+            msg = "Observation Torch sampling is qualified only on CPU and CUDA"
+            raise ValueError(msg)
+        if latent.device.type == "cuda" and latent.dtype not in {
+            xp.float32,
+            xp.float64,
+        }:
+            msg = "CUDA observation sampling requires float32 or float64"
+            raise TypeError(msg)
+        generator = (
+            torch_generators((key,), device=latent.device)[0]
+            if isinstance(key, RandomKey)
+            else key
+        )
+        if getattr(generator, "device", None) != latent.device:
+            msg = "Torch observation generator device must match the latent device"
+            raise ValueError(msg)
+        result = law._torch_sample(mean, generator, shape)  # noqa: SLF001
+    return result
 
 
 class IIDObservation(_Record):
@@ -587,52 +739,8 @@ class IIDObservation(_Record):
         global state. Scoped Torch CUDA sampling uses float32/64. Returned counts
         use latent float dtype, matching native Torch count distributions.
         """
-        _validate_sample_shape(sample_shape)
+        result = _sample_native(self, latent, key, sample_shape)
         xp = array_namespace(latent)
-        backend = _backend(xp)
-        if not xp.isdtype(latent.dtype, "real floating"):
-            msg = "Observation latent values must have real floating dtype"
-            raise TypeError(msg)
-        mean = self.offset + self.slope * latent
-        shape = sample_shape + tuple(mean.shape)
-        if backend == "numpy":
-            numpy_generator = RandomKey.model_validate(key).numpy_generator()
-            result = xp.asarray(
-                self._native(mean, backend).rvs(
-                    size=shape, random_state=numpy_generator
-                ),
-                dtype=latent.dtype,
-            )
-        elif backend == "jax":
-            from op_infer.adapters.rng import jax_key  # noqa: PLC0415
-
-            native_key = jax_key(key) if isinstance(key, RandomKey) else key
-            result = (
-                self._native(mean, backend)
-                .sample(native_key, sample_shape=sample_shape)
-                .astype(latent.dtype)
-            )
-        else:
-            from op_infer.adapters.rng import torch_generators  # noqa: PLC0415
-
-            if latent.device.type not in {"cpu", "cuda"}:
-                msg = "Observation Torch sampling is qualified only on CPU and CUDA"
-                raise ValueError(msg)
-            if latent.device.type == "cuda" and latent.dtype not in {
-                xp.float32,
-                xp.float64,
-            }:
-                msg = "CUDA observation sampling requires float32 or float64"
-                raise TypeError(msg)
-            generator = (
-                torch_generators((key,), device=latent.device)[0]
-                if isinstance(key, RandomKey)
-                else key
-            )
-            if getattr(generator, "device", None) != latent.device:
-                msg = "Torch observation generator device must match the latent device"
-                raise ValueError(msg)
-            result = self._torch_sample(mean, generator, shape)
         if self.lower_limit is not None:
             result = xp.maximum(result, xp.full_like(result, self.lower_limit))
         if self.upper_limit is not None:
@@ -714,6 +822,71 @@ def _check_limit_order(lower: Any, upper: Any, xp: Any) -> None:  # noqa: ANN401
     if bool(reversed_limits):
         msg = "Censoring limits require lower_limit < upper_limit in every cell"
         raise ValueError(msg)
+
+
+def _score_censored(  # noqa: PLR0913
+    law: CensoredNormalObservation | CensoredStudentTObservation,
+    latent: Any,  # noqa: ANN401
+    observed: Any,  # noqa: ANN401
+    mask: Any,  # noqa: ANN401
+    optional: dict[str, Any],
+    *,
+    density: Callable[[Any, Any, Any], Any],
+    log_cdf: Callable[[Any], Any],
+    log_interval: Callable[[Any, Any], Any],
+) -> Any:  # noqa: ANN401
+    """Score exact and censored cells of a symmetric location-scale law.
+
+    ``log_cdf`` and ``log_interval`` take standardized ends. ``density`` takes the
+    mean, the value and a traced scale, or None for the static one.
+    """
+    xp = array_namespace(latent, observed)
+    if not xp.isdtype(latent.dtype, "real floating"):
+        msg = "Observation latent values must have real floating dtype"
+        raise TypeError(msg)
+    _check_censoring_inputs(optional, xp)
+    if not xp.isdtype(observed.dtype, ("integral", "real floating")):
+        msg = "Observations must have integer or real floating dtype"
+        raise TypeError(msg)
+    names = [name for name, array in optional.items() if array is not None]
+    mean, value, *rest = xp.broadcast_arrays(
+        law.offset + law.slope * latent,
+        observed,
+        *(optional[name] for name in names),
+    )
+    given = dict(zip(names, rest, strict=True))
+    selected = xp.ones_like(mean, dtype=xp.bool) if mask is None else mask
+    if (
+        array_namespace(selected).__name__ != xp.__name__
+        or selected.dtype != xp.bool
+        or tuple(selected.shape) != tuple(mean.shape)
+    ):
+        msg = "Observation mask must be native boolean with the broadcast shape"
+        raise ValueError(msg)
+    code = given.get("status", xp.zeros_like(mean, dtype=xp.int32))
+    lower = given.get("lower_limit", xp.zeros_like(mean))
+    upper = given.get("upper_limit", xp.zeros_like(mean))
+    spread, valid = _guard_scale(
+        given.get("scale", law.scale), selected, xp.isfinite(mean), xp
+    )
+    center = xp.where(selected & valid, mean, xp.zeros_like(mean))
+    exact = selected & (code == 0)
+    left, right, interval = code == -1, code == 1, code == 2
+    censored = selected & (left | right | interval)
+    # Censoring reports the interval (a, b) holding the underlying reading.
+    a = xp.where(right, upper, xp.where(interval, lower, -xp.inf))
+    b = xp.where(left, lower, xp.where(interval, upper, xp.inf))
+    a = xp.where(censored, a, -xp.inf)
+    b = xp.where(censored, b, xp.inf)
+    missing_limit = xp.isnan(a) | xp.isnan(b)
+    mass = _log_mass(a, b, center, spread, log_cdf=log_cdf, log_interval=log_interval)
+    safe_value = xp.where(exact & ~xp.isnan(value), value, center)
+    score = density(center, safe_value, spread if "scale" in given else None)
+    score = xp.where(exact, score, xp.where(censored, mass, -xp.inf))
+    score = xp.where(valid, score, -xp.inf)
+    invalid_data = (exact & xp.isnan(value)) | (censored & missing_limit)
+    score = xp.where(invalid_data, xp.full_like(score, xp.nan), score)
+    return xp.where(selected, score, 0.0)
 
 
 class CensoredNormalObservation(_Record):
@@ -831,64 +1004,30 @@ class CensoredNormalObservation(_Record):
         ``-inf``. ``scale`` may be a native
         traceable array overriding the static field, as for ``IIDObservation``.
         """
-        xp = array_namespace(latent, observed)
-        backend = _backend(xp)
-        if not xp.isdtype(latent.dtype, "real floating"):
-            msg = "Observation latent values must have real floating dtype"
-            raise TypeError(msg)
-        optional = {
-            "status": status,
-            "lower_limit": lower_limit,
-            "upper_limit": upper_limit,
-            "scale": scale,
-        }
-        _check_censoring_inputs(optional, xp)
-        if not xp.isdtype(observed.dtype, ("integral", "real floating")):
-            msg = "Normal observations must have integer or real floating dtype"
-            raise TypeError(msg)
-        names = [name for name, array in optional.items() if array is not None]
-        mean, value, *rest = xp.broadcast_arrays(
-            self.offset + self.slope * latent,
+        special = _special(_backend(array_namespace(latent, observed)))
+
+        def density(center: Any, value: Any, spread: Any) -> Any:  # noqa: ANN401
+            return IIDObservation(family="normal", scale=self.scale).log_prob(
+                center, value, scale=spread
+            )
+
+        return _score_censored(
+            self,
+            latent,
             observed,
-            *(optional[name] for name in names),
+            mask,
+            {
+                "status": status,
+                "lower_limit": lower_limit,
+                "upper_limit": upper_limit,
+                "scale": scale,
+            },
+            density=density,
+            log_cdf=special.log_ndtr,
+            log_interval=lambda low, high: _log_normal_interval(
+                low, high, special, array_namespace(low)
+            ),
         )
-        given = dict(zip(names, rest, strict=True))
-        selected = xp.ones_like(mean, dtype=xp.bool) if mask is None else mask
-        if (
-            array_namespace(selected).__name__ != xp.__name__
-            or selected.dtype != xp.bool
-            or tuple(selected.shape) != tuple(mean.shape)
-        ):
-            msg = "Observation mask must be native boolean with the broadcast shape"
-            raise ValueError(msg)
-        code = given.get("status", xp.zeros_like(mean, dtype=xp.int32))
-        lower = given.get("lower_limit", xp.zeros_like(mean))
-        upper = given.get("upper_limit", xp.zeros_like(mean))
-        spread, valid = _guard_scale(
-            given.get("scale", self.scale), selected, xp.isfinite(mean), xp
-        )
-        center = xp.where(selected & valid, mean, xp.zeros_like(mean))
-        exact = selected & (code == 0)
-        left, right, interval = code == -1, code == 1, code == 2
-        censored = selected & (left | right | interval)
-        # Censoring reports the interval (a, b) holding the underlying reading.
-        a = xp.where(right, upper, xp.where(interval, lower, -xp.inf))
-        b = xp.where(left, lower, xp.where(interval, upper, xp.inf))
-        a = xp.where(censored, a, -xp.inf)
-        b = xp.where(censored, b, xp.inf)
-        missing_limit = xp.isnan(a) | xp.isnan(b)
-        mass = _log_normal_mass(a, b, center, spread, backend)
-        safe_value = xp.where(exact & ~xp.isnan(value), value, center)
-        density = IIDObservation(family="normal", scale=self.scale).log_prob(
-            center,
-            safe_value,
-            scale=None if "scale" not in given else spread,
-        )
-        density = xp.where(exact, density, xp.where(censored, mass, -xp.inf))
-        density = xp.where(valid, density, -xp.inf)
-        invalid_data = (exact & xp.isnan(value)) | (censored & missing_limit)
-        density = xp.where(invalid_data, xp.full_like(density, xp.nan), density)
-        return xp.where(selected, density, 0.0)
 
     def sample(
         self,
@@ -941,6 +1080,155 @@ class CensoredNormalObservation(_Record):
             values = xp.where(above, upper, values)
             status = xp.where(above, xp.ones_like(status), status)
         return values, status
+
+
+class CensoredStudentTObservation(_Record):
+    """Student-t measurements with per-cell censoring status and limits.
+
+    Use this law for continuous readings with outliers: its tails are heavier than
+    those of ``CensoredNormalObservation``, which has the same status codes, limits,
+    cell data and mask. The location is ``offset + slope * latent``. ``scale`` is
+    not the standard deviation, which is ``scale * sqrt(df / (df - 2))`` for
+    ``df > 2`` and infinite otherwise. ``df`` is fixed between 0.1 and 1e6; above
+    that, use the Normal law.
+
+    Examples:
+        >>> import numpy as np
+        >>> model = CensoredStudentTObservation(df=4.0, scale=0.5)
+        >>> model.log_prob(
+        ...     np.zeros(3),
+        ...     np.array([0.0, np.nan, np.nan]),
+        ...     status=np.array([0, -1, 2]),
+        ...     lower_limit=np.array([np.nan, 0.0, -0.5]),
+        ...     upper_limit=np.array([np.nan, np.nan, 0.5]),
+        ... ).round(6)
+        array([-0.287682, -0.693147, -0.468247])
+    """
+
+    df: Annotated[float, Field(ge=0.1, le=1e6, allow_inf_nan=False)]
+    scale: _Positive = 1.0
+    offset: _Finite = 0.0
+    slope: _Finite = 1.0
+
+    @property
+    def required_cell_data(self) -> dict[str, str]:
+        """Name the per-cell arrays a channel must supply, with their dtype kinds."""
+        return CensoredNormalObservation().required_cell_data
+
+    @property
+    def optional_cell_data(self) -> dict[str, str]:
+        """Name per-cell arrays a channel may supply: a native, traceable scale."""
+        return CensoredNormalObservation().optional_cell_data
+
+    @property
+    def reference(self) -> ArtifactReference:
+        """Identify status codes, per-cell limits, affine map, scale and df."""
+        data = {
+            "schema_version": 1,
+            "family": "student-t",
+            "dependence": "iid",
+            "mask": "true-is-observed",
+            "status": {
+                "-1": "left-censored-below-lower-limit",
+                "0": "exact",
+                "1": "right-censored-above-upper-limit",
+                "2": "interval-censored-between-limits",
+            },
+            "limits": "per-cell-call-arrays",
+            "scale": "static-unless-call-override; not-standard-deviation",
+            "parameters": self.model_dump(mode="json"),
+        }
+        payload = json.dumps(
+            data, sort_keys=True, separators=(",", ":"), allow_nan=False
+        )
+        return ArtifactReference.from_bytes(
+            payload.encode(), kind="censored-student-t-observation-v1"
+        )
+
+    def log_prob(  # noqa: PLR0913
+        self,
+        latent: Any,  # noqa: ANN401
+        observed: Any,  # noqa: ANN401
+        *,
+        mask: Any = None,  # noqa: ANN401
+        status: Any = None,  # noqa: ANN401
+        lower_limit: Any = None,  # noqa: ANN401
+        upper_limit: Any = None,  # noqa: ANN401
+        scale: Any = None,  # noqa: ANN401
+    ) -> Any:  # noqa: ANN401
+        """Score exact densities and censored log-probabilities per cell.
+
+        Inputs and special cases are those of ``CensoredNormalObservation.log_prob``.
+        The density and the tails use one formula with a fixed 48-point quadrature
+        for NumPy, JAX and Torch. In float64 the error of a log tail is at most
+        1e-11 or a few rounding errors of its value. Log-probabilities stay finite
+        where the probability itself is too small for the dtype. Very narrow
+        intervals lose relative accuracy through cancellation.
+        """
+
+        def density(center: Any, value: Any, spread: Any) -> Any:  # noqa: ANN401
+            spread = self.scale if spread is None else spread
+            return _log_student_density(value, center, spread, self.df)
+
+        return _score_censored(
+            self,
+            latent,
+            observed,
+            mask,
+            {
+                "status": status,
+                "lower_limit": lower_limit,
+                "upper_limit": upper_limit,
+                "scale": scale,
+            },
+            density=density,
+            log_cdf=functools.partial(_log_student_cdf, df=self.df),
+            log_interval=functools.partial(_log_student_interval, df=self.df),
+        )
+
+    def _native(self, mean: Any, backend: str) -> Any:  # noqa: ANN401
+        if backend == "numpy":
+            stats = importlib.import_module("scipy.stats")
+            return stats.t(self.df, loc=mean, scale=self.scale)
+        distributions = importlib.import_module("numpyro.distributions")
+        return distributions.StudentT(self.df, mean, self.scale, validate_args=False)
+
+    def _torch_sample(self, mean: Any, generator: Any, shape: tuple[int, ...]) -> Any:  # noqa: ANN401
+        torch = importlib.import_module("torch")
+        mean = mean.expand(shape)
+        normal = torch.randn(
+            shape, dtype=mean.dtype, device=mean.device, generator=generator
+        )
+        gamma = torch._standard_gamma(  # noqa: SLF001 -- native primitive takes a local generator
+            torch.full_like(mean, self.df / 2), generator=generator
+        )
+        return mean + self.scale * normal * torch.sqrt(self.df / 2 / gamma)
+
+    def sample(
+        self,
+        latent: Any,  # noqa: ANN401
+        key: Any,  # noqa: ANN401
+        *,
+        sample_shape: tuple[int, ...] = (),
+    ) -> Any:  # noqa: ANN401
+        """Draw uncensored native readings; apply ``censor`` for reports.
+
+        Replay, leading sample axes and local-generator semantics are those of
+        ``IIDObservation``.
+        """
+        return _sample_native(self, latent, key, sample_shape)
+
+    @staticmethod
+    def censor(
+        readings: Any,  # noqa: ANN401
+        *,
+        lower_limit: Any = None,  # noqa: ANN401
+        upper_limit: Any = None,  # noqa: ANN401
+    ) -> tuple[Any, Any]:
+        """Report readings as ``CensoredNormalObservation.censor`` does."""
+        return CensoredNormalObservation.censor(
+            readings, lower_limit=lower_limit, upper_limit=upper_limit
+        )
 
 
 class AR1NormalObservation(_Record):

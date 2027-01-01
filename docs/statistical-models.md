@@ -226,6 +226,23 @@ promise. Beta-binomial scoring uses native log-gamma identities on JAX/Torch:
 the qualified JAX beta-log implementation showed about 1e-6 error on a small
 float64 reference, so scoring does not use that approximation.
 
+### Readings with outliers
+
+`CensoredStudentTObservation(df=..., scale=...)` has heavier tails than the Normal law, so
+single outliers move the fit less. Its status codes, limits, masks, cell data and `censor`
+are those of `CensoredNormalObservation`, and both can be used in the same places.
+
+- `scale` is not the standard deviation. That is `scale * sqrt(df / (df - 2))` for `df`
+  above 2, and infinite otherwise.
+- `df` is a fixed setting between 0.1 and 1e6. It cannot be a sampled parameter.
+- Torch has no Student-t distribution function, and the usual ones give a probability of
+  zero in far tails. This law therefore uses one formula with a 48-point quadrature in
+  NumPy, JAX and Torch. In float64, log tails agree with 30-digit references to 2e-11 for
+  `df=0.1` and to about 1e-14 for `df` of 0.5 or more; in float32 the relative error is
+  about 3e-7. Each censored cell needs 48 times its own memory during scoring.
+- Very narrow intervals lose relative accuracy, as for the Normal law.
+- CUDA has not been qualified for this law.
+
 ## Compose with an identified forward
 
 `StatisticalModel` binds the existing `ForwardModel`, `JointPrior` and named
