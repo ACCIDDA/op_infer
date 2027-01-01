@@ -1080,6 +1080,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../numpyro-restart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Durable native NUTS restart
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../mcmc-diagnostics/" class="md-nav__link">
         
   
@@ -3182,6 +3210,11 @@ trade-study. No sampler, scoring-rule library or executor is reimplemented here.
 <td>Verified posterior shards</td>
 <td><code>adapters.posterior_store.PosteriorStorePlan</code>, <code>PosteriorStore</code>, <code>iter_posterior_shards</code>, <code>resolve_artifact</code></td>
 <td><a href="../posterior-shards/">Bounded host snapshots</a>, independent plan/layout/completion identity, explicit availability closure, complete range guards and Linux ext4 publication/recovery. No concatenation, sampler restart or automatic adequacy decision.</td>
+</tr>
+<tr>
+<td>Durable native restart</td>
+<td><code>adapters.numpyro_resumable.fit_nuts_resumable</code>, <code>resumable_store.ResumableStorePlan</code>, <code>iter_resumable_shards</code></td>
+<td><a href="../numpyro-restart/">Separate schema2 CPU continuation</a>, exact native runtime/source and full typed state, coupled commit recovery and bounded allocation. No automatic retry, cross-version portability or adequacy decision. Finite process-crash qualification is separate from manufactured CI controls.</td>
 </tr>
 <tr>
 <td>Identified forward models</td>
