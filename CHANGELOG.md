@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- Bound DesignStudy parent cohort-bank retention with an explicit positive
+  `cohort_batch_size` (default one), dispatching all designs per batch through
+  trade-study. Addressed keys, manifests, complete failure denominators and
+  guarded resume are preserved; individual payloads and worker/RSS memory remain
+  outside this count bound (#38).
+
 - Reconcile the completed October workstation GPU qualification with the older handoff status, retaining exact source identities and the separation between historical operation coverage and new device campaigns (#178).
 
 - Require op_system 0.11.0 in the optional `op` extra so older compilers cannot silently omit declared impulses. The engine floor remains 0.9.0; checked-stage CI uses released engine 0.11.0, and current compiled-inference CI uses system 0.13.0/engine 0.11.0 while retaining the historical pair (#167).
