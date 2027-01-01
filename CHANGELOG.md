@@ -2,8 +2,8 @@
 
 ## [Unreleased]
 
-- Fix NPE fits in which one parameter did not depend on the data, so that its posterior
-  was its prior. For some training keys, the native network placed the same parameter
+- Fix NPE fits in which one parameter did not depend on the data. Its posterior was a
+  Gaussian with the mean and standard deviation of its prior. For some training keys, the native network placed the same parameter
   first in every transform. `fit_npe` now builds such a network again; results for other
   keys are unchanged. It refuses `num_transforms=1` for two or more parameters and
   resuming an affected checkpoint, and `load_npe` warns about affected fits (#189).

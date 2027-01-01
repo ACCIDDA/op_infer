@@ -437,7 +437,7 @@ def test_loading_an_affected_fit_warns(
         estimator, settings, _provenance(settings), fit.n_simulations, fit.epochs
     )
     save_npe(old, tmp_path / "old.pt")
-    with pytest.warns(UserWarning, match="does not depend on the data"):
+    with pytest.warns(UserWarning, match=r"old\.pt.* does not depend on the data"):
         load_npe(tmp_path / "old.pt", expected=old.provenance)
 
 

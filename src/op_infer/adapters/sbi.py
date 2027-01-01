@@ -323,7 +323,7 @@ def _unconditioned(estimator: object, settings: NpeSettings) -> str | None:
     in all of them never depends on the data. One parameter alone is not affected.
 
     Returns:
-        Its name, or None if every parameter depends on the data.
+        Its name, or None if the order cuts off no parameter.
 
     Raises:
         RuntimeError: The native network has another structure than expected.
@@ -353,7 +353,7 @@ def _unconditioned(estimator: object, settings: NpeSettings) -> str | None:
 def _conditioned_builder(
     nets: ModuleType, settings: NpeSettings
 ) -> Callable[[Tensor, Tensor], object]:
-    """Build native networks until every parameter depends on the data.
+    """Build native networks until the order cuts off no parameter.
 
     Each attempt takes the next random numbers of the fitting key. A network that is
     accepted at once is therefore the same as the native one.
@@ -538,7 +538,9 @@ def fit_npe(  # noqa: PLR0913
         exact provenance.
 
     Raises:
-        ValueError: Data, prior support or provenance do not meet this contract.
+        ValueError: Data, prior support or provenance do not meet this contract, two or
+            more parameters have only one transform, or a parameter does not depend on
+            the data in the checkpoint to resume.
     """
     _torch, inference, nets = _native()
     _require_provenance(settings, provenance)
@@ -836,7 +838,8 @@ def load_npe(path: str | Path, *, expected: Provenance) -> NpeFit:
     name = _unconditioned(estimator, settings)
     if name is not None:
         warnings.warn(
-            f"In this fit {name!r} does not depend on the data: its posterior is its "
+            f"In the fit {str(path)!r}, {name!r} does not depend on the data: its "
+            "posterior is a Gaussian with the mean and standard deviation of its "
             "prior. Fit again with this version",
             stacklevel=2,
         )
