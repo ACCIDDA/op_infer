@@ -95,16 +95,8 @@ def _special(backend: str) -> Any:  # noqa: ANN401
     )
 
 
-def _log_mass(  # noqa: PLR0913
-    a: Any,  # noqa: ANN401
-    b: Any,  # noqa: ANN401
-    center: Any,  # noqa: ANN401
-    spread: Any,  # noqa: ANN401
-    *,
-    log_cdf: Callable[[Any], Any],
-    log_interval: Callable[[Any, Any], Any],
-) -> Any:  # noqa: ANN401
-    """Return log P(a < Y < b) for Y symmetric about center, stably and natively.
+def _log_normal_mass(a: Any, b: Any, center: Any, spread: Any, special: Any) -> Any:  # noqa: ANN401
+    """Return log P(a < Y < b) for a Normal Y, stably and natively.
 
     Infinite ends select one tail; empty or NaN intervals are ``-inf``.
     """
@@ -112,13 +104,23 @@ def _log_mass(  # noqa: PLR0913
     finite_a, finite_b = xp.isfinite(a), xp.isfinite(b)
     za = (xp.where(finite_a, a, center) - center) / spread
     zb = (xp.where(finite_b, b, center) - center) / spread
-    between = log_interval(za, zb)
+    between = _log_normal_interval(za, zb, special, xp)
     mass = xp.where(
         finite_a,
-        xp.where(finite_b, between, log_cdf(-za)),
-        xp.where(finite_b, log_cdf(zb), xp.zeros_like(zb)),
+        xp.where(finite_b, between, special.log_ndtr(-za)),
+        xp.where(finite_b, special.log_ndtr(zb), xp.zeros_like(zb)),
     )
     return xp.where(a < b, mass, -xp.inf)
+
+
+def _standardize(value: Any, center: Any, spread: Any, xp: Any) -> Any:  # noqa: ANN401
+    """Return (value - center) / spread, bounded by the largest finite number."""
+    over = ~xp.isfinite((value - center) / spread)
+    largest = xp.full_like(center, xp.finfo(center.dtype).max)
+    if not isinstance(spread, float):
+        spread = xp.where(over, xp.ones_like(spread), spread)
+    z = (xp.where(over, center, value) - center) / spread
+    return xp.where(over, xp.where(value > center, largest, -largest), z)
 
 
 _NODES = 48
@@ -133,7 +135,9 @@ def _student_rule(df: float) -> tuple[tuple[float, ...], tuple[float, ...]]:
     """
     import numpy as np  # noqa: PLC0415
 
-    nodes, weights = np.polynomial.legendre.leggauss(_NODES)
+    # Untyped in the type stubs of older NumPy releases.
+    rule: Any = np.polynomial.legendre.leggauss
+    nodes, weights = rule(_NODES)
     nodes, weights = (nodes + 1) / 2, weights / 2
     total = float(_student_tail_sum(np.zeros(()), nodes, weights, df, np))
     return tuple(nodes.tolist()), tuple((0.5 * weights / total).tolist())
@@ -157,7 +161,8 @@ def _student_root(size: Any, df: float, xp: Any) -> Any:  # noqa: ANN401
     ratio = bounded * bounded / df
     small = ratio < 1e-4
     safe = xp.where(small, xp.ones_like(ratio), ratio)
-    series = 1.0 - ratio * (1 / 2 - ratio * (1 / 3 - ratio / 4))
+    near = xp.where(small, ratio, xp.zeros_like(ratio))
+    series = 1.0 - near * (1 / 2 - near * (1 / 3 - near / 4))
     shape = xp.where(small, series, xp.log1p(safe) / safe)
     root = bounded * xp.sqrt(shape / 2)
     # The square would overflow here, and 1 / ratio is below the precision.
@@ -184,28 +189,37 @@ def _log_student_cdf(z: Any, df: float) -> Any:  # noqa: ANN401
     return xp.where(above, xp.log1p(-xp.exp(safe)), tail)
 
 
-def _log_student_interval(lower: Any, upper: Any, df: float) -> Any:  # noqa: ANN401
-    """Return log P(lower < T < upper) for finite ends, as the Normal version does."""
-    xp = array_namespace(lower)
-    reflected = lower > 0
-    log_low = _log_student_cdf(xp.where(reflected, -upper, lower), df)
-    log_high = _log_student_cdf(xp.where(reflected, -lower, upper), df)
-    difference = log_low - log_high
-    resolved = difference < 0
+def _log_student_mass(a: Any, b: Any, center: Any, spread: Any, df: float) -> Any:  # noqa: ANN401
+    """Return log P(a < Y < b), computing only two tails per cell."""
+    xp = array_namespace(center)
+    finite_a, finite_b = xp.isfinite(a), xp.isfinite(b)
+    both, either = finite_a & finite_b, finite_a | finite_b
+    za = _standardize(xp.where(finite_a, a, center), center, spread, xp)
+    zb = _standardize(xp.where(finite_b, b, center), center, spread, xp)
+    # Reflect right tails, and intervals on the right, to the left.
+    reflected = finite_a & (~finite_b | (za > 0))
+    log_high = _log_student_cdf(xp.where(reflected, -za, zb), df)
+    low = xp.where(both, xp.where(reflected, -zb, za), xp.zeros_like(za))
+    difference = _log_student_cdf(low, df) - log_high
+    resolved = both & (difference < 0)
     safe = xp.where(resolved, difference, -xp.ones_like(difference))
-    return xp.where(resolved, log_high + xp.log(-xp.expm1(safe)), -xp.inf)
+    between = xp.where(resolved, log_high + xp.log(-xp.expm1(safe)), -xp.inf)
+    mass = xp.where(both, between, xp.where(either, log_high, xp.zeros_like(za)))
+    return xp.where(a < b, mass, -xp.inf)
 
 
 def _log_student_density(value: Any, center: Any, spread: Any, df: float) -> Any:  # noqa: ANN401
     """Return the log-density with the constant and transformation of the tails."""
     xp = array_namespace(center)
-    z = (value - center) / spread
+    infinite = xp.isinf(value)
+    z = _standardize(xp.where(infinite, center, value), center, spread, xp)
     _nodes, weights = _student_rule(df)
     # The weights sum to the density at zero divided by sqrt(df).
     constant = math.log(math.fsum(weights)) + math.log(df) / 2
     root = _student_root(xp.where(z > 0, z, -z), df, xp)
     log_spread = math.log(spread) if isinstance(spread, float) else xp.log(spread)
-    return constant - root * root * ((df + 1) / df) - log_spread
+    density = constant - root * root * ((df + 1) / df) - log_spread
+    return xp.where(infinite, -xp.inf, density)
 
 
 class ObservationModel(Protocol):
@@ -386,58 +400,114 @@ class BinnedNormalObservation(_Record):
         return xp.where(xp.isfinite(draws), codes, xp.full_like(draws, xp.nan))
 
 
+def _native_randomness(latent: Any, key: Any, xp: Any, backend: str) -> Any:  # noqa: ANN401
+    """Lower an addressed key, or check a native key or generator, for one library."""
+    if backend == "numpy":
+        return RandomKey.model_validate(key).numpy_generator()
+    if backend == "jax":
+        from op_infer.adapters.rng import jax_key  # noqa: PLC0415
+
+        return jax_key(key) if isinstance(key, RandomKey) else key
+    from op_infer.adapters.rng import torch_generators  # noqa: PLC0415
+
+    if latent.device.type not in {"cpu", "cuda"}:
+        msg = "Observation Torch sampling is qualified only on CPU and CUDA"
+        raise ValueError(msg)
+    if latent.device.type == "cuda" and latent.dtype not in {xp.float32, xp.float64}:
+        msg = "CUDA observation sampling requires float32 or float64"
+        raise TypeError(msg)
+    generator = (
+        torch_generators((key,), device=latent.device)[0]
+        if isinstance(key, RandomKey)
+        else key
+    )
+    if getattr(generator, "device", None) != latent.device:
+        msg = "Torch observation generator device must match the latent device"
+        raise ValueError(msg)
+    return generator
+
+
 def _sample_native(
-    law: IIDObservation | CensoredStudentTObservation,
+    law: IIDObservation,
     latent: Any,  # noqa: ANN401
     key: Any,  # noqa: ANN401
     sample_shape: tuple[int, ...],
 ) -> Any:  # noqa: ANN401
-    """Draw from one law with an addressed key or a native key or generator."""
+    """Draw from one iid law with an addressed key or a native key or generator."""
     _validate_sample_shape(sample_shape)
     xp = array_namespace(latent)
     backend = _backend(xp)
     if not xp.isdtype(latent.dtype, "real floating"):
         msg = "Observation latent values must have real floating dtype"
         raise TypeError(msg)
+    native = _native_randomness(latent, key, xp, backend)
     mean = law.offset + law.slope * latent
     shape = sample_shape + tuple(mean.shape)
     if backend == "numpy":
-        numpy_generator = RandomKey.model_validate(key).numpy_generator()
         result = xp.asarray(
-            law._native(mean, backend).rvs(size=shape, random_state=numpy_generator),  # noqa: SLF001
+            law._native(mean, backend).rvs(size=shape, random_state=native),  # noqa: SLF001
             dtype=latent.dtype,
         )
     elif backend == "jax":
-        from op_infer.adapters.rng import jax_key  # noqa: PLC0415
-
-        native_key = jax_key(key) if isinstance(key, RandomKey) else key
         result = (
             law._native(mean, backend)  # noqa: SLF001
-            .sample(native_key, sample_shape=sample_shape)
+            .sample(native, sample_shape=sample_shape)
             .astype(latent.dtype)
         )
     else:
-        from op_infer.adapters.rng import torch_generators  # noqa: PLC0415
-
-        if latent.device.type not in {"cpu", "cuda"}:
-            msg = "Observation Torch sampling is qualified only on CPU and CUDA"
-            raise ValueError(msg)
-        if latent.device.type == "cuda" and latent.dtype not in {
-            xp.float32,
-            xp.float64,
-        }:
-            msg = "CUDA observation sampling requires float32 or float64"
-            raise TypeError(msg)
-        generator = (
-            torch_generators((key,), device=latent.device)[0]
-            if isinstance(key, RandomKey)
-            else key
-        )
-        if getattr(generator, "device", None) != latent.device:
-            msg = "Torch observation generator device must match the latent device"
-            raise ValueError(msg)
-        result = law._torch_sample(mean, generator, shape)  # noqa: SLF001
+        result = law._torch_sample(mean, native, shape)  # noqa: SLF001
     return result
+
+
+class _Draws:
+    """Elementwise draws from one native source."""
+
+    def __init__(self, backend: str, source: Any, like: Any) -> None:  # noqa: ANN401
+        self.backend, self.source, self.like = backend, source, like
+
+    def _jax(self) -> tuple[Any, Any]:
+        random = importlib.import_module("jax.random")
+        self.source, key = random.split(self.source)
+        return random, key
+
+    def normal(self, shape: tuple[int, ...]) -> Any:  # noqa: ANN401
+        if self.backend == "numpy":
+            return self.source.standard_normal(shape).astype(self.like.dtype)
+        if self.backend == "jax":
+            random, key = self._jax()
+            return random.normal(key, shape, dtype=self.like.dtype)
+        return importlib.import_module("torch").randn(
+            shape,
+            dtype=self.like.dtype,
+            device=self.like.device,
+            generator=self.source,
+        )
+
+    def log_gamma(self, shape: Any) -> Any:  # noqa: ANN401
+        """Draw log(Gamma(shape)) where the Gamma draw itself would underflow.
+
+        Gamma(a) is Gamma(a + 1) times a uniform number to the power 1 / a.
+        """
+        xp = array_namespace(shape)
+        return xp.log(self.gamma(shape + 1)) - self.exponential(shape) / shape
+
+    def gamma(self, shape: Any) -> Any:  # noqa: ANN401
+        if self.backend == "numpy":
+            return self.source.standard_gamma(shape).astype(self.like.dtype)
+        if self.backend == "jax":
+            random, key = self._jax()
+            return random.gamma(key, shape, dtype=self.like.dtype)
+        torch = importlib.import_module("torch")
+        return torch._standard_gamma(shape, generator=self.source)  # noqa: SLF001 -- native primitive takes a local generator
+
+    def exponential(self, like: Any) -> Any:  # noqa: ANN401
+        if self.backend == "numpy":
+            return self.source.standard_exponential(like.shape).astype(like.dtype)
+        if self.backend == "jax":
+            random, key = self._jax()
+            return random.exponential(key, like.shape, dtype=like.dtype)
+        torch = importlib.import_module("torch")
+        return torch.empty_like(like).exponential_(generator=self.source)
 
 
 class IIDObservation(_Record):
@@ -832,13 +902,13 @@ def _score_censored(  # noqa: PLR0913
     optional: dict[str, Any],
     *,
     density: Callable[[Any, Any, Any], Any],
-    log_cdf: Callable[[Any], Any],
-    log_interval: Callable[[Any, Any], Any],
+    log_mass: Callable[[Any, Any, Any, Any], Any],
 ) -> Any:  # noqa: ANN401
     """Score exact and censored cells of a symmetric location-scale law.
 
-    ``log_cdf`` and ``log_interval`` take standardized ends. ``density`` takes the
-    mean, the value and a traced scale, or None for the static one.
+    ``density`` takes the mean, the value and a traced scale, or None for the static
+    one. ``log_mass`` takes both ends of an interval, the mean and the scale. It is
+    not evaluated without a status, because every reading is then exact.
     """
     xp = array_namespace(latent, observed)
     if not xp.isdtype(latent.dtype, "real floating"):
@@ -846,7 +916,8 @@ def _score_censored(  # noqa: PLR0913
         raise TypeError(msg)
     _check_censoring_inputs(optional, xp)
     if not xp.isdtype(observed.dtype, ("integral", "real floating")):
-        msg = "Observations must have integer or real floating dtype"
+        family = "Normal" if isinstance(law, CensoredNormalObservation) else "Student-t"
+        msg = f"{family} observations must have integer or real floating dtype"
         raise TypeError(msg)
     names = [name for name, array in optional.items() if array is not None]
     mean, value, *rest = xp.broadcast_arrays(
@@ -879,7 +950,9 @@ def _score_censored(  # noqa: PLR0913
     a = xp.where(censored, a, -xp.inf)
     b = xp.where(censored, b, xp.inf)
     missing_limit = xp.isnan(a) | xp.isnan(b)
-    mass = _log_mass(a, b, center, spread, log_cdf=log_cdf, log_interval=log_interval)
+    mass = (
+        log_mass(a, b, center, spread) if "status" in given else xp.zeros_like(center)
+    )
     safe_value = xp.where(exact & ~xp.isnan(value), value, center)
     score = density(center, safe_value, spread if "scale" in given else None)
     score = xp.where(exact, score, xp.where(censored, mass, -xp.inf))
@@ -1023,10 +1096,7 @@ class CensoredNormalObservation(_Record):
                 "scale": scale,
             },
             density=density,
-            log_cdf=special.log_ndtr,
-            log_interval=lambda low, high: _log_normal_interval(
-                low, high, special, array_namespace(low)
-            ),
+            log_mass=functools.partial(_log_normal_mass, special=special),
         )
 
     def sample(
@@ -1163,7 +1233,8 @@ class CensoredStudentTObservation(_Record):
         for NumPy, JAX and Torch. In float64 the error of a log tail is at most
         1e-11 or a few rounding errors of its value. Log-probabilities stay finite
         where the probability itself is too small for the dtype. Very narrow
-        intervals lose relative accuracy through cancellation.
+        intervals lose relative accuracy through cancellation. A finite reading or
+        limit whose standardized value overflows is scored at the largest number.
         """
 
         def density(center: Any, value: Any, spread: Any) -> Any:  # noqa: ANN401
@@ -1182,27 +1253,8 @@ class CensoredStudentTObservation(_Record):
                 "scale": scale,
             },
             density=density,
-            log_cdf=functools.partial(_log_student_cdf, df=self.df),
-            log_interval=functools.partial(_log_student_interval, df=self.df),
+            log_mass=functools.partial(_log_student_mass, df=self.df),
         )
-
-    def _native(self, mean: Any, backend: str) -> Any:  # noqa: ANN401
-        if backend == "numpy":
-            stats = importlib.import_module("scipy.stats")
-            return stats.t(self.df, loc=mean, scale=self.scale)
-        distributions = importlib.import_module("numpyro.distributions")
-        return distributions.StudentT(self.df, mean, self.scale, validate_args=False)
-
-    def _torch_sample(self, mean: Any, generator: Any, shape: tuple[int, ...]) -> Any:  # noqa: ANN401
-        torch = importlib.import_module("torch")
-        mean = mean.expand(shape)
-        normal = torch.randn(
-            shape, dtype=mean.dtype, device=mean.device, generator=generator
-        )
-        gamma = torch._standard_gamma(  # noqa: SLF001 -- native primitive takes a local generator
-            torch.full_like(mean, self.df / 2), generator=generator
-        )
-        return mean + self.scale * normal * torch.sqrt(self.df / 2 / gamma)
 
     def sample(
         self,
@@ -1216,7 +1268,19 @@ class CensoredStudentTObservation(_Record):
         Replay, leading sample axes and local-generator semantics are those of
         ``IIDObservation``.
         """
-        return _sample_native(self, latent, key, sample_shape)
+        _validate_sample_shape(sample_shape)
+        xp = array_namespace(latent)
+        backend = _backend(xp)
+        if not xp.isdtype(latent.dtype, "real floating"):
+            msg = "Observation latent values must have real floating dtype"
+            raise TypeError(msg)
+        draw = _Draws(backend, _native_randomness(latent, key, xp, backend), latent)
+        shape = (*sample_shape, *latent.shape)
+        half = xp.broadcast_to(xp.full_like(latent, self.df / 2), shape)
+        # The Gamma draw underflows in float32 for few degrees of freedom.
+        widen = xp.exp((math.log(self.df / 2) - draw.log_gamma(half)) / 2)
+        noise = self.scale * draw.normal(shape) * widen
+        return self.offset + self.slope * latent + noise
 
     @staticmethod
     def censor(

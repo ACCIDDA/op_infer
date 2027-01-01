@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib
 from contextlib import ExitStack
+from dataclasses import replace
 from typing import TYPE_CHECKING, Any
 
 import numpy as np
@@ -13,6 +14,8 @@ from scipy import stats
 
 from op_infer.observe import CensoredNormalObservation, CensoredStudentTObservation
 from op_infer.rng import RandomKey
+from op_infer.simulation import ObservationChannel
+from tests.test_simulation import make_model
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
@@ -239,6 +242,8 @@ def test_special_cells_are_those_of_the_normal_law() -> None:
     student = CensoredStudentTObservation(df=3.0)
     normal = CensoredNormalObservation()
     actual = student.log_prob(latent, observed, **data)
+    expected = np.array([0.0, 0.0, -inf, nan, -inf, 0.0, 0.0, nan, -inf])
+    np.testing.assert_array_equal(actual, expected)
     np.testing.assert_array_equal(actual, normal.log_prob(latent, observed, **data))
     np.testing.assert_array_equal(actual[5:7], 0.0)
     scales = np.array([0.0, -1.0, nan])
@@ -303,3 +308,121 @@ def test_samples_follow_the_law_and_can_be_replayed(native: Native) -> None:
         stats.t.cdf(lower, 3.0, 0.1 + 2 * latent, 0.7),
         atol=0.012,
     )
+
+
+@pytest.mark.parametrize("dtype", ["float32", "float64"])
+def test_limits_that_overflow_when_standardized(native: Native, dtype: str) -> None:
+    """The largest number can stand for an absent limit at any scale."""
+    name, convert = native
+    largest = np.finfo(dtype).max
+    lower = np.array([largest, -largest, -largest, 0.0, 0.0], dtype=dtype)
+    upper = np.array([0.0, 0.0, largest, largest, 0.0], dtype=dtype)
+    status = np.array([-1, 2, 2, 1, 0], dtype=np.int32)
+    observed = np.array([0, 0, 0, 0, np.inf], dtype=dtype)
+    zero = np.zeros(5, dtype=dtype)
+    model = CensoredStudentTObservation(df=4.0)
+
+    def score(latent: Any, scale: Any) -> Any:  # noqa: ANN401
+        return model.log_prob(
+            latent,
+            convert(observed),
+            status=convert(status),
+            lower_limit=convert(lower),
+            upper_limit=convert(upper),
+            scale=scale,
+        )
+
+    for spread in (0.99, 1e-3, 1e-30):
+        scale = convert(np.full(5, spread, dtype=dtype))
+        actual = _host(score(convert(zero), scale))
+        half = np.log(0.5)
+        np.testing.assert_allclose(actual[:3], [0.0, half, 0.0], atol=1e-6)
+        assert np.isfinite(actual[3])
+        assert actual[3] < -4 * 80
+        assert np.isneginf(actual[4])
+        if name != "numpy":
+            by_latent = _gradient(name, lambda x, s=scale: score(x, s), zero)
+            by_scale = _gradient(
+                name, lambda s: score(convert(zero), s), np.full(5, spread, dtype)
+            )
+            assert np.isfinite(by_latent).all()
+            assert np.isfinite(by_scale).all()
+            assert by_latent[[0, 2, 3, 4]].tolist() == [0.0] * 4
+
+
+def test_far_readings_of_both_signs(native: Native) -> None:
+    """The density is symmetric, also where the square of a reading overflows."""
+    _name, convert = native
+    size = np.array([1e9, 1e160, 1e300])
+    model = CensoredStudentTObservation(df=4.0)
+    zero = convert(np.zeros(3))
+    above, below = (_host(model.log_prob(zero, convert(s * size))) for s in (1, -1))
+    np.testing.assert_array_equal(above, below)
+    # The density is a power law here: 12 / size**5 for four degrees of freedom.
+    np.testing.assert_allclose(above, np.log(12.0) - 5 * np.log(size), rtol=1e-13)
+
+
+def test_second_derivatives_of_tails_match_closed_forms() -> None:
+    """Newton and Laplace methods need the curvature of censored readings."""
+    jax = pytest.importorskip("jax")
+    jnp = jax.numpy
+    enable = getattr(jax, "enable_x64", None)
+    if enable is None:
+        enable = importlib.import_module("jax.experimental").enable_x64
+    model = CensoredStudentTObservation(df=2.0)
+
+    def score(limit: Any) -> Any:  # noqa: ANN401
+        zero = jnp.zeros_like(limit)
+        return model.log_prob(
+            zero,
+            zero,
+            status=jnp.full(limit.shape, -1),
+            lower_limit=limit,
+            upper_limit=zero,
+        )
+
+    with enable():
+        z = jnp.asarray([-200.0, -5.0, -0.01, 0.0, 0.01, 2.0])
+        actual = jnp.diagonal(jax.hessian(lambda x: score(x).sum())(z))
+    law = stats.t(2.0)
+    z = np.asarray(z)
+    ratio = np.exp(law.logpdf(z) - law.logcdf(z))
+    expected = ratio * (-3 * z / (2 + z**2) - ratio)
+    np.testing.assert_allclose(actual, expected, rtol=1e-10)
+
+
+def test_float32_samples_keep_the_extreme_tail(native: Native) -> None:
+    """The Gamma draw behind a Student-t draw underflows for few degrees of freedom."""
+    _name, convert = native
+    draws = _host(
+        CensoredStudentTObservation(df=0.1).sample(
+            convert(np.zeros(1, dtype=np.float32)),
+            RandomKey(seed=188, stream="tail"),
+            sample_shape=(100_000,),
+        )
+    )[:, 0]
+    assert draws.dtype == np.float32
+    for limit in (1e10, 1e19, 1e30):
+        expected = 2 * stats.t.sf(limit, 0.1)
+        error = 4 * np.sqrt(expected / draws.size)
+        assert abs((np.abs(draws) > limit).mean() - expected) < error
+    assert np.isinf(draws).mean() < 5e-4
+
+
+def test_channel_scores_equal_direct_scores() -> None:
+    """A statistical model passes status, limits and a scale on to the law."""
+    base, design = make_model()
+    law = CensoredStudentTObservation(df=3.0, offset=-1.0)
+    model = replace(base, channels=(ObservationChannel("assay", "signal", law),))
+    data = {"status": STATUS, "lower_limit": LOWER, "upper_limit": UPPER}
+    data = {name: array[:3] for name, array in data.items()}
+    data["scale"] = np.array([0.3, 0.6, 0.9])
+    key = RandomKey(seed=1, stream="forward")
+    arguments = ({"rate": np.array(0.2)}, design, key, {"assay": OBSERVED[:3]})
+    terms = model.log_prob(*arguments, cell_data={"assay": data})
+    latent = np.exp(-0.2 * np.array([0.0, 0.5, 1.0]))
+    np.testing.assert_array_equal(
+        terms["assay"], law.log_prob(latent, OBSERVED[:3], **data)
+    )
+    with pytest.raises(ValueError, match="assay"):
+        model.log_prob(*arguments)

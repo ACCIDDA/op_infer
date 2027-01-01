@@ -239,7 +239,14 @@ are those of `CensoredNormalObservation`, and both can be used in the same place
   zero in far tails. This law therefore uses one formula with a 48-point quadrature in
   NumPy, JAX and Torch. In float64, log tails agree with 30-digit references to 2e-11 for
   `df=0.1` and to about 1e-14 for `df` of 0.5 or more; in float32 the relative error is
-  about 3e-7. Each censored cell needs 48 times its own memory during scoring.
+  about 3e-7.
+- With a status array, every cell uses this quadrature, also an exact one. Memory per cell
+  is then about 250 numbers for a score, 1,200 for a gradient and 2,500 for a
+  Hessian-vector product, so a gradient for a million float64 cells needs about 10 GB.
+  Calls without a status array do not need it.
+- A reading or limit whose standardized value is beyond the largest number of the dtype is
+  scored at that number. For `df` near 0.1, about 1 in 10,000 float32 draws is beyond it
+  and becomes infinite.
 - Very narrow intervals lose relative accuracy, as for the Normal law.
 - CUDA has not been qualified for this law.
 

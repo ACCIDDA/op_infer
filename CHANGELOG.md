@@ -15,6 +15,7 @@
   limits. It has the status codes, limits and cell data of `CensoredNormalObservation`.
   Log tails are accurate in NumPy, JAX and Torch, also where the probability is too small
   for the dtype. Results of the other laws are unchanged (#188).
+
 - Bound DesignStudy parent cohort-bank retention with an explicit positive
   `cohort_batch_size` (default one), dispatching all designs per batch through
   trade-study. Addressed keys, manifests, complete failure denominators and
