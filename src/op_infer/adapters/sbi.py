@@ -300,7 +300,7 @@ def build_masked_set_embedding(settings: NpeSettings) -> Module:
             encoded = self.unit(torch.nan_to_num(features, nan=0.0)) * weights
             count = weights.sum(1)
             pooled = encoded.sum(1) / count.clamp_min(1.0)
-            return torch.cat((pooled, count / settings.n_max), dim=-1)
+            return cast("Tensor", torch.cat((pooled, count / settings.n_max), dim=-1))
 
         def inactive(self, features: Tensor) -> float:
             """Find the largest share of rows for which a layer is zero.
