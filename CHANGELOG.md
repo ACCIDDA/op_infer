@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Add `local_identifiability` and `global_identifiability` for models compiled by
+  op_system. The first tells in exact arithmetic, and usually in less than a second,
+  which parameters, initial states and derived quantities an observation scheme would
+  determine. The second asks StructuralIdentifiability.jl whether the values are unique,
+  with a time and a memory limit; the local answer is kept if a limit is reached (#24).
 - Fix NPE fits in which one parameter did not depend on the data. Its posterior was a
   Gaussian with the mean and standard deviation of its prior. For some training keys,
   the native network placed the same parameter first in every transform. `fit_npe` now

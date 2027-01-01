@@ -44,7 +44,12 @@ qualify-forward-checked:
 # Optional numerical packages are required here, rather than successful skips.
 qualify-identify:
 	uv run --no-sync python -c 'from op_system import symbolic_derivatives; from op_engine import solve_sensitivities; import jax, torch'
-	uv run --no-sync pytest tests/test_identify.py tests/test_identify_op.py
+	uv run --no-sync pytest tests/test_identify.py tests/test_identify_op.py tests/test_structural_identifiability.py
+
+# The global step in Julia, whose project must contain StructuralIdentifiability.jl.
+qualify-structural project="identifiability":
+	julia --project={{project}} -e 'using Pkg; Pkg.add(name="StructuralIdentifiability", version="0.6.1")'
+	OP_INFER_JULIA="julia --project={{project}}" uv run --no-sync pytest tests/test_structural_identifiability.py
 
 # Optional snapshots: missing dependencies must fail this qualification.
 qualify-posterior:

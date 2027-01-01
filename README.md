@@ -55,8 +55,8 @@ commit as well as the package version.
 
 These are bounded interfaces and manufactured qualification controls. General
 correlated hierarchies, arbitrary observation laws or transforms, global mode
-discovery, automatic application-calibration certification, general
-identifiability and EVSI remain outside the implemented scope. Reserved extras
+discovery, automatic application-calibration certification, profile
+likelihoods and EVSI remain outside the implemented scope. Reserved extras
 for other inference libraries do not imply implemented adapters. Samplers remain
 in their native libraries. Use the [capability index](https://accidda.github.io/op_infer/dev/capabilities/) to
 check the precise support and evidence for an interface.

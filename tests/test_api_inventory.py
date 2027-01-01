@@ -75,9 +75,10 @@ def _blocks(path: str) -> list[str]:
 def test_published_information_guide(capsys: CaptureFixture[str]) -> None:
     """Execute the real guide and compare its stated matrix/count output."""
     blocks = _blocks("docs/identifiability.md")
-    assert len(blocks) == 1
+    # The first one needs op_system and has its own test.
+    assert len(blocks) == 2
     namespace: dict[str, object] = {}
-    exec(compile(blocks[0], "docs/identifiability.md", "exec"), namespace)  # noqa: S102
+    exec(compile(blocks[1], "docs/identifiability.md", "exec"), namespace)  # noqa: S102
     assert capsys.readouterr().out == "[[0.5, 0.0], [0.0, 0.5]]\n2 2\n"
     information = namespace["information"]
     assert isinstance(information, GaussianInformation)

@@ -90,6 +90,8 @@ package doctest and installed-wheel checks execute this import.
 
 ::: op_infer.adapters.op_identify
 
+::: op_infer.adapters.structural_identifiability
+
 ::: op_infer.design
 
 ::: op_infer.rng
