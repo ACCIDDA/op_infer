@@ -31,6 +31,7 @@ __all__ = [
     "CensoredNormalObservation",
     "CensoredStudentTObservation",
     "IIDObservation",
+    "MultinomialObservation",
     "ObservationModel",
 ]
 
@@ -239,7 +240,11 @@ class ObservationModel(Protocol):
         ...
 
     def log_prob(self, latent: Any, observed: Any, *, mask: Any = None) -> Any:  # noqa: ANN401
-        """Return per-cell joint-law factors; True means observed."""
+        """Return per-cell joint-law factors; True means observed.
+
+        A law for vectors of dependent values, such as ``MultinomialObservation``,
+        returns one factor per vector and takes a mask of the same shape.
+        """
         ...
 
     def sample(
@@ -515,6 +520,16 @@ class _Draws:
             return random.exponential(key, like.shape, dtype=like.dtype)
         torch = importlib.import_module("torch")
         return torch.empty_like(like).exponential_(generator=self.source)
+
+    def binomial(self, total: Any, probability: Any) -> Any:  # noqa: ANN401
+        if self.backend == "numpy":
+            draws = self.source.binomial(total.astype("int64"), probability)
+            return self._native_array(draws)
+        if self.backend == "jax":
+            random, key = self._jax()
+            return random.binomial(key, total, probability, dtype=self.like.dtype)
+        torch = importlib.import_module("torch")
+        return torch.binomial(total, probability, generator=self.source)
 
 
 class IIDObservation(_Record):
@@ -1300,6 +1315,280 @@ class CensoredStudentTObservation(_Record):
         return CensoredNormalObservation.censor(
             readings, lower_limit=lower_limit, upper_limit=upper_limit
         )
+
+
+# Coefficients of 1/x, 1/x**3, ... in Stirling's series for log-gamma.
+_STIRLING = (1 / 12, -1 / 360, 1 / 1260, -1 / 1680, 1 / 1188, -691 / 360360, 1 / 156)
+_STIRLING_SHIFT = 8
+
+
+def _stirling_remainder(x: Any) -> Any:  # noqa: ANN401
+    inverse = 1 / x
+    total = 0.0
+    for coefficient in reversed(_STIRLING):
+        total = total * inverse * inverse + coefficient
+    return total * inverse
+
+
+def _log_overdispersion(log_a: Any, count: Any, xp: Any) -> Any:  # noqa: ANN401
+    """Return the sum of log(1 + i / a) for i from 0 to count - 1.
+
+    This is log(gamma(a + count) / gamma(a)) - count * log(a). Differences of
+    log-gamma values lose all digits for large ``a``; here the terms vanish instead.
+    The term i = 1 is split off to keep small ``a`` exact, and the rest uses
+    Stirling's series after eight steps of the gamma recurrence.
+    """
+    rest = xp.where(count > 1, count - 1, xp.zeros_like(count))
+    base = 1 + xp.exp(log_a)
+    shifted = base + _STIRLING_SHIFT
+    total = (
+        rest * xp.logaddexp(xp.zeros_like(log_a), -log_a)
+        + (shifted - 0.5) * xp.log1p(rest / shifted)
+        - rest
+        + rest * xp.log1p((_STIRLING_SHIFT + rest) / base)
+        + _stirling_remainder(shifted + rest)
+        - _stirling_remainder(shifted)
+    )
+    for step in range(_STIRLING_SHIFT):
+        total = total - xp.log1p(rest / (base + step))
+    return total
+
+
+def _log_shares(latent: Any, xp: Any) -> tuple[Any, Any, Any]:  # noqa: ANN401
+    """Normalize logits on the last axis; minus infinity is a probability of zero.
+
+    Returns log-probabilities with a finite placeholder for zero, the positive
+    categories, and the vectors that define a probability distribution.
+    """
+    possible = latent != -xp.inf
+    finite = xp.isfinite(latent)
+    valid = xp.all(finite | ~possible, axis=-1) & xp.any(possible, axis=-1)
+    # Placeholders keep gradients of excluded values at exactly zero.
+    positive = (possible & finite) | ~valid[..., None]
+    safe = xp.where(possible & valid[..., None], latent, xp.zeros_like(latent))
+    lowest = xp.full_like(latent, -xp.inf)
+    largest = xp.max(xp.where(positive, safe, lowest), axis=-1, keepdims=True)
+    centered = xp.where(positive, safe - largest, xp.zeros_like(latent))
+    weight = xp.where(positive, xp.exp(centered), xp.zeros_like(latent))
+    shares = centered - xp.log(xp.sum(weight, axis=-1, keepdims=True))
+    return xp.where(positive, shares, xp.zeros_like(latent)), positive, valid
+
+
+class MultinomialObservation(_Record):
+    """Counts of several categories that share one total.
+
+    The last axis of the latent value and of the counts holds the categories. The
+    latent value holds log-probabilities or any logits, which are normalized over
+    that axis; minus infinity is a probability of zero. ``log_prob`` returns one
+    factor for each vector of counts, so its result has no category axis. A mask has
+    the shape of that result and covers whole vectors.
+
+    With ``concentration`` the law is Dirichlet-multinomial: the variance of each
+    count is that of the multinomial law times ``(total + k) / (1 + k)``. With
+    ``trials`` every vector must have this total. Without it, the law is conditional
+    on the total of each vector, and ``sample`` needs ``totals``.
+
+    Examples:
+        >>> import numpy as np
+        >>> model = MultinomialObservation(trials=4)
+        >>> latent = np.log(np.array([0.5, 0.25, 0.25]))
+        >>> model.log_prob(latent, np.array([2, 1, 1])).round(6)
+        np.float64(-1.673976)
+    """
+
+    trials: Annotated[int, Field(ge=0)] | None = None
+    concentration: (
+        Annotated[float, Field(ge=1e-6, le=1e12, allow_inf_nan=False)] | None
+    ) = None
+
+    @property
+    def reference(self) -> ArtifactReference:
+        """Identify the category axis, mask, total and overdispersion."""
+        data = {
+            "schema_version": 1,
+            "family": "multinomial"
+            if self.concentration is None
+            else "dirichlet-multinomial",
+            "category_axis": "last; one-factor-per-vector",
+            "latent": "logits; normalized-over-category-axis",
+            "mask": "true-is-observed; whole-vector",
+            "total": "conditional-on-observed" if self.trials is None else "fixed",
+            "parameters": self.model_dump(mode="json"),
+        }
+        payload = json.dumps(
+            data, sort_keys=True, separators=(",", ":"), allow_nan=False
+        )
+        return ArtifactReference.from_bytes(
+            payload.encode(), kind="multinomial-observation-v1"
+        )
+
+    @staticmethod
+    def _check_latent(latent: Any, xp: Any) -> None:  # noqa: ANN401
+        if not xp.isdtype(latent.dtype, "real floating"):
+            msg = "Observation latent values must have real floating dtype"
+            raise TypeError(msg)
+        if latent.ndim < 1 or latent.shape[-1] < 2:
+            msg = "Multinomial latent arrays need a last axis of two or more categories"
+            raise ValueError(msg)
+
+    def log_prob(
+        self,
+        latent: Any,  # noqa: ANN401
+        observed: Any,  # noqa: ANN401
+        *,
+        mask: Any = None,  # noqa: ANN401
+        concentration: Any = None,  # noqa: ANN401
+    ) -> Any:  # noqa: ANN401
+        """Score each vector of counts, including the multinomial coefficient.
+
+        Leading axes broadcast; the category axes must have equal length. Negative
+        or fractional counts, a total other than ``trials``, a positive count with
+        probability zero, and a latent vector that contains NaN or plus infinity or
+        is minus infinity everywhere score ``-inf``. A vector of zeros scores 0. NaN
+        in a selected vector of counts gives NaN: a vector with some categories
+        missing is not supported, and must be masked as a whole.
+
+        ``concentration`` may supply a native, traceable array that overrides the
+        static field, for example a sampled overdispersion. It broadcasts with the
+        result and needs a law with a static concentration. Nonpositive or nonfinite
+        values score ``-inf``.
+        """
+        xp = array_namespace(latent, observed)
+        self._check_latent(latent, xp)
+        if not xp.isdtype(observed.dtype, ("integral", "real floating")):
+            msg = "Multinomial counts must have integer or real floating dtype"
+            raise TypeError(msg)
+        if observed.ndim < 1 or observed.shape[-1] != latent.shape[-1]:
+            msg = "Latent values and counts must have equally many categories"
+            raise ValueError(msg)
+        logits, counts = xp.broadcast_arrays(latent, observed)
+        spread = self._spread(concentration, logits, xp)
+        shape = tuple(logits.shape[:-1] if spread is None else spread.shape)
+        logits = xp.broadcast_to(logits, (*shape, logits.shape[-1]))
+        counts = xp.broadcast_to(counts, logits.shape)
+        selected = xp.ones(shape, dtype=xp.bool) if mask is None else mask
+        if (
+            array_namespace(selected).__name__ != xp.__name__
+            or selected.dtype != xp.bool
+            or tuple(selected.shape) != shape
+        ):
+            msg = (
+                "Multinomial mask must be native boolean with one value per vector "
+                "of counts"
+            )
+            raise ValueError(msg)
+        if mask is None:
+            selected = xp.ones_like(logits[..., 0], dtype=xp.bool)
+        cells = selected[..., None]
+        counts = xp.where(cells, counts, xp.zeros_like(counts))
+        logits = xp.where(cells, logits, xp.zeros_like(logits))
+        missing = xp.any(xp.isnan(counts), axis=-1)
+        allowed = (counts >= 0) & xp.isfinite(counts) & (counts == xp.floor(counts))
+        value = xp.astype(
+            xp.where(allowed, counts, xp.zeros_like(counts)), latent.dtype
+        )
+        shares, positive, valid = _log_shares(logits, xp)
+        valid = valid & xp.all(allowed & (positive | (value == 0)), axis=-1)
+        total = xp.sum(value, axis=-1)
+        if self.trials is not None:
+            valid = valid & (total == self.trials)
+        gammaln = _special(_backend(xp)).gammaln
+        density = gammaln(total + 1) + xp.sum(
+            value * shares - gammaln(value + 1), axis=-1
+        )
+        if spread is not None:
+            spread, valid = _guard_scale(spread, selected, valid, xp)
+            log_spread = xp.log(spread)
+            density = (
+                density
+                + xp.sum(
+                    _log_overdispersion(shares + log_spread[..., None], value, xp),
+                    axis=-1,
+                )
+                - _log_overdispersion(log_spread, total, xp)
+            )
+        density = xp.where(valid, density, -xp.inf)
+        density = xp.where(missing, xp.full_like(density, xp.nan), density)
+        return xp.where(selected, density, 0.0)
+
+    def _spread(self, override: Any, logits: Any, xp: Any) -> Any:  # noqa: ANN401
+        """Return the concentration per vector, or None for the multinomial law."""
+        if self.concentration is None:
+            if override is not None:
+                msg = "A concentration override needs a law with a concentration"
+                raise ValueError(msg)
+            return None
+        per_vector = logits[..., 0]
+        if override is None:
+            return xp.full_like(per_vector, self.concentration)
+        _require_native_floating(override, xp, "concentration")
+        return xp.broadcast_arrays(per_vector, override)[1]
+
+    def sample(
+        self,
+        latent: Any,  # noqa: ANN401
+        key: Any,  # noqa: ANN401
+        *,
+        sample_shape: tuple[int, ...] = (),
+        totals: Any = None,  # noqa: ANN401
+    ) -> Any:  # noqa: ANN401
+        """Draw vectors of counts in the latent float dtype.
+
+        ``totals`` is a native integer or floating array with the total of each
+        vector, for a law without ``trials``. It broadcasts to the leading axes of
+        the latent value. Each vector is a sequence of conditional binomial draws;
+        overdispersed shares come from Gamma draws on the log scale, which do not
+        underflow for a small concentration. Vectors without a valid distribution
+        or total are NaN. Replay, leading sample axes and local-generator semantics
+        are those of ``IIDObservation``.
+        """
+        _validate_sample_shape(sample_shape)
+        xp = array_namespace(latent)
+        backend = _backend(xp)
+        self._check_latent(latent, xp)
+        if (self.trials is None) == (totals is None):
+            msg = "Multinomial sampling needs totals or a law with trials, not both"
+            raise ValueError(msg)
+        randomness = _native_randomness(latent, key, xp, backend)
+        shape = (*sample_shape, *latent.shape)
+        shares, positive, valid = _log_shares(latent, xp)
+        if totals is None:
+            total = xp.full_like(shares[..., 0], float(self.trials or 0))
+        else:
+            if (
+                not hasattr(totals, "dtype")
+                or array_namespace(totals).__name__ != xp.__name__
+                or not xp.isdtype(totals.dtype, ("integral", "real floating"))
+            ):
+                msg = "Multinomial totals must be a native integer or floating array"
+                raise TypeError(msg)
+            total = xp.broadcast_to(totals, latent.shape[:-1])
+            whole = xp.isfinite(total) & (total >= 0) & (total == xp.floor(total))
+            valid = valid & whole
+            total = xp.astype(
+                xp.where(whole, total, xp.zeros_like(total)), latent.dtype
+            )
+        draw = _Draws(backend, randomness, latent)
+        if self.concentration is not None:
+            shares = xp.broadcast_to(shares, shape)
+            alpha = self.concentration * xp.exp(shares)
+            drawn = positive & (alpha > 0)
+            noise = draw.log_gamma(xp.where(drawn, alpha, xp.ones_like(alpha)))
+            shares, positive, _ = _log_shares(xp.where(drawn, noise, -xp.inf), xp)
+        weight = xp.where(positive, xp.exp(shares), xp.zeros_like(shares))
+        weight = xp.broadcast_to(weight, shape)
+        remaining = xp.broadcast_to(total, shape[:-1])
+        later = [weight[..., -1]]
+        for index in range(latent.shape[-1] - 2, -1, -1):
+            later.append(later[-1] + weight[..., index])
+        counts = []
+        for index, rest in enumerate(reversed(later[1:])):
+            safe = xp.where(rest > 0, rest, xp.ones_like(rest))
+            count = draw.binomial(remaining, weight[..., index] / safe)
+            counts.append(count)
+            remaining = remaining - count
+        result = xp.stack([*counts, remaining], axis=-1)
+        return xp.where(valid[..., None], result, xp.nan)
 
 
 class AR1NormalObservation(_Record):

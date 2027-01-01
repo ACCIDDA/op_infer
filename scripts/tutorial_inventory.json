@@ -319,6 +319,15 @@
     {
       "page": "docs/statistical-models.md",
       "block": 4,
+      "sha256": "072414e33c0a25255e457aea6242a44e8ebcdd2513fcf456578d5a289d204d98",
+      "mode": "core",
+      "executed_by": "tests/test_documented_blocks.py",
+      "test": "test_complete_core_guide_blocks",
+      "scope": "Self-contained block, or continuation in this page with the same namespace."
+    },
+    {
+      "page": "docs/statistical-models.md",
+      "block": 5,
       "sha256": "f3420e25e68cf16428c2dde8a61d58977b9de7bfe0cedc1d56bbb41a5a0f92d7",
       "mode": "context",
       "executed_by": "tests/test_simulation.py",

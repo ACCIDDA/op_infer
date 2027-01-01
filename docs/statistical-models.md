@@ -250,6 +250,43 @@ are those of `CensoredNormalObservation`, and both can be used in the same place
 - Very narrow intervals lose relative accuracy, as for the Normal law.
 - CUDA has not been qualified for this law.
 
+### Counts of several categories
+
+`MultinomialObservation` scores vectors of counts that share one total, such as a
+differential cell count. Separate binomial laws would ignore that the counts add up.
+
+```python
+from op_infer.observe import MultinomialObservation
+
+shares = np.array([[0.6, 0.3, 0.1], [0.2, 0.5, 0.3]])
+cells = MultinomialObservation(concentration=40.0)
+counts = cells.sample(
+    np.log(shares),
+    RandomKey(seed=2026, stream="cells"),
+    totals=np.array([200, 180]),
+)
+log_terms = cells.log_prob(np.log(shares), counts)
+assert log_terms.shape == (2,)
+```
+
+- The last axis holds the categories. The latent value holds logits or log-probabilities.
+  If the forward model returns abundances, pass their logarithm: the law normalizes it.
+- There is one factor for each vector, so the result has no category axis. A mask has the
+  shape of the result.
+- A vector with some categories missing is not supported. NaN in a selected vector gives
+  NaN. Mask the whole vector, or add up categories that were not counted separately.
+- `concentration` adds variation between samples beyond counting: each variance is that of
+  the multinomial law times `(total + k) / (1 + k)`. `log_prob` also takes it as a traced
+  array, for example as a sampled parameter. This is not available through a channel.
+- Without `trials`, the law is conditional on the total of each vector. Sampling then needs
+  `totals`. `StatisticalModel.simulate` has no such argument and needs `trials`.
+- A count in a category with probability zero (a logit of minus infinity) is impossible. A
+  vector without any counts scores 0.
+- For large concentrations the law approaches the multinomial law without loss of accuracy.
+  The relative error is at most about 1e-12 in float64 and 1e-4 in float32. Counts above
+  16.7 million need float64.
+- CUDA has not been qualified for this law.
+
 ## Compose with an identified forward
 
 `StatisticalModel` binds the existing `ForwardModel`, `JointPrior` and named
