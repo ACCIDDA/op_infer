@@ -270,7 +270,7 @@
         "latent_dim": "Positive dimension of the per-unit learned latent representation.",
         "embedding_dim": "Positive dimension of the aggregated cohort embedding.",
         "hidden_features": "Positive hidden-layer width used by the embedding and native density architecture.",
-        "num_transforms": "Positive number of native masked autoregressive transforms.",
+        "num_transforms": "Number of native masked autoregressive transforms; at least two for two or more parameters.",
         "mask_probability": "Probability in [0,1] of training-time whole-unit masking, separate from within-unit missing observations.",
         "batch_size": "Training batch size, at least two simulations.",
         "validation_fraction": "Fraction strictly between zero and one reserved for native validation.",

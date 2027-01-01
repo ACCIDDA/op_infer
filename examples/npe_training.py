@@ -142,7 +142,7 @@ def main() -> None:
         hidden_features=8,
         latent_dim=4,
         embedding_dim=4,
-        num_transforms=1,
+        num_transforms=2,
         max_epochs=3,
         batch_size=128,
         mask_probability=0.5,

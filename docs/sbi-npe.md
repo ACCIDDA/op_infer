@@ -59,6 +59,16 @@ support. Transform bounded parameters first, for example with declared logit
 coordinates, and record the transformation in prior/parameter provenance. No
 bounded-support correction is silently approximated.
 
+In each transform of the native network, the first parameter in the order receives no data,
+and the order is shuffled between transforms. If one parameter came first every time, its
+posterior would be a Gaussian with the mean and standard deviation of its prior, whatever
+the data. `fit_npe` therefore builds the network again until the order cuts off no
+parameter, and refuses `num_transforms=1` for two or more parameters. Versions up to 0.0.4
+did not check this, so `load_npe` warns about affected fits. The ranks of the parameter
+alone can pass SBC, and do so for a Gaussian prior. Check the contraction as well, or use
+a test quantity that depends on the data, such as the parameter times the mean of the
+observations.
+
 Native Torch training/sampling use scoped addressed CPU and, when selected, CUDA
 RNG states plus a float32 default dtype, restoring the caller's states and dtype
 afterwards. CPU and CUDA replay are each qualified within a fixed runtime; draws
@@ -129,7 +139,9 @@ The final tensor-state digests agreed exactly. These are individual descriptive
 measurements, including imports and mapped resident pages, rather than a scaling
 law or a production-bank qualification. The full records retain source/runtime
 identities: [native](assets/npe-training/result-native.json) and
-[borrowed](assets/npe-training/result-borrowed.json). To repeat in fresh processes:
+[borrowed](assets/npe-training/result-borrowed.json). They used one transform. The script
+now uses two, because one is refused for two parameters, so its times, memory and digests
+differ from these. To run it in fresh processes:
 
 ```bash
 python examples/npe_training.py /tmp/npe-memory --rows 8192 --units 256 --features 8 --prepare

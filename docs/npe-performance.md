@@ -16,8 +16,9 @@ The default bank has 8,192 rows, two parameters and observations with 256 units
 and eight features. Its two `.npy` files contain 64.06 MiB including headers.
 The data, missing-unit pattern and file digests are fixed before timing. All
 full-budget fits use one host-defined train/validation split (NumPy generator
-seed 51,817), the same training key, batch size 128, one transform, four
-completed native epochs and one requested CPU thread. The matrix requires the split to agree across
+seed 51,817), the same training key, batch size 128, two transforms, four
+completed native epochs and one requested CPU thread. The results of October 2026
+below used one transform. The matrix requires the split to agree across
 every device, stage and storage path and across all repetitions. It also
 requires the final CPU state to agree across ordinary training, full checkpoint
 training and resume, in addition to detailed replay-state equality.

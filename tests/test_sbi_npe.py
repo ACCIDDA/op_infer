@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+import importlib
 import json
 import subprocess
 import sys
 from dataclasses import replace
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 import numpy as np
 import pytest
@@ -16,6 +17,10 @@ from op_infer.adapters.sbi import (
     NpeEnsemble,
     NpeFit,
     NpeSettings,
+    _conditioned_builder,
+    _native_builder,
+    _torch_scope,
+    _unconditioned,
     build_masked_set_embedding,
     fit_npe,
     load_npe,
@@ -42,7 +47,7 @@ def _settings(index: int = 0, **kwargs: Any) -> NpeSettings:  # noqa: ANN401
         hidden_features=8,
         latent_dim=4,
         embedding_dim=4,
-        num_transforms=1,
+        num_transforms=2,
         max_epochs=2,
         batch_size=32,
         **kwargs,
@@ -313,3 +318,146 @@ def test_fixed_work_benchmark_executes_a_real_cpu_worker(tmp_path: Path) -> None
         "theta": record["manifest"]["theta"]["digest"],
         "observations": record["manifest"]["observations"]["digest"],
     }
+
+
+def _affected_keys(
+    native: Any,  # noqa: ANN401
+    theta: Tensor,
+    observations: Tensor,
+) -> list[int]:
+    """Find keys for which the native network ignores the data for a parameter."""
+    found = []
+    for index in range(40):
+        settings = _settings(index)
+        with _torch_scope(settings.key):
+            estimator = native(theta, observations, settings)
+        if _unconditioned(estimator, settings) is not None:
+            found.append(index)
+    return found
+
+
+def _native_network(
+    theta: Tensor, observations: Tensor, settings: NpeSettings
+) -> object:
+    nets = importlib.import_module("sbi.neural_nets")
+    return _native_builder(nets, settings)(theta, observations)
+
+
+def _responses(estimator: Any, observations: Tensor) -> np.ndarray[Any, Any]:  # noqa: ANN401
+    """Measure how far the draws of each parameter move with the observation."""
+    estimator.eval()
+    draws = []
+    with torch.no_grad():
+        for row in observations[:12]:
+            torch.manual_seed(4)
+            draws.append(estimator.sample((50,), condition=row[None])[:, 0].numpy())
+    moved: np.ndarray[Any, Any] = np.asarray(draws).std(axis=0).max(axis=0)
+    return moved
+
+
+def test_every_parameter_depends_on_the_data() -> None:
+    """Parameter orders that cut off a parameter are found and replaced."""
+    generator = torch.Generator().manual_seed(9)
+    theta = torch.randn((96, 2), generator=generator)
+    observations = 5 * torch.randn((96, 3, 1), generator=generator)
+    prior = torch.distributions.Independent(
+        torch.distributions.Normal(torch.zeros(2), torch.ones(2)), 1
+    )
+    affected = _affected_keys(_native_network, theta, observations)
+    # Two transforms of two parameters have the same order with probability one half.
+    assert 10 <= len(affected) <= 30
+    for index in (*affected[:3], *sorted(set(range(40)) - set(affected))[:3]):
+        settings = _settings(index)
+        with torch.random.fork_rng():
+            with _torch_scope(settings.key):
+                native = _native_network(theta, observations, settings)
+            moved = _responses(native, observations)
+        name = _unconditioned(native, settings)
+        assert (moved.min() < 1e-5) == (name is not None)
+        if name is not None:
+            assert settings.parameter_names[int(moved.argmin())] == name
+        with torch.random.fork_rng():
+            fit = fit_npe(
+                theta,
+                observations,
+                prior=prior,
+                settings=settings,
+                provenance=_provenance(settings),
+            )
+            assert _responses(fit.estimator, observations).min() > 1e-5
+
+
+def test_unaffected_keys_keep_the_native_network() -> None:
+    """The check itself draws no random numbers."""
+    theta, observations = torch.randn((20, 2)), torch.randn((20, 3, 1))
+    affected = _affected_keys(_native_network, theta, observations)
+    index = next(i for i in range(40) if i not in affected)
+    settings = _settings(index)
+    nets = importlib.import_module("sbi.neural_nets")
+    states = []
+    for factory in (_native_builder, _conditioned_builder):
+        with _torch_scope(settings.key):
+            states.append(
+                cast("Any", factory(nets, settings)(theta, observations)).state_dict()
+            )
+    for name, value in states[0].items():
+        torch.testing.assert_close(value, states[1][name], rtol=0.0, atol=0.0)
+
+
+def test_one_transform_needs_a_single_parameter() -> None:
+    """One order always leaves the first of several parameters without data."""
+    settings = _settings().model_copy(update={"num_transforms": 1})
+    prior = torch.distributions.Independent(
+        torch.distributions.Normal(torch.zeros(2), torch.ones(2)), 1
+    )
+    with pytest.raises(ValueError, match="num_transforms >= 2"):
+        fit_npe(
+            torch.zeros((96, 2)),
+            torch.zeros((96, 3, 1)),
+            prior=prior,
+            settings=settings,
+            provenance=_provenance(settings),
+        )
+    alone = settings.model_copy(update={"parameter_names": ("theta",)})
+    assert _unconditioned(object(), alone) is None
+
+
+def test_loading_an_affected_fit_warns(
+    native_fits: tuple[tuple[NpeFit, ...], Tensor],
+    tmp_path: Path,
+) -> None:
+    """Fits saved by earlier versions can have the defect."""
+    fit = native_fits[0][0]
+    theta, observations = torch.randn((20, 2)), torch.randn((20, 3, 1))
+    index = _affected_keys(_native_network, theta, observations)[0]
+    settings = _settings(index)
+    with _torch_scope(settings.key):
+        estimator = _native_network(theta, observations, settings)
+    old = NpeFit(
+        estimator, settings, _provenance(settings), fit.n_simulations, fit.epochs
+    )
+    save_npe(old, tmp_path / "old.pt")
+    with pytest.warns(UserWarning, match=r"old\.pt.* does not depend on the data"):
+        load_npe(tmp_path / "old.pt", expected=old.provenance)
+
+
+def test_resuming_an_affected_checkpoint_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """More epochs cannot repair a parameter that receives no data."""
+    theta, observations = torch.randn((96, 2)), torch.randn((96, 3, 1))
+    index = _affected_keys(_native_network, theta, observations)[0]
+    settings = _settings(index).model_copy(update={"max_epochs": 4})
+    inputs: dict[str, Any] = {
+        "prior": torch.distributions.Independent(
+            torch.distributions.Normal(torch.zeros(2), torch.ones(2)), 1
+        ),
+        "settings": settings,
+        "provenance": _provenance(settings),
+    }
+    path = tmp_path / "checkpoint.pt"
+    with monkeypatch.context() as patch:
+        patch.setattr("op_infer.adapters.sbi._conditioned_builder", _native_builder)
+        fit_npe(theta, observations, **inputs, checkpoint_path=path, until_epoch=2)
+    with pytest.raises(ValueError, match="does not depend on the data; refit"):
+        fit_npe(theta, observations, **inputs, resume_from=path)
