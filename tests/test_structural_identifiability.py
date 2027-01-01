@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import doctest
 import os
 import re
 import shlex
@@ -178,6 +179,17 @@ def test_published_guide(capsys: pytest.CaptureFixture[str]) -> None:
     )[0]
     exec(compile(code, str(path), "exec"), {})  # noqa: S102
     assert capsys.readouterr().out == output
+
+
+def test_docstring_example() -> None:
+    """The example is skipped in the core tests, which have no op_system."""
+    (example,) = doctest.DocTestFinder(recurse=False).find(
+        local_identifiability, "example", globs={}
+    )
+    assert len(example.examples) == 6
+    for step in example.examples:
+        step.options.clear()
+    assert doctest.DocTestRunner().run(example).failed == 0
 
 
 def test_unsupported_models_have_a_reason_and_no_conclusion() -> None:

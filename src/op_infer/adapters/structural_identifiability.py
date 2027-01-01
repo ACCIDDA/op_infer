@@ -305,7 +305,7 @@ def local_identifiability(
         >>> from op_infer.adapters.structural_identifiability import (
         ...     local_identifiability,
         ... )
-        >>> from op_system import compile_spec
+        >>> from op_system import compile_spec  # doctest: +SKIP
         >>> model = compile_spec(
         ...     {
         ...         "kind": "expr",
@@ -316,11 +316,13 @@ def local_identifiability(
         ...             "net": {"expr": "growth-death"},
         ...         },
         ...     }
-        ... )
-        >>> report = local_identifiability(model, quantities=["net"])
-        >>> report.parameters
+        ... )  # doctest: +SKIP
+        >>> report = local_identifiability(
+        ...     model, quantities=["net"]
+        ... )  # doctest: +SKIP
+        >>> report.parameters  # doctest: +SKIP
         (('death', 'none'), ('growth', 'none'))
-        >>> report.quantities, report.rank, report.unknowns
+        >>> report.quantities, report.rank, report.unknowns  # doctest: +SKIP
         ((('net', 'local'),), 2, 3)
     """
     question = _question(compiled, observables, quantities, known_initial_states)
