@@ -82,3 +82,24 @@ results; they perform no trajectory evaluation, model training or scientific
 posterior sampling. Native eight-ID outcomes require a separately reviewed
 source/archive, controller and retained-model execution freeze. Source tests and
 finite completion alone do not establish calibration.
+
+## Fixed eight-row execution
+
+Frozen source `4de2443142442a0faf2ff3a11f893b2d263587e7` completed the
+fixed IDs 0–7 once each in fresh serial processes under the declared hard
+resource limits. All eight attempts completed; none failed, remained unrun,
+resumed an existing row or received a replacement. The run made eight fresh
+truth generations, eight conditional calls with 2,048 total population draws,
+and 256 projection calls, totalling 264 four-unit forwards. It performed no
+training, NUTS transitions or bank generation.
+
+Each row wrote one SBC record, three population ranks, a verified posterior
+snapshot and descriptive population pushforwards. All 128 per-draw comparisons
+across the primary and parity passes matched exactly in dtype, shape and bytes.
+The different batch sizes and traversal orders retained identical addressed
+new-unit effects and observation noise. The retained model's epoch-cap and
+constant-context warnings remain part of every row's provenance; all eight rows
+remain adequacy-unassessed. Completion and parity qualify this finite example's
+composition, without establishing calibration, coverage, convergence or
+application accuracy. The hard limits do not supply a measured peak-RSS or
+scaling claim.
