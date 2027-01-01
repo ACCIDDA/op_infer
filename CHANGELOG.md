@@ -15,6 +15,9 @@
   limits. It has the status codes, limits and cell data of `CensoredNormalObservation`.
   Log tails are accurate in NumPy, JAX and Torch, also where the probability is too small
   for the dtype. Results of the other laws are unchanged (#188).
+- Add `MultinomialObservation` for counts of several categories with one total, such as
+  differential cell counts, with optional Dirichlet-multinomial overdispersion. It takes
+  logits on the last axis and returns one factor per vector of counts (#188).
 
 - Bound DesignStudy parent cohort-bank retention with an explicit positive
   `cohort_batch_size` (default one), dispatching all designs per batch through

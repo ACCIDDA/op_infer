@@ -1,6 +1,6 @@
 # Observe record fields
 
-Masks use true for observed cells. IID, binned and per-cell censored laws return per-cell terms; AR1 factors require the final time-axis sum to obtain a joint marginal density and are not independent LOO units. See [statistical models](../statistical-models.md), [AR1](../ar1-observations.md) and [curvature qualification](../censoring-curvature.md). Native observation tests compare the actual laws across NumPy, JAX and Torch.
+Masks use true for observed cells. IID, binned and per-cell censored laws return per-cell terms; the multinomial law returns one term per vector of counts; AR1 factors require the final time-axis sum to obtain a joint marginal density and are not independent LOO units. See [statistical models](../statistical-models.md), [AR1](../ar1-observations.md) and [curvature qualification](../censoring-curvature.md). Native observation tests compare the actual laws across NumPy, JAX and Torch.
 
 ## IIDObservation
 
@@ -50,6 +50,15 @@ Masks use true for observed cells. IID, binned and per-cell censored laws return
 | `offset` | Finite intercept of location=offset+slope*latent. |
 | `scale` | Positive static scale, which is not the standard deviation: that is scale*sqrt(df/(df-2)) for df above 2 and infinite otherwise. log_prob may override it with a native traced array. |
 | `slope` | Finite latent coefficient in the location. Status codes and per-cell limits are scoring-time data, as for CensoredNormalObservation. |
+
+## MultinomialObservation
+
+`op_infer.observe.MultinomialObservation`
+
+| Field | Contract |
+| --- | --- |
+| `concentration` | Optional Dirichlet-multinomial concentration k between 1e-6 and 1e12: each variance is the multinomial one times (total+k)/(1+k). Absent means no overdispersion. log_prob may override a supplied value with a native traced array. |
+| `trials` | Optional nonnegative total. With it, vectors of counts with another total are impossible and sampling draws this total. Without it, the law is conditional on the total of each observed vector, and sampling needs totals. |
 
 ## AR1NormalObservation
 

@@ -4001,6 +4001,28 @@
       "field_contract": "api-records/observe/index.html#iidobservation"
     },
     {
+      "import": "op_infer.observe.MultinomialObservation",
+      "definition": "op_infer.observe.MultinomialObservation",
+      "fields": [
+        "concentration",
+        "trials"
+      ],
+      "owned_methods": [
+        "log_prob",
+        "reference",
+        "sample"
+      ],
+      "reference": "api/index.html#op_infer.observe.MultinomialObservation",
+      "workflows": [
+        "docs/statistical-models.md"
+      ],
+      "executed_by": [
+        "tests/test_multinomial_observation.py"
+      ],
+      "scope": "core; jax/torch optional",
+      "field_contract": "api-records/observe/index.html#multinomialobservation"
+    },
+    {
       "import": "op_infer.observe.ObservationModel",
       "definition": "op_infer.observe.ObservationModel",
       "fields": [],

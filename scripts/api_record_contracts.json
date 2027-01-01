@@ -228,6 +228,13 @@
       },
       "reference": "api-records/observe/index.html#censoredstudenttobservation"
     },
+    "op_infer.observe.MultinomialObservation": {
+      "fields": {
+        "trials": "Optional nonnegative total. With it, vectors of counts with another total are impossible and sampling draws this total. Without it, the law is conditional on the total of each observed vector, and sampling needs totals.",
+        "concentration": "Optional Dirichlet-multinomial concentration k between 1e-6 and 1e12: each variance is the multinomial one times (total+k)/(1+k). Absent means no overdispersion. log_prob may override a supplied value with a native traced array."
+      },
+      "reference": "api-records/observe/index.html#multinomialobservation"
+    },
     "op_infer.observe.AR1NormalObservation": {
       "fields": {
         "rho": "Fixed stationary lag-one residual correlation strictly between -1 and 1 on the equally spaced final-axis grid.",
@@ -1011,7 +1018,7 @@
         "observed": "Mapping whose keys exactly match all declared observation channel names; values use each law’s native broadcast layout.",
         "cell_data": "Optional mapping from each channel whose law declares per-cell data to named native arrays; required names are mandatory, each array has the declared dtype kind and exactly the channel's selected-cell shape. Declarations, not array bytes, enter pipeline identity.",
         "masks": "Optional mapping with exactly the same channel keys, each true-is-observed mask following its observation law; absent delegates the law’s unmasked scoring.",
-        "Return value": "Dictionary of per-channel native per-cell log probability terms. Caller chooses unit/event reductions; AR1 factors require the time-axis sum for a joint marginal.",
+        "Return value": "Dictionary of per-channel native per-cell log probability terms, or one term per vector for MultinomialObservation, whose mask has that shape. Caller chooses unit/event reductions; AR1 factors require the time-axis sum for a joint marginal.",
         "Failures": "Observed/mask key mismatch, or cell-data channels missing or unexpected (named in the message), raises ValueError before evaluation; a non-mapping cell_data raises TypeError. Missing or unexpected cell-data names and shapes differing from the channel's selected cells raise ValueError; non-native arrays or wrong dtype kinds raise TypeError. Native law/layout failures propagate; impossible observations may contribute negative infinity under that law."
       },
       "reference": "api-operations/index.html#simulationstatisticalmodellog_prob"
