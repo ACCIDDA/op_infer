@@ -264,7 +264,15 @@ def _run_owned(identity: str, output: Path, store_root: Path) -> dict[str, Any]:
     snapshot_write = write_netcdf
     observations: list[dict[str, Any]] = []
     previous_samples: list[Any] = []
-    obsolete_host: list[Any] = []
+    obsolete_host: dict[str, list[Any]] = {
+        name: []
+        for name in (
+            "posterior_host",
+            "checkpoint_encode_host",
+            "checkpoint_decode_host",
+        )
+    }
+    release_checks = 0
     lifecycle = {
         "kernel_constructions": 0,
         "mcmc_constructions": 0,
@@ -318,29 +326,56 @@ def _run_owned(identity: str, output: Path, store_root: Path) -> dict[str, Any]:
 
     def encode(*values: Any, **options: Any) -> Any:
         tree, arrays = encode_state(*values, **options)
-        obsolete_host.extend(weakref.ref(value) for value in arrays.values())
+        obsolete_host["checkpoint_encode_host"].extend(
+            weakref.ref(value) for value in arrays.values()
+        )
         return tree, arrays
 
     def decode(*values: Any, **options: Any) -> Any:
         arrays = decode_arrays(*values, **options)
-        obsolete_host.extend(weakref.ref(value) for value in arrays.values())
+        obsolete_host["checkpoint_decode_host"].extend(
+            weakref.ref(value) for value in arrays.values()
+        )
         return arrays
 
     def copy_batch(*values: Any, **options: Any) -> Any:
         posterior = batch_copy(*values, **options)
-        obsolete_host.extend(
+        obsolete_host["posterior_host"].extend(
             weakref.ref(variable.values)
             for variable in (*posterior.draws, *posterior.sample_stats)
         )
         return posterior
 
-    def released() -> None:
-        if any(
-            reference() is not None for reference in (*previous_samples, *obsolete_host)
-        ):
+    def released(*, final: bool = False) -> None:
+        nonlocal release_checks
+        native_live = sum(reference() is not None for reference in previous_samples)
+        host_live = {
+            name: sum(reference() is not None for reference in references)
+            for name, references in obsolete_host.items()
+        }
+        native_required = not (final and row["role"] == "ordinary")
+        event = {
+            "final": final,
+            "native_required": native_required,
+            "native_observed": len(previous_samples),
+            "native_live": native_live,
+            "host_observed": {name: len(refs) for name, refs in obsolete_host.items()},
+            "host_live": host_live,
+            "ordinary_scope": (
+                "Finite13-draw comparator retains original native samples; "
+                "native cached owners need not be reclaimed without GC. "
+                "Bounded U/R and all host/checkpoint copies retain strict release."
+                if not native_required
+                else None
+            ),
+        }
+        _json(output / f"release-{release_checks:03d}.json", event)
+        release_checks += 1
+        if (native_required and native_live) or any(host_live.values()):
             msg = "Obsolete native/host/checkpoint arrays survived publication"
             raise RuntimeError(msg)
-        obsolete_host.clear()
+        for references in obsolete_host.values():
+            references.clear()
 
     class Observed(original):  # type: ignore[valid-type, misc]
         inside_warmup = False
@@ -562,7 +597,7 @@ def _run_owned(identity: str, output: Path, store_root: Path) -> dict[str, Any]:
                 raise RuntimeError(msg)
             result = asdict(completed)
             result["store"] = completed.store.model_dump(mode="json")
-    released()
+    released(final=True)
     if (
         charged["warmup_per_chain"] > row["maximum_warmup_per_chain"]
         or charged["retained_per_chain"] > row["maximum_retained_per_chain"]

@@ -105,3 +105,18 @@ The finite table permits at most 1,056 warmup and 414 retained transitions acros
 chains, within a conservative total cap of 1,542. Unused allowance permits no
 extra attempt. Failed, attempted and unrun rows must remain visible. A source
 review or manufactured test pass alone does not qualify that native campaign.
+
+
+The ordinary comparator deliberately retains its finite native sample buffers;
+NumPyro caches can keep its MCMC object reachable after local references are
+released. It is outside the bounded collector's native-buffer lifetime contract.
+The qualifier records categorized live-reference counts: all posterior-host and
+checkpoint copies must be released, and bounded uninterrupted/resumed runs must
+also release obsolete native sample buffers before the next run and at completion.
+It does not invoke garbage collection, clear global caches or delete arrays.
+
+The first local campaign failed both ordinary controls at a broader, incorrect
+final lifetime assertion after completing 96 warmup and 39 retained transitions
+across chains. Its other 34 rows were not run. No interruption boundary was
+exercised. Those failures remain evidence; a corrected campaign requires a separate
+prospective execution amendment and cannot reuse the original one-time grants.

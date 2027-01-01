@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import gc
 import importlib
 import json
 from typing import TYPE_CHECKING, Any
@@ -248,3 +249,66 @@ def test_all_barriers_and_explicit_fake_resume(
     if boundary >= 7:
         assert resumed["native_calls"] == []
         assert all(value == 0 for value in resumed["native_lifecycle"].values())
+
+
+@pytest.mark.usefixtures("qualified_restart")
+@pytest.mark.parametrize("target", ["S", "D"])
+def test_cached_ordinary_owner_has_distinct_finite_scope(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, target: str
+) -> None:
+    """A manufactured global callable retains native self, as pinned NumPyro does."""
+    _manufacture(monkeypatch)
+    cached = []
+
+    class Cached(_ObservableFake):
+        def __init__(self, *values: Any, **options: Any) -> None:
+            super().__init__(*values, **options)
+            cached.append(lambda: self.last_state)
+
+    monkeypatch.setattr(importlib.import_module("numpyro.infer"), "MCMC", Cached)
+    enabled = gc.isenabled()
+    gc.disable()
+    try:
+        output = tmp_path / "ordinary"
+        qualifier.run(f"{target}-O", output, tmp_path / "unused")
+        records = [
+            json.loads(path.read_text())
+            for path in sorted(output.glob("release-*.json"))
+        ]
+        assert records[-1]["final"] is True
+        assert records[-1]["native_required"] is False
+        assert records[-1]["native_live"] > 0
+        assert not any(records[-1]["host_live"].values())
+        # The very same globally cached owner is valid for bounded U only if
+        # production releases its sample fields after each committed batch.
+        output = tmp_path / "uninterrupted"
+        qualifier.run(f"{target}-U", output, tmp_path / "store")
+        records = [
+            json.loads(path.read_text())
+            for path in sorted(output.glob("release-*.json"))
+        ]
+        assert all(record["native_required"] for record in records)
+        assert all(record["native_live"] == 0 for record in records)
+        original_release = qualifier.bounded._release
+        releases = 0
+
+        def leak_after_warmup(native: Any) -> None:
+            nonlocal releases
+            releases += 1
+            if releases == 1:
+                original_release(native)
+
+        monkeypatch.setattr(qualifier.bounded, "_release", leak_after_warmup)
+        output = tmp_path / "leaking"
+        with pytest.raises(RuntimeError, match="survived publication"):
+            qualifier.run(f"{target}-U", output, tmp_path / "leaking-store")
+        records = [
+            json.loads(path.read_text())
+            for path in sorted(output.glob("release-*.json"))
+        ]
+        assert records[-1]["native_required"] is True
+        assert records[-1]["native_live"] > 0
+    finally:
+        cached.clear()
+        if enabled:
+            gc.enable()
