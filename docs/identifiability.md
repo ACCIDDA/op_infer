@@ -35,19 +35,21 @@ from any amount of data; one with an answer can still be hard to learn from real
 from op_infer.adapters.structural_identifiability import local_identifiability
 from op_system import compile_spec
 
-model = compile_spec({
-    "kind": "expr",
-    "state": ["T", "I", "V"],  # target cells, infected cells, virus
-    "equations": {
-        "T": "-beta * T * V",
-        "I": "beta * T * V - delta * I",
-        "V": "production * I - clearance * V",
-    },
-    "observables": {
-        "viral_load": {"expr": "V"},
-        "R": {"expr": "beta * T * production / (clearance * delta)"},
-    },
-})
+model = compile_spec(
+    {
+        "kind": "expr",
+        "state": ["T", "I", "V"],  # target cells, infected cells, virus
+        "equations": {
+            "T": "-beta * T * V",
+            "I": "beta * T * V - delta * I",
+            "V": "production * I - clearance * V",
+        },
+        "observables": {
+            "viral_load": {"expr": "V"},
+            "R": {"expr": "beta * T * production / (clearance * delta)"},
+        },
+    }
+)
 report = local_identifiability(model, quantities=["R"])
 print(dict(report.parameters))
 print(report.quantities, report.rank, report.unknowns)
