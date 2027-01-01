@@ -86,6 +86,11 @@ qualify-numpyro-store-contracts:
 	uv run --no-sync python -c 'from op_infer.adapters.numpyro_store import numpyro_collection_reference; numpyro_collection_reference()'
 	uv run --no-sync python -m scripts.require_no_skips tests/test_numpyro_store.py
 
+# No native transitions; a separate reviewed controller owns the finite crash campaign.
+qualify-numpyro-restart-contracts:
+	uv run --no-sync python -c 'from op_infer.adapters.numpyro_resumable import numpyro_state_codec_reference; numpyro_state_codec_reference()'
+	uv run --no-sync python -m scripts.require_no_skips tests/test_numpyro_restart.py tests/test_resumable_store_records.py tests/test_restart_qualification.py
+
 example-numpyro:
 	uv run --no-sync python examples/numpyro_normal.py
 

@@ -421,6 +421,85 @@
       "scope": "numpyro"
     },
     {
+      "import": "op_infer.adapters.numpyro_resumable.ResumableNutsResult",
+      "definition": "op_infer.adapters.numpyro_resumable.ResumableNutsResult",
+      "fields": [
+        "adequacy_status",
+        "diagnostics",
+        "divergences_per_chain",
+        "draws_per_chain",
+        "host_copy_seconds",
+        "initialization_warmup_seconds",
+        "nonfinite_statistics",
+        "nonfinite_values",
+        "publication_seconds",
+        "resumed_from_draw",
+        "sampling_seconds",
+        "shards",
+        "store",
+        "warmup_performed"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.numpyro_resumable.ResumableNutsResult",
+      "workflows": [
+        "docs/numpyro-restart.md",
+        "examples/qualify_numpyro_restart.py"
+      ],
+      "executed_by": [
+        "tests/test_numpyro_restart.py",
+        "tests/test_resumable_store_records.py"
+      ],
+      "scope": "numpyro; arviz; exact-runtime opt-in durable native continuation"
+    },
+    {
+      "import": "op_infer.adapters.numpyro_resumable.fit_nuts_resumable",
+      "definition": "op_infer.adapters.numpyro_resumable.fit_nuts_resumable",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.numpyro_resumable.fit_nuts_resumable",
+      "workflows": [
+        "docs/numpyro-restart.md",
+        "examples/qualify_numpyro_restart.py"
+      ],
+      "executed_by": [
+        "tests/test_numpyro_restart.py",
+        "tests/test_resumable_store_records.py"
+      ],
+      "scope": "numpyro; arviz; exact-runtime opt-in durable native continuation"
+    },
+    {
+      "import": "op_infer.adapters.numpyro_resumable.numpyro_resumable_reference",
+      "definition": "op_infer.adapters.numpyro_resumable.numpyro_resumable_reference",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.numpyro_resumable.numpyro_resumable_reference",
+      "workflows": [
+        "docs/numpyro-restart.md",
+        "examples/qualify_numpyro_restart.py"
+      ],
+      "executed_by": [
+        "tests/test_numpyro_restart.py",
+        "tests/test_resumable_store_records.py"
+      ],
+      "scope": "numpyro; arviz; exact-runtime opt-in durable native continuation"
+    },
+    {
+      "import": "op_infer.adapters.numpyro_resumable.numpyro_state_codec_reference",
+      "definition": "op_infer.adapters.numpyro_resumable.numpyro_state_codec_reference",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.numpyro_resumable.numpyro_state_codec_reference",
+      "workflows": [
+        "docs/numpyro-restart.md",
+        "examples/qualify_numpyro_restart.py"
+      ],
+      "executed_by": [
+        "tests/test_numpyro_restart.py",
+        "tests/test_resumable_store_records.py"
+      ],
+      "scope": "numpyro; arviz; exact-runtime opt-in durable native continuation"
+    },
+    {
       "import": "op_infer.adapters.numpyro_store.StoredNutsResult",
       "definition": "op_infer.adapters.numpyro_store.StoredNutsResult",
       "fields": [
@@ -1037,6 +1116,72 @@
         "tests/test_psis_recovery.py"
       ],
       "scope": "diagnostics; study"
+    },
+    {
+      "import": "op_infer.adapters.resumable_store.CheckpointLimits",
+      "definition": "op_infer.adapters.resumable_store.CheckpointLimits",
+      "fields": [
+        "compressed_bytes",
+        "depth",
+        "dimension",
+        "leaves",
+        "metadata_bytes",
+        "nodes",
+        "npy_header_bytes",
+        "numeric_bytes",
+        "rank"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.resumable_store.CheckpointLimits",
+      "workflows": [
+        "docs/numpyro-restart.md",
+        "examples/qualify_numpyro_restart.py"
+      ],
+      "executed_by": [
+        "tests/test_numpyro_restart.py",
+        "tests/test_resumable_store_records.py"
+      ],
+      "scope": "numpyro; arviz; exact-runtime opt-in durable native continuation"
+    },
+    {
+      "import": "op_infer.adapters.resumable_store.ResumableStorePlan",
+      "definition": "op_infer.adapters.resumable_store.ResumableStorePlan",
+      "fields": [
+        "codec",
+        "limits",
+        "posterior",
+        "schema_version",
+        "warmup"
+      ],
+      "owned_methods": [
+        "reference"
+      ],
+      "reference": "api/index.html#op_infer.adapters.resumable_store.ResumableStorePlan",
+      "workflows": [
+        "docs/numpyro-restart.md",
+        "examples/qualify_numpyro_restart.py"
+      ],
+      "executed_by": [
+        "tests/test_numpyro_restart.py",
+        "tests/test_resumable_store_records.py"
+      ],
+      "scope": "numpyro; arviz; exact-runtime opt-in durable native continuation"
+    },
+    {
+      "import": "op_infer.adapters.resumable_store.iter_resumable_shards",
+      "definition": "op_infer.adapters.resumable_store.iter_resumable_shards",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.resumable_store.iter_resumable_shards",
+      "workflows": [
+        "docs/numpyro-restart.md",
+        "examples/qualify_numpyro_restart.py"
+      ],
+      "executed_by": [
+        "tests/test_numpyro_restart.py",
+        "tests/test_resumable_store_records.py"
+      ],
+      "scope": "numpyro; arviz; exact-runtime opt-in durable native continuation"
     },
     {
       "import": "op_infer.adapters.rng.jax_key",
