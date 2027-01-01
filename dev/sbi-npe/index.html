@@ -3230,6 +3230,19 @@ did not check this, so <code>load_npe</code> warns about affected fits. The rank
 alone can pass SBC, and do so for a Gaussian prior. Check the contraction as well, or use
 a test quantity that depends on the data, such as the parameter times the mean of the
 observations.</p>
+<p>A set embedding with few units can start with all units of a layer at zero for all data.
+Training does not repair this, and no parameter then depends on the values of the data.
+For standard normal data, <code>hidden_features=8</code>, <code>latent_dim=4</code> and <code>embedding_dim=4</code>, this
+happened for 3% of 3,000 keys, and for 9% with positive data that were not standardized.
+It never happened with the default sizes. <code>fit_npe</code> checks the first 256 training
+simulations and builds the network again if a layer is zero for more than 90% of them.</p>
+<ul>
+<li>Training can also do this, mostly with a large <code>learning_rate</code>. <code>fit_npe</code> then warns.</li>
+<li>The check covers all cohort sizes together. A small network can still ignore the values
+  of cohorts of one size, so check that the posterior changes with the data for each size.</li>
+<li>A fit saved by version 0.0.4 or earlier cannot be checked without its data, and
+  <code>load_npe</code> does not warn about this. Fit small networks again.</li>
+</ul>
 <p>Native Torch training/sampling use scoped addressed CPU and, when selected, CUDA
 RNG states plus a float32 default dtype, restoring the caller's states and dtype
 afterwards. CPU and CUDA replay are each qualified within a fixed runtime; draws
