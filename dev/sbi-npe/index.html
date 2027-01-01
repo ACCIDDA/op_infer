@@ -3193,6 +3193,15 @@ correction. The adapter therefore requires a supplied prior with full real-vecto
 support. Transform bounded parameters first, for example with declared logit
 coordinates, and record the transformation in prior/parameter provenance. No
 bounded-support correction is silently approximated.</p>
+<p>In each transform of the native network, the first parameter in the order receives no data,
+and the order is shuffled between transforms. If one parameter came first every time, its
+posterior would be a Gaussian with the mean and standard deviation of its prior, whatever
+the data. <code>fit_npe</code> therefore builds the network again until the order cuts off no
+parameter, and refuses <code>num_transforms=1</code> for two or more parameters. Versions up to 0.0.4
+did not check this, so <code>load_npe</code> warns about affected fits. The ranks of the parameter
+alone can pass SBC, and do so for a Gaussian prior. Check the contraction as well, or use
+a test quantity that depends on the data, such as the parameter times the mean of the
+observations.</p>
 <p>Native Torch training/sampling use scoped addressed CPU and, when selected, CUDA
 RNG states plus a float32 default dtype, restoring the caller's states and dtype
 afterwards. CPU and CUDA replay are each qualified within a fixed runtime; draws
@@ -3269,7 +3278,9 @@ one thread and four completed epochs:</p>
 measurements, including imports and mapped resident pages, rather than a scaling
 law or a production-bank qualification. The full records retain source/runtime
 identities: <a href="../assets/npe-training/result-native.json">native</a> and
-<a href="../assets/npe-training/result-borrowed.json">borrowed</a>. To repeat in fresh processes:</p>
+<a href="../assets/npe-training/result-borrowed.json">borrowed</a>. They used one transform. The script
+now uses two, because one is refused for two parameters, so its times, memory and digests
+differ from these. To run it in fresh processes:</p>
 <pre><code class="language-bash">python examples/npe_training.py /tmp/npe-memory --rows 8192 --units 256 --features 8 --prepare
 python examples/npe_training.py /tmp/npe-memory --rows 8192 --units 256 --features 8 --mode native
 python examples/npe_training.py /tmp/npe-memory --rows 8192 --units 256 --features 8 --mode borrowed
