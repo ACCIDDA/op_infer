@@ -2485,6 +2485,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#censoredstudenttobservation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CensoredStudentTObservation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#ar1normalobservation" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3184,6 +3195,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#censoredstudenttobservation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CensoredStudentTObservation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#ar1normalobservation" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3314,6 +3336,34 @@
 <tr>
 <td><code>slope</code></td>
 <td>Finite latent coefficient in the Normal measurement mean. Status codes and per-cell limits are scoring-time data, not fields; channels must route them as declared required cell data.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="censoredstudenttobservation">CensoredStudentTObservation</h2>
+<p><code>op_infer.observe.CensoredStudentTObservation</code></p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>df</code></td>
+<td>Fixed degrees of freedom between 0.1 and 1e6. Smaller values give heavier tails; there is no traced override.</td>
+</tr>
+<tr>
+<td><code>offset</code></td>
+<td>Finite intercept of location=offset+slope*latent.</td>
+</tr>
+<tr>
+<td><code>scale</code></td>
+<td>Positive static scale, which is not the standard deviation: that is scale*sqrt(df/(df-2)) for df above 2 and infinite otherwise. log_prob may override it with a native traced array.</td>
+</tr>
+<tr>
+<td><code>slope</code></td>
+<td>Finite latent coefficient in the location. Status codes and per-cell limits are scoring-time data, as for CensoredNormalObservation.</td>
 </tr>
 </tbody>
 </table>

@@ -761,6 +761,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#readings-with-outliers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Readings with outliers
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3207,6 +3218,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#readings-with-outliers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Readings with outliers
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3491,6 +3513,29 @@ seeded or consumed. JAX keys can be dynamic inputs to jitted/vmapped sampling;
 promise. Beta-binomial scoring uses native log-gamma identities on JAX/Torch:
 the qualified JAX beta-log implementation showed about 1e-6 error on a small
 float64 reference, so scoring does not use that approximation.</p>
+<h3 id="readings-with-outliers">Readings with outliers</h3>
+<p><code>CensoredStudentTObservation(df=..., scale=...)</code> has heavier tails than the Normal law, so
+single outliers move the fit less. Its status codes, limits, masks, cell data and <code>censor</code>
+are those of <code>CensoredNormalObservation</code>, and both can be used in the same places.</p>
+<ul>
+<li><code>scale</code> is not the standard deviation. That is <code>scale * sqrt(df / (df - 2))</code> for <code>df</code>
+  above 2, and infinite otherwise.</li>
+<li><code>df</code> is a fixed setting between 0.1 and 1e6. It cannot be a sampled parameter.</li>
+<li>Torch has no Student-t distribution function, and the usual ones give a probability of
+  zero in far tails. This law therefore uses one formula with a 48-point quadrature in
+  NumPy, JAX and Torch. In float64, log tails agree with 30-digit references to 2e-11 for
+  <code>df=0.1</code> and to about 1e-14 for <code>df</code> of 0.5 or more; in float32 the relative error is
+  about 3e-7.</li>
+<li>With a status array, every cell uses this quadrature, also an exact one. Memory per cell
+  is then about 250 numbers for a score, 1,200 for a gradient and 2,500 for a
+  Hessian-vector product, so a gradient for a million float64 cells needs about 10 GB.
+  Calls without a status array do not need it.</li>
+<li>A reading or limit whose standardized value is beyond the largest number of the dtype is
+  scored at that number. For <code>df</code> near 0.1, about 1 in 10,000 float32 draws is beyond it
+  and becomes infinite.</li>
+<li>Very narrow intervals lose relative accuracy, as for the Normal law.</li>
+<li>CUDA has not been qualified for this law.</li>
+</ul>
 <h2 id="compose-with-an-identified-forward">Compose with an identified forward</h2>
 <p><code>StatisticalModel</code> binds the existing <code>ForwardModel</code>, <code>JointPrior</code> and named
 <code>ObservationChannel</code>s. Construction checks prior identity/order against forward
