@@ -24,6 +24,7 @@ from typing import TYPE_CHECKING, Any, Literal, cast
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from op_infer.adapters._sbi_training import (
+    CHECKED_COHORTS,
     bank_digest,
     borrow_simulations,
     require_checkpoint_runtime,
@@ -242,16 +243,6 @@ def _presence(features: Tensor, settings: NpeSettings) -> Tensor:
     return cast("Tensor", ~absent)
 
 
-def _varies(rows: Tensor) -> bool:
-    """Tell whether the first row differs from another; NaN equals NaN.
-
-    Returns:
-        False for at most one row.
-    """
-    same = (rows == rows[:1]) | (rows.isnan() & rows[:1].isnan())
-    return not bool(same.all())
-
-
 def build_masked_set_embedding(settings: NpeSettings) -> Module:
     """Build per-cohort mean/count pooling with training-only unit removal.
 
@@ -302,24 +293,36 @@ def build_masked_set_embedding(settings: NpeSettings) -> Module:
                     torch.arange(len(features), device=features.device)[remove],
                     victim[remove],
                 ] = False
+            return cast("Tensor", self.head(self._pool(features, present)))
+
+        def _pool(self, features: Tensor, present: Tensor) -> Tensor:
             weights = present.unsqueeze(-1).to(features.dtype)
             encoded = self.unit(torch.nan_to_num(features, nan=0.0)) * weights
             count = weights.sum(1)
             pooled = encoded.sum(1) / count.clamp_min(1.0)
-            return cast(
-                "Tensor", self.head(torch.cat((pooled, count / settings.n_max), dim=-1))
-            )
+            return torch.cat((pooled, count / settings.n_max), dim=-1)
 
-        def ignores(self, features: Tensor) -> bool:
-            """Tell whether a layer has the same output for all of these cohorts.
+        def inactive(self, features: Tensor) -> float:
+            """Find the largest share of rows for which a layer is zero.
 
-            All of its ReLU units are then zero for these data, and so are their
-            gradients, which training does not repair. Units with a zero output also
-            hide behind cohorts of different sizes, so each layer counts.
+            The rows are present units in the first two layers, and cohorts in the
+            last one. A layer is zero for a row if all its ReLU units are. It then
+            passes on nothing about the row, and the row gives it no gradient.
+
+            Returns:
+                1 if a layer is zero for all rows. Training does not repair this.
             """
-            units = features[_presence(features, settings)]
-            return (_varies(units) and not _varies(self.unit(units))) or (
-                _varies(features) and not _varies(self(features))
+            present = _presence(features, settings)
+            rows, shares = features[present], []
+            for layer in self.unit:
+                rows = layer(rows)
+                if isinstance(layer, torch.nn.ReLU):
+                    shares.append(rows)
+            shares.append(self.head(self._pool(features, present)))
+            return max(
+                float((rows == 0).all(-1).to(torch.float32).mean())
+                for rows in shares
+                if len(rows)
             )
 
     return cast("Module", MaskedSetEmbedding())
@@ -372,30 +375,42 @@ def _unconditioned(estimator: object, settings: NpeSettings) -> str | None:
     return names[first.pop()] if len(first) == 1 else None
 
 
-# Cohorts that are used to tell whether the embedding ignores the data.
-_CHECKED_COHORTS = 256
+# A new embedding may have no layer that is zero for a larger share of the data.
+_LARGEST_INACTIVE_SHARE = 0.9
 _ATTEMPTS = 100
 
 
-def _ignores_data(estimator: object, observations: Tensor) -> bool:
-    """Tell whether the set embedding is constant for the first training cohorts.
+def _inactive_share(estimator: object, observations: Tensor) -> float:
+    """Find the share of the first training cohorts that a layer is zero for.
+
+    Args:
+        estimator: Native density estimator with a set embedding.
+        observations: Training cohorts in the order of the native split. At most
+            ``CHECKED_COHORTS`` are used.
 
     Returns:
-        True if no posterior can depend on the data. Uses no random numbers.
+        Largest share of the layers, as from ``inactive``. Uses no random numbers.
     """
     torch, _inference, _nets = _native()
     network = cast("Any", estimator)
-    embedding = next(m for m in network.modules() if hasattr(m, "ignores"))
-    training = embedding.training
-    embedding.eval()
-    try:
-        with torch.no_grad():
-            features = observations[:_CHECKED_COHORTS].to(
-                next(embedding.parameters()).device
-            )
-            return bool(embedding.ignores(features))
-    finally:
-        embedding.train(training)
+    embedding = next(m for m in network.modules() if hasattr(m, "inactive"))
+    device = next(embedding.parameters()).device
+    with torch.no_grad():
+        return float(embedding.inactive(observations[:CHECKED_COHORTS].to(device)))
+
+
+def _warn_inactive(native: Any, observations: Tensor) -> None:  # noqa: ANN401
+    """Warn if no parameter depends on the data, before or after training."""
+    rows = observations[native.train_indices[:CHECKED_COHORTS]]
+    if _inactive_share(native._neural_net, rows) == 1:  # noqa: SLF001
+        warnings.warn(
+            "All units of a layer of the set embedding are zero for the training "
+            "data, so no parameter depends on their values. Use a lower learning_rate, "
+            "larger hidden_features, latent_dim and embedding_dim, or standardized "
+            "features. A checkpoint of version 0.0.4 or earlier can have this from the "
+            "start: fit again without it",
+            stacklevel=3,
+        )
 
 
 def _conditioned_builder(
@@ -403,7 +418,7 @@ def _conditioned_builder(
 ) -> Callable[[Tensor, Tensor], object]:
     """Build native networks until every parameter can depend on the data.
 
-    Neither the parameter order nor a constant embedding may prevent it. Each attempt
+    Neither the parameter order nor an inactive embedding may prevent it. Each attempt
     takes the next random numbers of the fitting key. A network that is accepted at once
     is therefore the same as the native one.
 
@@ -419,12 +434,13 @@ def _conditioned_builder(
             estimator = builder(theta, observations)
             while _unconditioned(estimator, settings) is not None:
                 estimator = builder(theta, observations)
-            if not _ignores_data(estimator, observations):
+            if _inactive_share(estimator, observations) <= _LARGEST_INACTIVE_SHARE:
                 return estimator
             # This draws another embedding, which the networks above have in common.
             builder = _native_builder(nets, settings)
         msg = (
-            f"The set embedding is constant for the training data in {_ATTEMPTS} "
+            "A layer of the set embedding is zero for more than "
+            f"{_LARGEST_INACTIVE_SHARE:.0%} of the training data in {_ATTEMPTS} "
             "initializations. Standardize the features or use larger hidden_features, "
             "latent_dim and embedding_dim"
         )
@@ -570,8 +586,10 @@ def fit_npe(  # noqa: PLR0913
     the original native budget permits ``settings.max_epochs + 1`` epochs.
     With two or more parameters, the native network can leave one of them independent
     of the data. Such a network is built again with the next random numbers of the
-    training key; a network with one transform is refused. So is a set embedding that
-    is constant for the first 256 training simulations, which happens with few units.
+    training key; a network with one transform is refused. The network is also built
+    again if all units of a layer of the set embedding are zero for more than 90% of the
+    first 256 training simulations, which happens with few units. If training makes a
+    layer zero for all of them, a warning says that the fit ignores the data.
     Chunk boundaries do not change the declared full budget or early-stop rule.
     Checkpoints require qualified sbi 0.27.0/0.28.0 and serialized CPU calls,
     like native fitting.
@@ -602,8 +620,8 @@ def fit_npe(  # noqa: PLR0913
     Raises:
         ValueError: Data, prior support or provenance do not meet this contract, two or
             more parameters have only one transform, a parameter does not depend on
-            the data in the checkpoint to resume, or the set embedding is constant for
-            the training data in 100 initializations.
+            the data in the checkpoint to resume, or 100 initializations of the set
+            embedding have a layer that is zero for more than 90% of the data.
     """
     _torch, inference, nets = _native()
     _require_provenance(settings, provenance)
@@ -682,9 +700,7 @@ def fit_npe(  # noqa: PLR0913
             if name is not None:
                 msg = f"In this checkpoint {name!r} does not depend on the data; refit"
                 raise ValueError(msg)
-            if _ignores_data(network, observations):
-                msg = "In this checkpoint no parameter depends on the data; refit"
-                raise ValueError(msg)
+            _warn_inactive(native, observations)
         with training_checkpoints(
             native,
             path=checkpoint_path,
@@ -704,6 +720,7 @@ def fit_npe(  # noqa: PLR0913
                 resume_training=resume_from is not None,
             )
         estimator.eval()
+        _warn_inactive(native, observations)
     return NpeFit(estimator, settings, provenance, len(theta), int(native.epoch))
 
 

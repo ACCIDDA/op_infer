@@ -71,11 +71,16 @@ observations.
 
 A set embedding with few units can start with all units of a layer at zero for all data.
 Training does not repair this, and no parameter then depends on the values of the data.
-With `hidden_features=8`, `latent_dim=4` and `embedding_dim=4`, this happened for about 4%
-of the keys, and for none of 3,000 with the default sizes. `fit_npe` checks the embedding
-with the first 256 training simulations and builds it again if necessary. A fit saved by
-version 0.0.4 or earlier cannot be checked without its data, so `load_npe` does not warn
-about this: fit small networks again, or check that the posterior changes with the data.
+For standard normal data, `hidden_features=8`, `latent_dim=4` and `embedding_dim=4`, this
+happened for 3% of 3,000 keys, and for 9% with positive data that were not standardized.
+It never happened with the default sizes. `fit_npe` checks the first 256 training
+simulations and builds the network again if a layer is zero for more than 90% of them.
+
+- Training can also do this, mostly with a large `learning_rate`. `fit_npe` then warns.
+- The check covers all cohort sizes together. A small network can still ignore the values
+  of cohorts of one size, so check that the posterior changes with the data for each size.
+- A fit saved by version 0.0.4 or earlier cannot be checked without its data, and
+  `load_npe` does not warn about this. Fit small networks again.
 
 Native Torch training/sampling use scoped addressed CPU and, when selected, CUDA
 RNG states plus a float32 default dtype, restoring the caller's states and dtype

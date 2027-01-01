@@ -9,8 +9,9 @@
   `num_transforms=1` for two or more parameters and resuming an affected checkpoint, and
   `load_npe` warns about affected fits (#189).
 - Fix NPE fits with small set embeddings that ignored the data because all units of a
-  layer were zero from the start. `fit_npe` now builds such an embedding again; results
-  for other keys are unchanged (#191).
+  layer were zero from the start. `fit_npe` now builds the network again if a layer is
+  zero for more than 90% of the data; results for other keys are unchanged. It warns if
+  training makes a layer zero for all data (#191).
 - Add a worked within-host example that compiles equations with op_system, solves
   batches of parameter sets with op_engine, scores a censored log-scale readout with
   a host hierarchy, and fits it with NUTS and masked-cohort NPE, each with SBC (#147).
