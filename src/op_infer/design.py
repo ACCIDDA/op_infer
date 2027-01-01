@@ -18,6 +18,8 @@ import math
 import os
 import re
 from dataclasses import asdict, dataclass, field
+from importlib import import_module
+from itertools import batched
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal, cast
 
@@ -617,6 +619,7 @@ class DesignStudy:
         replicate_ids: Sequence[int],
         seed: int,
         n_jobs: int = 1,
+        cohort_batch_size: int = 1,
     ) -> None:
         """Run a prespecified bank, resuming complete successes and failures.
 
@@ -624,16 +627,21 @@ class DesignStudy:
         changes the population. Generators implement the training acceptance rule
         and likelihood support; this workflow applies no extra filter.
 
+        ``cohort_batch_size`` bounds the number of generated (model, cohort ID)
+        payloads held in the parent's active bank, independently of ``n_jobs``.
+        Each batch includes every design for those cohorts. Individual payloads,
+        worker copies and callback allocations are not memory bounded here.
+        Execution batch size does not change keys or the scientific manifest.
+
         Raises:
             ImportError: The optional study extra is absent.
-            ValueError: Task addresses or existing provenance are invalid.
+            ValueError: Batch size, task addresses or existing provenance are invalid.
         """
+        if type(cohort_batch_size) is not int or cohort_batch_size < 1:
+            msg = "cohort_batch_size must be a positive integer"
+            raise ValueError(msg)
         try:
-            from trade_study import (  # noqa: PLC0415 - optional dependency
-                Direction,
-                Observable,
-                run_grid,
-            )
+            import_module("trade_study")
         except ImportError as error:
             msg = "DesignStudy requires pip install 'op_infer[study]'"
             raise ImportError(msg) from error
@@ -645,9 +653,25 @@ class DesignStudy:
             RandomKey(seed=seed, stream="design.validation", index=index)
         directory = Path(directory)
         identity = self._identity(directory, seed)
+        addresses = ((model, index) for model in self.models for index in ids)
+        width = min(cohort_batch_size, len(self.models) * len(ids))
+        for batch in batched(addresses, width):
+            self._run_cohort_batch(directory, batch, seed, identity, n_jobs)
+
+    def _run_cohort_batch(
+        self,
+        directory: Path,
+        addresses: tuple[tuple[str, int], ...],
+        seed: int,
+        identity: str,
+        n_jobs: int,
+    ) -> None:
+        """Generate, dispatch and release one fixed batch of shared cohorts."""
+        from trade_study import Direction, Observable, run_grid  # noqa: PLC0415
+
         banks = {}
-        for model in self.models:
-            for index in ids:
+        try:
+            for model, index in addresses:
                 if all(
                     _record_path(directory, d, model, index).exists()
                     for d in self.designs
@@ -667,20 +691,25 @@ class DesignStudy:
                     banks[(model, index)] = _Cohort(
                         None, f"{type(error).__name__}: {error}"
                     )
-        configs = [
-            {"design": design, "generator": model, "cohort": i}
-            for design in self.designs
-            for model in self.models
-            for i in ids
-        ]
-        run_grid(
-            _DesignWorld(self, banks, directory, identity, seed),
-            _FailureScorer(),
-            configs,
-            [Observable("failed", Direction.MINIMIZE)],
-            n_reps=1,
-            n_jobs=n_jobs,
-        )
+            configs = [
+                {"design": design, "generator": model, "cohort": index}
+                for design in self.designs
+                for model, index in addresses
+            ]
+            # Include completed records so the native resume path still validates
+            # them, even when every design for a cohort has already completed.
+            run_grid(
+                _DesignWorld(self, banks, directory, identity, seed),
+                _FailureScorer(),
+                configs,
+                [Observable("failed", Direction.MINIMIZE)],
+                n_reps=1,
+                n_jobs=n_jobs,
+            )
+        finally:
+            # A caller may retain an executor exception/traceback or the world.
+            # Release this bank's payload references before leaving the helper.
+            banks.clear()
 
     def confusion(
         self,

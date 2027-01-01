@@ -88,7 +88,8 @@ provide a custom joint selection policy or automatically implement a consumer's
 registered scientific decision. In particular, required audits, thresholds and
 multiplicity must be declared by that consumer and independently qualified.
 
-`study.run(directory, replicate_ids=[...], seed=..., n_jobs=...)` writes one
+`study.run(directory, replicate_ids=[...], seed=..., n_jobs=...,
+cohort_batch_size=1)` writes one
 record per design/generating-model/cohort, including per-alternative contrasts,
 unit scores and fit diagnostics. Separate processes can run disjoint ID shards.
 Stable addresses and an immutable manifest support replay independent of bank
@@ -96,6 +97,30 @@ order or shard size. Duplicate workers are refused by per-record locks; a crashe
 worker's stale lock requires investigation before deliberate removal. Failures
 are complete records and are not retried on resume. The caller's full Provenance,
 including code/callback revisions, must identify callback changes.
+
+`cohort_batch_size` is a positive built-in integer (default one). It bounds the
+number of generated `(model, cohort ID)` payloads in the parent process's active
+bank, independently of `n_jobs`. Each fixed batch dispatches every design for
+its cohorts through the existing synchronous trade-study executor, then clears
+its bank before generating the next batch, including on executor errors. A batch
+counts cohorts across models, rather than that many IDs for every model. IDs
+and other small address metadata still scale with the planned bank size.
+
+Batch size is an execution control: it changes neither addressed random keys,
+the scientific manifest, stored records nor the planned denominator. Completed
+successes and failures are validated on resume. No cohort is generated when all
+its design records are already complete. If only some designs completed, generic
+cohort data must be regenerated with the original keys for the missing designs;
+existing records remain authoritative. The workflow does not promise exactly-once
+simulation across interruption of a partial cohort.
+
+The bound applies to parent-owned bank references. Individual cohort size,
+callback allocations, worker copies, compiler caches and process RSS are not
+bounded by it. A larger batch can expose more parallel work and amortize dispatch
+or serialization; no speedup is assumed. Use callbacks whose results depend on
+their declared inputs and addressed keys, as batch interleaving changes execution
+order. Set CPU threads and device ownership in the caller's worker environment.
+
 
 `study.summarize(directory, replicate_ids=planned_ids, seed=...)` includes every
 planned ID, counting missing records as failed. It reports favor-generator,
