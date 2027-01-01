@@ -29,6 +29,7 @@ if TYPE_CHECKING:
 
 LOGITS = np.array([[0.3, -1.0, 2.0], [5.0, 5.0, 4.0], [-30.0, 0.0, 1.0]])
 COUNTS = np.array([[3, 0, 9], [1, 1, 0], [2, 40, 55]])
+DTYPES: tuple[Any, ...] = (np.float32, np.float64)
 SHARES = np.exp(LOGITS) / np.exp(LOGITS).sum(axis=-1, keepdims=True)
 
 
@@ -131,6 +132,39 @@ def test_probabilities_of_all_vectors_sum_to_one(concentration: float | None) ->
     np.testing.assert_allclose(np.exp(terms).sum(), 1.0, rtol=1e-13)
 
 
+@pytest.mark.parametrize(("total", "error"), [(3_000, 1e-3), (1_000_000, 0.3)])
+def test_float32_gradients_of_large_totals(
+    native: Native, total: int, error: float
+) -> None:
+    """Terms of the size of the total cancel in gradients with a concentration."""
+    name, convert = native
+    if name == "numpy":
+        return
+    law = MultinomialObservation(concentration=1.0)
+    counts = convert(np.array([0.34, 0.13, 0.53]) * total)
+
+    def score(log_spread: Any, latent: Any) -> Any:  # noqa: ANN401
+        exp = importlib.import_module("jax.numpy" if name == "jax" else "torch").exp
+        return law.log_prob(latent, counts, concentration=exp(log_spread))
+
+    logits = np.array([0.3, -1.0, 0.5])
+    for spread in (0.5, 66.0, 3_000.0):
+        point = np.log(np.array(spread))
+        by_spread, by_latent = (
+            [
+                _gradient(name, functools.partial(score, latent=convert(z)), x)
+                for z, x in ((logits.astype(d), point.astype(d)) for d in DTYPES)
+            ],
+            [
+                _gradient(name, functools.partial(score, convert(x)), z)
+                for z, x in ((logits.astype(d), point.astype(d)) for d in DTYPES)
+            ],
+        )
+        for narrow, wide in (by_spread, by_latent):
+            assert narrow.dtype == np.float32
+            np.testing.assert_allclose(narrow, wide, atol=error, rtol=0)
+
+
 def test_two_categories_are_the_binomial_laws() -> None:
     """Existing laws are the special case of two categories."""
     share = np.array([0.1, 0.5, 0.93])
@@ -194,7 +228,7 @@ def test_gradients_match_finite_differences(native: Native) -> None:
 def test_error_grows_with_the_total_as_documented(
     native: Native, dtype: str, unit: float
 ) -> None:
-    """Scores lose absolute accuracy for large totals, but gradients do not."""
+    """Scores lose absolute accuracy for large totals, and gradients much less."""
     name, convert = native
     latent = np.array([0.3, -1.0, 0.5])
     for total in (3_000, 1_000_000):

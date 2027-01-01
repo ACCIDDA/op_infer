@@ -287,8 +287,9 @@ assert log_terms.shape == (2,)
 - The absolute error of a score grows with the total: to about 1e-5 times the total in
   float32 and 1e-14 times in float64. With float32, which is the default in JAX, a total
   of 3,000 gives an error of up to 0.02, and a total of a million gives steps of about 1
-  that disturb MCMC. Use float64 for totals of more than a few thousand. Gradients do not
-  have this error.
+  that disturb MCMC. Use float64 for totals of more than a few thousand. With a
+  concentration, the error of gradients grows with the total too, but it is much smaller:
+  in float32 up to about 1e-3 for a total of 3,000 and 0.2 for a million.
 - CUDA has not been qualified for this law.
 
 ## Compose with an identified forward

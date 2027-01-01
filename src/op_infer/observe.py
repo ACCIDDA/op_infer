@@ -1461,8 +1461,9 @@ class MultinomialObservation(_Record):
         values score ``-inf``.
 
         Large terms cancel, so the absolute error grows with the total: to about
-        1e-5 times the total in float32 and 1e-14 times in float64. Gradients do not
-        have this error. Use float64 for totals of more than a few thousand.
+        1e-5 times the total in float32 and 1e-14 times in float64. With a
+        concentration, the error of gradients grows too, but it is much smaller. Use
+        float64 for totals of more than a few thousand.
         """
         xp = array_namespace(latent, observed)
         self._check_latent(latent, xp)
