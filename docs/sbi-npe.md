@@ -69,6 +69,14 @@ alone can pass SBC, and do so for a Gaussian prior. Check the contraction as wel
 a test quantity that depends on the data, such as the parameter times the mean of the
 observations.
 
+A set embedding with few units can start with all units of a layer at zero for all data.
+Training does not repair this, and no parameter then depends on the values of the data.
+With `hidden_features=8`, `latent_dim=4` and `embedding_dim=4`, this happened for about 4%
+of the keys, and for none of 3,000 with the default sizes. `fit_npe` checks the embedding
+with the first 256 training simulations and builds it again if necessary. A fit saved by
+version 0.0.4 or earlier cannot be checked without its data, so `load_npe` does not warn
+about this: fit small networks again, or check that the posterior changes with the data.
+
 Native Torch training/sampling use scoped addressed CPU and, when selected, CUDA
 RNG states plus a float32 default dtype, restoring the caller's states and dtype
 afterwards. CPU and CUDA replay are each qualified within a fixed runtime; draws

@@ -18,6 +18,7 @@ from op_infer.adapters.sbi import (
     NpeFit,
     NpeSettings,
     _conditioned_builder,
+    _ignores_data,
     _native_builder,
     _torch_scope,
     _unconditioned,
@@ -402,6 +403,115 @@ def test_unaffected_keys_keep_the_native_network() -> None:
             )
     for name, value in states[0].items():
         torch.testing.assert_close(value, states[1][name], rtol=0.0, atol=0.0)
+
+
+def _small(index: int) -> NpeSettings:
+    """Use few units, all of which are zero at the start for some keys."""
+    return _settings(index).model_copy(
+        update={"hidden_features": 4, "latent_dim": 2, "embedding_dim": 2}
+    )
+
+
+def _constant_keys(theta: Tensor, observations: Tensor) -> list[int]:
+    """Find keys whose embedding is constant, apart from the parameter order."""
+    found = []
+    for index in range(60):
+        settings = _small(index)
+        with _torch_scope(settings.key):
+            estimator = _native_network(theta, observations, settings)
+        if _unconditioned(estimator, settings) is None and _ignores_data(
+            estimator, observations
+        ):
+            found.append(index)
+    return found
+
+
+def _mixed_sizes() -> tuple[Tensor, Tensor]:
+    generator = torch.Generator().manual_seed(9)
+    observations = torch.randn((96, 3, 1), generator=generator)
+    observations[::2, 2] = torch.nan
+    return torch.randn((96, 2), generator=generator), observations
+
+
+def test_a_constant_embedding_is_replaced() -> None:
+    """Some small networks are zero for all data, and training does not repair it."""
+    theta, observations = _mixed_sizes()
+    affected = _constant_keys(theta, observations)
+    assert 3 <= len(affected) <= 40
+    prior = torch.distributions.Independent(
+        torch.distributions.Normal(torch.zeros(2), torch.ones(2)), 1
+    )
+    for index in affected[:4]:
+        settings = _small(index)
+        with torch.random.fork_rng():
+            with _torch_scope(settings.key):
+                native = _native_network(theta, observations, settings)
+            # Cohorts of one size differ only in their values.
+            assert _responses(native, observations[1::2]).max() < 1e-5
+            fit = fit_npe(
+                theta,
+                observations,
+                prior=prior,
+                settings=settings,
+                provenance=_provenance(settings),
+            )
+            assert _responses(fit.estimator, observations[1::2]).min() > 1e-5
+
+
+@pytest.mark.parametrize("layer", ["unit", "head"])
+def test_each_layer_of_the_embedding_is_checked(layer: str) -> None:
+    """A dead unit network hides behind cohorts of different sizes."""
+    _, observations = _mixed_sizes()
+    settings = _settings()
+    with torch.random.fork_rng():
+        torch.manual_seed(1)
+        embedding: Any = build_masked_set_embedding(settings)
+    embedding.eval()
+    with torch.no_grad():
+        assert not embedding.ignores(observations)
+        getattr(embedding, layer)[-2].weight.zero_()
+        getattr(embedding, layer)[-2].bias.fill_(-1.0)
+        assert embedding.ignores(observations)
+        varied = (embedding(observations) != embedding(observations[:1])).any()
+        # The head still tells cohorts of two units from those of three.
+        assert bool(varied) is (layer == "unit")
+        # Data without variation say nothing about the network.
+        assert not embedding.ignores(torch.zeros((5, 3, 1)))
+
+
+def test_data_that_every_network_ignores_are_refused() -> None:
+    """Values this small vanish in the first sum."""
+    settings = _settings()
+    nets = importlib.import_module("sbi.neural_nets")
+    theta, observations = torch.randn((20, 2)), 1e-30 * torch.randn((20, 3, 1))
+    with (
+        _torch_scope(settings.key),
+        pytest.raises(ValueError, match="Standardize the features"),
+    ):
+        _conditioned_builder(nets, settings)(theta, observations)
+
+
+def test_resuming_with_a_constant_embedding_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A checkpoint of an earlier version can have the defect."""
+    theta, observations = _mixed_sizes()
+    settings = _small(_constant_keys(theta, observations)[0]).model_copy(
+        update={"max_epochs": 4}
+    )
+    inputs: dict[str, Any] = {
+        "prior": torch.distributions.Independent(
+            torch.distributions.Normal(torch.zeros(2), torch.ones(2)), 1
+        ),
+        "settings": settings,
+        "provenance": _provenance(settings),
+    }
+    path = tmp_path / "checkpoint.pt"
+    with monkeypatch.context() as patch:
+        patch.setattr("op_infer.adapters.sbi._conditioned_builder", _native_builder)
+        fit_npe(theta, observations, **inputs, checkpoint_path=path, until_epoch=2)
+    with pytest.raises(ValueError, match="no parameter depends on the data"):
+        fit_npe(theta, observations, **inputs, resume_from=path)
 
 
 def test_one_transform_needs_a_single_parameter() -> None:

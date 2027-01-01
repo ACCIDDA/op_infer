@@ -242,6 +242,16 @@ def _presence(features: Tensor, settings: NpeSettings) -> Tensor:
     return cast("Tensor", ~absent)
 
 
+def _varies(rows: Tensor) -> bool:
+    """Tell whether the first row differs from another; NaN equals NaN.
+
+    Returns:
+        False for at most one row.
+    """
+    same = (rows == rows[:1]) | (rows.isnan() & rows[:1].isnan())
+    return not bool(same.all())
+
+
 def build_masked_set_embedding(settings: NpeSettings) -> Module:
     """Build per-cohort mean/count pooling with training-only unit removal.
 
@@ -300,6 +310,18 @@ def build_masked_set_embedding(settings: NpeSettings) -> Module:
                 "Tensor", self.head(torch.cat((pooled, count / settings.n_max), dim=-1))
             )
 
+        def ignores(self, features: Tensor) -> bool:
+            """Tell whether a layer has the same output for all of these cohorts.
+
+            All of its ReLU units are then zero for these data, and so are their
+            gradients, which training does not repair. Units with a zero output also
+            hide behind cohorts of different sizes, so each layer counts.
+            """
+            units = features[_presence(features, settings)]
+            return (_varies(units) and not _varies(self.unit(units))) or (
+                _varies(features) and not _varies(self(features))
+            )
+
     return cast("Module", MaskedSetEmbedding())
 
 
@@ -350,24 +372,63 @@ def _unconditioned(estimator: object, settings: NpeSettings) -> str | None:
     return names[first.pop()] if len(first) == 1 else None
 
 
+# Cohorts that are used to tell whether the embedding ignores the data.
+_CHECKED_COHORTS = 256
+_ATTEMPTS = 100
+
+
+def _ignores_data(estimator: object, observations: Tensor) -> bool:
+    """Tell whether the set embedding is constant for the first training cohorts.
+
+    Returns:
+        True if no posterior can depend on the data. Uses no random numbers.
+    """
+    torch, _inference, _nets = _native()
+    network = cast("Any", estimator)
+    embedding = next(m for m in network.modules() if hasattr(m, "ignores"))
+    training = embedding.training
+    embedding.eval()
+    try:
+        with torch.no_grad():
+            features = observations[:_CHECKED_COHORTS].to(
+                next(embedding.parameters()).device
+            )
+            return bool(embedding.ignores(features))
+    finally:
+        embedding.train(training)
+
+
 def _conditioned_builder(
     nets: ModuleType, settings: NpeSettings
 ) -> Callable[[Tensor, Tensor], object]:
-    """Build native networks until the order cuts off no parameter.
+    """Build native networks until every parameter can depend on the data.
 
-    Each attempt takes the next random numbers of the fitting key. A network that is
-    accepted at once is therefore the same as the native one.
+    Neither the parameter order nor a constant embedding may prevent it. Each attempt
+    takes the next random numbers of the fitting key. A network that is accepted at once
+    is therefore the same as the native one.
 
     Returns:
         A builder for the native trainer.
     """
+    # The embedding is drawn here, before the trainer divides the simulations.
     native = _native_builder(nets, settings)
 
     def build(theta: Tensor, observations: Tensor) -> object:
-        estimator = native(theta, observations)
-        while _unconditioned(estimator, settings) is not None:
-            estimator = native(theta, observations)
-        return estimator
+        builder = native
+        for _ in range(_ATTEMPTS):
+            estimator = builder(theta, observations)
+            while _unconditioned(estimator, settings) is not None:
+                estimator = builder(theta, observations)
+            if not _ignores_data(estimator, observations):
+                return estimator
+            # This draws another embedding, which the networks above have in common.
+            builder = _native_builder(nets, settings)
+        msg = (
+            f"The set embedding is constant for the training data in {_ATTEMPTS} "
+            "initializations. Standardize the features or use larger hidden_features, "
+            "latent_dim and embedding_dim"
+        )
+        raise ValueError(msg)
 
     return build
 
@@ -509,7 +570,8 @@ def fit_npe(  # noqa: PLR0913
     the original native budget permits ``settings.max_epochs + 1`` epochs.
     With two or more parameters, the native network can leave one of them independent
     of the data. Such a network is built again with the next random numbers of the
-    training key; a network with one transform is refused.
+    training key; a network with one transform is refused. So is a set embedding that
+    is constant for the first 256 training simulations, which happens with few units.
     Chunk boundaries do not change the declared full budget or early-stop rule.
     Checkpoints require qualified sbi 0.27.0/0.28.0 and serialized CPU calls,
     like native fitting.
@@ -539,8 +601,9 @@ def fit_npe(  # noqa: PLR0913
 
     Raises:
         ValueError: Data, prior support or provenance do not meet this contract, two or
-            more parameters have only one transform, or a parameter does not depend on
-            the data in the checkpoint to resume.
+            more parameters have only one transform, a parameter does not depend on
+            the data in the checkpoint to resume, or the set embedding is constant for
+            the training data in 100 initializations.
     """
     _torch, inference, nets = _native()
     _require_provenance(settings, provenance)
@@ -614,9 +677,13 @@ def fit_npe(  # noqa: PLR0913
                 n_simulations=len(theta),
                 until_epoch=limit,
             )
-            name = _unconditioned(cast("Any", native)._neural_net, settings)  # noqa: SLF001
+            network = cast("Any", native)._neural_net  # noqa: SLF001
+            name = _unconditioned(network, settings)
             if name is not None:
                 msg = f"In this checkpoint {name!r} does not depend on the data; refit"
+                raise ValueError(msg)
+            if _ignores_data(network, observations):
+                msg = "In this checkpoint no parameter depends on the data; refit"
                 raise ValueError(msg)
         with training_checkpoints(
             native,
