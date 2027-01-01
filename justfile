@@ -247,3 +247,8 @@ qualify-strict:
 	uv sync --dev --group strict
 	uv run --no-sync python -c 'import array_api_strict'
 	uv run --no-sync python -m scripts.require_no_skips tests/test_array_api_strict.py
+
+# Manufactured held-out composition only; no trajectory, model fit or native draw.
+qualify-synthetic-heldout:
+	uv run --no-sync python -c 'import jax, numpyro, op_system, torch, sbi, arviz_base, trade_study'
+	uv run --no-sync python -m scripts.require_no_skips tests/test_synthetic_heldout_contracts.py tests/test_synthetic_heldout_observation.py
