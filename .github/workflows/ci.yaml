@@ -119,6 +119,44 @@ jobs:
           include-hidden-files: true
           path: '${{ github.workspace }}/.synthetic-smoke-ci'
 
+  synthetic-heldout-contracts:
+    name: 'Synthetic held-out composition (pinned CPU, 3.12)'
+    runs-on: 'ubuntu-latest'
+    timeout-minutes: 20
+    steps:
+      - uses: 'actions/checkout@v6'
+        with:
+          persist-credentials: false
+      - name: 'Manufactured SBC and projection boundaries without scientific runs'
+        run: |
+          docker run --rm --cpus=4 --memory=8g --memory-swap=8g \
+            --user "$(id -u):$(id -g)" \
+            --mount "type=bind,src=$PWD,dst=/work" --workdir /work \
+            --env UV_CACHE_DIR=/tmp/uv-cache \
+            --env OMP_NUM_THREADS=1 --env OPENBLAS_NUM_THREADS=1 \
+            --env MKL_NUM_THREADS=1 --env JAX_PLATFORMS=cpu --env JAX_ENABLE_X64=1 \
+            --env MPLCONFIGDIR=/tmp/mpl-config --env PYTHONHASHSEED=0 \
+            python:3.12-slim bash -euc '
+              python -m venv /tmp/tool-env
+              /tmp/tool-env/bin/python -m pip install --no-cache-dir uv
+              export PATH=/tmp/tool-env/bin:$PATH
+              export UV_PROJECT_ENVIRONMENT=/tmp/heldout-env
+              uv sync --python /usr/local/bin/python --dev --extra op --extra numpyro --extra arviz --extra study
+              uv pip install --python /tmp/heldout-env/bin/python --index-url https://download.pytorch.org/whl/cpu "torch==2.16.0"
+              uv pip install --python /tmp/heldout-env/bin/python "sbi==0.28.0" "op-engine==0.11.0" "op-system==0.13.0" "jax==0.12.2" "jaxlib==0.12.2" "numpyro==0.23.0"
+              mkdir -m700 /work/.synthetic-heldout-ci
+              uv pip freeze --python /tmp/heldout-env/bin/python > /work/.synthetic-heldout-ci/dependencies.txt
+              cp uv.lock /work/.synthetic-heldout-ci/resolved-before-overrides.lock
+              cp examples/synthetic_heldout_plan.json /work/.synthetic-heldout-ci/plan.json
+              uv run --no-sync python -m scripts.require_no_skips tests/test_synthetic_heldout_contracts.py tests/test_synthetic_heldout_observation.py > /work/.synthetic-heldout-ci/contracts.log 2>&1
+            '
+      - uses: 'actions/upload-artifact@v4'
+        if: 'always()'
+        with:
+          name: 'synthetic-heldout-manufactured-pinned-cpu'
+          include-hidden-files: true
+          path: '${{ github.workspace }}/.synthetic-heldout-ci'
+
   resumable-native-contracts:
     name: 'Durable native restart contracts (pinned CPU, 3.12)'
     runs-on: 'ubuntu-latest'

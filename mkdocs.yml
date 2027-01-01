@@ -39,6 +39,7 @@ nav:
       - Compiled inference control: compiled-inference.md
       - Nonlinear ODE and censored cohort controls: synthetic-ode-controls.md
       - Restricted reference and native smoke: synthetic-native-smoke.md
+      - Held-out SBC and new-unit projections: synthetic-heldout.md
       - Sensor calibration study: sensor-calibration-study.md
   - Models and statistical specification:
       - Forward models: forward-models.md

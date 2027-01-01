@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "ids": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "original_model_source": "9f6ca03f72814dd867fd1d159104b41b57c7d5b0",
+  "original_model_files_sha256": {
+    "model.pt": "f6507461651110499a6bbdbbf4e189ef148a10c8b8f7f326fa3940db610ba75e",
+    "provenance.json": "5fe2411d9d9fc5ab5fa384622cd64961db7dde4331b2fd5c93458e18cce88d0b",
+    "settings.json": "34939a1eeab95254a0774551bb669b3438020e734e3ebaa5abecfed7269c307b",
+    "bank.npz": "3740379a523955ebfb4196186c00c0e466fa3f76dcd1de78a81809aee2a0f3bb",
+    "split.npz": "c0c155b8b63886307bc303318a2e51b5d6e6910d4f8a1184d3f787341bf2acf6"
+  },
+  "observed_sha256": "361337e2764414157301fafe84f09ecc1ffe4c47a52149fdca80e4c92ecb4772",
+  "training_status": "max_num_epochs=19 reached;20 actual epochs; network not fully converged; constant context warning",
+  "adequacy": "unassessed for all8 rows; no calibration/uniformity/coverage verdict or NUTS comparison",
+  "parameters": {
+    "seed": 867152,
+    "stream": "synthetic-heldout/parameters"
+  },
+  "simulation": {
+    "seed": 867152,
+    "stream": "synthetic-heldout/simulation"
+  },
+  "conditional": {
+    "seed": 867153,
+    "stream": "synthetic-heldout/conditional"
+  },
+  "new_unit_effects": {
+    "seed": 867154,
+    "stream": "synthetic-heldout/new-unit-effects"
+  },
+  "new_unit_observation": {
+    "seed": 867154,
+    "stream": "synthetic-heldout/new-unit-observation"
+  },
+  "conditional_draws": 256,
+  "selected_draw_ids": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "new_unit_ids": [
+    "new-u0",
+    "new-u1",
+    "new-u2",
+    "new-u3"
+  ],
+  "primary": {
+    "batch_size": 4,
+    "draw_ids": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ]
+  },
+  "parity": {
+    "batch_size": 8,
+    "draw_ids": [
+      15,
+      14,
+      13,
+      12,
+      11,
+      10,
+      9,
+      8,
+      7,
+      6,
+      5,
+      4,
+      3,
+      2,
+      1,
+      0
+    ]
+  },
+  "maximum_truth_generations": 8,
+  "maximum_conditional_calls": 8,
+  "maximum_conditional_draws": 2048,
+  "maximum_projection_calls": 256,
+  "maximum_four_unit_forward_calls": 264,
+  "nuts_transitions": 0,
+  "training_epochs": 0,
+  "bank_rows": 0,
+  "resources": {
+    "processes": 8,
+    "maximum_concurrency": 1,
+    "cpus": 4,
+    "memory_bytes": 8589934592,
+    "swap_bytes": 0,
+    "timeout_seconds": 1200,
+    "maximum_requested_cpu_hours": 10.666666666666666
+  },
+  "no_retries": true,
+  "no_replacements": true,
+  "population_names": [
+    "rate_location",
+    "rate_log_scale",
+    "origin_latent"
+  ],
+  "prior_sd": [
+    0.2,
+    0.2,
+    1.0
+  ]
+}
