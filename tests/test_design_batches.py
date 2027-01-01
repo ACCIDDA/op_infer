@@ -42,7 +42,7 @@ def test_design_batches_replay_shared_successes_failures_and_partial_resume(
     expected_manifest = (baseline / "design-manifest.meta").read_bytes()
     expected_calls = calls.copy()
     assert len(expected_calls) == 6
-    for size in (1, 3, 6):
+    for size in (1, 3, 6, 10**100):
         calls.clear()
         directory = tmp_path / f"batch-{size}"
         shared.run(
@@ -86,14 +86,16 @@ class _Payload:
     """A weak-referenceable cohort payload, without synthetic bulk allocation."""
 
 
-@pytest.mark.parametrize("size", [None, 1, 2, 3])
+@pytest.mark.parametrize(
+    "size", [None, 1, 2, 3, pytest.param(10**100, id="larger-than-sys-maxsize")]
+)
 def test_parent_banks_release_before_next_generation(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, size: int | None
 ) -> None:
     """Retaining scheduler worlds cannot retain earlier batch payloads."""
     study = _study()
-    bound = 1 if size is None else size
-    references = []
+    bound = min(8, 1 if size is None else size)
+    references: list[weakref.ReferenceType[_Payload]] = []
     worlds, observed = [], []
 
     def generate(_model: str, _parameters: RandomKey, _simulation: RandomKey) -> object:
@@ -168,6 +170,9 @@ def test_invalid_batch_size_refuses_before_files_or_generation(
     output = tmp_path / "never-created"
     with pytest.raises(ValueError, match="positive integer"):
         replace(study, generate=forbidden).run(
-            output, replicate_ids=[0], seed=8, cohort_batch_size=size
+            output,
+            replicate_ids=[0],
+            seed=8,
+            cohort_batch_size=size,  # type: ignore[arg-type]
         )
     assert not output.exists()

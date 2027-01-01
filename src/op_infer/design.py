@@ -654,7 +654,8 @@ class DesignStudy:
         directory = Path(directory)
         identity = self._identity(directory, seed)
         addresses = ((model, index) for model in self.models for index in ids)
-        for batch in batched(addresses, cohort_batch_size):
+        width = min(cohort_batch_size, len(self.models) * len(ids))
+        for batch in batched(addresses, width):
             self._run_cohort_batch(directory, batch, seed, identity, n_jobs)
 
     def _run_cohort_batch(
