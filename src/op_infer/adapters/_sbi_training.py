@@ -106,13 +106,18 @@ def require_checkpoint_runtime() -> None:
         raise ValueError(msg)
 
 
+# Training cohorts that are used to tell whether the set embedding ignores the data.
+CHECKED_COHORTS = 256
+
+
 def borrow_simulations(native: Any, theta: Tensor, observations: Tensor) -> None:  # noqa: ANN401
     """Register one validated prior bank without sbi's filtering/concatenation copies.
 
     This uses the qualified single-round sbi 0.27.0/0.28.0 storage layout. Native
     dataloaders still choose the split and batches; only observations used to
-    infer network dimensions are sliced before initialization. Native parameter
-    standardization still uses all training theta rows and allocates that subset.
+    infer network dimensions and to check the embedding are sliced before
+    initialization. Native parameter standardization still uses all training theta
+    rows and allocates that subset.
     """
     torch = importlib.import_module("torch")
     masks = torch.ones((len(theta), 1), dtype=torch.bool)
@@ -139,7 +144,8 @@ def borrow_simulations(native: Any, theta: Tensor, observations: Tensor) -> None
         if owner._neural_net is None or retrain_from_scratch:  # noqa: SLF001
             parameters, features, _ = simulations(owner, start_idx)
             owner._neural_net = owner._build_neural_net(  # noqa: SLF001
-                parameters[owner.train_indices], features[owner.train_indices[:2]]
+                parameters[owner.train_indices],
+                features[owner.train_indices[:CHECKED_COHORTS]],
             )
             checks = importlib.import_module("sbi.utils.user_input_checks")
             checks.test_posterior_net_for_multi_d_x(
