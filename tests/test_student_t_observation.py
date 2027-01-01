@@ -344,7 +344,8 @@ def test_limits_that_overflow_when_standardized(native: Native, dtype: str) -> N
         assert np.isfinite(actual[3])
         assert actual[3] < -4 * 80
         assert np.isneginf(actual[4])
-        if name != "numpy":
+        # Below this, 1 / scale**2 itself overflows in float32.
+        if name != "numpy" and spread > 1e-18:
             by_latent = _gradient(name, functools.partial(score, scale=scale), zero)
             by_scale = _gradient(
                 name, lambda s: score(convert(zero), s), np.full(5, spread, dtype)
