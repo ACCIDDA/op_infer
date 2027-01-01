@@ -11,6 +11,10 @@
 - Add a worked within-host example that compiles equations with op_system, solves
   batches of parameter sets with op_engine, scores a censored log-scale readout with
   a host hierarchy, and fits it with NUTS and masked-cohort NPE, each with SBC (#147).
+- Add `CensoredStudentTObservation` for continuous readings with outliers and detection
+  limits. It has the status codes, limits and cell data of `CensoredNormalObservation`.
+  Log tails are accurate in NumPy, JAX and Torch, also where the probability is too small
+  for the dtype. Results of the other laws are unchanged (#188).
 
 - Bound DesignStudy parent cohort-bank retention with an explicit positive
   `cohort_batch_size` (default one), dispatching all designs per batch through

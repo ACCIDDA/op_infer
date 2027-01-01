@@ -40,6 +40,17 @@ Masks use true for observed cells. IID, binned and per-cell censored laws return
 | `scale` | Positive static Normal measurement standard deviation; log_prob may override it with a native traced array. |
 | `slope` | Finite latent coefficient in the Normal measurement mean. Status codes and per-cell limits are scoring-time data, not fields; channels must route them as declared required cell data. |
 
+## CensoredStudentTObservation
+
+`op_infer.observe.CensoredStudentTObservation`
+
+| Field | Contract |
+| --- | --- |
+| `df` | Fixed degrees of freedom between 0.1 and 1e6. Smaller values give heavier tails; there is no traced override. |
+| `offset` | Finite intercept of location=offset+slope*latent. |
+| `scale` | Positive static scale, which is not the standard deviation: that is scale*sqrt(df/(df-2)) for df above 2 and infinite otherwise. log_prob may override it with a native traced array. |
+| `slope` | Finite latent coefficient in the location. Status codes and per-cell limits are scoring-time data, as for CensoredNormalObservation. |
+
 ## AR1NormalObservation
 
 `op_infer.observe.AR1NormalObservation`
