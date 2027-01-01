@@ -110,13 +110,39 @@ review or manufactured test pass alone does not qualify that native campaign.
 The ordinary comparator deliberately retains its finite native sample buffers;
 NumPyro caches can keep its MCMC object reachable after local references are
 released. It is outside the bounded collector's native-buffer lifetime contract.
-The qualifier records categorized live-reference counts: all posterior-host and
-checkpoint copies must be released, and bounded uninterrupted/resumed runs must
-also release obsolete native sample buffers before the next run and at completion.
+The qualifier records categorized live-reference counts: observed posterior-host
+and checkpoint references must expire, and bounded uninterrupted/resumed runs must
+also release observed obsolete native sample buffers before the next run and at
+completion. Ordinary host copies made outside these observers are not covered by
+that lifetime evidence.
 It does not invoke garbage collection, clear global caches or delete arrays.
 
-The first local campaign failed both ordinary controls at a broader, incorrect
-final lifetime assertion after completing 96 warmup and 39 retained transitions
-across chains. Its other 34 rows were not run. No interruption boundary was
-exercised. Those failures remain evidence; a corrected campaign requires a separate
-prospective execution amendment and cannot reuse the original one-time grants.
+## Recorded native outcome
+
+The qualified source at `3e1ece2` completed the matrix using two independently
+verified ordinary references and 34 fresh uninterrupted, interrupted and resumed
+workers. All 16 external SIGKILL boundaries had durable acknowledgements and
+verified termination. Resumed draws, all five statistics, complete 24-leaf native
+states, typed keys, frozen adaptation, iteration counters and committed-prefix
+counts matched their uninterrupted controls exactly. Both targets' final-prefix
+R7/R8 resumes made zero native constructions, model calls or transitions. K6
+remains the explicitly synthetic stale-head omission/recovery case.
+
+Two earlier campaign ledgers remain adverse evidence. The first completed both
+ordinary runs, then failed a harness assertion that incorrectly applied bounded
+native-buffer disposal to the ordinary comparator; its other 34 rows were unrun.
+The next completed corrected ordinary controls, but its controller rejected
+successful transient services after systemd had unloaded their historical exit
+status; its other 34 rows were also unrun. Independent checks of the captured
+normal-exit logs, complete results, snapshots and native states admitted those
+two ordinary outputs as references. They were reused without another ordinary
+run. Separate reviewed execution amendments preserved the original ledgers and
+one-time grants.
+
+Across all three ledgers, 38 processes performed 1,152 warmup and 453 retained
+transitions across chains: 1,605 actual transitions within the amended conservative
+cap of 1,677. The successful comparison matrix accounts for 1,470 of those
+transitions; the initial failed harness controls account for the other 135.
+These finite controls establish the recorded process-crash and exact-continuation
+scope. They do not establish arbitrary power-loss durability, portability,
+posterior adequacy or a global memory bound.
