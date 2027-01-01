@@ -336,7 +336,8 @@ def _load_arrays(path: Path, tree: object, limits: _Limits) -> dict[str, NDArray
                 msg = "Unsafe or over-budget native NPZ member"
                 raise ValueError(msg)
             with archive.open(member) as stream:
-                version = np.lib.format.read_magic(stream)
+                read_magic: Any = np.lib.format.read_magic
+                version = read_magic(stream)
                 if version != (1, 0):
                     msg = "Native checkpoint requires bounded NPY version1 headers"
                     raise ValueError(msg)
@@ -353,7 +354,8 @@ def _load_arrays(path: Path, tree: object, limits: _Limits) -> dict[str, NDArray
                 if len(header) != length:
                     msg = "Native NPY header is truncated"
                     raise ValueError(msg)
-                shape, fortran, dtype = np.lib.format.read_array_header_1_0(
+                read_header: Any = np.lib.format.read_array_header_1_0
+                shape, fortran, dtype = read_header(
                     io.BytesIO(length_bytes + header),
                     max_header_size=limits.npy_header_bytes,
                 )

@@ -1,0 +1,35 @@
+{
+  "description": "Canonical schema1 records from the retained completed scalar/one-chain native engineering fixture; numeric payloads are independently retained and read back during qualification. No migration or new fields.",
+  "records": [
+    {
+      "class": "PosteriorStorePlan",
+      "canonical": "{\"collection\":{\"chunk_size\":4,\"diagnostics\":\"not_assessed\",\"final_partial_chunk\":\"retain\",\"implementation\":{\"digest\":\"sha256:9eacecbb8d7a350ad460b76a0ad95c849bff4fa93f62d09aabe84c928422f144\",\"kind\":\"numpyro-native-host-bounded-collection-v1\"},\"max_shard_bytes\":67108864,\"schema_version\":1},\"draws\":{\"start\":0,\"stop\":13,\"stride\":1},\"events\":[],\"filesystem\":\"linux-ext4-v1\",\"fit_id\":\"bounded-native-finite-control\",\"members\":{\"labels\":[0],\"name\":\"chain\"},\"model_arguments\":{\"digest\":\"sha256:dcbc5f9f5170244d9d20e143d02804482f37c23c7935331e38150d3fe7780e80\",\"kind\":\"numpyro-model-arguments-v1\"},\"provenance\":{\"backend_versions\":[{\"name\":\"array-api-compat\",\"version\":\"1.16.0\"},{\"name\":\"jax\",\"version\":\"0.12.2\"},{\"name\":\"jaxlib\",\"version\":\"0.12.2\"},{\"name\":\"numpy\",\"version\":\"2.6.0\"},{\"name\":\"numpyro\",\"version\":\"0.23.0\"},{\"name\":\"op_infer\",\"version\":\"0.0.4\"},{\"name\":\"pydantic\",\"version\":\"2.14.4\"},{\"name\":\"python\",\"version\":\"3.12.14\"},{\"name\":\"scipy\",\"version\":\"1.18.1\"}],\"commit\":{\"digest\":\"sha256:59d50d05e9fbb7e4bc2bfd8d41a439bd95f39ac4ae64dff50fbe07a57b0c94c1\",\"kind\":\"bounded-native-control\"},\"design\":{\"digest\":\"sha256:126b9ef6b582a54a694da0424f3185872617a773cef31b0673931c8171487c61\",\"kind\":\"bounded-native-control\"},\"estimator_settings\":{\"digest\":\"sha256:a6db80bff496e30a1555ccd453a9ed3bf9a0d352d6c57e8b5d27142268e22b4e\",\"kind\":\"numpyro-nuts-settings-v1\"},\"estimator_stage\":\"reference_fit\",\"numerical\":null,\"prior\":{\"digest\":\"sha256:2e0f01d12314fefcc5c8542a81802d2b3444d1ac3e9ecd3491c5091033907323\",\"kind\":\"bounded-native-control\"},\"schema_version\":1,\"simulator\":{\"digest\":\"sha256:59d50d05e9fbb7e4bc2bfd8d41a439bd95f39ac4ae64dff50fbe07a57b0c94c1\",\"kind\":\"bounded-native-control\"},\"target\":{\"evaluated\":{\"digest\":\"sha256:2e0f01d12314fefcc5c8542a81802d2b3444d1ac3e9ecd3491c5091033907323\",\"kind\":\"bounded-native-control\"},\"intended\":{\"digest\":\"sha256:2e0f01d12314fefcc5c8542a81802d2b3444d1ac3e9ecd3491c5091033907323\",\"kind\":\"bounded-native-control\"},\"kind\":\"analytic\",\"qualification\":{\"evidence\":[],\"reason\":\"Finite engineering controls only\",\"scope\":{\"digest\":\"sha256:2e0f01d12314fefcc5c8542a81802d2b3444d1ac3e9ecd3491c5091033907323\",\"kind\":\"bounded-native-control\"},\"status\":\"unqualified\"}}},\"required_artifacts\":[],\"sample_axis\":\"chain\",\"schema_version\":1,\"thinning\":1,\"variables\":[{\"dims\":[],\"dtype\":\"<f8\",\"group\":\"posterior\",\"name\":\"theta\"},{\"dims\":[],\"dtype\":\"<f8\",\"group\":\"sample_stats\",\"name\":\"accept_prob\"},{\"dims\":[],\"dtype\":\"|b1\",\"group\":\"sample_stats\",\"name\":\"diverging\"},{\"dims\":[],\"dtype\":\"<i8\",\"group\":\"sample_stats\",\"name\":\"num_steps\"},{\"dims\":[],\"dtype\":\"<f8\",\"group\":\"sample_stats\",\"name\":\"potential_energy\"},{\"dims\":[],\"dtype\":\"<f8\",\"group\":\"sample_stats\",\"name\":\"energy\"}]}\n",
+      "sha256": "bbf05b2f98c01e6f6d2d28eb770d3ebbd4669e829b28a73e3528462b09f9b946",
+      "reference_kind": "op-infer-posterior-store-plan-v1"
+    },
+    {
+      "class": "_Commit",
+      "canonical": "{\"attempt\":{\"bytes\":217,\"reference\":{\"digest\":\"sha256:80073203ffa2e91241ede9d57add28505e9ac2e58799c5cf0140c8be36c7339c\",\"kind\":\"op-infer-posterior-store-attempt-v1\"},\"relative_path\":\"attempts/f315be4d4e0a47e9971a4bfdfb3d3e73-opened.json\"},\"draws\":{\"start\":0,\"stop\":4,\"stride\":1},\"generation\":1,\"payload\":{\"bytes\":32140,\"reference\":{\"digest\":\"sha256:cf086469a832d40383237bc2b97a0305bb87c5cdb37d172b6f664d6caa358cd0\",\"kind\":\"op-infer-posterior-netcdf-v1\"},\"relative_path\":\"payloads/a1c1e4775fce40269acde45423fbe486.nc\"},\"plan\":{\"digest\":\"sha256:bbf05b2f98c01e6f6d2d28eb770d3ebbd4669e829b28a73e3528462b09f9b946\",\"kind\":\"op-infer-posterior-store-plan-v1\"},\"predecessor\":null,\"schema_version\":1}\n",
+      "sha256": "c0f9d69e1a24845d983690f9ca4fa0a6b32a0a5af0d35a298b5b3d3cdc85c61c",
+      "reference_kind": "op-infer-posterior-store-commit-v1"
+    },
+    {
+      "class": "_Head",
+      "canonical": "{\"commit\":{\"digest\":\"sha256:14c2d433f48bc64dfca9e4438d0072569c6a9057285f8aa3a5b67da9454f71a9\",\"kind\":\"op-infer-posterior-store-commit-v1\"},\"generation\":4,\"schema_version\":1,\"stop\":13}\n",
+      "sha256": "3f3f8ce7c274bdbef1ec4f4e0ddb4a6f7807cb5b41e190a0a1506284d38e67ba",
+      "reference_kind": null
+    },
+    {
+      "class": "_Completion",
+      "canonical": "{\"draws\":{\"start\":0,\"stop\":13,\"stride\":1},\"generations\":4,\"plan\":{\"digest\":\"sha256:bbf05b2f98c01e6f6d2d28eb770d3ebbd4669e829b28a73e3528462b09f9b946\",\"kind\":\"op-infer-posterior-store-plan-v1\"},\"schema_version\":1,\"terminal\":{\"digest\":\"sha256:14c2d433f48bc64dfca9e4438d0072569c6a9057285f8aa3a5b67da9454f71a9\",\"kind\":\"op-infer-posterior-store-commit-v1\"}}\n",
+      "sha256": "4110a4b1922bde860ce9862c6c28bd8fccc1c156379dd330d7be45bdb2a4e405",
+      "reference_kind": "op-infer-posterior-store-completion-v1"
+    },
+    {
+      "class": "CollectionPolicy",
+      "canonical": "{\"chunk_size\":4,\"diagnostics\":\"not_assessed\",\"final_partial_chunk\":\"retain\",\"implementation\":{\"digest\":\"sha256:9eacecbb8d7a350ad460b76a0ad95c849bff4fa93f62d09aabe84c928422f144\",\"kind\":\"numpyro-native-host-bounded-collection-v1\"},\"max_shard_bytes\":67108864,\"schema_version\":1}\n",
+      "sha256": "1256cdcea870e7abddec3fe30f19d7a588b589094db133be6c39829c35341a33",
+      "reference_kind": null
+    }
+  ]
+}
