@@ -298,6 +298,9 @@ def test_samples_follow_the_law_and_can_be_replayed(native: Native) -> None:
     for column, mean in enumerate(0.1 + 2 * latent):
         law = stats.t(3.0, mean, 0.7)
         assert stats.kstest(_host(draws)[:, column], law.cdf).pvalue > 1e-3
+    single = _host(model.sample(convert(np.array(0.5, dtype=np.float32)), key))
+    assert single.shape == ()
+    assert single.dtype == np.float32
     lower = np.array([-0.5, 0.0])
     reported, status = model.censor(draws, lower_limit=convert(lower))
     np.testing.assert_array_equal(

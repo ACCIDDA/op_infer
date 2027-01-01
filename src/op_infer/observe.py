@@ -465,6 +465,10 @@ class _Draws:
     def __init__(self, backend: str, source: Any, like: Any) -> None:  # noqa: ANN401
         self.backend, self.source, self.like = backend, source, like
 
+    def _native_array(self, draws: Any) -> Any:  # noqa: ANN401
+        # NumPy returns a Python number for a single draw.
+        return array_namespace(self.like).asarray(draws, dtype=self.like.dtype)
+
     def _jax(self) -> tuple[Any, Any]:
         random = importlib.import_module("jax.random")
         self.source, key = random.split(self.source)
@@ -472,7 +476,8 @@ class _Draws:
 
     def normal(self, shape: tuple[int, ...]) -> Any:  # noqa: ANN401
         if self.backend == "numpy":
-            return self.source.standard_normal(shape).astype(self.like.dtype)
+            draws = self.source.standard_normal(shape)
+            return self._native_array(draws)
         if self.backend == "jax":
             random, key = self._jax()
             return random.normal(key, shape, dtype=self.like.dtype)
@@ -493,7 +498,8 @@ class _Draws:
 
     def gamma(self, shape: Any) -> Any:  # noqa: ANN401
         if self.backend == "numpy":
-            return self.source.standard_gamma(shape).astype(self.like.dtype)
+            draws = self.source.standard_gamma(shape)
+            return self._native_array(draws)
         if self.backend == "jax":
             random, key = self._jax()
             return random.gamma(key, shape, dtype=self.like.dtype)
@@ -502,7 +508,8 @@ class _Draws:
 
     def exponential(self, like: Any) -> Any:  # noqa: ANN401
         if self.backend == "numpy":
-            return self.source.standard_exponential(like.shape).astype(like.dtype)
+            draws = self.source.standard_exponential(like.shape)
+            return self._native_array(draws)
         if self.backend == "jax":
             random, key = self._jax()
             return random.exponential(key, like.shape, dtype=like.dtype)
