@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import doctest
 import threading
 
 import pytest
@@ -26,6 +27,16 @@ def test_only_new_programs_are_counted() -> None:
     assert (first.programs, first.cached_programs) == (1, 0)
     assert first.seconds > 0
     assert (second.programs, second.seconds) == (0, 0.0)
+
+
+def test_docstring_example() -> None:
+    """Core test runs skip the example, because they have no JAX."""
+    text = (record_compilation.__doc__ or "").replace("  # doctest: +SKIP", "")
+    example = doctest.DocTestParser().get_doctest(
+        text, {"record_compilation": record_compilation}, "example", None, None
+    )
+    assert len(example.examples) == 4
+    assert doctest.DocTestRunner().run(example).failed == 0
 
 
 def test_nested_and_consecutive_records_count_once() -> None:

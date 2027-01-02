@@ -94,13 +94,13 @@ def record_compilation() -> Generator[CompilationRecord]:
         ImportError: JAX is not installed.
 
     Examples:
-        >>> import jax
-        >>> with record_compilation() as first:
+        >>> import jax  # doctest: +SKIP
+        >>> with record_compilation() as first:  # doctest: +SKIP
         ...     double = jax.jit(lambda x: 2 * x)
         ...     _ = double(1.0)
-        >>> with record_compilation() as second:
+        >>> with record_compilation() as second:  # doctest: +SKIP
         ...     _ = double(3.0)
-        >>> first.programs > 0, second.programs
+        >>> first.programs > 0, second.programs  # doctest: +SKIP
         (True, 0)
     """
     try:
