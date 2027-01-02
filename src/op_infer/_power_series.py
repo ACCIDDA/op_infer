@@ -29,6 +29,7 @@ _OPERATORS: dict[type[ast.operator], Callable[[Any, Any], Any]] = {
     ast.Mult: operator.mul,
     ast.Div: operator.truediv,
 }
+_SYMBOLS = {ast.Add: "+", ast.Sub: "-", ast.Mult: "*", ast.Div: "/"}
 
 
 class SingularPointError(ArithmeticError):
@@ -115,8 +116,12 @@ class Series:
     def __pow__(self, exponent: int) -> Series:
         base = self if exponent >= 0 else self.reciprocal()
         result = self._other(1)
-        for _ in range(abs(exponent)):
-            result *= base
+        remaining = abs(exponent)
+        while remaining:
+            if remaining % 2:
+                result *= base
+            remaining //= 2
+            base *= base if remaining else 1
         return result
 
     __radd__ = __add__
@@ -201,6 +206,40 @@ def evaluate(
     return result
 
 
+def julia(node: ast.expr) -> str:
+    """Write an expression for exact arithmetic in Nemo.
+
+    Returns:
+        Julia expression whose constants are rational numbers.
+
+    Raises:
+        NotImplementedError: If the expression is not rational.
+    """
+    match node:
+        case ast.Constant(value=int() | float() as number):
+            value = Fraction(str(number))
+            return f"QQ({value.numerator}, {value.denominator})"
+        case ast.Name(id="t"):
+            return "t"
+        case ast.Subscript(
+            value=ast.Name(id="u" | "p" as vector), slice=ast.Constant(value=int(index))
+        ):
+            return f"{vector}[{index}]"
+        case ast.UnaryOp(op=ast.USub() | ast.UAdd() as sign, operand=operand):
+            return f"({'-' if isinstance(sign, ast.USub) else '+'}{julia(operand)})"
+        case ast.BinOp(left=left, op=ast.Pow(), right=right):
+            exponent = Fraction(evaluate(right, (), (), None))
+            if exponent.denominator == 1:
+                base = julia(left) if exponent >= 0 else f"inv({julia(left)})"
+                return f"({base}^{abs(int(exponent))})"
+        case ast.BinOp(left=left, op=operation, right=right) if (
+            type(operation) in _SYMBOLS
+        ):
+            return f"({julia(left)} {_SYMBOLS[type(operation)]} {julia(right)})"
+    msg = f"Not a rational expression of the compiler's export: {ast.dump(node)}"
+    raise NotImplementedError(msg)
+
+
 def _reduced(matrix: _Integers) -> tuple[_Integers, list[int]]:
     """Return the nonzero rows of the reduced echelon form and their pivots."""
     matrix = matrix % PRIME
@@ -244,8 +283,9 @@ def _expand(
     n_states = len(system.rates)
     free = [index for index in range(n_states) if index not in known]
     unknowns = len(free) + n_parameters
-    # This many derivatives are enough at a generic point.
-    length = max(unknowns, 1)
+    # The rank stops growing after one derivative per state and parameter. Known
+    # initial values do not shorten this, because they are no outputs.
+    length = n_states + system.uses_time() + n_parameters
     rng = np.random.default_rng(seed)
     points = rng.integers(1, PRIME, n_states + n_parameters + 1)
 

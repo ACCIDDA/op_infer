@@ -74,9 +74,12 @@ initial number of target cells, all unknowns are.
   are not measured. States and quantities are assessed at the initial time.
 - **Observation schemes** are compared by naming different `observables`, or by including
   an unknown scale or offset of an assay in their expressions.
+- **Every initial value is an unknown of its own**, also if the model declares a number or
+  an expression for it. Name the states whose initial values are known.
 - **Known initial states** are taken as generic values. A known zero can give less
   information than reported.
-- **Equations must be rational.** Give Hill exponents as numbers. Other models get the
+- **Equations must be rational.** Give Hill exponents as numbers. Models with other
+  functions, scheduled impulses, or more than 128 states get the
   status `"unsupported"` with a reason, which is no statement about identifiability.
 
 The test expands the outputs as power series at a random point, modulo a prime, and counts
@@ -112,8 +115,9 @@ report = global_identifiability(
 Its elimination can use all memory and run for days, also for
 [small models](https://github.com/SciML/StructuralIdentifiability.jl/issues/419) with
 nonlinear denominators. A longer run or more memory often does not help. The function
-therefore computes the local answer first and always returns it, and it ends Julia at the
-time or memory limit. `global_status` is then `"timeout"` or `"memory"`, and the affected
+therefore computes the local answer first. It ends Julia at the time or memory limit and
+keeps the local answer. `global_status` is then `"timeout"` or `"memory"`, or `"failed"`
+if the computation ended with an error. The affected
 statuses stay `"local"`. That is no evidence against uniqueness.
 
 Before you raise the limits:
@@ -122,8 +126,8 @@ Before you raise the limits:
 2. Remove scaling symmetries. `scaling_assessment` finds them. Write the model in ratios,
    so that no direction is undetermined (`rank == unknowns`).
 3. Remove states by conservation laws. If `S + I + R` is constant, replace one state by a
-   parameter. The elimination depends most on the
-   [number of states](https://github.com/SciML/StructuralIdentifiability.jl/issues/63).
+   parameter. The elimination is often faster with
+   [fewer states](https://github.com/SciML/StructuralIdentifiability.jl/issues/63).
 4. Use small integer exponents and measure more states, which shortens the elimination.
    First decide the uniqueness of a submodel whose outputs are measured.
 

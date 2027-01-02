@@ -17,6 +17,7 @@ import shutil
 import signal
 import subprocess
 import tempfile
+import time
 from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
@@ -24,7 +25,13 @@ from typing import TYPE_CHECKING, Any, Final, Literal
 
 import numpy as np
 
-from op_infer._power_series import LocalRank, RationalSystem, evaluate, local_rank
+from op_infer._power_series import (
+    LocalRank,
+    RationalSystem,
+    evaluate,
+    julia,
+    local_rank,
+)
 from op_infer.adapters.op import structural_model_reference
 from op_infer.geometry import IdentifiabilityStatus, StructuralAssessment
 
@@ -35,20 +42,14 @@ if TYPE_CHECKING:
 
 __all__ = ["global_identifiability", "local_identifiability"]
 
-_DECIMAL = re.compile(r"(?<![\w.\[])(\d+\.\d*(?:[eE][+-]?\d+)?|\d+[eE][+-]?\d+)")
 _STATUS: Final[dict[str, IdentifiabilityStatus]] = {
     "globally": "global",
     "locally": "local_only",
     "nonidentifiable": "none",
 }
-_MEMORY_EXIT = 86
+_POLL = 0.2
+type _End = Literal["reported", "timeout", "memory", "failed"]
 _PROGRAM: Final = r"""
-# A second thread ends the process, because the computation never yields.
-Threads.@spawn :interactive while true
-    Sys.maxrss() > memory_bytes && ccall(:_exit, Cvoid, (Cint,), 86)
-    sleep(0.1)
-end
-
 import StructuralIdentifiability as SI
 using StructuralIdentifiability.Nemo
 import Logging
@@ -170,57 +171,101 @@ def _question(
         msg = "Name at least one measured observable that is not also a quantity"
         raise ValueError(msg)
     _checked(known, model.state_names, "initial states")
-    names = (tuple(observables), tuple(quantities), tuple(known))
+    export, system, reason = _read(model)
+    return _Question(
+        source,
+        tuple(observables),
+        tuple(quantities),
+        tuple(known),
+        reason=reason,
+        export=export,
+        system=None if reason else system,
+    )
+
+
+def _read(model: Any) -> tuple[Any, RationalSystem | None, str | None]:  # noqa: ANN401
+    """Parse and check the compiler's export.
+
+    Returns:
+        Export, parsed equations, and the reason if the model is not supported.
+
+    Raises:
+        ImportError: op_system has no Julia export.
+    """
+    if getattr(model, "impulses", ()) or model.meta.get("op_system_impulses_ir"):
+        return None, None, "Scheduled impulses change the states outside the equations"
     try:
-        export = importlib.import_module("op_system").export_julia(compiled)
+        export = importlib.import_module("op_system").export_julia(model)
     except AttributeError as error:
         msg = "Install an op_system release that provides export_julia"
         raise ImportError(msg) from error
-    except NotImplementedError as error:
-        return _Question(source, *names, reason=str(error))
+    except (NotImplementedError, ValueError) as error:
+        # Also the size limits of the compiler.
+        return None, None, str(error)
     if not export.rational:
-        reason = "The equations or observables are not rational functions"
-        return _Question(source, *names, reason=reason)
-    system = RationalSystem.parse(export.code)
-    _compare(model, export, system)
-    return _Question(source, *names, reason=None, export=export, system=system)
+        return export, None, "The equations or observables are not rational functions"
+    if set(export.parameter_names) & set(export.state_names):
+        reason = "The compiler's export reads single cells of a state as parameters"
+        return export, None, reason
+    try:
+        system = RationalSystem.parse(export.code)
+        return export, system, _compare(model, export, system)
+    except (RecursionError, OverflowError, SyntaxError, MemoryError) as error:
+        return export, None, f"The equations are too large for the exact test: {error}"
 
 
-def _compare(model: Any, export: Any, system: RationalSystem) -> None:  # noqa: ANN401
+def _compare(model: Any, export: Any, system: RationalSystem) -> str | None:  # noqa: ANN401
     """Evaluate the export and the compiled model at three positive points.
+
+    Returns:
+        Reason why there is no such point, if so.
 
     Raises:
         RuntimeError: They differ.
     """
     rng = np.random.default_rng(0)
-    for _ in range(3):
-        states, numbers = (
-            rng.integers(1, 97, len(names)) / 64
-            for names in (export.state_names, export.parameter_names)
-        )
-        time = float(rng.integers(1, 97)) / 64
+    n_states = len(export.state_names)
+    size = n_states + len(export.parameter_names) + 1
+    compared = 0
+    for _ in range(20):
+        # Distinct values, because a denominator can be a difference.
+        points = (rng.permutation(max(997, 4 * size))[:size] + 1) / 64
+        states, numbers, time = points[:n_states], points[n_states:-1], points[-1]
+        try:
+            actual = [
+                float(
+                    evaluate(
+                        expression,
+                        [Fraction(value) for value in states],
+                        [Fraction(value) for value in numbers],
+                        Fraction(time),
+                    )
+                )
+                for expression in (*system.rates, *system.outputs)
+            ]
+        except ZeroDivisionError:
+            continue
         parameters = dict(zip(export.parameter_names, numbers.tolist(), strict=True))
         expected = [
             *model.eval_fn(
-                time, states, **{name: parameters[name] for name in model.param_names}
+                float(time),
+                states,
+                **{name: parameters[name] for name in model.param_names},
             ),
             *(
-                model.observables[name].eval_fn(time, states, **parameters)
+                model.observables[name].eval_fn(float(time), states, **parameters)
                 for name in export.observable_names
             ),
-        ]
-        exact_states, exact_numbers = (
-            [Fraction(value) for value in array] for array in (states, numbers)
-        )
-        actual = [
-            float(evaluate(expression, exact_states, exact_numbers, Fraction(time)))
-            for expression in (*system.rates, *system.outputs)
         ]
         if not np.allclose(
             actual, np.array(expected, float).ravel(), rtol=1e-9, atol=1e-9
         ):
             msg = "The compiler's export differs from the compiled model"
             raise RuntimeError(msg)
+        compared += 1
+        if compared == 3:
+            return None
+    return "A denominator is zero at every tested point"
 
 
 def _local(question: _Question) -> tuple[LocalRank | None, dict[str, Any]]:
@@ -278,7 +323,8 @@ def local_identifiability(
 
     The question is about the equations and the choice of observables: noise-free
     values at all times, generic parameters and generic initial states. It says
-    nothing about a finite or noisy data set.
+    nothing about a finite or noisy data set. Every initial value is an unknown of its
+    own, also where the model declares one. Models with impulses are not supported.
 
     A derived quantity, such as a reproduction number, is declared as an observable of
     the model and then named in ``quantities`` instead of ``observables``.
@@ -342,10 +388,10 @@ def global_identifiability(  # noqa: PLR0913
 ) -> StructuralAssessment:
     """Ask in addition whether the values are unique, within hard limits.
 
-    The local answer comes first and is always returned. Then
-    StructuralIdentifiability.jl runs in a separate Julia process. Its elimination can
-    use all memory and run for days, also for three states, so start with
-    `local_identifiability` and read the guide before raising the limits.
+    The local answer comes first, and it is kept if a limit is reached or the
+    computation fails. Then StructuralIdentifiability.jl runs in a separate Julia
+    process. Its elimination can use all memory and run for days, also for three states,
+    so start with `local_identifiability` and read the guide before raising the limits.
 
     Args:
         compiled: Model from ``op_system.compile_spec``, with rational equations.
@@ -355,7 +401,8 @@ def global_identifiability(  # noqa: PLR0913
             this option experimental.
         timeout: Time limit in seconds. Julia compiles for some minutes first.
         memory: Limit for the resident memory of the Julia process, in gigabytes. It
-            needs about one before any computation.
+            needs about one before any computation. It is checked several times per
+            second, and is not available on Windows.
         probability: Lower bound for the probability that the global answer is
             correct. The algorithm is randomized.
         julia: Julia command, or the command with its options, such as
@@ -371,7 +418,8 @@ def global_identifiability(  # noqa: PLR0913
         FileNotFoundError: There is no such Julia command.
         ValueError: A name is unknown or repeated, nothing is observed, or a number
             is out of range.
-        RuntimeError: Julia failed, or contradicts the local answer.
+        RuntimeError: Julia or the package does not start, or the global answer
+            contradicts the local one.
     """
     if not 0 < probability < 1 or not all(
         value > 0 and math.isfinite(value) for value in (timeout, memory)
@@ -380,7 +428,7 @@ def global_identifiability(  # noqa: PLR0913
         raise ValueError(msg)
     question = _question(compiled, observables, quantities, known_initial_states)
     result, fields = _local(question)
-    if result is None:
+    if result is None or question.system is None:
         return StructuralAssessment(**fields)
     answers = (*result.parameters, *result.states, *result.quantities)
     # What is not determined locally needs no elimination.
@@ -389,9 +437,8 @@ def global_identifiability(  # noqa: PLR0913
     def positions(kind: Literal["measured", "quantities", "known"]) -> str:
         return f"Int{[index + 1 for index in question.positions(kind)]}"
 
-    uses_time = question.system is not None and question.system.uses_time()
+    uses_time = question.system.uses_time()
     header = (
-        f"const memory_bytes = {int(memory * 1e9)}\n"
         f"const n_states = {len(question.export.state_names)}\n"
         f"const n_parameters = {len(question.export.parameter_names)}\n"
         f"const measured = {positions('measured')}\n"
@@ -401,44 +448,44 @@ def global_identifiability(  # noqa: PLR0913
         f"const uses_time = {str(uses_time).lower()}\n"
         f"const probability = {float(probability)!r}\n"
     )
-    status, output = _run(
+    status, output, error = _run(
         [julia] if isinstance(julia, str) else list(julia),
-        _rational(question.export.code) + header + _PROGRAM,
+        _functions(question.system) + header + _PROGRAM,
         timeout,
         memory,
     )
     fields |= {"probability": float(probability), "timeout": float(timeout)}
     fields |= {"memory": float(memory)}
-    return _report(question, fields, answers, status, output)
+    return _report(question, fields, result, (status, output, error))
 
 
-def _rational(code: str) -> str:
-    """Write the decimal numbers of the export as exact fractions.
+def _functions(system: RationalSystem) -> str:
+    """Write the equations with exact constants.
 
     Returns:
-        Julia code for exact arithmetic.
+        Julia functions for the rates and the observations.
     """
-
-    def exact(match: re.Match[str]) -> str:
-        value = Fraction(match[0])
-        if value.denominator == 1:
-            return str(value.numerator)
-        return f"(big({value.numerator})//{value.denominator})"
-
-    return _DECIMAL.sub(exact, code)
+    rates, outputs = (
+        ", ".join(julia(expression) for expression in vector)
+        for vector in (system.rates, system.outputs)
+    )
+    return (
+        f"op_system_rhs(u, p, t) = [{rates}]\n"
+        f"op_system_observations(u, p, t) = [{outputs}]\n"
+    )
 
 
 def _run(
     command: list[str], program: str, timeout: float, memory: float
-) -> tuple[Literal["reported", "timeout", "memory"], str]:
+) -> tuple[_End, str, str]:
     """Run the program with limits.
 
     Returns:
-        How it ended, and the lines that it wrote before.
+        How it ended, the lines that it wrote before, and the error of a failure.
 
     Raises:
         FileNotFoundError: There is no such Julia command.
-        RuntimeError: Julia or the package failed.
+        RuntimeError: Julia or the package does not start.
     """
     executable = shutil.which(command[0]) if command else None
     if executable is None:
@@ -446,9 +493,8 @@ def _run(
         raise FileNotFoundError(msg)
     options = [
         "--startup-file=no",
-        # One worker, because each Groebner task holds its own basis, and one thread
-        # for the memory limit.
-        "--threads=1,1",
+        # Each Groebner task holds its own basis.
+        "--threads=1",
         # Most of the time of small models is compilation.
         "-O1",
         f"--heap-size-hint={max(1, int(memory * 750))}M",
@@ -460,7 +506,7 @@ def _run(
         output, errors = (Path(directory) / name for name in ("output", "errors"))
         with output.open("wb") as out, errors.open("wb") as err:
             process = subprocess.Popen(  # noqa: S603 - fixed program, no shell
-                [executable, *options, *command[1:], str(path)],
+                [executable, *command[1:], *options, str(path)],
                 stdout=out,
                 stderr=err,
                 env=environment,
@@ -468,26 +514,76 @@ def _run(
                 start_new_session=True,
             )
             try:
-                code = process.wait(timeout)
-            except subprocess.TimeoutExpired:
-                code = None
+                limit = _wait(process, timeout, memory)
             finally:
                 _end(process)
         text, failure = (
             file.read_text(encoding="utf-8", errors="replace")
             for file in (output, errors)
         )
-    if code is None:
-        return "timeout", text
-    if code == _MEMORY_EXIT:
-        return "memory", text
-    if code:
-        msg = (
-            "The Julia step failed. It needs StructuralIdentifiability.jl in the "
-            f"project of the command:\n{failure[-2000:]}"
-        )
-        raise RuntimeError(msg)
-    return "reported", text
+    if limit is not None:
+        return limit, text, ""
+    if process.returncode == 0:
+        return "reported", text, ""
+    lines = [line for line in failure.splitlines() if line.strip()]
+    if text.startswith("tool\t"):
+        # The package works, and only this computation failed.
+        message = next((line for line in lines if "ERROR" in line), "")
+        return "failed", text, message[:300] or f"exit code {process.returncode}"
+    msg = (
+        "The Julia step failed. It needs StructuralIdentifiability.jl in the "
+        f"project of the command:\n{failure[-2000:]}"
+    )
+    raise RuntimeError(msg)
+
+
+def _wait(
+    process: subprocess.Popen[bytes], timeout: float, memory: float
+) -> Literal["timeout", "memory"] | None:
+    """Wait for the end of the process or for a limit.
+
+    The memory is read from outside, because Julia runs nothing else while it computes.
+
+    Returns:
+        The limit that was reached, if any.
+    """
+    end = time.monotonic() + timeout
+    while True:
+        try:
+            process.wait(min(_POLL, max(end - time.monotonic(), 0)))
+        except subprocess.TimeoutExpired:
+            if time.monotonic() >= end:
+                return "timeout"
+            if _resident_bytes(process.pid) > memory * 1e9:
+                return "memory"
+        else:
+            return None
+
+
+def _resident_bytes(group: int) -> int:
+    """Add the resident memory of a process group.
+
+    Returns:
+        Bytes of all processes that still exist.
+    """
+    processes = Path("/proc")
+    if (processes / "self" / "stat").is_file():
+        total = 0
+        for path in processes.glob("[0-9]*/stat"):
+            with contextlib.suppress(OSError):
+                # The name in parentheses can contain spaces.
+                fields = path.read_bytes().rpartition(b")")[2].split()
+                if int(fields[2]) == group:
+                    total += int(fields[21])
+        return total * os.sysconf("SC_PAGE_SIZE")
+    rows = subprocess.run(
+        ["ps", "-axo", "pgid=,rss="],  # noqa: S607 - any ps of the system
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.splitlines()
+    pairs = (row.split() for row in rows)
+    return sum(int(rss) * 1024 for number, rss in pairs if int(number) == group)
 
 
 def _end(process: subprocess.Popen[bytes]) -> None:
@@ -503,9 +599,8 @@ def _end(process: subprocess.Popen[bytes]) -> None:
 def _report(
     question: _Question,
     fields: dict[str, Any],
-    answers: tuple[bool, ...],
-    status: Literal["reported", "timeout", "memory"],
-    output: str,
+    local: LocalRank,
+    run: tuple[_End, str, str],
 ) -> StructuralAssessment:
     """Combine the local answer with what Julia wrote.
 
@@ -515,41 +610,55 @@ def _report(
     Raises:
         RuntimeError: The global answer contradicts the local one.
     """
-    rows = [line.split("\t") for line in output.splitlines()]
-    assessed = ["assessed"] in rows
+    status, output, error = run
+    # A limit can end a line early.
+    rows = [line.split("\t") for line in output.split("\n")[:-1]]
+    answers = (*local.parameters, *local.states, *local.quantities)
     final: list[IdentifiabilityStatus] = [
         "local" if answer else "none" for answer in answers
     ]
-    if assessed:
-        for row in rows:
-            if row[0] == "status":
-                final[int(row[1]) - 1] = _STATUS[row[2]]
-        if any(
+    for row in rows:
+        if row[0] == "status":
+            final[int(row[1]) - 1] = _STATUS[row[2]]
+    assessed = ["assessed"] in rows and "local" not in final
+    dimension = [int(row[1]) for row in rows if row[0] == "dimension"]
+    functions = [row[1] for row in rows if row[0] == "function"] if dimension else []
+    known = len(question.known)
+    if (
+        any(
             (value == "none") == answer
             for value, answer in zip(final, answers, strict=True)
-        ):
-            msg = "The global answer contradicts the exact local rank; repeat the run"
-            raise RuntimeError(msg)
+        )
+        # With known initial values, the functions include all initial values.
+        or (dimension and known and dimension[0] != local.rank + known)
+        or (dimension and dimension[0] > local.rank + known)
+    ):
+        msg = "The global answer contradicts the exact local rank; repeat the run"
+        raise RuntimeError(msg)
+    if not assessed:
+        final = ["local" if answer else "none" for answer in answers]
     iterator = iter(final)
     for kind in ("parameters", "states", "quantities"):
         fields[kind] = tuple((name, next(iterator)) for name, _ in fields[kind])
-    dimension = [int(row[1]) for row in rows if row[0] == "dimension"]
+    if assessed and dimension:
+        status = "reported"
+    elif status == "reported":
+        status, error = "failed", "incomplete output"
     if status != "reported":
         finished = (
             "uniqueness was decided, the functions were not"
             if assessed
-            else ("uniqueness is undecided")
+            else "uniqueness is undecided"
         )
-        fields["reason"] += f"; the global step reached its {status} limit: {finished}"
+        cause = (
+            f"failed ({error})" if status == "failed" else f"reached its {status} limit"
+        )
+        fields["reason"] += f"; the global step {cause}: {finished}"
     return StructuralAssessment(
         **fields,
         global_status=status,
         uniqueness_decided=assessed,
-        identifiable_functions=tuple(
-            _named(row[1], question) for row in rows if row[0] == "function"
-        )
-        if dimension
-        else (),
+        identifiable_functions=tuple(_named(text, question) for text in functions),
         identifiable_dimension=dimension[0] if dimension else None,
         tool=next((row[1] for row in rows if row[0] == "tool"), None),
     )

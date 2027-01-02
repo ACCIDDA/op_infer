@@ -199,8 +199,8 @@ class StructuralAssessment(_Record):
             states that the observations determine.
         unknowns: Number of parameters and unknown initial states. All are determined,
             up to finitely many values, if it equals ``rank``.
-        global_status: ``"not_requested"``, ``"reported"``, or the limit that ended
-            the global step, ``"timeout"`` or ``"memory"``.
+        global_status: ``"not_requested"``, ``"reported"``, the limit that ended the
+            global step, ``"timeout"`` or ``"memory"``, or ``"failed"``.
         uniqueness_decided: Whether the statuses answer the global question, which can
             be true although a limit ended the search for functions.
         identifiable_functions: Functions of the parameters, and of initial states if
@@ -224,9 +224,9 @@ class StructuralAssessment(_Record):
     quantities: _Statuses = ()
     rank: _Count | None = None
     unknowns: _Count | None = None
-    global_status: Literal["not_requested", "reported", "timeout", "memory"] = (
-        "not_requested"
-    )
+    global_status: Literal[
+        "not_requested", "reported", "timeout", "memory", "failed"
+    ] = "not_requested"
     uniqueness_decided: bool = False
     identifiable_functions: tuple[_Text, ...] = ()
     identifiable_dimension: _Count | None = None
@@ -260,15 +260,16 @@ class StructuralAssessment(_Record):
         if not valid:
             msg = "A reported assessment needs its rank, an unsupported one has none"
             raise ValueError(msg)
-        if self.global_status == "not_requested" and (
-            self.uniqueness_decided
-            or found
-            or self.tool is not None
-            or self.probability is not None
-            or self.timeout is not None
-            or self.memory is not None
-        ):
-            msg = "Global conclusions need a global step"
+        self._check_names()
+        limits = [
+            value is not None for value in (self.probability, self.timeout, self.memory)
+        ]
+        if self.global_status == "not_requested":
+            valid = not (self.uniqueness_decided or found or self.tool or any(limits))
+        else:
+            valid = all(limits)
+        if not valid:
+            msg = "A global step has its limits, and only it has global conclusions"
             raise ValueError(msg)
         unique = answers & {"global", "local_only"}
         if (
@@ -277,10 +278,50 @@ class StructuralAssessment(_Record):
             or (unique and not self.uniqueness_decided)
             or (self.identifiable_functions and not found)
             or (self.identifiable_dimension or 0) > len(self.identifiable_functions)
+            or (self.identifiable_dimension == 0 and self.identifiable_functions)
         ):
             msg = "Statuses, functions and the end of the global step do not agree"
             raise ValueError(msg)
         return self
+
+    def _check_names(self) -> None:
+        """Compare the names and the rank with the statuses.
+
+        Raises:
+            ValueError: They do not agree.
+        """
+        groups = [
+            self.observables,
+            self.known_initial_states,
+            [name for name, _ in (*self.parameters, *self.states)],
+            [name for name, _ in self.quantities],
+        ]
+        states = dict(self.states)
+        unknown = [
+            *(status for _, status in self.parameters),
+            *(
+                status
+                for name, status in self.states
+                if name not in self.known_initial_states
+            ),
+        ]
+        determined = [status != "none" for status in unknown]
+        if (
+            any(len(set(group)) != len(group) for group in groups)
+            or set(self.observables) & set(groups[3])
+            or (
+                self.status == "reported"
+                and any(
+                    states.get(name, "none") == "none"
+                    for name in self.known_initial_states
+                )
+            )
+            or (self.rank is not None and len(unknown) != self.unknowns)
+            or (self.rank is not None and sum(determined) > self.rank)
+            or (self.rank == self.unknowns and not all(determined))
+        ):
+            msg = "Names, statuses and the rank do not agree"
+            raise ValueError(msg)
 
 
 class InformationContext(_Record):

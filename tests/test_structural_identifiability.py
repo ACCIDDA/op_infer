@@ -6,7 +6,9 @@ import doctest
 import os
 import re
 import shlex
+import time
 from fractions import Fraction
+from itertools import pairwise
 from pathlib import Path
 from typing import Any
 
@@ -104,6 +106,26 @@ def test_hand_derived_answers(
     report = local_identifiability(_model(equations, observables), quantities=asked)
     assert _determined(report) == determined
     assert report.rank == rank
+
+
+@pytest.mark.parametrize(
+    "known", [["T"], ["V"], ["T", "V"], ["I", "V"], ["T", "I", "V"]]
+)
+def test_more_knowledge_never_determines_less(known: list[str]) -> None:
+    """The number of derivatives does not shrink with the unknown initial values."""
+    model = _model(VIRUS, {"load": "V", "ratio": RATIO})
+    options = {"quantities": ["ratio"]}
+    without = local_identifiability(model, **options)
+    report = local_identifiability(model, known_initial_states=known, **options)
+    assert _determined(report) >= _determined(without) | set(known)
+    assert report.unknowns == 7 - len(known)
+    # One scale is open, unless the cells are known.
+    assert report.rank == 7 - len(known) - (known == ["V"])
+    decay = _model({"x": "-a*x"}, {"y": "x"})
+    assert _determined(local_identifiability(decay, known_initial_states=["x"])) == {
+        "a",
+        "x",
+    }
 
 
 def test_rank_agrees_with_numerical_sensitivities() -> None:
@@ -206,6 +228,50 @@ def test_unsupported_models_have_a_reason_and_no_conclusion() -> None:
             assert not report.parameters
 
 
+def test_models_beyond_the_equations_are_unsupported() -> None:
+    """Impulses, single cells of a template and sizes beyond the limits."""
+    decay = {
+        "kind": "expr",
+        "state": ["A"],
+        "equations": {"A": "-k*A"},
+        "observables": {"y": {"expr": "A/volume"}},
+    }
+    dose = {"time": 1.0, "updates": [{"target": "A", "operation": "add", "expr": "1"}]}
+    cells = {
+        "kind": "expr",
+        "axes": [{"name": "age", "coords": ["y", "o"]}],
+        "state": ["A[age]"],
+        "equations": {"A[age]": "-k*A[age]"},
+        "observables": {"y": {"expr": "A__age_y"}},
+    }
+    for spec, reason in (
+        (decay | {"impulses": [dose]}, "impulses"),
+        (cells, "single cells"),
+        (decay | {"equations": {"A": "-k*A/(k - k)"}}, "denominator is zero"),
+        (decay | {"equations": {"A": "-k*A**200000"}}, "too large"),
+    ):
+        report = local_identifiability(op_system.compile_spec(spec))
+        assert report.status == "unsupported"
+        assert reason in report.reason
+
+
+def test_denominators_with_differences() -> None:
+    """The comparison with the compiled model avoids equal values."""
+    names = [f"k{index:02d}" for index in range(24)]
+    rate = "+".join(f"x/({first} - {second})" for first, second in pairwise(names))
+    report = local_identifiability(_model({"x": f"-({rate})"}, {"y": "x"}))
+    assert (report.rank, report.unknowns) == (2, 25)
+
+
+def test_a_different_export_is_an_error(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Nothing is concluded about another model."""
+    export = op_system.export_julia
+    other = export(_model({"x": "-a*x*1.0000001"}, {"y": "x"}))
+    monkeypatch.setattr(op_system, "export_julia", lambda _model: other)
+    with pytest.raises(RuntimeError, match="differs from the compiled"):
+        local_identifiability(_model({"x": "-a*x"}, {"y": "x"}))
+
+
 def test_questions_are_checked() -> None:
     """Names, limits and the command."""
     model = _model(VIRUS, {"load": "V", "ratio": RATIO})
@@ -248,46 +314,108 @@ printf 'assessed\n'
 """,
     r"printf 'function\tp2 + p3\nfunction\tp2*p3\nfunction\tp1\ndimension\t3\n'",
 )
+GROW = """
+python3 -c "
+import time
+data = bytearray(300 * 10**6)
+time.sleep(20)
+" &
+wait
+"""
 
 
-@pytest.mark.parametrize("finished", [1, 2, 3])
-@pytest.mark.parametrize("end", ["exit 86", "sleep 20; echo late", "exit 0"])
-def test_limits_keep_what_was_answered(tmp_path: Path, finished: int, end: str) -> None:
-    """A stub in place of Julia stops at each stage, at each limit."""
-    if (finished == 3) != (end == "exit 0"):
-        pytest.skip("Only a complete run ends normally")
+@pytest.mark.parametrize(
+    ("end", "status"),
+    [
+        (GROW, "memory"),
+        ("sleep 20; echo late", "timeout"),
+        ("echo 'ERROR: stub' >&2; exit 1", "failed"),
+        ("kill -9 $$", "failed"),
+        ("exit 0", "failed"),
+    ],
+)
+@pytest.mark.parametrize("finished", [1, 2])
+def test_an_early_end_keeps_what_was_answered(
+    tmp_path: Path, finished: int, end: str, status: str
+) -> None:
+    """A stub in place of Julia stops after each stage, for each reason."""
     model = _model(VIRUS, {"load": "V", "ratio": RATIO})
     script = "\n".join((*STAGES[:finished], end))
+    started = time.monotonic()
     report = global_identifiability(
-        model, quantities=["ratio"], julia=_command(tmp_path, script), timeout=3
+        model,
+        quantities=["ratio"],
+        julia=_command(tmp_path, script),
+        timeout=10 if status == "memory" else 2,
+        memory=0.2,
     )
+    # No process of the stub goes on, such as the one that holds the memory.
+    assert time.monotonic() - started < 9
     local = local_identifiability(model, quantities=["ratio"])
     assert _determined(report) == _determined(local)
     assert report.rank == 6
     assert report.tool == "Stub 1"
-    statuses = {
-        "exit 86": "memory",
-        "sleep 20; echo late": "timeout",
-        "exit 0": "reported",
-    }
-    assert report.global_status == statuses[end]
+    assert report.global_status == status
+    assert report.identifiable_dimension is None
     assert report.uniqueness_decided == (finished > 1)
     if finished == 1:
         assert report.parameters == local.parameters
         assert "uniqueness is undecided" in report.reason
     else:
-        assert dict(report.parameters) == {
-            "beta": "global",
-            "c": "local_only",
-            "delta": "local_only",
-            "production": "none",
-        }
         assert report.quantities == (("ratio", "global"),)
-    if finished == 3:
-        assert report.identifiable_functions == ("c + delta", "c*delta", "beta")
-        assert report.identifiable_dimension == 3
-    else:
-        assert report.identifiable_dimension is None
+
+
+@pytest.mark.parametrize("end", ["exit 0", "sleep 20"])
+def test_a_complete_answer(tmp_path: Path, end: str) -> None:
+    """It counts as complete also if the process does not end afterwards."""
+    model = _model(VIRUS, {"load": "V", "ratio": RATIO})
+    report = global_identifiability(
+        model,
+        quantities=["ratio"],
+        julia=_command(tmp_path, "\n".join((*STAGES, end))),
+        timeout=2,
+    )
+    assert report.global_status == "reported"
+    assert dict(report.parameters) == {
+        "beta": "global",
+        "c": "local_only",
+        "delta": "local_only",
+        "production": "none",
+    }
+    assert report.identifiable_functions == ("c + delta", "c*delta", "beta")
+    assert report.identifiable_dimension == 3
+
+
+def test_the_program_states_the_question(tmp_path: Path) -> None:
+    """Julia receives exact constants, and only what is determined locally."""
+    equations = {"x": "-(1/3)*a*x + 0.1*b*t - 2**70*x**(-2)", "z": "g*h*x - z"}
+    model = _model(equations, {"first": "x", "second": "x + 0*z", "third": "a*b"})
+    copied = tmp_path / "program.jl"
+    body = f'for last; do :; done; cp "$last" "{copied}"; printf "tool\\tStub\\n"'
+    global_identifiability(
+        model,
+        observables=["second"],
+        quantities=["third"],
+        known_initial_states=["z"],
+        probability=0.9,
+        julia=[_command(tmp_path, body), "--project=somewhere"],
+    )
+    program = copied.read_text()
+    assert "(-(QQ(1, 3) / QQ(3, 1)))".replace("QQ(1, 3)", "QQ(1, 1)") in program
+    assert "QQ(1, 10)" in program
+    assert "inv(u[1])^2" in program
+    for line in (
+        "measured = Int[2]",
+        "quantities = Int[3]",
+        "known = Int[2]",
+        # a and b, then x and z, then the quantity; g and h are not determined.
+        "open = Int[1, 2, 5, 6, 7]",
+        "uses_time = true",
+        "probability = 0.9",
+        "n_states = 2",
+        "n_parameters = 4",
+    ):
+        assert f"const {line}\n" in program
 
 
 def test_failures_and_contradictions_are_errors(tmp_path: Path) -> None:
@@ -297,12 +425,17 @@ def test_failures_and_contradictions_are_errors(tmp_path: Path) -> None:
         global_identifiability(
             model, julia=_command(tmp_path, "echo no such package >&2; exit 1")
         )
-    script = (
-        "printf 'tool\\tStub\\nstatus\\t1\\tnonidentifiable\\nassessed\\n"
-        "dimension\\t0\\n'"
-    )
-    with pytest.raises(RuntimeError, match="contradicts"):
-        global_identifiability(model, julia=_command(tmp_path, script))
+    for line, known in (
+        (r"status\t1\tnonidentifiable", ()),
+        (r"status\t4\tglobally", ()),
+        (r"dimension\t7", ()),
+        (r"dimension\t6", ("T",)),
+    ):
+        script = rf"printf 'tool\tStub\n{line}\n'"
+        with pytest.raises(RuntimeError, match="contradicts"):
+            global_identifiability(
+                model, known_initial_states=known, julia=_command(tmp_path, script)
+            )
 
 
 def test_records_refuse_inconsistent_conclusions() -> None:
@@ -313,6 +446,7 @@ def test_records_refuse_inconsistent_conclusions() -> None:
         "reason": "test",
         "observables": ("y",),
         "parameters": (("a", "local"),),
+        "states": (("x", "none"),),
         "rank": 1,
         "unknowns": 2,
     }
@@ -323,6 +457,9 @@ def test_records_refuse_inconsistent_conclusions() -> None:
         "identifiable_functions": ("a",),
         "identifiable_dimension": 1,
         "tool": "tool 1",
+        "probability": 0.99,
+        "timeout": 1.0,
+        "memory": 1.0,
     }
     StructuralAssessment(**base)
     complete = StructuralAssessment(**base | final)
@@ -332,6 +469,17 @@ def test_records_refuse_inconsistent_conclusions() -> None:
     changes: tuple[dict[str, Any], ...] = (
         {"rank": None},
         {"rank": 3},
+        {"rank": 2},
+        {"rank": 0},
+        {"unknowns": 3},
+        {"timeout": 1.0},
+        {"parameters": (("x", "local"),)},
+        {"observables": ("y", "y")},
+        {"quantities": (("y", "local"),)},
+        {"known_initial_states": ("x",), "unknowns": 1},
+        {"known_initial_states": ("z",)},
+        final | {"timeout": None},
+        final | {"identifiable_dimension": 0},
         {"status": "unsupported"},
         {"parameters": (("a", "global"),)},
         {"tool": "tool 1"},
