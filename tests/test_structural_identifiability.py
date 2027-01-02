@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import doctest
+import math
 import os
 import re
 import shlex
+import shutil
 import time
 from fractions import Fraction
 from itertools import pairwise
@@ -16,12 +18,19 @@ import numpy as np
 import pytest
 from pydantic import ValidationError
 
-from op_infer._power_series import PRIME, Series, SingularPointError
+from op_infer._power_series import (
+    PRIME,
+    RationalSystem,
+    Series,
+    SingularPointError,
+    _expand,
+)
 from op_infer.identify import StructuralAssessment
 from op_infer.posterior import ArtifactReference
 
 op_system = pytest.importorskip("op_system")
 
+from op_infer.adapters import structural_identifiability as structural  # noqa: E402
 from op_infer.adapters.structural_identifiability import (  # noqa: E402
     global_identifiability,
     local_identifiability,
@@ -179,7 +188,11 @@ def test_truncated_series_arithmetic_is_exact() -> None:
     one[0, 0] = 1
     np.testing.assert_array_equal((first * first.reciprocal()).rows, one)
     np.testing.assert_array_equal((first / second * second).rows, first.rows)
+    np.testing.assert_array_equal((3 / first * first).rows, 3 * one)
     np.testing.assert_array_equal((first**3).rows, (first * first * first).rows)
+    np.testing.assert_array_equal(
+        (first**6).rows, (first * first * first * first * first * first).rows
+    )
     np.testing.assert_array_equal((first**-2 * first**2).rows, one)
     np.testing.assert_array_equal((2 - first + first).rows, 2 * one)
     half = Fraction(1, 2) * first
@@ -191,6 +204,19 @@ def test_truncated_series_arithmetic_is_exact() -> None:
     assert (first * second).rows[0, -1] == exact % PRIME
     with pytest.raises(SingularPointError):
         (first - first).reciprocal()
+
+
+def test_outputs_are_the_taylor_series_of_the_solution() -> None:
+    """For ``x' = a*x`` the coefficient of order ``k`` is ``x0 * a**k / k!``."""
+    system = RationalSystem.parse("    return [(p[1] * u[1])]\n    return [u[1]]")
+    # Two unused parameters give more orders.
+    (output,), _ = _expand(system, [], 3, seed=3)
+    first, *later = (int(value) for value in output.rows[0])
+    rate = later[0] * pow(first, -1, PRIME) % PRIME
+    assert len(later) == 3
+    for order, value in enumerate(later, 1):
+        expected = first * pow(rate, order, PRIME)
+        assert value * math.factorial(order) % PRIME == expected % PRIME
 
 
 def test_published_guide(capsys: pytest.CaptureFixture[str]) -> None:
@@ -363,6 +389,25 @@ def test_an_early_end_keeps_what_was_answered(
         assert "uniqueness is undecided" in report.reason
     else:
         assert report.quantities == (("ratio", "global"),)
+
+
+def test_memory_is_measured_where_the_system_allows_it(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Without `/proc`, `ps` gives the memory; without both, there is no limit."""
+    group = os.getpgid(0)
+    direct = structural._resident_bytes(group)  # noqa: SLF001
+    monkeypatch.setattr(structural, "Path", lambda _: Path("no-such-folder"))
+    if shutil.which("ps"):
+        listed = structural._resident_bytes(group)  # noqa: SLF001
+        assert direct / 2 < listed < direct * 2
+    refusing = tmp_path / "ps"
+    refusing.write_text("#!/bin/sh\nexit 1\n")
+    refusing.chmod(0o755)
+    monkeypatch.setenv("PATH", str(tmp_path), prepend=os.pathsep)
+    assert structural._resident_bytes(group) == 0  # noqa: SLF001
+    monkeypatch.setattr(shutil, "which", lambda _: None)
+    assert structural._resident_bytes(group) == 0  # noqa: SLF001
 
 
 @pytest.mark.parametrize("end", ["exit 0", "sleep 20"])

@@ -564,7 +564,8 @@ def _resident_bytes(group: int) -> int:
     """Add the resident memory of a process group.
 
     Returns:
-        Bytes of all processes that still exist.
+        Bytes of all processes that still exist, or zero on a system that has neither
+        ``/proc`` nor a usable ``ps``, such as Windows.
     """
     processes = Path("/proc")
     if (processes / "self" / "stat").is_file():
@@ -576,13 +577,17 @@ def _resident_bytes(group: int) -> int:
                 if int(fields[2]) == group:
                     total += int(fields[21])
         return total * os.sysconf("SC_PAGE_SIZE")
-    rows = subprocess.run(
+    if shutil.which("ps") is None:
+        return 0
+    listing = subprocess.run(
         ["ps", "-axo", "pgid=,rss="],  # noqa: S607 - any ps of the system
         capture_output=True,
         text=True,
-        check=True,
-    ).stdout.splitlines()
-    pairs = (row.split() for row in rows)
+        check=False,
+    )
+    if listing.returncode:  # Some versions for Windows do not know the options.
+        return 0
+    pairs = (row.split() for row in listing.stdout.splitlines())
     return sum(int(rss) * 1024 for number, rss in pairs if int(number) == group)
 
 

@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Fix the global step of `global_identifiability` on systems without `/proc` and `ps`,
+  such as Windows. It ended with an error at the first memory check and now runs without
+  the memory limit, as documented (#24).
 - Add `op_infer.adapters.compilation.record_compilation`, which reports the JAX programs
   compiled during a block and the time that takes. The NumPyro guide now explains how to
   compile the sampler once for many datasets of one shape: a persistent compilation cache
