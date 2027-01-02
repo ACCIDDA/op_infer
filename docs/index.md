@@ -32,8 +32,8 @@ Current workflows include [native posterior containers](posteriors.md),
 [masked-cohort sbi NPE](sbi-npe.md), [rank calibration](calibration.md),
 [fixed-bank SBC execution](sbc-runner.md) and
 [held-out design recovery](design-studies.md). Optional adapters have explicitly
-bounded qualification. Scoped local-information and scaling reports are
-implemented, while general structural identifiability, calibration certification,
+bounded qualification. Scoped local-information, scaling and
+structural-identifiability reports are implemented, while calibration certification,
 general posterior geometry and automatic predictive recovery remain separate scope.
 [Unit PSIS and qualified refit recovery](psis-recovery.md) are implemented as
 explicitly composed, bounded workflows. Metadata does not

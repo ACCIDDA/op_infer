@@ -467,6 +467,24 @@ def test_an_inactive_embedding_is_replaced() -> None:
             torch.testing.assert_close(value, states[1][name], rtol=0.0, atol=0.0)
 
 
+@pytest.mark.parametrize("index", [2, 16])
+def test_borrowed_storage_gives_the_same_network(index: int) -> None:
+    """These keys are sensitive to the cohorts that the check of the start sees."""
+    theta, observations = _mixed_sizes()
+    settings = _small(index)
+    first, second = (
+        cast(
+            "Any",
+            fit_npe(
+                theta, observations, **_inputs(settings), borrow_bank=borrow
+            ).estimator,
+        ).state_dict()
+        for borrow in (False, True)
+    )
+    for name, value in first.items():
+        torch.testing.assert_close(value, second[name], rtol=0.0, atol=0.0)
+
+
 def _embedding(observations: Tensor) -> Any:  # noqa: ANN401
     with torch.random.fork_rng():
         torch.manual_seed(1)

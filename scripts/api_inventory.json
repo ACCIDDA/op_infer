@@ -1455,6 +1455,34 @@
       "scope": "diagnostics"
     },
     {
+      "import": "op_infer.adapters.structural_identifiability.global_identifiability",
+      "definition": "op_infer.adapters.structural_identifiability.global_identifiability",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.structural_identifiability.global_identifiability",
+      "workflows": [
+        "docs/identifiability.md"
+      ],
+      "executed_by": [
+        "tests/test_structural_identifiability.py"
+      ],
+      "scope": "op; Julia"
+    },
+    {
+      "import": "op_infer.adapters.structural_identifiability.local_identifiability",
+      "definition": "op_infer.adapters.structural_identifiability.local_identifiability",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.structural_identifiability.local_identifiability",
+      "workflows": [
+        "docs/identifiability.md"
+      ],
+      "executed_by": [
+        "tests/test_structural_identifiability.py"
+      ],
+      "scope": "op"
+    },
+    {
       "import": "op_infer.adapters.tarp.tarp_coverage",
       "definition": "op_infer.adapters.tarp.tarp_coverage",
       "fields": [],
@@ -2861,6 +2889,42 @@
       "scope": "core; jax/torch optional"
     },
     {
+      "import": "op_infer.geometry.StructuralAssessment",
+      "definition": "op_infer.geometry.StructuralAssessment",
+      "fields": [
+        "global_status",
+        "identifiable_dimension",
+        "identifiable_functions",
+        "known_initial_states",
+        "memory",
+        "observables",
+        "parameters",
+        "probability",
+        "quantities",
+        "rank",
+        "reason",
+        "schema_version",
+        "source_model",
+        "states",
+        "status",
+        "timeout",
+        "tool",
+        "uniqueness_decided",
+        "unknowns"
+      ],
+      "owned_methods": [
+        "reference"
+      ],
+      "reference": "api/index.html#op_infer.geometry.StructuralAssessment",
+      "workflows": [
+        "docs/identifiability.md"
+      ],
+      "executed_by": [
+        "tests/test_structural_identifiability.py"
+      ],
+      "scope": "core; op for the assessment"
+    },
+    {
       "import": "op_infer.geometry.gaussian_mean_information",
       "definition": "op_infer.geometry.gaussian_mean_information",
       "fields": [],
@@ -3160,6 +3224,42 @@
         "tests/test_identify.py"
       ],
       "scope": "core; jax/torch optional"
+    },
+    {
+      "import": "op_infer.identify.StructuralAssessment",
+      "definition": "op_infer.geometry.StructuralAssessment",
+      "fields": [
+        "global_status",
+        "identifiable_dimension",
+        "identifiable_functions",
+        "known_initial_states",
+        "memory",
+        "observables",
+        "parameters",
+        "probability",
+        "quantities",
+        "rank",
+        "reason",
+        "schema_version",
+        "source_model",
+        "states",
+        "status",
+        "timeout",
+        "tool",
+        "uniqueness_decided",
+        "unknowns"
+      ],
+      "owned_methods": [
+        "reference"
+      ],
+      "reference": "api/index.html#op_infer.identify.StructuralAssessment",
+      "workflows": [
+        "docs/identifiability.md"
+      ],
+      "executed_by": [
+        "tests/test_structural_identifiability.py"
+      ],
+      "scope": "core; op for the assessment"
     },
     {
       "import": "op_infer.identify.gaussian_mean_information",

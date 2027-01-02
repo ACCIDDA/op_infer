@@ -28,6 +28,7 @@ __all__ = [
     "ScalingAssessment",
     "ScalingGenerator",
     "ScalingVerification",
+    "StructuralAssessment",
     "gaussian_mean_information",
     "local_spectrum",
 ]
@@ -35,6 +36,8 @@ __all__ = [
 type _Text = Annotated[str, Field(min_length=1, pattern=r"\S")]
 type _Finite = Annotated[float, Field(allow_inf_nan=False)]
 type _Count = Annotated[int, Field(ge=0)]
+type IdentifiabilityStatus = Literal["global", "local_only", "local", "none"]
+type _Statuses = tuple[tuple[_Text, IdentifiabilityStatus], ...]
 
 
 class _Record(BaseModel):
@@ -165,6 +168,160 @@ class ScalingAssessment(_Record):
             msg = "Scaling ranks must match the producer's independent basis"
             raise ValueError(msg)
         return self
+
+
+class StructuralAssessment(_Record):
+    """Keep what perfect observations of a model would determine.
+
+    The conclusions hold for noise-free observations at all times, and for almost all
+    parameters and initial states. They are separate from scaling actions and from the
+    local rank of a finite design, and they are no penalty for model selection.
+
+    A status is ``"global"`` for a unique value, ``"local_only"`` for several but
+    finitely many, ``"local"`` for finitely many where uniqueness was not decided, and
+    ``"none"`` for infinitely many.
+
+    Attributes:
+        schema_version: Literal integer 1 for this record schema; not a software or
+            qualification version.
+        source_model: Content reference claimed for the compiler model being assessed.
+        status: ``"reported"``, or ``"unsupported"`` without any conclusion.
+        reason: Nonempty explanation of the status and scope.
+        observables: Names of the observables that are assumed to be measured.
+        known_initial_states: Names of states whose initial values are assumed to be
+            known and generic. Other initial values are unknown, also where the model
+            declares them as functions of parameters.
+        parameters: Ordered pairs of parameter names and statuses.
+        states: The same for the initial values of the states.
+        quantities: The same for observables that are asked about but not measured, at
+            the initial time.
+        rank: Number of independent functions of the parameters and unknown initial
+            states that the observations determine.
+        unknowns: Number of parameters and unknown initial states. All are determined,
+            up to finitely many values, if it equals ``rank``.
+        global_status: ``"not_requested"``, ``"reported"``, the limit that ended the
+            global step, ``"timeout"`` or ``"memory"``, or ``"failed"``.
+        uniqueness_decided: Whether the statuses answer the global question, which can
+            be true although a limit ended the search for functions.
+        identifiable_functions: Functions of the parameters, and of initial states if
+            some are known, that generate all globally identifiable ones.
+        identifiable_dimension: Number of independent functions among them, or None if
+            they were not found.
+        probability: Lower bound given to the global tool for the probability that its
+            answer is correct, or None.
+        timeout: Time limit of the global step in seconds, or None.
+        memory: Memory limit of the global step in gigabytes, or None.
+        tool: Name and version of the global tool and its runtime, or None.
+    """
+
+    source_model: ArtifactReference
+    status: Literal["reported", "unsupported"]
+    reason: _Text
+    observables: Annotated[tuple[_Text, ...], Field(min_length=1)]
+    known_initial_states: tuple[_Text, ...] = ()
+    parameters: _Statuses = ()
+    states: _Statuses = ()
+    quantities: _Statuses = ()
+    rank: _Count | None = None
+    unknowns: _Count | None = None
+    global_status: Literal[
+        "not_requested", "reported", "timeout", "memory", "failed"
+    ] = "not_requested"
+    uniqueness_decided: bool = False
+    identifiable_functions: tuple[_Text, ...] = ()
+    identifiable_dimension: _Count | None = None
+    probability: Annotated[float, Field(gt=0, lt=1)] | None = None
+    timeout: Annotated[float, Field(gt=0, allow_inf_nan=False)] | None = None
+    memory: Annotated[float, Field(gt=0, allow_inf_nan=False)] | None = None
+    tool: _Text | None = None
+
+    @model_validator(mode="after")
+    def _conclusions(self) -> Self:
+        answers = {
+            value
+            for group in (self.parameters, self.states, self.quantities)
+            for _, value in group
+        }
+        complete = self.global_status == "reported"
+        found = self.identifiable_dimension is not None
+        if self.status == "unsupported":
+            valid = (
+                not answers
+                and self.rank is None
+                and self.unknowns is None
+                and self.global_status == "not_requested"
+            )
+        else:
+            valid = (
+                self.rank is not None
+                and self.unknowns is not None
+                and self.rank <= self.unknowns
+            )
+        if not valid:
+            msg = "A reported assessment needs its rank, an unsupported one has none"
+            raise ValueError(msg)
+        self._check_names()
+        limits = [
+            value is not None for value in (self.probability, self.timeout, self.memory)
+        ]
+        if self.global_status == "not_requested":
+            valid = not (self.uniqueness_decided or found or self.tool or any(limits))
+        else:
+            valid = all(limits)
+        if not valid:
+            msg = "A global step has its limits, and only it has global conclusions"
+            raise ValueError(msg)
+        unique = answers & {"global", "local_only"}
+        if (
+            (complete and not (self.uniqueness_decided and found and self.tool))
+            or (self.uniqueness_decided and "local" in answers)
+            or (unique and not self.uniqueness_decided)
+            or (self.identifiable_functions and not found)
+            or (self.identifiable_dimension or 0) > len(self.identifiable_functions)
+            or (self.identifiable_dimension == 0 and self.identifiable_functions)
+        ):
+            msg = "Statuses, functions and the end of the global step do not agree"
+            raise ValueError(msg)
+        return self
+
+    def _check_names(self) -> None:
+        """Compare the names and the rank with the statuses.
+
+        Raises:
+            ValueError: They do not agree.
+        """
+        groups = [
+            self.observables,
+            self.known_initial_states,
+            [name for name, _ in (*self.parameters, *self.states)],
+            [name for name, _ in self.quantities],
+        ]
+        states = dict(self.states)
+        unknown = [
+            *(status for _, status in self.parameters),
+            *(
+                status
+                for name, status in self.states
+                if name not in self.known_initial_states
+            ),
+        ]
+        determined = [status != "none" for status in unknown]
+        if (
+            any(len(set(group)) != len(group) for group in groups)
+            or set(self.observables) & set(groups[3])
+            or (
+                self.status == "reported"
+                and any(
+                    states.get(name, "none") == "none"
+                    for name in self.known_initial_states
+                )
+            )
+            or (self.rank is not None and len(unknown) != self.unknowns)
+            or (self.rank is not None and sum(determined) > self.rank)
+            or (self.rank == self.unknowns and not all(determined))
+        ):
+            msg = "Names, statuses and the rank do not agree"
+            raise ValueError(msg)
 
 
 class InformationContext(_Record):

@@ -24,6 +24,118 @@ remain unassessed by this record. No coordinate map, prior pushforward or anchor
 is applied. General transformations must preserve support, induced priors and
 Jacobians in their separately qualified parameterization interface.
 
+## What perfect observations would determine
+
+`adapters.structural_identifiability.local_identifiability(compiled)` asks which
+parameters, initial states and derived quantities an observation scheme would determine
+with noise-free values at all times. A parameter without such an answer cannot be learned
+from any amount of data; one with an answer can still be hard to learn from real data.
+
+```python
+from op_infer.adapters.structural_identifiability import local_identifiability
+from op_system import compile_spec
+
+model = compile_spec(
+    {
+        "kind": "expr",
+        "state": ["T", "I", "V"],  # target cells, infected cells, virus
+        "equations": {
+            "T": "-beta * T * V",
+            "I": "beta * T * V - delta * I",
+            "V": "production * I - clearance * V",
+        },
+        "observables": {
+            "viral_load": {"expr": "V"},
+            "R": {"expr": "beta * T * production / (clearance * delta)"},
+        },
+    }
+)
+report = local_identifiability(model, quantities=["R"])
+print(dict(report.parameters))
+print(report.quantities, report.rank, report.unknowns)
+
+known = local_identifiability(model, quantities=["R"], known_initial_states=["T"])
+print(known.rank, known.unknowns)
+```
+
+Output:
+
+```text
+{'beta': 'local', 'clearance': 'local', 'delta': 'local', 'production': 'none'}
+(('R', 'local'),) 6 7
+6 6
+```
+
+The viral load does not determine the production rate, because only its product with the
+number of target cells matters. The reproduction number is still determined. With a known
+initial number of target cells, all unknowns are.
+
+- **Derived quantities** are observables of the model that you name in `quantities`. They
+  are not measured. States and quantities are assessed at the initial time.
+- **Observation schemes** are compared by naming different `observables`, or by including
+  an unknown scale or offset of an assay in their expressions.
+- **Every initial value is an unknown of its own**, also if the model declares a number or
+  an expression for it. Name the states whose initial values are known.
+- **Known initial states** are taken as generic values. A known zero can give less
+  information than reported.
+- **Equations must be rational.** Give Hill exponents as numbers. Models with other
+  functions, scheduled impulses, or more than 128 states get the
+  status `"unsupported"` with a reason, which is no statement about identifiability.
+
+The test expands the outputs as power series at a random point, modulo a prime, and counts
+independent derivatives ([Sedoglavic 2002](https://doi.org/10.1006/jsco.2002.0532)). It
+has no tolerance and needs no Julia. `"local"` means that finitely many values are
+possible.
+
+### Are the values unique?
+
+`global_identifiability` also asks whether only one value is possible, and which functions
+of the parameters are determined. In the example, `delta` and `clearance` can be exchanged:
+only their sum and product are unique.
+
+It uses [StructuralIdentifiability.jl](https://docs.sciml.ai/StructuralIdentifiability/stable/)
+in a Julia project that contains the package:
+
+```shell
+julia --project=identifiability -e 'using Pkg; Pkg.add("StructuralIdentifiability")'
+```
+
+```python notest
+from op_infer.adapters.structural_identifiability import global_identifiability
+
+report = global_identifiability(
+    model,
+    quantities=["R"],
+    julia=["julia", "--project=identifiability"],
+    timeout=900,  # seconds
+    memory=4,  # gigabytes
+)
+```
+
+Its elimination can use all memory and run for days, also for
+[small models](https://github.com/SciML/StructuralIdentifiability.jl/issues/419) with
+nonlinear denominators. A longer run or more memory often does not help. The function
+therefore computes the local answer first. It ends Julia at the time or memory limit and
+keeps the local answer. `global_status` is then `"timeout"` or `"memory"`, or `"failed"`
+if the computation ended with an error. The affected
+statuses stay `"local"`. That is no evidence against uniqueness.
+
+Before you raise the limits:
+
+1. Stop if the local answer suffices. A quantity with `"none"` cannot be unique.
+2. Remove scaling symmetries. `scaling_assessment` finds them. Write the model in ratios,
+   so that no direction is undetermined (`rank == unknowns`).
+3. Remove states by conservation laws. If `S + I + R` is constant, replace one state by a
+   parameter. The elimination is often faster with
+   [fewer states](https://github.com/SciML/StructuralIdentifiability.jl/issues/63).
+4. Use small integer exponents and measure more states, which shortens the elimination.
+   First decide the uniqueness of a submodel whose outputs are measured.
+
+Every new Julia process compiles for some minutes, independent of the model. op_infer uses
+one worker thread, because parallel bases need more memory. For many models, a
+[system image](https://julialang.github.io/PackageCompiler.jl/stable/) avoids the
+compilation; pass it in the command, as in `["julia", "--sysimage=identifiability.so"]`.
+
 ## Native finite-design Gaussian information
 
 For derivatives J of the actual measurement mean and known fixed independent
@@ -117,7 +229,7 @@ records relevant settings, actual mesh, dtype and layouts without copying arrays
 
 Count/censored/correlated observations, parameter-dependent variances, nuisance
 profiling, general transformed coordinates, observed posterior curvature and
-external structural-rank tools retain their separate scopes. An RHS state
+separate structural tools retain their separate scopes. An RHS state
 Jacobian is not a measured-mean parameter sensitivity or a Fisher matrix.
 
 ## Qualification

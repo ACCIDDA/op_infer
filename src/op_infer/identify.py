@@ -13,6 +13,7 @@ from op_infer.geometry import (
     ScalingAssessment,
     ScalingGenerator,
     ScalingVerification,
+    StructuralAssessment,
     gaussian_mean_information,
     local_spectrum,
 )
@@ -25,6 +26,7 @@ __all__ = [
     "ScalingAssessment",
     "ScalingGenerator",
     "ScalingVerification",
+    "StructuralAssessment",
     "gaussian_mean_information",
     "local_spectrum",
 ]

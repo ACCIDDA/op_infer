@@ -121,6 +121,15 @@
     {
       "page": "docs/identifiability.md",
       "block": 0,
+      "sha256": "0787c0f6ff71ba84693502cd4817c35f696f836f21ed007b3d8c559f82b579c4",
+      "mode": "op-stack",
+      "executed_by": "tests/test_structural_identifiability.py",
+      "test": "test_published_guide",
+      "scope": "Complete block; needs the op extra."
+    },
+    {
+      "page": "docs/identifiability.md",
+      "block": 1,
       "sha256": "f768a3b008e5dd6a87ef70d691ea9c4f22bc9d53f20fb393760858433320c0a1",
       "mode": "core",
       "executed_by": "tests/test_documented_blocks.py",
