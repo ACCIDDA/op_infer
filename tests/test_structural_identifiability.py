@@ -6,6 +6,7 @@ import doctest
 import os
 import re
 import shlex
+import shutil
 import time
 from fractions import Fraction
 from itertools import pairwise
@@ -22,6 +23,7 @@ from op_infer.posterior import ArtifactReference
 
 op_system = pytest.importorskip("op_system")
 
+from op_infer.adapters import structural_identifiability as structural  # noqa: E402
 from op_infer.adapters.structural_identifiability import (  # noqa: E402
     global_identifiability,
     local_identifiability,
@@ -180,6 +182,9 @@ def test_truncated_series_arithmetic_is_exact() -> None:
     np.testing.assert_array_equal((first * first.reciprocal()).rows, one)
     np.testing.assert_array_equal((first / second * second).rows, first.rows)
     np.testing.assert_array_equal((first**3).rows, (first * first * first).rows)
+    np.testing.assert_array_equal(
+        (first**6).rows, (first * first * first * first * first * first).rows
+    )
     np.testing.assert_array_equal((first**-2 * first**2).rows, one)
     np.testing.assert_array_equal((2 - first + first).rows, 2 * one)
     half = Fraction(1, 2) * first
@@ -363,6 +368,20 @@ def test_an_early_end_keeps_what_was_answered(
         assert "uniqueness is undecided" in report.reason
     else:
         assert report.quantities == (("ratio", "global"),)
+
+
+def test_memory_is_measured_where_the_system_allows_it(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Without `/proc`, `ps` gives the memory; without both, there is no limit."""
+    group = os.getpgid(0)
+    direct = structural._resident_bytes(group)  # noqa: SLF001
+    monkeypatch.setattr(structural, "Path", lambda _: Path("no-such-folder"))
+    if shutil.which("ps"):
+        listed = structural._resident_bytes(group)  # noqa: SLF001
+        assert direct / 2 < listed < direct * 2
+    monkeypatch.setattr(shutil, "which", lambda _: None)
+    assert structural._resident_bytes(group) == 0  # noqa: SLF001
 
 
 @pytest.mark.parametrize("end", ["exit 0", "sleep 20"])

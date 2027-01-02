@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import doctest
+import importlib
 import threading
 
 import pytest
 
 jax = pytest.importorskip("jax")
 
+from op_infer.adapters import compilation  # noqa: E402 -- optional
 from op_infer.adapters.compilation import record_compilation  # noqa: E402 -- optional
 
 
@@ -105,6 +107,21 @@ def test_overlapping_records_end_separately() -> None:
     _compile(11.0)
     second.__exit__(None, None, None)
     assert (early.programs, late.programs) == (0, 1)
+
+
+def test_counts_without_the_private_functions_of_jax(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Listeners are remembered where JAX does not tell which ones it has."""
+    jax.monitoring.clear_event_listeners()
+    monkeypatch.setattr(compilation, "_registered", [])
+    private = importlib.import_module("jax._src.monitoring")
+    monkeypatch.delattr(private, "get_event_listeners")
+    for _ in range(2):
+        with record_compilation() as record:
+            _compile(13.0)
+            jax.monitoring.record_event("/jax/compilation_cache/cache_hits")
+        assert (record.programs, record.cached_programs) == (1, 1)
 
 
 def test_jax_is_optional(monkeypatch: pytest.MonkeyPatch) -> None:
