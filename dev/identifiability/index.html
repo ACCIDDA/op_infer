@@ -879,13 +879,30 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#native-finite-design-gaussian-information" class="md-nav__link">
+  <a href="#what-perfect-observations-would-determine" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Native finite-design Gaussian information
+        What perfect observations would determine
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="What perfect observations would determine">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#are-the-values-unique" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Are the values unique?
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -3162,13 +3179,30 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#native-finite-design-gaussian-information" class="md-nav__link">
+  <a href="#what-perfect-observations-would-determine" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Native finite-design Gaussian information
+        What perfect observations would determine
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="What perfect observations would determine">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#are-the-values-unique" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Are the values unique?
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -3231,12 +3265,112 @@ structural homogeneity flag is separate. Initial conditions and prior effects
 remain unassessed by this record. No coordinate map, prior pushforward or anchor
 is applied. General transformations must preserve support, induced priors and
 Jacobians in their separately qualified parameterization interface.</p>
-<h2 id="native-finite-design-gaussian-information">Native finite-design Gaussian information</h2>
-<p>For derivatives J of the actual measurement mean and known fixed independent
-standard deviations, <code>gaussian_mean_information</code> returns <code>J.T @ diag(1/sigma**2)
-@ J</code>. All leading cells represent independent measurements. The result is a
-data-only sum, with no prior curvature or nuisance elimination.</p>
-<pre><code class="language-python">import numpy as np
+<h2 id="what-perfect-observations-would-determine">What perfect observations would determine</h2>
+<p><code>adapters.structural_identifiability.local_identifiability(compiled)</code> asks which
+parameters, initial states and derived quantities an observation scheme would determine
+with noise-free values at all times. A parameter without such an answer cannot be learned
+from any amount of data; one with an answer can still be hard to learn from real data.</p>
+<pre><code class="language-python">from op_infer.adapters.structural_identifiability import local_identifiability
+from op_system import compile_spec
+
+model = compile_spec(
+    {
+        &quot;kind&quot;: &quot;expr&quot;,
+        &quot;state&quot;: [&quot;T&quot;, &quot;I&quot;, &quot;V&quot;],  # target cells, infected cells, virus
+        &quot;equations&quot;: {
+            &quot;T&quot;: &quot;-beta * T * V&quot;,
+            &quot;I&quot;: &quot;beta * T * V - delta * I&quot;,
+            &quot;V&quot;: &quot;production * I - clearance * V&quot;,
+        },
+        &quot;observables&quot;: {
+            &quot;viral_load&quot;: {&quot;expr&quot;: &quot;V&quot;},
+            &quot;R&quot;: {&quot;expr&quot;: &quot;beta * T * production / (clearance * delta)&quot;},
+        },
+    }
+)
+report = local_identifiability(model, quantities=[&quot;R&quot;])
+print(dict(report.parameters))
+print(report.quantities, report.rank, report.unknowns)
+
+known = local_identifiability(model, quantities=[&quot;R&quot;], known_initial_states=[&quot;T&quot;])
+print(known.rank, known.unknowns)
+</code></pre>
+<p>Output:</p>
+<pre><code class="language-text">{'beta': 'local', 'clearance': 'local', 'delta': 'local', 'production': 'none'}
+(('R', 'local'),) 6 7
+6 6
+</code></pre>
+<p>The viral load does not determine the production rate, because only its product with the
+number of target cells matters. The reproduction number is still determined. With a known
+initial number of target cells, all unknowns are.</p>
+<ul>
+<li><strong>Derived quantities</strong> are observables of the model that you name in <code>quantities</code>. They
+  are not measured. States and quantities are assessed at the initial time.</li>
+<li><strong>Observation schemes</strong> are compared by naming different <code>observables</code>, or by including
+  an unknown scale or offset of an assay in their expressions.</li>
+<li><strong>Every initial value is an unknown of its own</strong>, also if the model declares a number or
+  an expression for it. Name the states whose initial values are known.</li>
+<li><strong>Known initial states</strong> are taken as generic values. A known zero can give less
+  information than reported.</li>
+<li><strong>Equations must be rational.</strong> Give Hill exponents as numbers. Models with other
+  functions, scheduled impulses, or more than 128 states get the
+  status <code>"unsupported"</code> with a reason, which is no statement about identifiability.</li>
+</ul>
+<p>The test expands the outputs as power series at a random point, modulo a prime, and counts
+independent derivatives (<a href="https://doi.org/10.1006/jsco.2002.0532">Sedoglavic 2002</a>). It
+has no tolerance and needs no Julia. <code>"local"</code> means that finitely many values are
+possible.</p>
+<h3 id="are-the-values-unique">Are the values unique?</h3>
+<p><code>global_identifiability</code> also asks whether only one value is possible, and which functions
+of the parameters are determined. In the example, <code>delta</code> and <code>clearance</code> can be exchanged:
+only their sum and product are unique.</p>
+<p>It uses <a href="https://docs.sciml.ai/StructuralIdentifiability/stable/">StructuralIdentifiability.jl</a>
+in a Julia project that contains the package:</p>
+<pre><code class="language-shell">julia --project=identifiability -e 'using Pkg; Pkg.add(&quot;StructuralIdentifiability&quot;)'
+</code></pre>
+<p>```python notest
+from op_infer.adapters.structural_identifiability import global_identifiability</p>
+<p>report = global_identifiability(
+    model,
+    quantities=["R"],
+    julia=["julia", "--project=identifiability"],
+    timeout=900,  # seconds
+    memory=4,  # gigabytes
+)</p>
+<pre><code>
+Its elimination can use all memory and run for days, also for
+[small models](https://github.com/SciML/StructuralIdentifiability.jl/issues/419) with
+nonlinear denominators. A longer run or more memory often does not help. The function
+therefore computes the local answer first. It ends Julia at the time or memory limit and
+keeps the local answer. `global_status` is then `&quot;timeout&quot;` or `&quot;memory&quot;`, or `&quot;failed&quot;`
+if the computation ended with an error. The affected
+statuses stay `&quot;local&quot;`. That is no evidence against uniqueness.
+
+Before you raise the limits:
+
+1. Stop if the local answer suffices. A quantity with `&quot;none&quot;` cannot be unique.
+2. Remove scaling symmetries. `scaling_assessment` finds them. Write the model in ratios,
+   so that no direction is undetermined (`rank == unknowns`).
+3. Remove states by conservation laws. If `S + I + R` is constant, replace one state by a
+   parameter. The elimination is often faster with
+   [fewer states](https://github.com/SciML/StructuralIdentifiability.jl/issues/63).
+4. Use small integer exponents and measure more states, which shortens the elimination.
+   First decide the uniqueness of a submodel whose outputs are measured.
+
+Every new Julia process compiles for some minutes, independent of the model. op_infer uses
+one worker thread, because parallel bases need more memory. For many models, a
+[system image](https://julialang.github.io/PackageCompiler.jl/stable/) avoids the
+compilation; pass it in the command, as in `[&quot;julia&quot;, &quot;--sysimage=identifiability.so&quot;]`.
+
+## Native finite-design Gaussian information
+
+For derivatives J of the actual measurement mean and known fixed independent
+standard deviations, `gaussian_mean_information` returns `J.T @ diag(1/sigma**2)
+@ J`. All leading cells represent independent measurements. The result is a
+data-only sum, with no prior curvature or nuisance elimination.
+
+```python
+import numpy as np
 from op_infer.identify import (
     InformationContext,
     gaussian_mean_information,
@@ -3311,7 +3445,7 @@ the solver mesh and derivative producer. <code>sensitivity_execution_reference</
 records relevant settings, actual mesh, dtype and layouts without copying arrays.</p>
 <p>Count/censored/correlated observations, parameter-dependent variances, nuisance
 profiling, general transformed coordinates, observed posterior curvature and
-external structural-rank tools retain their separate scopes. An RHS state
+separate structural tools retain their separate scopes. An RHS state
 Jacobian is not a measured-mean parameter sensitivity or a Fisher matrix.</p>
 <h2 id="qualification">Qualification</h2>
 <p><code>just qualify-identify</code> requires actual compiler derivatives, engine forward

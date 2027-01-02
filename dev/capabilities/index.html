@@ -3289,8 +3289,8 @@ trade-study. No sampler, scoring-rule library or executor is reimplemented here.
 </tr>
 <tr>
 <td>Structural/local information interoperability</td>
-<td><code>ScalingAssessment</code>, <code>InformationContext</code>, native Gaussian mean information and optional engine adapters</td>
-<td><a href="../identifiability/">Scoped reports</a>; physical coordinates, fixed independent Gaussian variance, explicit initial/measurement derivatives and local spectra. General structural identification and posterior geometry remain separate.</td>
+<td><code>ScalingAssessment</code>, <code>StructuralAssessment</code>, <code>InformationContext</code>, native Gaussian mean information and optional engine adapters</td>
+<td><a href="../identifiability/">Scoped reports</a>; physical coordinates, fixed independent Gaussian variance, explicit initial/measurement derivatives and local spectra. Exact local identifiability of rational op_system models, and global identifiability by StructuralIdentifiability.jl with time and memory limits. Other models and posterior geometry remain separate.</td>
 </tr>
 <tr>
 <td>Fixed-forward execution baseline</td>
@@ -3463,7 +3463,7 @@ trade-study. No sampler, scoring-rule library or executor is reimplemented here.
 multivariate Normal block,
 non-Normal per-cell censoring, general/global mode-search
 unit-integration algorithms, automatic general recovery or gate qualification, general Fisher/profile
-or general structural identifiability, other estimator adapters and EVSI remain planned.
+assessments, structural identifiability of models that are not rational, other estimator adapters and EVSI remain planned.
 The presence of an extra or a placeholder module is not an implemented interface.</p>
 <h2 id="run-an-analytic-sbc-bank">Run an analytic SBC bank</h2>
 <p>From a checkout:</p>
