@@ -1057,6 +1057,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#many-datasets-of-one-shape" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Many datasets of one shape
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#retained-draw-memory" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3213,6 +3224,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#many-datasets-of-one-shape" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Many datasets of one shape
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#retained-draw-memory" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3336,7 +3358,7 @@ bitwise equivalence is not claimed.</p>
 settings identity. Warmup divergences are separate from retained-transition
 divergences. The initialization/warmup timer includes compilation; the sampling
 timer also includes any compilation during that phase. Neither isolates compilation
-cost. Collection preserves the native post-warmup state and RNG continuation.</p>
+cost; <a href="#many-datasets-of-one-shape"><code>record_compilation</code></a> does. Collection preserves the native post-warmup state and RNG continuation.</p>
 <p>An optional synchronous <code>warmup_callback</code> on <code>fit_nuts</code> receives an independent,
 initially read-only host copy before retained sampling starts. The callback requires
 warmup collection; its <code>sampling_seconds</code> is still <code>None</code>. A callback failure
@@ -3473,6 +3495,107 @@ value and draw parity check.</p>
 same-shape dataset added no cached program with <code>jit_model_args=True</code>. With the
 default and JAX 0.12.2 it added one sampling program. JAX 0.4.36 already passes
 array constants as program arguments, so the default also added none there.</p>
+<h3 id="many-datasets-of-one-shape">Many datasets of one shape</h3>
+<p>Calibration and recovery studies fit many datasets of one shape. Compilation can take
+most of the time of such a fit, and <strong>by default every <code>fit_nuts</code> call compiles again</strong>.
+To compile once, use two settings together:</p>
+<ol>
+<li>a persistent JAX compilation cache, which the caller configures at the start of the
+   program, before JAX compiles anything;</li>
+<li><code>jit_model_args=True</code>, so that the data are not part of the compiled program.</li>
+</ol>
+<p><code>jit_model_args=True</code> has no effect on the time without the cache: each call builds a new
+native sampler, and JAX reuses its programs only through the cache. The cache also serves
+later processes, such as the shards of a study.</p>
+<p>Contextual fragment: Contextual fragment requiring a trusted native model, same-shape datasets and a function that builds the provenance of each fit; the linked test runs it in a new process.</p>
+<pre><code class="language-python">import jax
+
+from op_infer.adapters.compilation import record_compilation
+from op_infer.adapters.numpyro import NutsSettings, SiteLayout, fit_nuts
+from op_infer.rng import RandomKey
+
+# Before JAX compiles anything: old versions ignore the directory afterwards.
+jax.config.update(&quot;jax_compilation_cache_dir&quot;, &quot;jax-cache&quot;)
+# JAX does not store programs that compile in less than one second by default.
+jax.config.update(&quot;jax_persistent_cache_min_compile_time_secs&quot;, 0)
+
+fits, compilations = [], []
+for index, observations in enumerate(datasets):
+    settings = NutsSettings(
+        key=RandomKey(seed=2026, stream=&quot;replicate_fit&quot;, index=index),
+        sites=(SiteLayout(name=&quot;theta&quot;),),
+        jit_model_args=True,
+    )
+    with record_compilation() as compilation:
+        fit = fit_nuts(
+            model,
+            settings=settings,
+            provenance=provenance_for(settings),
+            model_args=(observations,),
+        )
+    fits.append(fit)
+    compilations.append(compilation)
+
+# From the second dataset on, every program comes from the cache.
+new_programs = [item.programs - item.cached_programs for item in compilations]
+</code></pre>
+<p><code>record_compilation</code> reports compilation time apart from the rest of the fit. It works
+around any JAX code, including the bounded and restartable adapters.</p>
+<p>Seconds for the second of three fits of an epidemic model (20 scan steps, two sequential
+chains of 30 warmup and 30 retained transitions) on a busy 14-core CPU. The first fit takes
+12–17 seconds with JAX 0.12.2 and 9–10 with 0.4.36, with any setting:</p>
+<table>
+<thead>
+<tr>
+<th>Settings</th>
+<th>JAX 0.12.2, NumPyro 0.23.0</th>
+<th>of which compilation</th>
+<th>JAX 0.4.36, NumPyro 0.15.0</th>
+<th>of which compilation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>default</td>
+<td>11.4</td>
+<td>10.1</td>
+<td>4.5</td>
+<td>2.6</td>
+</tr>
+<tr>
+<td><code>jit_model_args=True</code></td>
+<td>11.1</td>
+<td>9.9</td>
+<td>4.3</td>
+<td>2.5</td>
+</tr>
+<tr>
+<td>cache</td>
+<td>5.1</td>
+<td>4.1</td>
+<td>2.5</td>
+<td>0.3</td>
+</tr>
+<tr>
+<td>cache and <code>jit_model_args=True</code></td>
+<td>2.0</td>
+<td>0.5</td>
+<td>1.9</td>
+<td>0.3</td>
+</tr>
+</tbody>
+</table>
+<p>With both settings, the first fit of a second process took 2.1 seconds instead of 10.5
+with JAX 0.12.2, and 3.0 instead of 5.4 with 0.4.36 (vectorized chains). The remaining
+time is mostly tracing, which JAX repeats for each fit.</p>
+<p><code>jit_model_args</code> stays off by default. It saves nothing without the cache, it makes every
+model input a traced value, which fails for inputs that select a Python branch, and
+parallel chains do not support it. The adapter does not configure the cache, because that
+is a setting of the whole process. Use a directory that only trusted users can write to:
+JAX runs the programs stored there. JAX does not limit its size by default
+(<code>jax_compilation_cache_max_size</code>). Processes can share the directory. If one is stopped
+while it writes an entry, JAX warns and compiles that program each time until the entry is
+deleted.</p>
 <h3 id="retained-draw-memory">Retained draw memory</h3>
 <p>Two further optional settings reduce the memory of retained draws. Each is part
 of the settings payload and digest; at their defaults they do not

@@ -3323,6 +3323,8 @@ write_ledger(&quot;sbc/ledger.json&quot;, {**result, &quot;gate&quot;: verdict},
 </code></pre>
 <p>or <code>python -m op_infer.calibrate aggregate sbc --out sbc/ledger.json</code>, which
 exits with status 1 on a gate failure and 0 on a pass or an underpowered pass.</p>
+<p>If each replicate is fitted with NUTS, configure the compilation cache first and set
+<code>jit_model_args=True</code>; otherwise every replicate <a href="../numpyro/#many-datasets-of-one-shape">compiles the sampler again</a>.</p>
 <h2 id="central-interval-coverage">Central-interval coverage</h2>
 <p>Install <code>op_infer[study]</code> and pass the same successful replicate bank to
 <code>coverage_summary</code>. Failures remain in the attempt count and failure fraction.

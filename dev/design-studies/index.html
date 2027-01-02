@@ -3291,7 +3291,9 @@ callback allocations, worker copies, compiler caches and process RSS are not
 bounded by it. A larger batch can expose more parallel work and amortize dispatch
 or serialization; no speedup is assumed. Use callbacks whose results depend on
 their declared inputs and addressed keys, as batch interleaving changes execution
-order. Set CPU threads and device ownership in the caller's worker environment.</p>
+order. Set CPU threads and device ownership in the caller's worker environment. If a
+callback fits with NUTS, also
+<a href="../numpyro/#many-datasets-of-one-shape">share a compilation cache</a> between the workers.</p>
 <p><code>study.summarize(directory, replicate_ids=planned_ids, seed=...)</code> includes every
 planned ID, counting missing records as failed. It reports favor-generator,
 favor-alternative, indistinguishable and failed fractions plus design cost.
