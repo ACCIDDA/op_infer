@@ -565,7 +565,7 @@ def _resident_bytes(group: int) -> int:
 
     Returns:
         Bytes of all processes that still exist, or zero on a system that has neither
-        ``/proc`` nor ``ps``, such as Windows.
+        ``/proc`` nor a usable ``ps``, such as Windows.
     """
     processes = Path("/proc")
     if (processes / "self" / "stat").is_file():
@@ -579,13 +579,15 @@ def _resident_bytes(group: int) -> int:
         return total * os.sysconf("SC_PAGE_SIZE")
     if shutil.which("ps") is None:
         return 0
-    rows = subprocess.run(
+    listing = subprocess.run(
         ["ps", "-axo", "pgid=,rss="],  # noqa: S607 - any ps of the system
         capture_output=True,
         text=True,
-        check=True,
-    ).stdout.splitlines()
-    pairs = (row.split() for row in rows)
+        check=False,
+    )
+    if listing.returncode:  # Some versions for Windows do not know the options.
+        return 0
+    pairs = (row.split() for row in listing.stdout.splitlines())
     return sum(int(rss) * 1024 for number, rss in pairs if int(number) == group)
 
 
