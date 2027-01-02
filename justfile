@@ -83,8 +83,8 @@ qualify-rng:
 qualify-numpyro:
 	uv run --no-sync python -c 'import jax, numpyro'
 	uv run --no-sync mypy
-	uv run --no-sync pytest tests/test_numpyro_settings.py tests/test_numpyro_nuts.py tests/test_cohort.py::test_nuts_fits_the_declared_cohort
-	JAX_ENABLE_X64=1 uv run --no-sync pytest tests/test_numpyro_nuts.py
+	uv run --no-sync pytest tests/test_numpyro_settings.py tests/test_compilation.py tests/test_numpyro_nuts.py tests/test_cohort.py::test_nuts_fits_the_declared_cohort
+	JAX_ENABLE_X64=1 uv run --no-sync pytest tests/test_compilation.py tests/test_numpyro_nuts.py
 
 # Exact-runtime no-transition collector controls; native parity is separate.
 qualify-numpyro-store-contracts:

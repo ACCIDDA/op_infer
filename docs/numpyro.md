@@ -54,7 +54,7 @@ Set `collect_warmup=True` to retain adaptation statistics separately in
 settings identity. Warmup divergences are separate from retained-transition
 divergences. The initialization/warmup timer includes compilation; the sampling
 timer also includes any compilation during that phase. Neither isolates compilation
-cost. Collection preserves the native post-warmup state and RNG continuation.
+cost; [`record_compilation`](#many-datasets-of-one-shape) does. Collection preserves the native post-warmup state and RNG continuation.
 
 An optional synchronous `warmup_callback` on `fit_nuts` receives an independent,
 initially read-only host copy before retained sampling starts. The callback requires
@@ -184,6 +184,82 @@ The persistent compilation cache check runs in a fresh process. A second
 same-shape dataset added no cached program with `jit_model_args=True`. With the
 default and JAX 0.12.2 it added one sampling program. JAX 0.4.36 already passes
 array constants as program arguments, so the default also added none there.
+
+### Many datasets of one shape
+
+Calibration and recovery studies fit many datasets of one shape. Compilation can take
+most of the time of such a fit, and **by default every `fit_nuts` call compiles again**.
+To compile once, use two settings together:
+
+1. a persistent JAX compilation cache, which the caller configures at the start of the
+   program, before JAX compiles anything;
+2. `jit_model_args=True`, so that the data are not part of the compiled program.
+
+`jit_model_args=True` has no effect on the time without the cache: each call builds a new
+native sampler, and JAX reuses its programs only through the cache. The cache also serves
+later processes, such as the shards of a study.
+
+Contextual fragment: Contextual fragment requiring a trusted native model, same-shape datasets and a function that builds the provenance of each fit; the linked test runs it in a new process.
+
+```python
+import jax
+
+from op_infer.adapters.compilation import record_compilation
+from op_infer.adapters.numpyro import NutsSettings, SiteLayout, fit_nuts
+from op_infer.rng import RandomKey
+
+# Before JAX compiles anything: old versions ignore the directory afterwards.
+jax.config.update("jax_compilation_cache_dir", "jax-cache")
+# JAX does not store programs that compile in less than one second by default.
+jax.config.update("jax_persistent_cache_min_compile_time_secs", 0)
+
+fits, compilations = [], []
+for index, observations in enumerate(datasets):
+    settings = NutsSettings(
+        key=RandomKey(seed=2026, stream="replicate_fit", index=index),
+        sites=(SiteLayout(name="theta"),),
+        jit_model_args=True,
+    )
+    with record_compilation() as compilation:
+        fit = fit_nuts(
+            model,
+            settings=settings,
+            provenance=provenance_for(settings),
+            model_args=(observations,),
+        )
+    fits.append(fit)
+    compilations.append(compilation)
+
+# From the second dataset on, every program comes from the cache.
+new_programs = [item.programs - item.cached_programs for item in compilations]
+```
+
+`record_compilation` reports compilation time apart from the rest of the fit. It works
+around any JAX code, including the bounded and restartable adapters.
+
+Seconds for the second of three fits of an epidemic model (20 scan steps, two sequential
+chains of 30 warmup and 30 retained transitions) on a busy 14-core CPU. The first fit takes
+12–17 seconds with JAX 0.12.2 and 9–10 with 0.4.36, with any setting:
+
+| Settings | JAX 0.12.2, NumPyro 0.23.0 | of which compilation | JAX 0.4.36, NumPyro 0.15.0 | of which compilation |
+| --- | --- | --- | --- | --- |
+| default | 11.4 | 10.1 | 4.5 | 2.6 |
+| `jit_model_args=True` | 11.1 | 9.9 | 4.3 | 2.5 |
+| cache | 5.1 | 4.1 | 2.5 | 0.3 |
+| cache and `jit_model_args=True` | 2.0 | 0.5 | 1.9 | 0.3 |
+
+With both settings, the first fit of a second process took 2.1 seconds instead of 10.5
+with JAX 0.12.2, and 3.0 instead of 5.4 with 0.4.36 (vectorized chains). The remaining
+time is mostly tracing, which JAX repeats for each fit.
+
+`jit_model_args` stays off by default. It saves nothing without the cache, it makes every
+model input a traced value, which fails for inputs that select a Python branch, and
+parallel chains do not support it. The adapter does not configure the cache, because that
+is a setting of the whole process. Use a directory that only trusted users can write to:
+JAX runs the programs stored there. JAX does not limit its size by default
+(`jax_compilation_cache_max_size`). Processes can share the directory. If one is stopped
+while it writes an entry, JAX warns and compiles that program each time until the entry is
+deleted.
 
 ### Retained draw memory
 

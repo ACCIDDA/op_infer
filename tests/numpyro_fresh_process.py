@@ -9,9 +9,11 @@ from __future__ import annotations
 
 import importlib
 import json
+import os
+import re
 import sys
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from op_infer.adapters.numpyro import NutsResult, NutsSettings
@@ -95,9 +97,41 @@ def compile_cache(directory: Path) -> dict[str, object]:
     return {"programs_added_by_first_data": first, "programs_added_by_new_data": added}
 
 
+def guide(directory: Path) -> dict[str, object]:
+    """Run the guide block that fits several datasets of one shape."""
+    text = (Path(__file__).resolve().parents[1] / "docs/numpyro.md").read_text()
+    blocks = re.findall(r"```python\n(.*?)```", text, re.DOTALL)
+    (block,) = (item for item in blocks if "record_compilation" in item)
+    np = importlib.import_module("numpy")
+    adapter = importlib.import_module("op_infer.adapters.numpyro")
+    fixtures = importlib.import_module("tests.test_numpyro_settings")
+    os.chdir(directory)
+    namespace: dict[str, Any] = {
+        "datasets": [np.asarray(data) for data in (*_DATA, _DATA[0])],
+        "model": importlib.import_module("tests.test_numpyro_nuts").normal_model,
+        "provenance_for": lambda settings: fixtures.fit_provenance(
+            settings, versions=adapter.numpyro_backend_versions()
+        ),
+    }
+    exec(compile(block, "docs/numpyro.md", "exec"), namespace)  # noqa: S102
+    return {
+        "new_programs": namespace["new_programs"],
+        "programs": [item.programs for item in namespace["compilations"]],
+        "seconds": [item.seconds for item in namespace["compilations"]],
+        "means": [
+            float(fit.posterior.draws[0].values.mean()) for fit in namespace["fits"]
+        ],
+    }
+
+
 def main(argv: list[str]) -> None:
     """Print one JSON result for the requested fresh-process check."""
-    result = parallel() if argv[0] == "parallel" else compile_cache(Path(argv[1]))
+    if argv[0] == "parallel":
+        result = parallel()
+    else:
+        result = {"compile-cache": compile_cache, "guide": guide}[argv[0]](
+            Path(argv[1])
+        )
     sys.stdout.write(json.dumps(result) + "\n")
 
 

@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Add `op_infer.adapters.compilation.record_compilation`, which reports the JAX programs
+  compiled during a block and the time that takes. The NumPyro guide now explains how to
+  compile the sampler once for many datasets of one shape: a persistent compilation cache
+  together with `jit_model_args=True`; the second setting alone saves no time. Defaults
+  are unchanged (#197).
 - Add `local_identifiability` and `global_identifiability` for models compiled by
   op_system. The first tells in exact arithmetic, and usually in less than a second,
   which parameters, initial states and derived quantities an observation scheme would

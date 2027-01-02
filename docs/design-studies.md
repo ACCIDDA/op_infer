@@ -119,7 +119,9 @@ callback allocations, worker copies, compiler caches and process RSS are not
 bounded by it. A larger batch can expose more parallel work and amortize dispatch
 or serialization; no speedup is assumed. Use callbacks whose results depend on
 their declared inputs and addressed keys, as batch interleaving changes execution
-order. Set CPU threads and device ownership in the caller's worker environment.
+order. Set CPU threads and device ownership in the caller's worker environment. If a
+callback fits with NUTS, also
+[share a compilation cache](numpyro.md#many-datasets-of-one-shape) between the workers.
 
 
 `study.summarize(directory, replicate_ids=planned_ids, seed=...)` includes every

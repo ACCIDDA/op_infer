@@ -68,6 +68,8 @@ package doctest and installed-wheel checks execute this import.
 
 ::: op_infer.adapters.numpyro
 
+::: op_infer.adapters.compilation
+
 ::: op_infer.adapters.numpyro_store
 
 ::: op_infer.adapters.resumable_store
