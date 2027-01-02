@@ -207,6 +207,38 @@
       "scope": "arviz; diagnostics"
     },
     {
+      "import": "op_infer.adapters.compilation.CompilationRecord",
+      "definition": "op_infer.adapters.compilation.CompilationRecord",
+      "fields": [
+        "cached_programs",
+        "programs",
+        "seconds"
+      ],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.compilation.CompilationRecord",
+      "workflows": [
+        "docs/numpyro.md"
+      ],
+      "executed_by": [
+        "tests/test_compilation.py"
+      ],
+      "scope": "jax"
+    },
+    {
+      "import": "op_infer.adapters.compilation.record_compilation",
+      "definition": "op_infer.adapters.compilation.record_compilation",
+      "fields": [],
+      "owned_methods": [],
+      "reference": "api/index.html#op_infer.adapters.compilation.record_compilation",
+      "workflows": [
+        "docs/numpyro.md"
+      ],
+      "executed_by": [
+        "tests/test_compilation.py"
+      ],
+      "scope": "jax"
+    },
+    {
       "import": "op_infer.adapters.numpyro.InitialValue",
       "definition": "op_infer.adapters.numpyro.InitialValue",
       "fields": [

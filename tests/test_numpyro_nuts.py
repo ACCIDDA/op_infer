@@ -501,6 +501,19 @@ def test_compiled_model_arguments_reuse_programs_for_new_data(tmp_path: Path) ->
     assert added["false"] in {0, 1}
 
 
+def test_guide_compiles_once_for_datasets_of_one_shape(tmp_path: Path) -> None:
+    """The documented settings compile nothing new after the first dataset."""
+    result = fresh_process("guide", str(tmp_path))
+    new = cast("list[int]", result["new_programs"])
+    assert new[0] > 0
+    assert new[1:] == [0, 0]
+    assert all(count > 0 for count in cast("list[int]", result["programs"]))
+    first, *later = cast("list[float]", result["seconds"])
+    assert all(0 < seconds < first for seconds in later)
+    means = cast("list[float]", result["means"])
+    assert abs(means[0] - means[2]) < 0.1 < abs(means[0] - means[1])
+
+
 def _assert_same_draws(expected: NutsResult, actual: NutsResult) -> None:
     for old, new in zip(
         (*expected.posterior.draws, *expected.posterior.sample_stats),

@@ -204,8 +204,9 @@ class NutsSettings(_Record):
             ``num_chains`` local devices configured by the caller before JAX starts.
         initialization: Native initialization strategy; uniform radius 2 by default.
         jit_model_args: Trace model inputs as arguments rather than constants, so
-            same-shape data can reuse a compiled program. Not effective natively for
-            parallel chains, so that combination is refused.
+            same-shape data can reuse a compiled program from a persistent JAX
+            compilation cache. Without such a cache it saves no time. Not effective
+            natively for parallel chains, so that combination is refused.
         thinning: Native NumPyro thinning; one keeps every post-warmup transition.
             Thinned-out transitions, including their divergences, are not retained.
             NumPyro would thin collected warmup statistics too, so ``thinning``

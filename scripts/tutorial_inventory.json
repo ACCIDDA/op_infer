@@ -211,6 +211,15 @@
     {
       "page": "docs/numpyro.md",
       "block": 3,
+      "sha256": "3ee1958c4867c5bee5c26c7ee6b47cfcca15017a511806dac7be02d58cac809a",
+      "mode": "context",
+      "executed_by": "tests/test_numpyro_nuts.py",
+      "test": "test_guide_compiles_once_for_datasets_of_one_shape",
+      "scope": "Contextual fragment requiring a trusted native model, same-shape datasets and a function that builds the provenance of each fit; the linked test runs it in a new process."
+    },
+    {
+      "page": "docs/numpyro.md",
+      "block": 4,
       "sha256": "c9c3758401e8e767b9703d76b3ae6383db9d03636324829d5db7546bd9ac0540",
       "mode": "core",
       "executed_by": "tests/test_documented_blocks.py",
