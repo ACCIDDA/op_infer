@@ -14,17 +14,15 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from collections.abc import Generator
-    from types import ModuleType
 
 __all__ = ["CompilationRecord", "record_compilation"]
 
 _COMPILED = "/jax/core/compile/backend_compile_duration"
 _CACHE_HIT = "/jax/compilation_cache/cache_hits"
-_PROBE = "/op_infer/compilation_probe"
 
 _lock = threading.RLock()
 _active: list[CompilationRecord] = []
-_heard: set[str] = set()
+_registered: list[object] = []
 
 
 @dataclass(slots=True, eq=False)
@@ -48,35 +46,36 @@ class CompilationRecord:
 
 def _on_event(event: str, **_: str | int) -> None:
     with _lock:
-        if event == _PROBE:
-            _heard.add("event")
-        elif event == _CACHE_HIT:
+        if event == _CACHE_HIT:
             for record in _active:
                 record.cached_programs += 1
 
 
 def _on_duration(event: str, duration: float, **_: str | int) -> None:
     with _lock:
-        if event == _PROBE:
-            _heard.add("duration")
-        elif event == _COMPILED:
+        if event == _COMPILED:
             for record in _active:
                 record.programs += 1
                 record.seconds += duration
 
 
-def _listen(monitoring: ModuleType) -> None:
-    """Register each listener unless JAX still calls it.
+def _listen() -> None:
+    """Register the listeners once, and again if JAX no longer has them.
 
-    Old JAX versions cannot remove one listener, and any caller can remove all.
+    Any caller can remove all listeners of JAX. Only private functions tell.
     """
-    _heard.clear()
-    monitoring.record_event(_PROBE)
-    monitoring.record_event_duration_secs(_PROBE, 0.0)
-    if "event" not in _heard:
+    monitoring = importlib.import_module("jax.monitoring")
+    try:
+        private = importlib.import_module("jax._src.monitoring")
+        events = private.get_event_listeners()
+        durations = private.get_event_duration_listeners()
+    except (AttributeError, ImportError):  # The functions are not in this version.
+        events, durations = _registered, _registered
+    if _on_event not in events:
         monitoring.register_event_listener(_on_event)
-    if "duration" not in _heard:
+    if _on_duration not in durations:
         monitoring.register_event_duration_secs_listener(_on_duration)
+    _registered[:] = [_on_event, _on_duration]
 
 
 @contextmanager
@@ -84,8 +83,13 @@ def record_compilation() -> Generator[CompilationRecord]:
     """Record the compilation that happens during a block.
 
     JAX reports compilation for the whole process, so the record includes programs
-    that other threads compile during the block. Blocks can be nested. The function
-    does not change JAX settings or results.
+    that other threads compile during the block; a block that ends while another
+    thread reads the cache can count the read without the program. Blocks can be
+    nested. The function does not change JAX settings or results.
+
+    The counts use the names of JAX events. They are tested with the oldest supported
+    and the current JAX; a version that renames an event would give zero. They also
+    stop if other code removes all listeners of JAX during the block.
 
     Yields:
         The record, which is complete when the block ends.
@@ -104,13 +108,13 @@ def record_compilation() -> Generator[CompilationRecord]:
         (True, 0)
     """
     try:
-        monitoring = importlib.import_module("jax.monitoring")
+        importlib.import_module("jax.monitoring")
     except ImportError as exc:
         msg = "Install op_infer[jax] to record JAX compilation"
         raise ImportError(msg) from exc
     record = CompilationRecord()
     with _lock:
-        _listen(monitoring)
+        _listen()
         _active.append(record)
     try:
         yield record

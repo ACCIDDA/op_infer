@@ -81,6 +81,32 @@ def test_records_survive_removed_listeners() -> None:
     assert record.programs == 1
 
 
+def test_other_listeners_see_only_events_of_jax() -> None:
+    """Recording sends no events, and a foreign listener can refuse unknown ones."""
+    seen: list[str] = []
+    jax.monitoring.register_event_listener(lambda event, **_: seen.append(event))
+    jax.monitoring.register_event_duration_secs_listener(
+        lambda event, _, **__: seen.append(event)
+    )
+    try:
+        with record_compilation():
+            pass
+    finally:
+        jax.monitoring.clear_event_listeners()
+    assert seen == []
+
+
+def test_overlapping_records_end_separately() -> None:
+    """A record that ends first can be the one that started first."""
+    first, second = record_compilation(), record_compilation()
+    early = first.__enter__()
+    late = second.__enter__()
+    first.__exit__(None, None, None)
+    _compile(11.0)
+    second.__exit__(None, None, None)
+    assert (early.programs, late.programs) == (0, 1)
+
+
 def test_jax_is_optional(monkeypatch: pytest.MonkeyPatch) -> None:
     """The message names the extra to install."""
     monkeypatch.setitem(__import__("sys").modules, "jax.monitoring", None)

@@ -239,7 +239,7 @@ around any JAX code, including the bounded and restartable adapters.
 
 Seconds for the second of three fits of an epidemic model (20 scan steps, two sequential
 chains of 30 warmup and 30 retained transitions) on a busy 14-core CPU. The first fit takes
-9–17 seconds with any setting:
+12–17 seconds with JAX 0.12.2 and 9–10 with 0.4.36, with any setting:
 
 | Settings | JAX 0.12.2, NumPyro 0.23.0 | of which compilation | JAX 0.4.36, NumPyro 0.15.0 | of which compilation |
 | --- | --- | --- | --- | --- |
@@ -248,15 +248,18 @@ chains of 30 warmup and 30 retained transitions) on a busy 14-core CPU. The firs
 | cache | 5.1 | 4.1 | 2.5 | 0.3 |
 | cache and `jit_model_args=True` | 2.0 | 0.5 | 1.9 | 0.3 |
 
-With both settings, a second process had its first fit in 2.6 seconds instead of 11.8
-(vectorized chains). The remaining time is mostly tracing, which JAX repeats for each fit.
+With both settings, the first fit of a second process took 2.1 seconds instead of 10.5
+with JAX 0.12.2, and 3.0 instead of 5.4 with 0.4.36 (vectorized chains). The remaining
+time is mostly tracing, which JAX repeats for each fit.
 
 `jit_model_args` stays off by default. It saves nothing without the cache, it makes every
 model input a traced value, which fails for inputs that select a Python branch, and
 parallel chains do not support it. The adapter does not configure the cache, because that
 is a setting of the whole process. Use a directory that only trusted users can write to:
 JAX runs the programs stored there. JAX does not limit its size by default
-(`jax_compilation_cache_max_size`).
+(`jax_compilation_cache_max_size`). Processes can share the directory. If one is stopped
+while it writes an entry, JAX warns and compiles that program each time until the entry is
+deleted.
 
 ### Retained draw memory
 
